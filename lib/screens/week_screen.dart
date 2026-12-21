@@ -4,6 +4,7 @@ import '../data/app_state.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
+import '../widgets/backup_actions.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
 import 'assign_day_screen.dart';
@@ -61,6 +62,10 @@ class WeekScreen extends StatelessWidget {
             startWorkout(context, routines: [...warmUps, ...session], units: units);
           },
         ),
+        if (state.backupReminderDue(now)) ...[
+          const SizedBox(height: 12),
+          _BackupReminder(now: now),
+        ],
         const SizedBox(height: 26),
         Row(
           children: [
@@ -234,6 +239,57 @@ class _DayRow extends StatelessWidget {
             const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Once a month, a nudge to export the data: the free app makes no copies
+/// by itself.
+class _BackupReminder extends StatelessWidget {
+  const _BackupReminder({required this.now});
+
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final state = AppScope.of(context);
+    return SurfaceCard(
+      key: const Key('week.backupReminder'),
+      padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.save_alt_rounded, size: 20, color: StillsetColors.work),
+              const SizedBox(width: 10),
+              Expanded(child: Text(l.backupReminderTitle, style: const TextStyle(fontSize: 15))),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Text(l.backupReminderBody,
+                style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                key: const Key('week.backupLater'),
+                onPressed: () => state.dismissBackupReminder(now),
+                child: Text(l.later),
+              ),
+              TextButton(
+                key: const Key('week.backupExport'),
+                onPressed: () => BackupActions.export(context),
+                child: Text(l.backupReminderAction),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

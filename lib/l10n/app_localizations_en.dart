@@ -1039,6 +1039,66 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get exportTitle => 'Export your data';
+
+  @override
+  String get exportHint => 'Routines, plan and history in a JSON file';
+
+  @override
+  String get exportDone => 'Data exported';
+
+  @override
+  String get exportFailed => 'Couldn\'t save the file';
+
+  @override
+  String get restoreTitle => 'Restore from a file';
+
+  @override
+  String get restoreHint => 'From a file exported by Stillset';
+
+  @override
+  String get restoreNotBackup => 'This file isn\'t a Stillset export';
+
+  @override
+  String get restoreConfirmTitle => 'Replace your data?';
+
+  @override
+  String restoreConfirmBody(int routines, int sessions) {
+    String _temp0 = intl.Intl.pluralLogic(
+      routines,
+      locale: localeName,
+      other: '$routines routines',
+      one: '1 routine',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      sessions,
+      locale: localeName,
+      other: '$sessions workouts',
+      one: '1 workout',
+    );
+    return 'The routines, plan and history on this phone will be replaced by the file\'s: $_temp0 and $_temp1.';
+  }
+
+  @override
+  String get restoreConfirm => 'Replace';
+
+  @override
+  String get restoreDone => 'Data restored';
+
+  @override
+  String get backupReminderTitle => 'Keep your data safe';
+
+  @override
+  String get backupReminderBody =>
+      'Stillset doesn\'t copy your data by itself. Export it now and then, so you don\'t lose it if you change phone.';
+
+  @override
+  String get backupReminderAction => 'Export';
+
+  @override
+  String get later => 'Later';
+
+  @override
   String get muscleAbdominals => 'Abs';
 
   @override

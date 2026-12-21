@@ -18,6 +18,8 @@ class StoredData {
     this.lastRecapWeek,
     this.workoutPrefs = const WorkoutPrefs(),
     this.healthConnect = false,
+    this.lastExport,
+    this.lastBackupReminder,
   }) : weekPlan = weekPlan ?? WeekPlan();
 
   final List<Routine> routines;
@@ -35,6 +37,11 @@ class StoredData {
   /// Finished workouts are sent to Health Connect.
   final bool healthConnect;
 
+  /// When the data was last exported to a file, and when the reminder to do
+  /// it was last shown.
+  final DateTime? lastExport;
+  final DateTime? lastBackupReminder;
+
   StoredData copyWith({
     List<Routine>? routines,
     WeekPlan? weekPlan,
@@ -43,6 +50,8 @@ class StoredData {
     DateTime? lastRecapWeek,
     WorkoutPrefs? workoutPrefs,
     bool? healthConnect,
+    DateTime? lastExport,
+    DateTime? lastBackupReminder,
   }) =>
       StoredData(
         routines: routines ?? this.routines,
@@ -52,6 +61,8 @@ class StoredData {
         lastRecapWeek: lastRecapWeek ?? this.lastRecapWeek,
         workoutPrefs: workoutPrefs ?? this.workoutPrefs,
         healthConnect: healthConnect ?? this.healthConnect,
+        lastExport: lastExport ?? this.lastExport,
+        lastBackupReminder: lastBackupReminder ?? this.lastBackupReminder,
       );
 
   static const formatVersion = 1;
@@ -64,6 +75,8 @@ class StoredData {
         'sessions': [for (final s in sessions) s.toJson()],
         'workout_prefs': workoutPrefs.toJson(),
         if (healthConnect) 'health_connect': true,
+        if (lastExport != null) 'last_export': lastExport!.toUtc().toIso8601String(),
+        if (lastBackupReminder != null) 'last_backup_reminder': lastBackupReminder!.toUtc().toIso8601String(),
         if (lastRecapWeek != null)
           'last_recap_week':
               '${lastRecapWeek!.year}-${lastRecapWeek!.month.toString().padLeft(2, '0')}-${lastRecapWeek!.day.toString().padLeft(2, '0')}',
@@ -90,6 +103,8 @@ class StoredData {
             ? const WorkoutPrefs()
             : WorkoutPrefs.fromJson((json['workout_prefs'] as Map).cast<String, Object?>()),
         healthConnect: json['health_connect'] == true,
+        lastExport: DateTime.tryParse(json['last_export'] as String? ?? '')?.toLocal(),
+        lastBackupReminder: DateTime.tryParse(json['last_backup_reminder'] as String? ?? '')?.toLocal(),
       );
 }
 

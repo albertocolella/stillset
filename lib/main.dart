@@ -87,6 +87,7 @@ class _StillsetAppState extends State<StillsetApp> {
         final profile = _profile ?? (loaded ? snapshot.requireData.$1 : null);
         final language = _language ?? (loaded ? snapshot.requireData.$3 : AppLanguage.system);
         state?.bodyWeightKg = profile?.weightKg;
+        state?.profile = profile;
 
         final Widget home;
         if (widget.showPrivacyOnly) {

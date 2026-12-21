@@ -1732,6 +1732,96 @@ abstract class AppLocalizations {
   /// **'Record: {value}'**
   String personalBest(String value);
 
+  /// No description provided for @exportTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta i dati'**
+  String get exportTitle;
+
+  /// No description provided for @exportHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Routine, piano e storico in un file JSON'**
+  String get exportHint;
+
+  /// No description provided for @exportDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati esportati'**
+  String get exportDone;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non sono riuscito a salvare il file'**
+  String get exportFailed;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripristina da un file'**
+  String get restoreTitle;
+
+  /// No description provided for @restoreHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Da un file esportato da Stillset'**
+  String get restoreHint;
+
+  /// No description provided for @restoreNotBackup.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo file non è un export di Stillset'**
+  String get restoreNotBackup;
+
+  /// No description provided for @restoreConfirmTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Sostituire i dati?'**
+  String get restoreConfirmTitle;
+
+  /// No description provided for @restoreConfirmBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Routine, piano e storico di questo telefono verranno sostituiti da quelli del file: {routines, plural, =1{1 routine} other{{routines} routine}} e {sessions, plural, =1{1 allenamento} other{{sessions} allenamenti}}.'**
+  String restoreConfirmBody(int routines, int sessions);
+
+  /// No description provided for @restoreConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Sostituisci'**
+  String get restoreConfirm;
+
+  /// No description provided for @restoreDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati ripristinati'**
+  String get restoreDone;
+
+  /// No description provided for @backupReminderTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Metti al sicuro i tuoi dati'**
+  String get backupReminderTitle;
+
+  /// No description provided for @backupReminderBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Stillset non fa copie da solo. Esporta i dati ogni tanto, così non li perdi se cambi telefono.'**
+  String get backupReminderBody;
+
+  /// No description provided for @backupReminderAction.
+  ///
+  /// In it, this message translates to:
+  /// **'Esporta'**
+  String get backupReminderAction;
+
+  /// No description provided for @later.
+  ///
+  /// In it, this message translates to:
+  /// **'Più tardi'**
+  String get later;
+
   /// No description provided for @muscleAbdominals.
   ///
   /// In it, this message translates to:
