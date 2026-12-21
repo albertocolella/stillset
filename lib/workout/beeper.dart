@@ -1,15 +1,18 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:vibration/vibration.dart';
 
-/// The workout's sounds: a short beep for each of the last seconds of a
-/// countdown, and a longer one when a timer ends.
+/// The workout's signals: a short beep and buzz for each of the last seconds
+/// of a countdown, a longer one when a timer ends.
 abstract class Beeper {
   Future<void> tick();
   Future<void> end();
+  Future<void> buzzShort();
+  Future<void> buzzLong();
   Future<void> dispose();
 }
 
-/// Plays nothing; used in tests.
+/// Does nothing; used in tests.
 class SilentBeeper implements Beeper {
   const SilentBeeper();
 
@@ -20,39 +23,58 @@ class SilentBeeper implements Beeper {
   Future<void> end() async {}
 
   @override
+  Future<void> buzzShort() async {}
+
+  @override
+  Future<void> buzzLong() async {}
+
+  @override
   Future<void> dispose() async {}
 }
 
-/// Plays bundled beeps. The sound only lowers other audio for a moment, so
-/// music keeps playing.
+/// Plays bundled beeps and drives the vibration motor directly, so the
+/// signals work even with the phone's touch vibration turned off. The sound
+/// only lowers other audio for a moment, so music keeps playing.
 class AudioBeeper implements Beeper {
-  AudioBeeper();
+  AudioBeeper() {
+    _tick = _load('sounds/tick.wav');
+    _end = _load('sounds/end.wav');
+  }
 
   static final _context = AudioContext(
     android: const AudioContextAndroid(
       contentType: AndroidContentType.sonification,
-      usageType: AndroidUsageType.assistanceSonification,
+      // Media volume, like music and timers: a phone on silent or with a low
+      // ring volume still beeps.
+      usageType: AndroidUsageType.media,
       audioFocus: AndroidAudioFocus.gainTransientMayDuck,
     ),
     iOS: AudioContextIOS(category: AVAudioSessionCategory.ambient),
   );
 
-  AudioPlayer? _tick;
-  AudioPlayer? _end;
+  late final Future<AudioPlayer?> _tick;
+  late final Future<AudioPlayer?> _end;
 
-  Future<AudioPlayer> _player() async {
-    final p = AudioPlayer();
-    await p.setAudioContext(_context);
-    await p.setPlayerMode(PlayerMode.lowLatency);
-    await p.setReleaseMode(ReleaseMode.stop);
-    return p;
+  /// Loads the sound once, so each beep only rewinds and plays.
+  static Future<AudioPlayer?> _load(String asset) async {
+    try {
+      final p = AudioPlayer();
+      await p.setAudioContext(_context);
+      await p.setReleaseMode(ReleaseMode.stop);
+      await p.setSource(AssetSource(asset));
+      return p;
+    } catch (e) {
+      debugPrint('Beep $asset unavailable: $e');
+      return null;
+    }
   }
 
-  Future<void> _play(Future<AudioPlayer> Function() get, String asset) async {
+  Future<void> _play(Future<AudioPlayer?> player) async {
     try {
-      final p = await get();
-      await p.stop();
-      await p.play(AssetSource(asset));
+      final p = await player;
+      if (p == null) return;
+      await p.seek(Duration.zero);
+      await p.resume();
     } catch (e) {
       // A missing sound must never stop the workout.
       debugPrint('Beep failed: $e');
@@ -60,14 +82,31 @@ class AudioBeeper implements Beeper {
   }
 
   @override
-  Future<void> tick() => _play(() async => _tick ??= await _player(), 'sounds/tick.wav');
+  Future<void> tick() => _play(_tick);
 
   @override
-  Future<void> end() => _play(() async => _end ??= await _player(), 'sounds/end.wav');
+  Future<void> end() => _play(_end);
+
+  bool? _canVibrate;
+
+  Future<void> _vibrate(int ms) async {
+    try {
+      _canVibrate ??= await Vibration.hasVibrator();
+      if (_canVibrate!) await Vibration.vibrate(duration: ms);
+    } catch (e) {
+      debugPrint('Vibration failed: $e');
+    }
+  }
+
+  @override
+  Future<void> buzzShort() => _vibrate(60);
+
+  @override
+  Future<void> buzzLong() => _vibrate(400);
 
   @override
   Future<void> dispose() async {
-    await _tick?.dispose();
-    await _end?.dispose();
+    await (await _tick)?.dispose();
+    await (await _end)?.dispose();
   }
 }

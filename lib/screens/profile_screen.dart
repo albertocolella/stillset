@@ -85,18 +85,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 28),
         SectionLabel(l.sectionApp),
         const SizedBox(height: 10),
-        Text(l.language, style: const TextStyle(fontSize: 15)),
-        const SizedBox(height: 8),
-        SegmentedChoice<AppLanguage>(
-          key: const Key('profile.language'),
-          options: {
-            AppLanguage.system: l.languageSystem,
-            AppLanguage.italian: l.languageItalian,
-            AppLanguage.english: l.languageEnglish,
-          },
-          selected: language,
-          onChanged: onLanguageChanged,
-        ),
+        _LanguageRow(language: language, onChanged: onLanguageChanged),
         const SizedBox(height: 28),
         SectionLabel(l.sectionData),
         const SizedBox(height: 10),
@@ -288,6 +277,77 @@ class _SwitchRow extends StatelessWidget {
     );
   }
 }
+
+/// "Lingua" with the current choice; tapping it opens the three options.
+class _LanguageRow extends StatelessWidget {
+  const _LanguageRow({required this.language, required this.onChanged});
+
+  final AppLanguage language;
+  final ValueChanged<AppLanguage> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final names = {
+      AppLanguage.system: l.languageSystem,
+      AppLanguage.italian: l.languageItalian,
+      AppLanguage.english: l.languageEnglish,
+    };
+    return SurfaceCard(
+      key: const Key('profile.language'),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+      onTap: () async {
+        final chosen = await showModalBottomSheet<AppLanguage>(
+          context: context,
+          backgroundColor: StillsetColors.surface,
+          builder: (context) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                    child: Text(l.language, style: StillsetFonts.heading(20)),
+                  ),
+                  for (final e in names.entries)
+                    ListTile(
+                      key: Key('language.${e.key.name}'),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                      title: Text(e.value, style: const TextStyle(fontSize: 16)),
+                      trailing: e.key == language
+                          ? const Icon(Icons.check_rounded, color: StillsetColors.work)
+                          : null,
+                      onTap: () => Navigator.pop(context, e.key),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+        if (chosen != null && chosen != language) onChanged(chosen);
+      },
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(shape: BoxShape.circle, color: StillsetColors.surfaceRaised),
+            child: const Icon(Icons.translate_rounded, size: 20, color: StillsetColors.textPrimary),
+          ),
+          const SizedBox(width: 14),
+          Expanded(child: Text(l.language, style: const TextStyle(fontSize: 16))),
+          Text(names[language]!, style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
+          const SizedBox(width: 4),
+          const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+        ],
+      ),
+    );
+  }
+}
+
 
 class _LinkTile extends StatelessWidget {
   const _LinkTile({super.key, required this.icon, required this.title, required this.hint, required this.open});
