@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../models/week_plan.dart';
+import '../workout/session_log.dart';
 import 'exercise_catalog.dart';
 import 'local_store.dart';
 
@@ -24,6 +25,22 @@ class AppState extends ChangeNotifier {
   List<Routine> get routines => _data.routines;
   WeekPlan get weekPlan => _data.weekPlan;
   List<Exercise> get customExercises => _data.customExercises;
+  List<SessionLog> get sessions => _data.sessions;
+
+  /// The sets of [exerciseId] from the most recent workout that did it, for
+  /// "Ultima volta".
+  List<PerformedSet>? lastPerformance(String exerciseId) {
+    for (final s in sessions.reversed) {
+      final sets = [for (final p in s.sets) if (p.exerciseId == exerciseId) p];
+      if (sets.isNotEmpty) return sets;
+    }
+    return null;
+  }
+
+  Future<void> saveSession(SessionLog log) => _update(_data.copyWith(sessions: [...sessions, log]));
+
+  /// Routines that run before the first session of every day.
+  List<Routine> get prependedWarmUps => [for (final r in routines) if (r.isWarmUp && r.prependToEveryWorkout) r];
 
   /// Built-in and custom exercises together, for the picker.
   ExerciseCatalog get allExercises =>
@@ -58,14 +75,13 @@ class AppState extends ChangeNotifier {
     } else {
       list.add(routine);
     }
-    return _update(StoredData(routines: list, weekPlan: weekPlan, customExercises: customExercises));
+    return _update(_data.copyWith(routines: list));
   }
 
   /// Deletes the routine and takes it out of every day it was assigned to.
-  Future<void> deleteRoutine(String id) => _update(StoredData(
+  Future<void> deleteRoutine(String id) => _update(_data.copyWith(
         routines: [for (final r in routines) if (r.id != id) r],
         weekPlan: weekPlan.without(id),
-        customExercises: customExercises,
       ));
 
   /// Sets what [date] holds: every week on that weekday, or only on that date.
@@ -74,7 +90,7 @@ class AppState extends ChangeNotifier {
     final updated = everyWeek
         ? weekPlan.clearDate(date).setWeekday(date.weekday, plan)
         : weekPlan.setDate(date, plan);
-    return _update(StoredData(routines: routines, weekPlan: updated, customExercises: customExercises));
+    return _update(_data.copyWith(weekPlan: updated));
   }
 
   Future<Exercise> addCustomExercise({
@@ -89,11 +105,7 @@ class AppState extends ChangeNotifier {
       equipment: equipment,
       custom: true,
     );
-    await _update(StoredData(
-      routines: routines,
-      weekPlan: weekPlan,
-      customExercises: [...customExercises, exercise],
-    ));
+    await _update(_data.copyWith(customExercises: [...customExercises, exercise]));
     return exercise;
   }
 

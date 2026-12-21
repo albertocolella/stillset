@@ -4,6 +4,7 @@ import 'dart:io';
 import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../models/week_plan.dart';
+import '../workout/session_log.dart';
 
 /// Everything the person builds: routines, the weekly plan and their own
 /// exercises.
@@ -12,11 +13,28 @@ class StoredData {
     this.routines = const [],
     WeekPlan? weekPlan,
     this.customExercises = const [],
+    this.sessions = const [],
   }) : weekPlan = weekPlan ?? WeekPlan();
 
   final List<Routine> routines;
   final WeekPlan weekPlan;
   final List<Exercise> customExercises;
+
+  /// Finished workouts, oldest first.
+  final List<SessionLog> sessions;
+
+  StoredData copyWith({
+    List<Routine>? routines,
+    WeekPlan? weekPlan,
+    List<Exercise>? customExercises,
+    List<SessionLog>? sessions,
+  }) =>
+      StoredData(
+        routines: routines ?? this.routines,
+        weekPlan: weekPlan ?? this.weekPlan,
+        customExercises: customExercises ?? this.customExercises,
+        sessions: sessions ?? this.sessions,
+      );
 
   static const formatVersion = 1;
 
@@ -25,6 +43,7 @@ class StoredData {
         'routines': [for (final r in routines) r.toJson()],
         'week_plan': weekPlan.toJson(),
         'custom_exercises': [for (final e in customExercises) e.toJson()],
+        'sessions': [for (final s in sessions) s.toJson()],
       };
 
   factory StoredData.fromJson(Map<String, Object?> json) => StoredData(
@@ -38,6 +57,10 @@ class StoredData {
         customExercises: [
           for (final e in json['custom_exercises'] as List? ?? const [])
             Exercise.fromJson((e as Map).cast<String, Object?>()),
+        ],
+        sessions: [
+          for (final s in json['sessions'] as List? ?? const [])
+            SessionLog.fromJson((s as Map).cast<String, Object?>()),
         ],
       );
 }

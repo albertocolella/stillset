@@ -1,0 +1,126 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:stillset/data/app_state.dart';
+import 'package:stillset/data/exercise_catalog.dart';
+import 'package:stillset/models/exercise.dart';
+import 'package:stillset/models/profile.dart';
+import 'package:stillset/models/routine.dart';
+import 'package:stillset/screens/player_screen.dart';
+import 'package:stillset/theme/stillset_theme.dart';
+import 'package:stillset/workout/rest_alerts.dart';
+
+import 'routine_flow_test.dart' show MemoryStore;
+
+void main() {
+  late DateTime now;
+  late AppState state;
+
+  final routine = Routine(
+    id: 'legs',
+    name: 'Gambe e core',
+    readyCountdown: const Duration(seconds: 5),
+    exercises: [
+      RoutineExercise(
+        exerciseId: 'Squat',
+        name: 'Squat',
+        kind: ExerciseKind.reps,
+        sets: const [PlannedSet.reps(10, weightKg: 20), PlannedSet.reps(10, weightKg: 20)],
+        restBetweenSets: const Duration(seconds: 60),
+      ),
+      RoutineExercise(
+        exerciseId: 'Plank',
+        name: 'Plank',
+        kind: ExerciseKind.time,
+        sets: const [PlannedSet.timed(Duration(seconds: 45))],
+      ),
+    ],
+  );
+
+  setUp(() {
+    now = DateTime(2026, 12, 21, 18);
+    state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore());
+    final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = const Size(1080, 2340);
+    view.devicePixelRatio = 3;
+  });
+
+  Future<void> open(WidgetTester tester) async {
+    await tester.pumpWidget(AppScope(
+      state: state,
+      child: MaterialApp(
+        theme: buildStillsetTheme(),
+        home: PlayerScreen(
+          routines: [routine],
+          units: UnitSystem.metric,
+          alerts: const SilentRestAlerts(),
+          clock: () => now,
+        ),
+      ),
+    ));
+  }
+
+  Future<void> wait(WidgetTester tester, int seconds) async {
+    now = now.add(Duration(seconds: seconds));
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+
+  testWidgets('countdown, rep set with Fatto, rest, then a timed set that ends by itself', (tester) async {
+    await open(tester);
+    expect(find.text('PRONTO'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
+
+    await wait(tester, 5);
+    expect(find.text('RIPETIZIONI'), findsOneWidget);
+    expect(find.byKey(const Key('player.done')), findsOneWidget);
+
+    // One rep fewer and 2.5 kg more, then Fatto.
+    await tester.tap(find.byTooltip('Meno ripetizioni'));
+    await tester.tap(find.byTooltip('Più peso'));
+    await tester.pump();
+    expect(find.text('9'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('player.done')));
+    await tester.pump();
+    expect(find.text('RECUPERO'), findsOneWidget);
+    expect(find.text('1:00'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('player.addRest')));
+    await wait(tester, 70);
+    expect(find.text('0:05'), findsOneWidget, reason: '+15 s made the rest 1:15');
+    await wait(tester, 5);
+    expect(find.text('obiettivo 10'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('player.done')));
+    await tester.pump();
+
+    // Rest between exercises (1:00), countdown (5 s), plank 45 s.
+    await wait(tester, 65);
+    expect(find.text('LAVORO'), findsOneWidget);
+    expect(find.text('0:45'), findsWidgets);
+    await wait(tester, 45);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fatto!'), findsOneWidget);
+    final log = state.sessions.single;
+    expect(log.sets.map((s) => s.reps), [9, 10, null]);
+    expect(log.sets.first.weightKg, 22.5);
+    expect(log.sets[1].weightKg, 22.5, reason: 'the new weight carries to the next set');
+    expect(log.sets.last.duration, const Duration(seconds: 45));
+    expect(state.lastPerformance('Squat'), hasLength(2));
+  });
+
+  testWidgets('pause holds the timer; stop can discard the session', (tester) async {
+    await open(tester);
+    await tester.tap(find.byKey(const Key('player.main')));
+    await tester.pump();
+    expect(find.text('IN PAUSA'), findsOneWidget);
+    await wait(tester, 30);
+    expect(find.text('5'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('player.stop')));
+    await tester.pumpAndSettle();
+    expect(find.text('Terminare l\'allenamento?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('player.discard')));
+    await tester.pumpAndSettle();
+    expect(state.sessions, isEmpty);
+    expect(find.byType(PlayerScreen), findsNothing);
+  });
+}

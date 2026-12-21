@@ -6,6 +6,7 @@ import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
+import 'player_screen.dart';
 import 'routine_editor_screen.dart';
 
 /// The Routine tab: every routine, and a button to make a new one.
@@ -84,7 +85,16 @@ class _RoutineTile extends StatelessWidget {
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+          IconButton(
+            key: Key('routines.start.${routine.id}'),
+            tooltip: 'Inizia ${routine.name}',
+            onPressed: () => startWorkout(context, routines: [routine], units: units),
+            style: IconButton.styleFrom(
+              backgroundColor: StillsetColors.surfaceRaised,
+              foregroundColor: StillsetColors.work,
+            ),
+            icon: const Icon(Icons.play_arrow_rounded),
+          ),
         ],
       ),
     );

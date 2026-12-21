@@ -1,0 +1,130 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stillset/models/exercise.dart';
+import 'package:stillset/models/routine.dart';
+import 'package:stillset/workout/workout_engine.dart';
+
+void main() {
+  final t0 = DateTime(2026, 12, 21, 18);
+  DateTime at(int seconds) => t0.add(Duration(seconds: seconds));
+
+  // Plank 2 × 45 s (30 s rest), then squat 2 × 10 at 20 kg (90 s rest);
+  // 60 s between exercises, 5 s countdown.
+  final routine = Routine(
+    id: 'legs',
+    name: 'Gambe e core',
+    exercises: [
+      RoutineExercise(
+        exerciseId: 'Plank',
+        name: 'Plank',
+        kind: ExerciseKind.time,
+        sets: const [PlannedSet.timed(Duration(seconds: 45)), PlannedSet.timed(Duration(seconds: 45))],
+      ),
+      RoutineExercise(
+        exerciseId: 'Squat',
+        name: 'Squat',
+        kind: ExerciseKind.reps,
+        sets: const [PlannedSet.reps(10, weightKg: 20), PlannedSet.reps(10, weightKg: 20)],
+      ),
+    ],
+  );
+
+  test('the timeline has countdowns, sets and both kinds of rest', () {
+    final e = WorkoutEngine(routines: [routine], now: t0);
+    expect(e.steps.map((s) => s.kind), [
+      StepKind.ready, StepKind.work, StepKind.restSet, StepKind.work, StepKind.restExercise,
+      StepKind.ready, StepKind.work, StepKind.restSet, StepKind.work,
+    ]);
+  });
+
+  test('timed sets and rests run by themselves, rep sets wait for "Fatto"', () {
+    final e = WorkoutEngine(routines: [routine], now: t0);
+    // 5 ready + 45 + 30 + 45 + 60 + 5 = 190 s to reach the first squat set.
+    expect(e.tick(at(189)), isTrue);
+    expect(e.step!.kind, StepKind.ready);
+    e.tick(at(190));
+    expect(e.step!.kind, StepKind.work);
+    expect(e.currentExercise.exercise.name, 'Squat');
+
+    e.tick(at(1000));
+    expect(e.step!.kind, StepKind.work, reason: 'a rep set never ends by itself');
+    expect(e.performedSets.map((s) => s.duration), [const Duration(seconds: 45), const Duration(seconds: 45)]);
+
+    e.done(at(1000));
+    expect(e.step!.kind, StepKind.restSet);
+    expect(e.remaining(at(1030)), const Duration(seconds: 60));
+  });
+
+  test('pause stops the clock and resume continues where it was', () {
+    final e = WorkoutEngine(routines: [routine], now: t0);
+    e.tick(at(20)); // 15 s into the first plank.
+    e.pause(at(20));
+    e.tick(at(500));
+    expect(e.remaining(at(500)), const Duration(seconds: 30));
+    e.resume(at(500));
+    expect(e.remaining(at(510)), const Duration(seconds: 20));
+    expect(e.activeTime(at(510)), const Duration(seconds: 30));
+  });
+
+  test('+15 s lengthens only the current rest', () {
+    final e = WorkoutEngine(routines: [routine], now: t0);
+    e.tick(at(50)); // Rest between plank sets starts.
+    e.addRest(const Duration(seconds: 15));
+    e.tick(at(94));
+    expect(e.step!.kind, StepKind.restSet);
+    e.tick(at(95));
+    expect(e.step!.kind, StepKind.work);
+    expect(e.stepLength(), const Duration(seconds: 45));
+  });
+
+  test('reps and weight changes are logged; weight carries to later sets', () {
+    final e = WorkoutEngine(routines: [routine], now: t0);
+    e.tick(at(190));
+    e.changeReps(-2);
+    e.setWeight(22.5);
+    e.done(at(220));
+    e.tick(at(310));
+    expect(e.currentSet, const PlannedSet.reps(10, weightKg: 22.5));
+    e.done(at(330));
+    expect(e.isFinished, isTrue);
+
+    final log = e.finish(at(330), id: 's1');
+    final squats = log.sets.where((s) => s.exerciseId == 'Squat').toList();
+    expect(squats.map((s) => s.reps), [8, 10]);
+    expect(squats.map((s) => s.weightKg), [22.5, 22.5]);
+    expect(log.completedExercises, 2);
+  });
+
+  test('skipping a set does not log it, going back redoes it', () {
+    final e = WorkoutEngine(routines: [routine], now: t0);
+    e.tick(at(5));
+    e.next(at(10));
+    expect(e.step!.kind, StepKind.restSet);
+    expect(e.performedSets, isEmpty);
+    e.previous(at(12));
+    expect(e.step!.kind, StepKind.work);
+    expect(e.step!.setIndex, 0);
+    expect(e.remaining(at(12)), const Duration(seconds: 45));
+  });
+
+  test('rest-end alerts cover the timed run up to the next rep set', () {
+    final e = WorkoutEngine(routines: [routine], now: t0);
+    final alerts = e.upcomingRestEnds(at(0));
+    expect(alerts.map((a) => a.at), [at(80), at(185)]);
+    expect(alerts.map((a) => a.next), ['Plank · serie 2', 'Squat']);
+  });
+
+  test('progress fills per exercise as sets are done', () {
+    final e = WorkoutEngine(routines: [routine], now: t0);
+    e.tick(at(5));
+    expect(e.exerciseProgress(at(27.5.round()))[0], closeTo(0.25, 0.02));
+    e.tick(at(80));
+    expect(e.exerciseProgress(at(80)), [0.5, 0]);
+  });
+
+  test('linked routines run as one session', () {
+    final warm = Routine(id: 'warm', name: 'Mobilità', exercises: [routine.exercises.first]);
+    final e = WorkoutEngine(routines: [warm, routine], now: t0);
+    expect(e.title, 'Mobilità + Gambe e core');
+    expect(e.exercises, hasLength(3));
+  });
+}

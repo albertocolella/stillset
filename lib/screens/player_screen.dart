@@ -1,0 +1,875 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import '../data/app_state.dart';
+import '../models/exercise.dart';
+import '../models/profile.dart';
+import '../models/routine.dart';
+import '../theme/stillset_theme.dart';
+import '../widgets/format.dart';
+import '../widgets/workout_visuals.dart';
+import '../workout/rest_alerts.dart';
+import '../workout/session_log.dart';
+import '../workout/workout_engine.dart';
+import 'exercise_detail_screen.dart';
+
+/// Opens the workout screen for [routines] run as one session.
+Future<void> startWorkout(
+  BuildContext context, {
+  required List<Routine> routines,
+  required UnitSystem units,
+  RestAlerts? alerts,
+}) {
+  final playable = [
+    for (final r in routines)
+      if (r.exercises.isNotEmpty) r,
+  ];
+  if (playable.isEmpty) return Future.value();
+  return Navigator.of(context, rootNavigator: true).push(
+    MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (_) => PlayerScreen(routines: playable, units: units, alerts: alerts ?? LocalRestAlerts()),
+    ),
+  );
+}
+
+/// The guided workout: one set at a time, timers that move on by
+/// themselves, "Fatto" for rep sets, pause and stop always at hand.
+class PlayerScreen extends StatefulWidget {
+  const PlayerScreen({
+    super.key,
+    required this.routines,
+    required this.units,
+    required this.alerts,
+    this.clock = DateTime.now,
+  });
+
+  final List<Routine> routines;
+  final UnitSystem units;
+  final RestAlerts alerts;
+
+  /// Replaced in tests.
+  final DateTime Function() clock;
+
+  @override
+  State<PlayerScreen> createState() => _PlayerScreenState();
+}
+
+class _PlayerScreenState extends State<PlayerScreen> {
+  late final WorkoutEngine _engine = WorkoutEngine(routines: widget.routines, now: widget.clock());
+  Timer? _timer;
+  late final AppLifecycleListener _lifecycle;
+  int? _lastBeepSecond;
+  bool _closing = false;
+
+  DateTime get _now => widget.clock();
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(milliseconds: 200), (_) => _tick());
+    _lifecycle = AppLifecycleListener(onHide: _onHide, onShow: _onShow);
+    unawaited(WakelockPlus.enable().catchError((_) {}));
+    unawaited(widget.alerts.prepare());
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _lifecycle.dispose();
+    unawaited(WakelockPlus.disable().catchError((_) {}));
+    unawaited(widget.alerts.cancelAll());
+    super.dispose();
+  }
+
+  void _onHide() => unawaited(widget.alerts.schedule(_engine.upcomingRestEnds(_now)));
+
+  void _onShow() {
+    unawaited(widget.alerts.cancelAll());
+    _tick();
+  }
+
+  void _tick() {
+    if (!mounted || _closing) return;
+    final now = _now;
+    final before = _engine.stepIndex;
+    _engine.tick(now);
+    if (_engine.stepIndex != before) {
+      HapticFeedback.mediumImpact();
+      _lastBeepSecond = null;
+    } else {
+      _softCountdown(now);
+    }
+    if (_engine.isFinished) {
+      _finish(save: true);
+      return;
+    }
+    setState(() {});
+  }
+
+  /// A light tap on each of the last three seconds of a countdown or rest.
+  void _softCountdown(DateTime now) {
+    final s = _engine.step;
+    if (s == null || s.kind == StepKind.work || _engine.isPaused) return;
+    final left = _engine.remaining(now);
+    if (left == null) return;
+    final second = (left.inMilliseconds / 1000).ceil();
+    if (second <= 3 && second >= 1 && second != _lastBeepSecond) {
+      _lastBeepSecond = second;
+      HapticFeedback.selectionClick();
+    }
+  }
+
+  void _act(void Function(DateTime now) action) {
+    final now = _now;
+    final before = _engine.stepIndex;
+    action(now);
+    if (_engine.stepIndex != before) _lastBeepSecond = null;
+    if (_engine.isFinished) {
+      _finish(save: true);
+      return;
+    }
+    setState(() {});
+  }
+
+  Future<void> _finish({required bool save}) async {
+    if (_closing) return;
+    _closing = true;
+    _timer?.cancel();
+    final now = _now;
+    final state = AppScope.of(context);
+    final navigator = Navigator.of(context);
+    if (!save) {
+      navigator.pop();
+      return;
+    }
+    final log = _engine.finish(now, id: AppState.newId('session'));
+    if (log.sets.isNotEmpty) await state.saveSession(log);
+    if (!mounted) return;
+    await navigator.pushReplacement(MaterialPageRoute<void>(builder: (_) => WorkoutSummaryScreen(log: log)));
+  }
+
+  Future<void> _askStop() async {
+    final wasPaused = _engine.isPaused;
+    _act(_engine.pause);
+    final now = _now;
+    final done = _engine.performedSets.map((s) => s.exerciseId).toSet().length;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: StillsetColors.surface,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Terminare l\'allenamento?', style: StillsetFonts.heading(22)),
+              const SizedBox(height: 6),
+              Text(
+                '$done esercizi su ${_engine.exercises.length} completati · ${_clock(_engine.activeTime(now))}',
+                style: const TextStyle(color: StillsetColors.textSecondary),
+              ),
+              const SizedBox(height: 20),
+              FilledButton(
+                key: const Key('player.saveAndEnd'),
+                onPressed: () => Navigator.pop(context, 'save'),
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                child: const Text('Salva e termina'),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(context, 'continue'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                child: const Text('Continua'),
+              ),
+              const SizedBox(height: 6),
+              TextButton(
+                key: const Key('player.discard'),
+                onPressed: () => Navigator.pop(context, 'discard'),
+                style: TextButton.styleFrom(foregroundColor: StillsetColors.danger),
+                child: const Text('Scarta sessione'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case 'save':
+        await _finish(save: true);
+      case 'discard':
+        await _finish(save: false);
+      default:
+        if (!wasPaused) _act(_engine.resume);
+    }
+  }
+
+  Future<void> _openDetail() async {
+    final wasPaused = _engine.isPaused;
+    _act(_engine.pause);
+    final current = _engine.currentExercise.exercise;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ExerciseDetailScreen(
+          exercise: current,
+          catalogEntry: AppScope.of(context).exerciseById(current.exerciseId),
+          header: '${_exerciseCounter()} · IN PAUSA',
+        ),
+      ),
+    );
+    if (mounted && !wasPaused) _act(_engine.resume);
+  }
+
+  String _exerciseCounter() => 'ESERCIZIO ${(_engine.step?.exerciseIndex ?? 0) + 1} DI ${_engine.exercises.length}';
+
+  static String _clock(Duration d) {
+    final h = d.inHours;
+    final m = d.inMinutes % 60;
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return h > 0 ? '$h:${m.toString().padLeft(2, '0')}:$s' : '$m:$s';
+  }
+
+  /// Remaining time rounded up, so a 45 s set starts at 0:45.
+  static String _countdown(Duration d) {
+    final s = (d.inMilliseconds / 1000).ceil();
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final step = _engine.step;
+    if (step == null) return const Scaffold();
+    final now = _now;
+    final paused = _engine.isPaused;
+    final k = step.exerciseIndex;
+    final se = _engine.exercises[k];
+    final e = se.exercise;
+    final isRepWork = step.kind == StepKind.work && !step.isTimed;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _askStop();
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _TopBar(clock: _clock(_engine.activeTime(now)), title: _engine.title, onStop: _askStop),
+                const SizedBox(height: 14),
+                ExerciseBars(progress: _engine.exerciseProgress(now)),
+                const SizedBox(height: 10),
+                _CounterRow(engine: _engine, step: step),
+                const SizedBox(height: 14),
+                ..._heading(step, e),
+                const SizedBox(height: 14),
+                if (step.kind == StepKind.restExercise)
+                  _NextCard(
+                    exercise: e,
+                    units: widget.units,
+                    onAdd: () => _act((_) => _engine.addRest(const Duration(seconds: 15))),
+                  )
+                else if (step.kind == StepKind.restSet)
+                  _NextCard(
+                    exercise: e,
+                    units: widget.units,
+                    setLabel: 'Serie ${step.setIndex + 1} di ${e.sets.length}',
+                    onAdd: () => _act((_) => _engine.addRest(const Duration(seconds: 15))),
+                  )
+                else
+                  _ImageNoteCard(
+                    exercise: e,
+                    catalogEntry: AppScope.of(context).exerciseById(e.exerciseId),
+                    onTap: _openDetail,
+                  ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 300),
+                      child: _ring(step, now, paused, e),
+                    ),
+                  ),
+                ),
+                if (isRepWork || (step.kind == StepKind.work && _engine.currentSet.weightKg != null))
+                  Center(child: _weightControl()),
+                const SizedBox(height: 8),
+                Text(
+                  _hint(step, paused),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary),
+                ),
+                const SizedBox(height: 14),
+                _Controls(
+                  paused: paused,
+                  repWork: isRepWork,
+                  onPrevious: () => _act(_engine.previous),
+                  onNext: () => _act(_engine.next),
+                  onMain: () {
+                    if (paused) {
+                      _act(_engine.resume);
+                    } else if (isRepWork) {
+                      HapticFeedback.mediumImpact();
+                      _act(_engine.done);
+                    } else {
+                      _act(_engine.pause);
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _heading(WorkoutStep step, RoutineExercise e) {
+    final String title;
+    final String subtitle;
+    switch (step.kind) {
+      case StepKind.restExercise:
+        title = 'Respira';
+        subtitle = '${_engine.exercises[step.exerciseIndex - 1].exercise.name} completato';
+      case StepKind.restSet:
+        title = 'Recupero';
+        subtitle = '${e.name} · serie ${step.setIndex} fatta';
+      case StepKind.ready:
+      case StepKind.work:
+        title = e.name;
+        subtitle = _lastTime(e) ?? '${_muscle(e)}${Fmt.sets(e, widget.units)}';
+    }
+    return [
+      Text(title, style: StillsetFonts.heading(30), maxLines: 2, overflow: TextOverflow.ellipsis),
+      const SizedBox(height: 4),
+      Text(subtitle, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+    ];
+  }
+
+  String _muscle(RoutineExercise e) {
+    final entry = AppScope.of(context).exerciseById(e.exerciseId);
+    final m = entry?.primaryMuscles.firstOrNull;
+    return m == null ? '' : '${m.label} · ';
+  }
+
+  /// "Ultima volta: 4 × 10 a 17,5 kg" from the most recent workout.
+  String? _lastTime(RoutineExercise e) {
+    final last = AppScope.of(context).lastPerformance(e.exerciseId);
+    if (last == null) return null;
+    final first = last.first;
+    final amount = first.reps != null ? '${first.reps}' : Fmt.duration(first.duration ?? Duration.zero);
+    final weight = first.weightKg == null ? '' : ' a ${Fmt.weight(first.weightKg!, widget.units)}';
+    return 'Ultima volta: ${last.length} × $amount$weight';
+  }
+
+  Widget _ring(WorkoutStep step, DateTime now, bool paused, RoutineExercise e) {
+    final colors = paused
+        ? RingColors.pause
+        : step.isRest
+        ? RingColors.rest
+        : RingColors.work;
+    final label = paused
+        ? 'IN PAUSA'
+        : switch (step.kind) {
+            StepKind.ready => 'PRONTO',
+            StepKind.work => step.isTimed ? 'LAVORO' : 'RIPETIZIONI',
+            _ => 'RECUPERO',
+          };
+    final labelStyle = StillsetFonts.label(color: paused ? StillsetColors.pause : StillsetColors.textPrimary);
+
+    if (step.kind == StepKind.work && !step.isTimed) {
+      final reps = _engine.currentSet.reps!;
+      return ProgressRing(
+        progress: (step.setIndex) / e.sets.length,
+        colors: colors,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(label, style: labelStyle),
+            FittedBox(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _SmallRound(
+                    icon: Icons.remove_rounded,
+                    tooltip: 'Meno ripetizioni',
+                    onTap: () => _act((_) => _engine.changeReps(-1)),
+                  ),
+                  SizedBox(
+                    width: 110,
+                    child: Text(
+                      '$reps',
+                      key: const Key('player.reps'),
+                      textAlign: TextAlign.center,
+                      style: StillsetFonts.heading(72, weight: FontWeight.w600),
+                    ),
+                  ),
+                  _SmallRound(
+                    icon: Icons.add_rounded,
+                    tooltip: 'Più ripetizioni',
+                    onTap: () => _act((_) => _engine.changeReps(1)),
+                  ),
+                ],
+              ),
+            ),
+            Text(
+              'obiettivo ${e.sets[step.setIndex].reps}',
+              style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final length = _engine.stepLength()!;
+    final left = _engine.remaining(now)!;
+    final progress = 1 - left.inMilliseconds / length.inMilliseconds;
+    final big = step.kind == StepKind.ready ? '${(left.inMilliseconds / 1000).ceil()}' : _countdown(left);
+    return ProgressRing(
+      progress: progress,
+      colors: colors,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label, style: labelStyle),
+          const SizedBox(height: 2),
+          FittedBox(
+            child: Text(
+              big,
+              key: const Key('player.time'),
+              style: StillsetFonts.heading(72, weight: FontWeight.w600),
+            ),
+          ),
+          if (step.kind != StepKind.ready)
+            Text('di ${_countdown(length)}', style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+        ],
+      ),
+    );
+  }
+
+  Widget _weightControl() {
+    final kg = _engine.currentSet.weightKg;
+    final step = widget.units == UnitSystem.metric ? 2.5 : Units.lbToKg(5);
+    void change(int delta) {
+      final next = ((kg ?? 0) / step).round() + delta;
+      _act((_) => _engine.setWeight(next <= 0 ? null : next * step));
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: StillsetColors.surface,
+        border: Border.all(color: StillsetColors.border),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _SmallRound(icon: Icons.remove_rounded, tooltip: 'Meno peso', onTap: kg == null ? null : () => change(-1)),
+          SizedBox(
+            width: 110,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: kg == null ? '—' : Fmt.number(Fmt.weightValue(kg, widget.units)),
+                    style: StillsetFonts.heading(26),
+                  ),
+                  TextSpan(
+                    text: ' ${Fmt.weightUnit(widget.units)}',
+                    style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                  ),
+                ],
+              ),
+              key: const Key('player.weight'),
+              textAlign: TextAlign.center,
+            ),
+          ),
+          _SmallRound(icon: Icons.add_rounded, tooltip: 'Più peso', onTap: () => change(1)),
+        ],
+      ),
+    );
+  }
+
+  String _hint(WorkoutStep step, bool paused) {
+    if (paused) return 'Tocca ▶ per riprendere';
+    final i = _engine.stepIndex;
+    final next = i + 1 < _engine.steps.length ? _engine.steps[i + 1] : null;
+    switch (step.kind) {
+      case StepKind.ready:
+        return 'Si parte da solo';
+      case StepKind.restSet:
+      case StepKind.restExercise:
+        return 'Ti avviso con una notifica quando finisce';
+      case StepKind.work:
+        if (next == null) return 'Ultima serie';
+        final auto = step.isTimed ? ' · in automatico' : '';
+        final e = _engine.exercises[step.exerciseIndex].exercise;
+        if (step.setIndex < e.sets.length - 1) return 'Poi: serie ${step.setIndex + 2}$auto';
+        final after = _engine.exercises[next.exerciseIndex].exercise.name;
+        return 'Poi: $after$auto';
+    }
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.clock, required this.title, required this.onStop});
+
+  final String clock;
+  final String title;
+  final VoidCallback onStop;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 44,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconButton(
+              key: const Key('player.stop'),
+              tooltip: 'Termina sessione',
+              onPressed: onStop,
+              style: IconButton.styleFrom(
+                backgroundColor: StillsetColors.surface,
+                side: const BorderSide(color: StillsetColors.border),
+                fixedSize: const Size(44, 44),
+              ),
+              icon: const Icon(Icons.stop_rounded, size: 20),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 56),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(clock, style: StillsetFonts.heading(17)),
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CounterRow extends StatelessWidget {
+  const _CounterRow({required this.engine, required this.step});
+
+  final WorkoutEngine engine;
+  final WorkoutStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = engine.exercises.length;
+    final e = engine.exercises[step.exerciseIndex].exercise;
+    final left = step.kind == StepKind.restExercise ? 'RECUPERO' : 'ESERCIZIO ${step.exerciseIndex + 1} DI $n';
+    final right = step.kind == StepKind.restExercise
+        ? 'PROSSIMO ${step.exerciseIndex + 1} DI $n'
+        : 'SERIE ${step.setIndex + 1} / ${e.sets.length}';
+    return Row(
+      children: [
+        Expanded(
+          child: Text(left, overflow: TextOverflow.ellipsis, style: StillsetFonts.label()),
+        ),
+        const SizedBox(width: 12),
+        Text(right, style: StillsetFonts.label()),
+      ],
+    );
+  }
+}
+
+class _ImageNoteCard extends StatelessWidget {
+  const _ImageNoteCard({required this.exercise, required this.catalogEntry, required this.onTap});
+
+  final RoutineExercise exercise;
+  final Exercise? catalogEntry;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final muscles = catalogEntry?.primaryMuscles.map((m) => m.label).join(', ');
+    final text =
+        exercise.note ?? (muscles == null || muscles.isEmpty ? 'Tocca per aggiungere una nota' : 'Muscoli: $muscles');
+    return Material(
+      color: StillsetColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: StillsetColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('player.detail'),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            children: [
+              Container(
+                width: 76,
+                height: 76,
+                decoration: BoxDecoration(color: StillsetColors.surfaceRaised, borderRadius: BorderRadius.circular(12)),
+                child: const Stack(
+                  children: [
+                    Center(child: Icon(Icons.fitness_center_rounded, color: StillsetColors.textTertiary)),
+                    Positioned(
+                      right: 4,
+                      bottom: 4,
+                      child: Icon(Icons.open_in_full_rounded, size: 14, color: StillsetColors.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  text,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 13.5, height: 1.45, color: Color(0xFFD4D4D8)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NextCard extends StatelessWidget {
+  const _NextCard({required this.exercise, required this.units, required this.onAdd, this.setLabel});
+
+  final RoutineExercise exercise;
+  final UnitSystem units;
+  final VoidCallback onAdd;
+  final String? setLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: StillsetColors.surface,
+        border: Border.all(color: StillsetColors.border),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('POI', style: StillsetFonts.label()),
+                const SizedBox(height: 4),
+                Text(exercise.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(
+                  setLabel ?? Fmt.sets(exercise, units),
+                  style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          OutlinedButton(
+            key: const Key('player.addRest'),
+            onPressed: onAdd,
+            style: OutlinedButton.styleFrom(
+              shape: const StadiumBorder(),
+              side: const BorderSide(color: StillsetColors.border),
+              foregroundColor: StillsetColors.textPrimary,
+            ),
+            child: const Text('+15 s'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SmallRound extends StatelessWidget {
+  const _SmallRound({required this.icon, required this.tooltip, required this.onTap});
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    onPressed: onTap,
+    style: IconButton.styleFrom(backgroundColor: StillsetColors.surfaceRaised, fixedSize: const Size(44, 44)),
+    icon: Icon(icon, size: 20),
+  );
+}
+
+/// Previous, the main button (pause / resume / "Fatto") and next. The main
+/// button never moves.
+class _Controls extends StatelessWidget {
+  const _Controls({
+    required this.paused,
+    required this.repWork,
+    required this.onPrevious,
+    required this.onNext,
+    required this.onMain,
+  });
+
+  final bool paused;
+  final bool repWork;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final VoidCallback onMain;
+
+  @override
+  Widget build(BuildContext context) {
+    final side = IconButton.styleFrom(
+      backgroundColor: StillsetColors.surface,
+      side: const BorderSide(color: StillsetColors.border),
+      fixedSize: const Size(56, 56),
+    );
+    final Widget main;
+    if (repWork && !paused) {
+      main = FilledButton.icon(
+        key: const Key('player.done'),
+        onPressed: onMain,
+        style: FilledButton.styleFrom(
+          backgroundColor: StillsetColors.textPrimary,
+          foregroundColor: StillsetColors.background,
+          fixedSize: const Size(180, 72),
+          shape: const StadiumBorder(),
+          textStyle: StillsetFonts.weight(const TextStyle(fontFamily: StillsetFonts.body, fontSize: 20), FontWeight.w600),
+        ),
+        icon: const Icon(Icons.check_rounded),
+        label: const Text('Fatto'),
+      );
+    } else {
+      main = IconButton(
+        key: const Key('player.main'),
+        tooltip: paused ? 'Riprendi' : 'Pausa',
+        onPressed: onMain,
+        style: IconButton.styleFrom(
+          backgroundColor: paused ? StillsetColors.pause : StillsetColors.textPrimary,
+          foregroundColor: StillsetColors.background,
+          fixedSize: const Size(84, 84),
+        ),
+        icon: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 36),
+      );
+    }
+    return SizedBox(
+      height: 84,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: IconButton(
+              key: const Key('player.previous'),
+              tooltip: 'Indietro',
+              onPressed: onPrevious,
+              style: side,
+              icon: const Icon(Icons.skip_previous_rounded),
+            ),
+          ),
+          main,
+          Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              key: const Key('player.next'),
+              tooltip: 'Salta',
+              onPressed: onNext,
+              style: side,
+              icon: const Icon(Icons.skip_next_rounded),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown when the workout ends: time, exercises and sets done.
+class WorkoutSummaryScreen extends StatelessWidget {
+  const WorkoutSummaryScreen({super.key, required this.log});
+
+  final SessionLog log;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = log.activeTime;
+    final minutes = '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 48, 20, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Fatto!', style: StillsetFonts.heading(44)),
+              const SizedBox(height: 6),
+              Text(log.title, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
+              const SizedBox(height: 32),
+              Row(
+                children: [
+                  _Stat(value: minutes, label: 'tempo'),
+                  _Stat(value: '${log.completedExercises}/${log.plannedExercises}', label: 'esercizi'),
+                  _Stat(value: '${log.sets.length}', label: 'serie'),
+                ],
+              ),
+              if (log.sets.isEmpty) ...[
+                const SizedBox(height: 24),
+                const Text(
+                  'Nessuna serie completata: la sessione non è stata salvata.',
+                  style: TextStyle(color: StillsetColors.textSecondary),
+                ),
+              ],
+              const Spacer(),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  key: const Key('summary.close'),
+                  onPressed: () => Navigator.of(context).pop(),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                  child: const Text('Chiudi'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(value, style: StillsetFonts.heading(32)),
+        Text(label.toUpperCase(), style: StillsetFonts.label()),
+      ],
+    ),
+  );
+}
