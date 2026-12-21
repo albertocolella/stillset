@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_state.dart';
 import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
@@ -57,7 +58,7 @@ class ExerciseDetailScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          Text(exercise.name, style: StillsetFonts.heading(28)),
+          Text(context.exerciseName(exercise.exerciseId, exercise.name), style: StillsetFonts.heading(28)),
           if (muscles.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(muscles.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),

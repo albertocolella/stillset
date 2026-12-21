@@ -114,4 +114,41 @@ void main() {
     // Countdowns 2 × 3 s; squat 18 reps × 3 s + 90 s rest; plank 45 s; 75 s between.
     expect(legs().estimatedDuration, const Duration(seconds: 6 + 54 + 90 + 45 + 75));
   });
+
+  test('the running workout is kept in its own file until it ends', () async {
+    final store = LocalStore(dir);
+    expect(await store.loadActiveWorkout(), isNull);
+    await store.saveActiveWorkout({'version': 1, 'index': 3});
+    expect((await LocalStore(dir).loadActiveWorkout())!['index'], 3);
+    expect((await store.load()).routines, isEmpty, reason: 'the main file is untouched');
+
+    await store.saveActiveWorkout(null);
+    expect(await store.loadActiveWorkout(), isNull);
+    File('${dir.path}/active_workout.json').writeAsStringSync('{broken');
+    expect(await store.loadActiveWorkout(), isNull, reason: 'a broken file only loses the resume');
+  });
+
+  test('workout settings are saved, and on by default', () async {
+    final state = AppState(catalog: ExerciseCatalog(const []), store: LocalStore(dir));
+    expect(state.workoutPrefs.sound, isTrue);
+    expect(state.workoutPrefs.keepScreenOn, isTrue);
+    await state.saveWorkoutPrefs(state.workoutPrefs.copyWith(sound: false));
+    final loaded = await LocalStore(dir).load();
+    expect(loaded.workoutPrefs.sound, isFalse);
+    expect(loaded.workoutPrefs.vibration, isTrue);
+  });
+
+  test('duplicating a routine adds a copy right after it', () async {
+    final state = AppState(catalog: ExerciseCatalog(const []), store: LocalStore(dir));
+    await state.saveRoutine(legs(id: 'a'));
+    await state.saveRoutine(Routine(id: 'warm', name: 'Riscaldamento', exercises: legs().exercises, isWarmUp: true, prependToEveryWorkout: true));
+    await state.saveRoutine(legs(id: 'b'));
+
+    final copy = await state.duplicateRoutine(state.routineById('warm')!, name: 'Riscaldamento (copia)');
+    expect(state.routines.map((r) => r.name), ['Gambe e core', 'Riscaldamento', 'Riscaldamento (copia)', 'Gambe e core']);
+    expect(copy.id, isNot('warm'));
+    expect(copy.exercises.map((e) => e.toJson()), legs().exercises.map((e) => e.toJson()));
+    expect(copy.isWarmUp, isTrue);
+    expect(copy.prependToEveryWorkout, isFalse, reason: 'the warm-up must not run twice');
+  });
 }

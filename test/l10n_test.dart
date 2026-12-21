@@ -70,7 +70,11 @@ void main() {
     expect(find.text('Profilo e impostazioni'), findsOneWidget);
     expect(find.textContaining('76,5 kg'), findsOneWidget);
 
+    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
     await tester.pumpAndSettle();
     expect(find.text('Profile and settings'), findsOneWidget);
     expect(find.textContaining('76.5 kg'), findsOneWidget);
@@ -115,8 +119,12 @@ class _HostState extends State<_Host> {
     weightKg: 76.5,
   );
 
+  final _state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore());
+
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => AppScope(
+        state: _state,
+        child: MaterialApp(
         locale: _language.locale,
         theme: buildStillsetTheme(),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -130,5 +138,6 @@ class _HostState extends State<_Host> {
             onLanguageChanged: (l) => setState(() => _language = l),
           ),
         ),
+      ),
       );
 }

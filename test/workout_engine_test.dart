@@ -129,4 +129,34 @@ void main() {
     expect(e.title, 'Mobilità + Gambe e core');
     expect(e.exercises, hasLength(3));
   });
+
+  test('a saved session comes back paused at the moment it was saved', () {
+    final e = WorkoutEngine(routines: [routine], now: t0);
+    e.tick(at(190)); // first squat set
+    e.setWeight(22.5);
+    e.done(at(200));
+    final json = e.toJson(at(210)); // 10 s into the 90 s rest
+
+    expect(WorkoutEngine.titleOf(json), 'Gambe e core');
+    expect(WorkoutEngine.savedAt(json), at(210));
+
+    final back = WorkoutEngine.fromJson(json);
+    expect(back.isPaused, isTrue);
+    expect(back.stepIndex, e.stepIndex);
+    expect(back.step!.kind, StepKind.restSet);
+    expect(back.performedSets.map((s) => s.duration ?? Duration(seconds: s.reps!)),
+        e.performedSets.map((s) => s.duration ?? Duration(seconds: s.reps!)));
+    expect(back.performedSets.last.weightKg, 22.5);
+    expect(back.currentSet.weightKg, 22.5, reason: 'the changed weight carries to the next set');
+
+    // Hours later nothing has moved; resuming carries on from 10 s in.
+    final later = at(210 + 3 * 3600);
+    back.tick(later);
+    expect(back.remaining(later), const Duration(seconds: 80));
+    expect(back.activeTime(later), e.activeTime(at(210)));
+    back.resume(later);
+    back.tick(later.add(const Duration(seconds: 80)));
+    expect(back.step!.kind, StepKind.work);
+    expect(back.currentSetIndex, 1);
+  });
 }

@@ -15,8 +15,15 @@ double sessionVolumeKg(SessionLog s) =>
 
 /// A heaviest set that beats everything done before the week.
 class Improvement {
-  const Improvement({required this.name, required this.weightKg, required this.reps, required this.previousKg});
+  const Improvement({
+    required this.exerciseId,
+    required this.name,
+    required this.weightKg,
+    required this.reps,
+    required this.previousKg,
+  });
 
+  final String exerciseId;
   final String name;
   final double weightKg;
   final int reps;
@@ -151,7 +158,7 @@ class HistoryStats {
         final gain = w / prev - 1;
         if (gain > bestGain) {
           bestGain = gain;
-          best = Improvement(name: p.name, weightKg: w, reps: p.reps ?? 0, previousKg: prev);
+          best = Improvement(exerciseId: p.exerciseId, name: p.name, weightKg: w, reps: p.reps ?? 0, previousKg: prev);
         }
       }
     }

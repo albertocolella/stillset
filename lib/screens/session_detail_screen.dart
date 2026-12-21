@@ -67,7 +67,7 @@ class SessionDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           for (final entry in groups.entries) ...[
-            Text(entry.value.first.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+            Text(context.exerciseName(entry.value.first.exerciseId, entry.value.first.name), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
             for (final s in entry.value)
               Padding(

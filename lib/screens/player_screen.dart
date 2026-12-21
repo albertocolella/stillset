@@ -8,10 +8,12 @@ import '../data/app_state.dart';
 import '../models/exercise.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
+import '../models/workout_prefs.dart';
 import '../theme/stillset_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/format.dart';
 import '../widgets/workout_visuals.dart';
+import '../workout/beeper.dart';
 import '../workout/rest_alerts.dart';
 import '../workout/session_log.dart';
 import '../workout/workout_engine.dart';
@@ -32,10 +34,31 @@ Future<void> startWorkout(
   return Navigator.of(context, rootNavigator: true).push(
     MaterialPageRoute<void>(
       fullscreenDialog: true,
-      builder: (_) => PlayerScreen(routines: playable, units: units, alerts: alerts ?? LocalRestAlerts()),
+      builder: (_) => PlayerScreen(
+        routines: playable,
+        units: units,
+        alerts: alerts ?? LocalRestAlerts(),
+        beeper: AudioBeeper(),
+      ),
     ),
   );
 }
+
+/// Opens the workout screen on a session saved when the app was closed. It
+/// starts paused where it stopped.
+Future<void> resumeWorkout(BuildContext context, {required WorkoutEngine engine, required UnitSystem units}) =>
+    Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => PlayerScreen(
+          routines: engine.routines,
+          restored: engine,
+          units: units,
+          alerts: LocalRestAlerts(),
+          beeper: AudioBeeper(),
+        ),
+      ),
+    );
 
 /// The guided workout: one set at a time, timers that move on by
 /// themselves, "Fatto" for rep sets, pause and stop always at hand.
@@ -45,12 +68,18 @@ class PlayerScreen extends StatefulWidget {
     required this.routines,
     required this.units,
     required this.alerts,
+    this.beeper = const SilentBeeper(),
+    this.restored,
     this.clock = DateTime.now,
   });
 
   final List<Routine> routines;
   final UnitSystem units;
   final RestAlerts alerts;
+  final Beeper beeper;
+
+  /// A session brought back after the app was closed; [routines] is ignored.
+  final WorkoutEngine? restored;
 
   /// Replaced in tests.
   final DateTime Function() clock;
@@ -60,11 +89,18 @@ class PlayerScreen extends StatefulWidget {
 }
 
 class _PlayerScreenState extends State<PlayerScreen> {
-  late final WorkoutEngine _engine = WorkoutEngine(routines: widget.routines, now: widget.clock());
+  late final WorkoutEngine _engine = widget.restored ?? WorkoutEngine(routines: widget.routines, now: widget.clock());
   Timer? _timer;
   late final AppLifecycleListener _lifecycle;
   int? _lastBeepSecond;
   bool _closing = false;
+  bool _hidden = false;
+  bool _wakelock = false;
+  DateTime? _lastSaved;
+
+  /// How often the running session is saved while nothing happens, so a
+  /// closed app loses at most this much.
+  static const _saveEvery = Duration(seconds: 10);
 
   DateTime get _now => widget.clock();
   AppLocalizations get l => context.l10n;
@@ -75,24 +111,88 @@ class _PlayerScreenState extends State<PlayerScreen> {
     super.initState();
     _timer = Timer.periodic(const Duration(milliseconds: 200), (_) => _tick());
     _lifecycle = AppLifecycleListener(onHide: _onHide, onShow: _onShow);
-    unawaited(WakelockPlus.enable().catchError((_) {}));
     unawaited(widget.alerts.prepare());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _save());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keepOn = _prefs.keepScreenOn;
+    if (keepOn != _wakelock) {
+      _wakelock = keepOn;
+      unawaited((keepOn ? WakelockPlus.enable() : WakelockPlus.disable()).catchError((_) {}));
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
     _lifecycle.dispose();
-    unawaited(WakelockPlus.disable().catchError((_) {}));
+    if (_wakelock) unawaited(WakelockPlus.disable().catchError((_) {}));
     unawaited(widget.alerts.cancelAll());
+    unawaited(widget.beeper.dispose());
     super.dispose();
   }
 
-  void _onHide() => unawaited(widget.alerts.schedule(_engine.upcomingRestEnds(_now), l));
+  WorkoutPrefs get _prefs => AppScope.of(context).workoutPrefs;
+
+  /// Keeps a copy of the session on disk so it can be resumed if the app is
+  /// closed.
+  void _save() {
+    if (!mounted || _closing || _engine.isFinished) return;
+    final now = _now;
+    _lastSaved = now;
+    unawaited(AppScope.of(context).saveActiveWorkout(_engine.toJson(now)));
+  }
+
+  void _onHide() {
+    _hidden = true;
+    _save();
+    unawaited(widget.alerts.schedule(_engine.upcomingRestEnds(_now), l));
+    _showOngoing();
+  }
 
   void _onShow() {
+    _hidden = false;
     unawaited(widget.alerts.cancelAll());
     _tick();
+  }
+
+  /// The notification that shows the current step while the app is away.
+  void _showOngoing() {
+    final step = _engine.step;
+    if (step == null) return;
+    final now = _now;
+    final e = _engine.exercises[step.exerciseIndex].exercise;
+    final left = _engine.remaining(now);
+    final paused = _engine.isPaused;
+    final countdownTo = paused || left == null ? null : now.add(left);
+    final String title;
+    final String body;
+    switch (step.kind) {
+      case StepKind.ready:
+        title = _name(e);
+        body = l.ready;
+      case StepKind.work:
+        title = _name(e);
+        body = l.setOfLong(step.setIndex + 1, e.sets.length);
+      case StepKind.restSet:
+        title = l.rest;
+        body = l.ongoingThen(l.nextSetOf(_name(e), step.setIndex + 1));
+      case StepKind.restExercise:
+        title = l.rest;
+        body = l.ongoingThen(_name(e));
+    }
+    unawaited(widget.alerts.showOngoing(
+      OngoingWorkout(
+        title: title,
+        body: paused ? '${l.paused} · $body' : body,
+        countdownTo: countdownTo,
+        countUpFrom: paused || countdownTo != null ? null : now.subtract(_engine.activeTime(now)),
+      ),
+      l,
+    ));
   }
 
   void _tick() {
@@ -101,8 +201,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final before = _engine.stepIndex;
     _engine.tick(now);
     if (_engine.stepIndex != before) {
-      HapticFeedback.mediumImpact();
       _lastBeepSecond = null;
+      // A timer ended by itself. In the background the scheduled alerts
+      // give the signal instead.
+      if (!_hidden) {
+        final prefs = _prefs;
+        if (prefs.sound) unawaited(widget.beeper.end());
+        if (prefs.vibration) HapticFeedback.mediumImpact();
+      }
     } else {
       _softCountdown(now);
     }
@@ -110,10 +216,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _finish(save: true);
       return;
     }
+    if (_engine.stepIndex != before) {
+      _save();
+      if (_hidden) _showOngoing();
+    } else if (_lastSaved == null || now.difference(_lastSaved!) >= _saveEvery) {
+      _save();
+    }
     setState(() {});
   }
 
-  /// A light tap on each of the last three seconds of a countdown or rest.
+  /// A beep and a light tap on each of the last three seconds of a countdown
+  /// or rest.
   void _softCountdown(DateTime now) {
     final s = _engine.step;
     if (s == null || s.kind == StepKind.work || _engine.isPaused) return;
@@ -122,7 +235,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final second = (left.inMilliseconds / 1000).ceil();
     if (second <= 3 && second >= 1 && second != _lastBeepSecond) {
       _lastBeepSecond = second;
-      HapticFeedback.selectionClick();
+      if (_hidden) return;
+      final prefs = _prefs;
+      if (prefs.sound) unawaited(widget.beeper.tick());
+      if (prefs.vibration) HapticFeedback.selectionClick();
     }
   }
 
@@ -135,6 +251,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _finish(save: true);
       return;
     }
+    _save();
     setState(() {});
   }
 
@@ -145,6 +262,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final now = _now;
     final state = AppScope.of(context);
     final navigator = Navigator.of(context);
+    await state.saveActiveWorkout(null);
     if (!save) {
       navigator.pop();
       return;
@@ -227,6 +345,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
     if (mounted && !wasPaused) _act(_engine.resume);
   }
+
+  String _name(RoutineExercise e) => context.exerciseName(e.exerciseId, e.name);
 
   String _exerciseCounter() => l.exerciseOf((_engine.step?.exerciseIndex ?? 0) + 1, _engine.exercises.length);
 
@@ -313,7 +433,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     if (paused) {
                       _act(_engine.resume);
                     } else if (isRepWork) {
-                      HapticFeedback.mediumImpact();
+                      if (_prefs.vibration) HapticFeedback.mediumImpact();
                       _act(_engine.done);
                     } else {
                       _act(_engine.pause);
@@ -334,13 +454,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     switch (step.kind) {
       case StepKind.restExercise:
         title = l.breathe;
-        subtitle = l.exerciseCompleted(_engine.exercises[step.exerciseIndex - 1].exercise.name);
+        subtitle = l.exerciseCompleted(_name(_engine.exercises[step.exerciseIndex - 1].exercise));
       case StepKind.restSet:
         title = l.rest;
-        subtitle = l.setDone(e.name, step.setIndex);
+        subtitle = l.setDone(_name(e), step.setIndex);
       case StepKind.ready:
       case StepKind.work:
-        title = e.name;
+        title = _name(e);
         subtitle = _lastTime(e) ?? '${_muscle(e)}${fmt.sets(e, widget.units)}';
     }
     return [
@@ -510,7 +630,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         String auto(String text) => step.isTimed ? l.automatically(text) : text;
         final e = _engine.exercises[step.exerciseIndex].exercise;
         if (step.setIndex < e.sets.length - 1) return auto(l.thenSet(step.setIndex + 2));
-        final after = _engine.exercises[next.exerciseIndex].exercise.name;
+        final after = _name(_engine.exercises[next.exerciseIndex].exercise);
         return auto(l.thenExercise(after));
     }
   }
@@ -680,7 +800,10 @@ class _NextCard extends StatelessWidget {
               children: [
                 Text(l.next.toUpperCase(), style: StillsetFonts.label()),
                 const SizedBox(height: 4),
-                Text(exercise.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                Text(
+                  context.exerciseName(exercise.exerciseId, exercise.name),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   setLabel ?? fmt.sets(exercise, units),
