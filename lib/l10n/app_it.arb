@@ -218,6 +218,77 @@
       }
     }
   },
+  "sectionData": "Dati",
+  "importTitle": "Importa da un'altra app",
+  "importTileHint": "GymMane, Strong, Hevy, FitNotes o CSV",
+  "importIntro": "Porta qui storico e routine. Esporta i dati dall'altra app, poi scegli il file.",
+  "importFormats": "Va bene il backup di GymMane (.zip o .json), il CSV di GymMane, Strong, Hevy o FitNotes, oppure un CSV con data, esercizio, ripetizioni e peso.",
+  "chooseFile": "Scegli il file",
+  "importReading": "Leggo il file…",
+  "importFrom": "Dati di {app}",
+  "@importFrom": {
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "importWorkouts": "{count, plural, =1{1 allenamento} other{{count} allenamenti}}",
+  "@importWorkouts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importRange": "dal {from} al {to}",
+  "@importRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "importNewExercises": "{count, plural, =1{1 esercizio nuovo tra i tuoi} other{{count} esercizi nuovi tra i tuoi}}",
+  "@importNewExercises": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importRoutines": "{count, plural, =1{1 routine} other{{count} routine}}",
+  "@importRoutines": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importWeekdays": "{count, plural, =1{1 giorno della settimana assegnato} other{{count} giorni della settimana assegnati}}",
+  "@importWeekdays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importSkipped": "{count, plural, =1{1 allenamento c'è già e lo salto} other{{count} allenamenti ci sono già e li salto}}",
+  "@importSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importNothing": "Niente di nuovo da importare in questo file.",
+  "importButton": "Importa",
+  "importDone": "Importazione fatta",
+  "importError": "Non riconosco questo file. Controlla che sia uno dei formati qui sopra.",
+  "chooseAnother": "Scegli un altro file",
   "sameAsRoutine": "Come la routine",
   "useRoutineRest": "Usa quello della routine ({time})",
   "@useRoutineRest": {

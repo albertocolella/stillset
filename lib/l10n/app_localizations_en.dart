@@ -359,6 +359,110 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sectionData => 'Data';
+
+  @override
+  String get importTitle => 'Import from another app';
+
+  @override
+  String get importTileHint => 'GymMane, Strong, Hevy, FitNotes or CSV';
+
+  @override
+  String get importIntro =>
+      'Bring your history and routines over. Export your data from the other app, then pick the file.';
+
+  @override
+  String get importFormats =>
+      'Use a GymMane backup (.zip or .json), a CSV from GymMane, Strong, Hevy or FitNotes, or any CSV with date, exercise, reps and weight.';
+
+  @override
+  String get chooseFile => 'Choose file';
+
+  @override
+  String get importReading => 'Reading the file…';
+
+  @override
+  String importFrom(String app) {
+    return 'Data from $app';
+  }
+
+  @override
+  String importWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workouts',
+      one: '1 workout',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importRange(String from, String to) {
+    return 'from $from to $to';
+  }
+
+  @override
+  String importNewExercises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new exercises in yours',
+      one: '1 new exercise in yours',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count routines',
+      one: '1 routine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importWeekdays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weekdays assigned',
+      one: '1 weekday assigned',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count workouts are already here and will be skipped',
+      one: '1 workout is already here and will be skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importNothing => 'Nothing new to import in this file.';
+
+  @override
+  String get importButton => 'Import';
+
+  @override
+  String get importDone => 'Import done';
+
+  @override
+  String get importError =>
+      'This file isn\'t one I can read. Check that it\'s one of the formats above.';
+
+  @override
+  String get chooseAnother => 'Choose another file';
+
+  @override
   String get sameAsRoutine => 'Same as the routine';
 
   @override

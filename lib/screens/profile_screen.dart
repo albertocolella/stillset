@@ -5,6 +5,7 @@ import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
+import 'import_screen.dart';
 
 /// The Profilo tab: who the person is and the app's settings. More settings
 /// (sounds, backup, Health Connect) join as their features land.
@@ -89,6 +90,34 @@ class ProfileScreen extends StatelessWidget {
           },
           selected: language,
           onChanged: onLanguageChanged,
+        ),
+        const SizedBox(height: 28),
+        SectionLabel(l.sectionData),
+        const SizedBox(height: 10),
+        SurfaceCard(
+          key: const Key('profile.import'),
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => ImportScreen(units: profile.units)),
+          ),
+          child: Row(
+            children: [
+              const Icon(Icons.download_rounded, color: StillsetColors.work),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.importTitle, style: const TextStyle(fontSize: 15)),
+                    const SizedBox(height: 2),
+                    Text(l.importTileHint,
+                        style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+            ],
+          ),
         ),
       ],
     );

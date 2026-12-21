@@ -361,6 +361,110 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get sectionData => 'Dati';
+
+  @override
+  String get importTitle => 'Importa da un\'altra app';
+
+  @override
+  String get importTileHint => 'GymMane, Strong, Hevy, FitNotes o CSV';
+
+  @override
+  String get importIntro =>
+      'Porta qui storico e routine. Esporta i dati dall\'altra app, poi scegli il file.';
+
+  @override
+  String get importFormats =>
+      'Va bene il backup di GymMane (.zip o .json), il CSV di GymMane, Strong, Hevy o FitNotes, oppure un CSV con data, esercizio, ripetizioni e peso.';
+
+  @override
+  String get chooseFile => 'Scegli il file';
+
+  @override
+  String get importReading => 'Leggo il file…';
+
+  @override
+  String importFrom(String app) {
+    return 'Dati di $app';
+  }
+
+  @override
+  String importWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count allenamenti',
+      one: '1 allenamento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importRange(String from, String to) {
+    return 'dal $from al $to';
+  }
+
+  @override
+  String importNewExercises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esercizi nuovi tra i tuoi',
+      one: '1 esercizio nuovo tra i tuoi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count routine',
+      one: '1 routine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importWeekdays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni della settimana assegnati',
+      one: '1 giorno della settimana assegnato',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count allenamenti ci sono già e li salto',
+      one: '1 allenamento c\'è già e lo salto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importNothing => 'Niente di nuovo da importare in questo file.';
+
+  @override
+  String get importButton => 'Importa';
+
+  @override
+  String get importDone => 'Importazione fatta';
+
+  @override
+  String get importError =>
+      'Non riconosco questo file. Controlla che sia uno dei formati qui sopra.';
+
+  @override
+  String get chooseAnother => 'Scegli un altro file';
+
+  @override
   String get sameAsRoutine => 'Come la routine';
 
   @override

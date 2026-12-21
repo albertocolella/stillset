@@ -24,6 +24,9 @@ class Fmt {
   String date(DateTime d) =>
       DateFormat(locale.startsWith('it') ? 'EEEE d MMMM' : 'EEEE, MMMM d', locale).format(d);
 
+  /// "3 gen 2025" / "Jan 3, 2025".
+  String shortDate(DateTime d) => DateFormat.yMMMd(locale).format(d).replaceAll('.', '');
+
   /// "LUN" / "MON".
   String weekdayShort(DateTime d) => DateFormat.E(locale).format(d).replaceAll('.', '').toUpperCase();
 
