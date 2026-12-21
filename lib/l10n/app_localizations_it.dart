@@ -102,9 +102,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tabProfile => 'Profilo';
 
   @override
-  String get historyPlaceholder => 'Qui troverai i tuoi allenamenti.';
-
-  @override
   String get onboardingTitle => 'Ciao! Due cose su di te';
 
   @override
@@ -586,6 +583,105 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get languageEnglish => 'English';
+
+  @override
+  String get historyTitle => 'Storico';
+
+  @override
+  String lastWeeks(int count) {
+    return 'Ultime $count settimane';
+  }
+
+  @override
+  String streakWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'serie: $count settimane',
+      one: 'serie: 1 settimana',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekOf(String range) {
+    return 'Settimana $range';
+  }
+
+  @override
+  String get statWorkouts => 'allenamenti';
+
+  @override
+  String get statVolume => 'volume';
+
+  @override
+  String sessionLine(String duration, String exercises) {
+    return '$duration · $exercises';
+  }
+
+  @override
+  String get noSessions => 'Ancora nessun allenamento. Il primo apparirà qui.';
+
+  @override
+  String get recapHeader => 'Lunedì · riepilogo';
+
+  @override
+  String recapTitle(String range) {
+    return 'La tua settimana,\n$range';
+  }
+
+  @override
+  String get workoutsDone => 'allenamenti fatti';
+
+  @override
+  String get totalTime => 'tempo totale';
+
+  @override
+  String volumeChange(String change) {
+    return 'volume, $change';
+  }
+
+  @override
+  String get weeksInARow => 'settimane di fila';
+
+  @override
+  String get improvement => 'Miglioramento';
+
+  @override
+  String improvementText(
+    String name,
+    String weight,
+    String reps,
+    String previous,
+  ) {
+    return '$name: $weight × $reps (prima $previous)';
+  }
+
+  @override
+  String get seeNewWeek => 'Vedi la settimana che inizia';
+
+  @override
+  String get deleteWorkout => 'Elimina allenamento';
+
+  @override
+  String get deleteWorkoutTitle => 'Eliminare questo allenamento?';
+
+  @override
+  String get deleteWorkoutBody => 'Sparisce dallo storico e dalle statistiche.';
+
+  @override
+  String setsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count serie',
+      one: '1 serie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openWeekRecap => 'Apri il riepilogo della settimana';
 
   @override
   String get muscleAbdominals => 'Addominali';

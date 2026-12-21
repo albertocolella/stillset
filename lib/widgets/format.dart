@@ -97,6 +97,51 @@ class Fmt {
         ?e.equipment,
       ].join(' · ');
 
+  /// "2h 34m", or "47 min" under an hour.
+  static String hoursMinutes(Duration d) {
+    final m = (d.inSeconds / 60).round();
+    if (m < 60) return '$m min';
+    return '${m ~/ 60}h ${(m % 60).toString().padLeft(2, '0')}m';
+  }
+
+  /// Lifted volume: "850 kg", "12,4 t", or "27.3k lb" in imperial.
+  String volume(double kg, UnitSystem units) {
+    if (units == UnitSystem.imperial) {
+      final lb = Units.kgToLb(kg);
+      return lb >= 1000 ? '${number(lb / 1000)}k lb' : '${lb.round()} lb';
+    }
+    return kg >= 1000 ? '${number(kg / 1000)} t' : '${kg.round()} kg';
+  }
+
+  /// "+8%", "−3%".
+  String percentChange(double change) {
+    final p = (change * 100).round();
+    return p >= 0 ? '+$p%' : '−${p.abs()}%';
+  }
+
+  /// "14–20 dic", or "28 dic–3 gen" across months.
+  String weekRange(DateTime monday) {
+    final sunday = monday.add(const Duration(days: 6));
+    final month = DateFormat.MMM(locale);
+    if (monday.month == sunday.month) {
+      return locale.startsWith('it')
+          ? '${monday.day}–${sunday.day} ${month.format(sunday)}'
+          : '${month.format(sunday)} ${monday.day}–${sunday.day}';
+    }
+    return locale.startsWith('it')
+        ? '${monday.day} ${month.format(monday)}–${sunday.day} ${month.format(sunday)}'
+        : '${month.format(monday)} ${monday.day}–${month.format(sunday)} ${sunday.day}';
+  }
+
+  /// "Ven 19" / "Fri 19".
+  String dayShort(DateTime d) {
+    final w = DateFormat.E(locale).format(d).replaceAll('.', '');
+    return '${w[0].toUpperCase()}${w.substring(1)} ${d.day}';
+  }
+
+  /// Short month name for the heatmap ("dic", "Dec").
+  String monthShort(DateTime d) => DateFormat.MMM(locale).format(d).replaceAll('.', '');
+
   /// Elapsed workout time: "12:48" or "1:02:05".
   static String clock(Duration d) {
     final h = d.inHours;

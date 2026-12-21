@@ -1,0 +1,83 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:stillset/data/app_state.dart';
+import 'package:stillset/data/exercise_catalog.dart';
+import 'package:stillset/l10n/app_localizations.dart';
+import 'package:stillset/models/app_language.dart';
+import 'package:stillset/models/profile.dart';
+import 'package:stillset/screens/home_shell.dart';
+import 'package:stillset/theme/stillset_theme.dart';
+
+import 'history_stats_test.dart' show session;
+import 'routine_flow_test.dart' show MemoryStore;
+import 'test_locale.dart';
+
+void main() {
+  const profile = Profile(name: 'Alberto', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 76);
+  late AppState state;
+
+  setUp(() async {
+    final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = const Size(1080, 2340);
+    view.devicePixelRatio = 3;
+    state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore());
+    await state.saveSession(session(DateTime(2026, 12, 8, 18), squatKg: 20));
+    await state.saveSession(session(DateTime(2026, 12, 15, 18), squatKg: 20));
+    await state.saveSession(session(DateTime(2026, 12, 18, 18), squatKg: 22.5, id: 'b'));
+  });
+
+  Future<void> open(WidgetTester tester, DateTime now) => tester.pumpWidget(AppScope(
+        state: state,
+        child: MaterialApp(
+          locale: testLocale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildStillsetTheme(),
+          home: HomeShell(
+            profile: profile,
+            onProfileChanged: (_) {},
+            language: AppLanguage.italian,
+            onLanguageChanged: (_) {},
+            clock: () => now,
+          ),
+        ),
+      ));
+
+  testWidgets('on Monday the recap of last week opens once', (tester) async {
+    await open(tester, DateTime(2026, 12, 21, 9));
+    await tester.pumpAndSettle();
+    expect(find.text('LUNEDÌ · RIEPILOGO'), findsOneWidget);
+    expect(find.text('La tua settimana,\n14–20 dic'), findsOneWidget);
+    expect(find.text('2'), findsWidgets, reason: 'two workouts, nothing planned');
+    expect(find.textContaining('Squat: 22,5 kg × 10 (prima 20 kg)'), findsOneWidget);
+    expect(find.text('2'), findsWidgets);
+
+    await tester.tap(find.byKey(const Key('recap.newWeek')));
+    await tester.pumpAndSettle();
+    expect(find.text('Settimana'), findsWidgets);
+    expect(state.lastRecapWeek, DateTime(2026, 12, 14));
+
+    // Opening the app again the same week shows no recap.
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, DateTime(2026, 12, 22, 9));
+    await tester.pumpAndSettle();
+    expect(find.text('LUNEDÌ · RIEPILOGO'), findsNothing);
+  });
+
+  testWidgets('the Storico tab lists workouts and opens one', (tester) async {
+    state = state..markRecapShown(DateTime(2026, 12, 14));
+    await open(tester, DateTime(2026, 12, 21, 9));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Storico').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('ULTIME 17 SETTIMANE'), findsOneWidget);
+    expect(find.text('serie: 2 settimane'), findsOneWidget);
+    expect(find.text('SETTIMANA 14–20 DIC'), findsOneWidget);
+    expect(find.text('Ven 18'), findsOneWidget);
+
+    await tester.tap(find.text('Ven 18'));
+    await tester.pumpAndSettle();
+    expect(find.text('× 10 · 22,5 kg'), findsNWidgets(3));
+  });
+}

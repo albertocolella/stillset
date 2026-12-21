@@ -1,15 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_state.dart';
+import '../history/history_stats.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
-import '../theme/stillset_theme.dart';
 import '../widgets/format.dart';
+import 'history_screen.dart';
 import 'profile_screen.dart';
 import 'routines_screen.dart';
+import 'week_recap_screen.dart';
 import 'week_screen.dart';
 
-/// The four tabs: Settimana, Routine, Storico, Profilo. Storico is filled in
-/// by a later development phase.
+/// The four tabs: Settimana, Routine, Storico, Profilo. On the first visit of
+/// a new week it shows the recap of the week before.
 class HomeShell extends StatefulWidget {
   const HomeShell({
     super.key,
@@ -17,12 +20,16 @@ class HomeShell extends StatefulWidget {
     required this.onProfileChanged,
     required this.language,
     required this.onLanguageChanged,
+    this.clock = DateTime.now,
   });
 
   final Profile profile;
   final ValueChanged<Profile> onProfileChanged;
   final AppLanguage language;
   final ValueChanged<AppLanguage> onLanguageChanged;
+
+  /// Replaced in tests.
+  final DateTime Function() clock;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -32,11 +39,41 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowRecap());
+  }
+
+  /// Once a week, the first time the app opens, the recap of the week just
+  /// ended, if it had any workout.
+  Future<void> _maybeShowRecap() async {
+    if (!mounted) return;
+    final state = AppScope.of(context);
+    final lastWeek = weekStart(widget.clock()).subtract(const Duration(days: 7));
+    if (state.lastRecapWeek == lastWeek) return;
+    final summary = HistoryStats(state.sessions, plan: state.weekPlan).week(lastWeek);
+    if (summary.sessions.isEmpty) return;
+    await state.markRecapShown(lastWeek);
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (context) => WeekRecapScreen(
+        summary: summary,
+        units: widget.profile.units,
+        onSeeNewWeek: () {
+          Navigator.of(context).pop();
+          setState(() => _tab = 0);
+        },
+      ),
+    ));
+  }
+
+  @override
   Widget build(BuildContext context) {
     final pages = [
       WeekScreen(units: widget.profile.units),
       RoutinesScreen(units: widget.profile.units),
-      _Placeholder(title: context.l10n.tabHistory, message: context.l10n.historyPlaceholder),
+      HistoryScreen(units: widget.profile.units),
       ProfileScreen(
         profile: widget.profile,
         onProfileChanged: widget.onProfileChanged,
@@ -55,31 +92,6 @@ class _HomeShellState extends State<HomeShell> {
           NavigationDestination(icon: const Icon(Icons.list_rounded), label: context.l10n.tabRoutines),
           NavigationDestination(icon: const Icon(Icons.bar_chart_rounded), label: context.l10n.tabHistory),
           NavigationDestination(icon: const Icon(Icons.person_outline_rounded), label: context.l10n.tabProfile),
-        ],
-      ),
-    );
-  }
-}
-
-class _Placeholder extends StatelessWidget {
-  const _Placeholder({required this.title, required this.message});
-
-  final String title;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: StillsetFonts.heading(32)),
-          const SizedBox(height: 16),
-          Text(
-            message,
-            style: const TextStyle(fontSize: 15, height: 1.5, color: StillsetColors.textSecondary),
-          ),
         ],
       ),
     );

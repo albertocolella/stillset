@@ -39,6 +39,13 @@ class AppState extends ChangeNotifier {
 
   Future<void> saveSession(SessionLog log) => _update(_data.copyWith(sessions: [...sessions, log]));
 
+  Future<void> deleteSession(String id) =>
+      _update(_data.copyWith(sessions: [for (final s in sessions) if (s.id != id) s]));
+
+  DateTime? get lastRecapWeek => _data.lastRecapWeek;
+
+  Future<void> markRecapShown(DateTime monday) => _update(_data.copyWith(lastRecapWeek: monday));
+
   /// Routines that run before the first session of every day.
   List<Routine> get prependedWarmUps => [for (final r in routines) if (r.isWarmUp && r.prependToEveryWorkout) r];
 
