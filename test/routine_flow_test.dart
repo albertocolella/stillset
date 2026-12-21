@@ -116,6 +116,27 @@ void main() {
     expect(find.text('Gambe e core'), findsOneWidget, reason: 'listed in the Routine tab');
   });
 
+  testWidgets('swipe right duplicates a routine, swipe left deletes it after asking', (tester) async {
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    await state.saveRoutine(Routine(
+      id: 'full',
+      name: 'Full body',
+      exercises: [RoutineExercise.fromExercise(catalog.all.first)],
+    ));
+    await tester.pumpWidget(app(state, const RoutinesScreen(units: UnitSystem.metric)));
+
+    await tester.drag(find.text('Full body'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(state.routines.map((r) => r.name), ['Full body', 'Full body (copia)']);
+    expect(find.text('Full body'), findsOneWidget, reason: 'the original snaps back');
+
+    await tester.drag(find.text('Full body (copia)'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('routines.confirmDelete')));
+    await tester.pumpAndSettle();
+    expect(state.routines.map((r) => r.name), ['Full body']);
+  });
+
   testWidgets('assign a routine to this Friday only', (tester) async {
     final store = MemoryStore();
     final state = AppState(catalog: catalog, store: store);
