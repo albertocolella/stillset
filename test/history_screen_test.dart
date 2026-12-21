@@ -72,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ULTIME 17 SETTIMANE'), findsOneWidget);
-    expect(find.text('serie: 2 settimane'), findsOneWidget);
+    expect(find.text('2 settimane di fila'), findsOneWidget);
     expect(find.text('SETTIMANA 14–20 DIC'), findsOneWidget);
     expect(find.text('Ven 18'), findsOneWidget);
 

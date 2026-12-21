@@ -115,7 +115,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get exerciseImages => 'Immagini degli esercizi';
 
   @override
-  String get units => 'Unità';
+  String get units => 'Unità di misura';
 
   @override
   String get height => 'Altezza';
@@ -232,10 +232,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get restBetweenExercises => 'Recupero tra esercizi';
 
   @override
-  String get readyBeforeEach => 'Pronto prima di ognuno';
+  String get readyBeforeEach => 'Preparazione';
 
   @override
-  String get readyBeforeEachLong => 'Pronto prima di ogni esercizio';
+  String get readyBeforeEachLong => 'Preparazione prima di ogni esercizio';
 
   @override
   String get off => 'No';
@@ -401,7 +401,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get continueWorkout => 'Continua';
 
   @override
-  String get discardSession => 'Scarta sessione';
+  String get discardSession => 'Scarta allenamento';
 
   @override
   String exerciseOf(int index, int total) {
@@ -410,7 +410,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String nextOf(int index, int total) {
-    return 'Prossimo $index di $total';
+    return 'Prossimo: $index di $total';
   }
 
   @override
@@ -484,7 +484,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tapToResume => 'Tocca ▶ per riprendere';
 
   @override
-  String get startsByItself => 'Si parte da solo';
+  String get startsByItself => 'Parte in automatico';
 
   @override
   String get notifyWhenRestEnds => 'Ti avviso con una notifica quando finisce';
@@ -508,7 +508,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get endSession => 'Termina sessione';
+  String get endSession => 'Termina allenamento';
 
   @override
   String get next => 'Poi';
@@ -568,7 +568,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String restOverBody(String next) {
-    return 'Tocca a: $next';
+    return 'Ora: $next';
   }
 
   @override
@@ -610,8 +610,8 @@ class AppLocalizationsIt extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'serie: $count settimane',
-      one: 'serie: 1 settimana',
+      other: '$count settimane di fila',
+      one: '1 settimana di fila',
     );
     return '$_temp0';
   }

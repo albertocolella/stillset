@@ -232,7 +232,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restBetweenExercises => 'Rest between exercises';
 
   @override
-  String get readyBeforeEach => 'Get ready before each';
+  String get readyBeforeEach => 'Get ready';
 
   @override
   String get readyBeforeEachLong => 'Get-ready countdown before each exercise';
@@ -408,7 +408,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String nextOf(int index, int total) {
-    return 'Next $index of $total';
+    return 'Next: $index of $total';
   }
 
   @override
@@ -482,7 +482,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapToResume => 'Tap ▶ to resume';
 
   @override
-  String get startsByItself => 'Starts by itself';
+  String get startsByItself => 'Starts automatically';
 
   @override
   String get notifyWhenRestEnds => 'You\'ll get a notification when it ends';
@@ -607,8 +607,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'streak: $count weeks',
-      one: 'streak: 1 week',
+      other: '$count weeks in a row',
+      one: '1 week in a row',
     );
     return '$_temp0';
   }

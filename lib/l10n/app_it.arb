@@ -58,7 +58,7 @@
   "onboardingBody": "Servono per le calorie in Health Connect e per mostrarti le immagini giuste. Puoi cambiarle quando vuoi.",
   "name": "Nome",
   "exerciseImages": "Immagini degli esercizi",
-  "units": "Unità",
+  "units": "Unità di misura",
   "height": "Altezza",
   "weight": "Peso",
   "weekTitle": "Settimana",
@@ -127,8 +127,8 @@
   "routineName": "Nome routine",
   "routineNameHint": "Es. Gambe e core",
   "restBetweenExercises": "Recupero tra esercizi",
-  "readyBeforeEach": "Pronto prima di ognuno",
-  "readyBeforeEachLong": "Pronto prima di ogni esercizio",
+  "readyBeforeEach": "Preparazione",
+  "readyBeforeEachLong": "Preparazione prima di ogni esercizio",
   "off": "No",
   "warmUpRoutine": "Routine di riscaldamento",
   "prependWarmUp": "Aggiungi in testa a ogni allenamento",
@@ -250,7 +250,7 @@
   },
   "saveAndEnd": "Salva e termina",
   "continueWorkout": "Continua",
-  "discardSession": "Scarta sessione",
+  "discardSession": "Scarta allenamento",
   "exerciseOf": "Esercizio {index} di {total}",
   "@exerciseOf": {
     "placeholders": {
@@ -262,7 +262,7 @@
       }
     }
   },
-  "nextOf": "Prossimo {index} di {total}",
+  "nextOf": "Prossimo: {index} di {total}",
   "@nextOf": {
     "placeholders": {
       "index": {
@@ -365,7 +365,7 @@
   "lessWeight": "Meno peso",
   "moreWeight": "Più peso",
   "tapToResume": "Tocca ▶ per riprendere",
-  "startsByItself": "Si parte da solo",
+  "startsByItself": "Parte in automatico",
   "notifyWhenRestEnds": "Ti avviso con una notifica quando finisce",
   "lastSet": "Ultima serie",
   "thenSet": "Poi: serie {n}",
@@ -392,7 +392,7 @@
       }
     }
   },
-  "endSession": "Termina sessione",
+  "endSession": "Termina allenamento",
   "next": "Poi",
   "addRest": "+15 s",
   "resume": "Riprendi",
@@ -427,7 +427,7 @@
   "restChannel": "Fine recupero",
   "restChannelDescription": "Avvisa quando il recupero è finito",
   "restOverTitle": "Recupero finito",
-  "restOverBody": "Tocca a: {next}",
+  "restOverBody": "Ora: {next}",
   "@restOverBody": {
     "placeholders": {
       "next": {
@@ -462,7 +462,7 @@
       }
     }
   },
-  "streakWeeks": "{count, plural, =1{serie: 1 settimana} other{serie: {count} settimane}}",
+  "streakWeeks": "{count, plural, =1{1 settimana di fila} other{{count} settimane di fila}}",
   "@streakWeeks": {
     "placeholders": {
       "count": {
