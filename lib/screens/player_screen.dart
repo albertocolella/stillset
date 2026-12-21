@@ -136,6 +136,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     super.dispose();
   }
 
+  /// What the time buttons add or take away.
+  static const _timeStep = Duration(seconds: 15);
+
   static const _askedExactKey = 'asked_exact_alarms';
 
   /// Sets up background alerts and, once, offers to allow exact ones, so a
@@ -460,16 +463,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     onTap: _openDetail,
                   ),
                 const SizedBox(height: 8),
+                // Anchored to the controls, so a two-line exercise name does
+                // not push the ring down.
                 Expanded(
-                  child: Center(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 300),
                       child: _ring(step, now, paused, e),
                     ),
                   ),
                 ),
-                if (isRepWork || (step.kind == StepKind.work && _engine.currentSet.weightKg != null))
-                  Center(child: _weightControl()),
+                // Always the same height, so the ring stays in the same place
+                // in every step.
+                SizedBox(
+                  height: 58,
+                  child: Center(child: _setControls(step)),
+                ),
                 const SizedBox(height: 8),
                 Text(
                   _hint(step, paused),
@@ -504,6 +514,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   List<Widget> _heading(WorkoutStep step, RoutineExercise e) {
     final String title;
     final String subtitle;
+    String? record;
     switch (step.kind) {
       case StepKind.restExercise:
         title = l.breathe;
@@ -515,11 +526,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
       case StepKind.work:
         title = _name(e);
         subtitle = _lastTime(e) ?? '${_muscle(e)}${fmt.sets(e, widget.units)}';
+        record = _record(e);
     }
+    const subtitleStyle = TextStyle(fontSize: 14, color: StillsetColors.textSecondary);
     return [
-      Text(title, style: StillsetFonts.heading(30), maxLines: 2, overflow: TextOverflow.ellipsis),
+      _Title(title),
       const SizedBox(height: 4),
-      Text(subtitle, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+      Row(
+        children: [
+          Expanded(child: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: subtitleStyle)),
+          if (record != null) ...[
+            const SizedBox(width: 12),
+            Text(record, key: const Key('player.record'), style: subtitleStyle),
+          ],
+        ],
+      ),
     ];
   }
 
@@ -537,6 +558,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final amount = first.reps != null ? '${first.reps}' : Fmt.duration(first.duration ?? Duration.zero);
     if (first.weightKg == null) return l.lastTime('${last.length}', amount);
     return l.lastTimeWeight('${last.length}', amount, fmt.weight(first.weightKg!, widget.units));
+  }
+
+  /// "Record: 25 kg × 8" from every workout so far.
+  String? _record(RoutineExercise e) {
+    final best = AppScope.of(context).personalBest(e.exerciseId);
+    if (best == null) return null;
+    final String value;
+    if (best.duration != null) {
+      value = Fmt.duration(best.duration!);
+    } else if (best.weightKg != null) {
+      value = '${fmt.weight(best.weightKg!, widget.units)} × ${best.reps ?? 0}';
+    } else {
+      value = '${best.reps ?? 0}';
+    }
+    return l.personalBest(value);
   }
 
   Widget _ring(WorkoutStep step, DateTime now, bool paused, RoutineExercise e) {
@@ -624,7 +660,40 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
   }
 
-  Widget _weightControl() {
+  /// Under the ring: the weight for rep sets; the time, and the weight if
+  /// there is one, for timed sets.
+  Widget? _setControls(WorkoutStep step) {
+    if (step.kind != StepKind.work) return null;
+    if (!step.isTimed) return _weightControl();
+    if (_engine.currentSet.weightKg == null) return _timeControl();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _timeControl(compact: true),
+        const SizedBox(width: 8),
+        _weightControl(compact: true),
+      ],
+    );
+  }
+
+  /// Adds or takes away [_timeStep] from the running set.
+  Widget _timeControl({bool compact = false}) => _Pill(
+        compact: compact,
+        minus: _SmallRound(
+          icon: Icons.remove_rounded,
+          tooltip: l.lessTime,
+          onTap: () => _act((now) => _engine.changeTime(-_timeStep, now)),
+        ),
+        plus: _SmallRound(
+          icon: Icons.add_rounded,
+          tooltip: l.moreTime,
+          onTap: () => _act((now) => _engine.changeTime(_timeStep, now)),
+        ),
+        value: '${_timeStep.inSeconds}',
+        unit: 's',
+      );
+
+  Widget _weightControl({bool compact = false}) {
     final kg = _engine.currentSet.weightKg;
     final step = widget.units == UnitSystem.metric ? 2.5 : Units.lbToKg(5);
     void change(int delta) {
@@ -632,39 +701,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _act((_) => _engine.setWeight(next <= 0 ? null : next * step));
     }
 
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: StillsetColors.surface,
-        border: Border.all(color: StillsetColors.border),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _SmallRound(icon: Icons.remove_rounded, tooltip: l.lessWeight, onTap: kg == null ? null : () => change(-1)),
-          SizedBox(
-            width: 110,
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: kg == null ? '—' : fmt.number(Fmt.weightValue(kg, widget.units)),
-                    style: StillsetFonts.heading(26),
-                  ),
-                  TextSpan(
-                    text: ' ${Fmt.weightUnit(widget.units)}',
-                    style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
-                  ),
-                ],
-              ),
-              key: const Key('player.weight'),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          _SmallRound(icon: Icons.add_rounded, tooltip: l.moreWeight, onTap: () => change(1)),
-        ],
-      ),
+    return _Pill(
+      compact: compact,
+      valueKey: const Key('player.weight'),
+      minus: _SmallRound(icon: Icons.remove_rounded, tooltip: l.lessWeight, onTap: kg == null ? null : () => change(-1)),
+      plus: _SmallRound(icon: Icons.add_rounded, tooltip: l.moreWeight, onTap: () => change(1)),
+      value: kg == null ? '—' : fmt.number(Fmt.weightValue(kg, widget.units)),
+      unit: Fmt.weightUnit(widget.units),
     );
   }
 
@@ -897,6 +940,114 @@ class _NextCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The exercise name, always two lines high so what follows never moves.
+/// Long names get a smaller font, down to [_minSize], to fit in two lines;
+/// short ones sit on the lower line.
+class _Title extends StatelessWidget {
+  const _Title(this.text);
+
+  final String text;
+
+  static const _maxSize = 30.0;
+  static const _minSize = 20.0;
+  static const _lines = 2;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final scaler = MediaQuery.textScalerOf(context);
+          var size = _maxSize;
+          while (size > _minSize && _overflows(StillsetFonts.heading(size), constraints.maxWidth, scaler)) {
+            size -= 1;
+          }
+          final box = StillsetFonts.heading(_maxSize);
+          final height = scaler.scale(_maxSize) * (box.height ?? 1.2) * _lines;
+          return SizedBox(
+            height: height,
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: Text(
+                text,
+                key: const Key('player.title'),
+                maxLines: _lines,
+                overflow: TextOverflow.ellipsis,
+                style: StillsetFonts.heading(size),
+              ),
+            ),
+          );
+        },
+      );
+
+  bool _overflows(TextStyle style, double width, TextScaler scaler) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      maxLines: _lines,
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout(maxWidth: width);
+    final over = painter.didExceedMaxLines;
+    painter.dispose();
+    return over;
+  }
+}
+
+/// A rounded box with − and + around a value, under the ring.
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.minus,
+    required this.plus,
+    required this.value,
+    required this.unit,
+    this.compact = false,
+    this.valueKey,
+  });
+
+  final Widget minus;
+  final Widget plus;
+  final String value;
+  final String unit;
+
+  /// Narrower, for two pills side by side.
+  final bool compact;
+  final Key? valueKey;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: StillsetColors.surface,
+          border: Border.all(color: StillsetColors.border),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            minus,
+            SizedBox(
+              width: compact ? 50 : 110,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: value, style: StillsetFonts.heading(26)),
+                      TextSpan(
+                        text: ' $unit',
+                        style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                  key: valueKey,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+            plus,
+          ],
+        ),
+      );
 }
 
 class _SmallRound extends StatelessWidget {

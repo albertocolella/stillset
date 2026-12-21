@@ -1031,6 +1031,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notNow => 'Non ora';
 
   @override
+  String get lessTime => '15 secondi in meno';
+
+  @override
+  String get moreTime => '15 secondi in più';
+
+  @override
+  String personalBest(String value) {
+    return 'Record: $value';
+  }
+
+  @override
   String get muscleAbdominals => 'Addominali';
 
   @override

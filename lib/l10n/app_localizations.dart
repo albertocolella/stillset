@@ -1714,6 +1714,24 @@ abstract class AppLocalizations {
   /// **'Non ora'**
   String get notNow;
 
+  /// No description provided for @lessTime.
+  ///
+  /// In it, this message translates to:
+  /// **'15 secondi in meno'**
+  String get lessTime;
+
+  /// No description provided for @moreTime.
+  ///
+  /// In it, this message translates to:
+  /// **'15 secondi in più'**
+  String get moreTime;
+
+  /// No description provided for @personalBest.
+  ///
+  /// In it, this message translates to:
+  /// **'Record: {value}'**
+  String personalBest(String value);
+
   /// No description provided for @muscleAbdominals.
   ///
   /// In it, this message translates to:
