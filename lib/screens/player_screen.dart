@@ -478,9 +478,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                 // in every step.
                 SizedBox(
                   height: 58,
-                  child: isRepWork || (step.kind == StepKind.work && _engine.currentSet.weightKg != null)
-                      ? Center(child: _weightControl())
-                      : null,
+                  child: Center(child: _setControls(step)),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -613,7 +611,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final length = _engine.stepLength()!;
     final left = _engine.remaining(now)!;
     final progress = 1 - left.inMilliseconds / length.inMilliseconds;
-    final timedWork = step.kind == StepKind.work;
     final big = step.kind == StepKind.ready ? '${(left.inMilliseconds / 1000).ceil()}' : _countdown(left);
     return ProgressRing(
       progress: progress,
@@ -624,31 +621,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
           Text(label, style: labelStyle),
           const SizedBox(height: 2),
           FittedBox(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (timedWork)
-                  _SmallRound(
-                    icon: Icons.remove_rounded,
-                    tooltip: l.lessTime,
-                    onTap: () => _act((now) => _engine.changeTime(-_timeStep, now)),
-                  ),
-                SizedBox(
-                  width: timedWork ? 160 : null,
-                  child: Text(
-                    big,
-                    key: const Key('player.time'),
-                    textAlign: TextAlign.center,
-                    style: StillsetFonts.heading(72, weight: FontWeight.w600),
-                  ),
-                ),
-                if (timedWork)
-                  _SmallRound(
-                    icon: Icons.add_rounded,
-                    tooltip: l.moreTime,
-                    onTap: () => _act((now) => _engine.changeTime(_timeStep, now)),
-                  ),
-              ],
+            child: Text(
+              big,
+              key: const Key('player.time'),
+              style: StillsetFonts.heading(72, weight: FontWeight.w600),
             ),
           ),
           if (step.kind != StepKind.ready)
@@ -658,7 +634,40 @@ class _PlayerScreenState extends State<PlayerScreen> {
     );
   }
 
-  Widget _weightControl() {
+  /// Under the ring: the weight for rep sets; the time, and the weight if
+  /// there is one, for timed sets.
+  Widget? _setControls(WorkoutStep step) {
+    if (step.kind != StepKind.work) return null;
+    if (!step.isTimed) return _weightControl();
+    if (_engine.currentSet.weightKg == null) return _timeControl();
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _timeControl(compact: true),
+        const SizedBox(width: 8),
+        _weightControl(compact: true),
+      ],
+    );
+  }
+
+  /// Adds or takes away [_timeStep] from the running set.
+  Widget _timeControl({bool compact = false}) => _Pill(
+        compact: compact,
+        minus: _SmallRound(
+          icon: Icons.remove_rounded,
+          tooltip: l.lessTime,
+          onTap: () => _act((now) => _engine.changeTime(-_timeStep, now)),
+        ),
+        plus: _SmallRound(
+          icon: Icons.add_rounded,
+          tooltip: l.moreTime,
+          onTap: () => _act((now) => _engine.changeTime(_timeStep, now)),
+        ),
+        value: '${_timeStep.inSeconds}',
+        unit: 's',
+      );
+
+  Widget _weightControl({bool compact = false}) {
     final kg = _engine.currentSet.weightKg;
     final step = widget.units == UnitSystem.metric ? 2.5 : Units.lbToKg(5);
     void change(int delta) {
@@ -666,39 +675,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
       _act((_) => _engine.setWeight(next <= 0 ? null : next * step));
     }
 
-    return Container(
-      padding: const EdgeInsets.all(6),
-      decoration: BoxDecoration(
-        color: StillsetColors.surface,
-        border: Border.all(color: StillsetColors.border),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _SmallRound(icon: Icons.remove_rounded, tooltip: l.lessWeight, onTap: kg == null ? null : () => change(-1)),
-          SizedBox(
-            width: 110,
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(
-                    text: kg == null ? '—' : fmt.number(Fmt.weightValue(kg, widget.units)),
-                    style: StillsetFonts.heading(26),
-                  ),
-                  TextSpan(
-                    text: ' ${Fmt.weightUnit(widget.units)}',
-                    style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
-                  ),
-                ],
-              ),
-              key: const Key('player.weight'),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          _SmallRound(icon: Icons.add_rounded, tooltip: l.moreWeight, onTap: () => change(1)),
-        ],
-      ),
+    return _Pill(
+      compact: compact,
+      valueKey: const Key('player.weight'),
+      minus: _SmallRound(icon: Icons.remove_rounded, tooltip: l.lessWeight, onTap: kg == null ? null : () => change(-1)),
+      plus: _SmallRound(icon: Icons.add_rounded, tooltip: l.moreWeight, onTap: () => change(1)),
+      value: kg == null ? '—' : fmt.number(Fmt.weightValue(kg, widget.units)),
+      unit: Fmt.weightUnit(widget.units),
     );
   }
 
@@ -931,6 +914,63 @@ class _NextCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A rounded box with − and + around a value, under the ring.
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.minus,
+    required this.plus,
+    required this.value,
+    required this.unit,
+    this.compact = false,
+    this.valueKey,
+  });
+
+  final Widget minus;
+  final Widget plus;
+  final String value;
+  final String unit;
+
+  /// Narrower, for two pills side by side.
+  final bool compact;
+  final Key? valueKey;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(6),
+        decoration: BoxDecoration(
+          color: StillsetColors.surface,
+          border: Border.all(color: StillsetColors.border),
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            minus,
+            SizedBox(
+              width: compact ? 50 : 110,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: value, style: StillsetFonts.heading(26)),
+                      TextSpan(
+                        text: ' $unit',
+                        style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                      ),
+                    ],
+                  ),
+                  key: valueKey,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+            plus,
+          ],
+        ),
+      );
 }
 
 class _SmallRound extends StatelessWidget {
