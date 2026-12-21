@@ -45,7 +45,10 @@ class RoutinesScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   itemCount: routines.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
-                  itemBuilder: (context, i) => _RoutineTile(routine: routines[i], units: units),
+                  itemBuilder: (context, i) => _Swipeable(
+                    routine: routines[i],
+                    child: _RoutineTile(routine: routines[i], units: units),
+                  ),
                 ),
         ),
         BottomAction(
@@ -98,6 +101,99 @@ class _RoutineTile extends StatelessWidget {
             ),
             icon: const Icon(Icons.play_arrow_rounded),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Swipe right to duplicate a routine, left to delete it (after asking).
+class _Swipeable extends StatelessWidget {
+  const _Swipeable({required this.routine, required this.child});
+
+  final Routine routine;
+  final Widget child;
+
+  Future<bool> _confirm(BuildContext context, DismissDirection direction) async {
+    final l = context.l10n;
+    final state = AppScope.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (direction == DismissDirection.startToEnd) {
+      await state.duplicateRoutine(routine, name: l.copyName(routine.name));
+      messenger.showSnackBar(SnackBar(content: Text(l.routineDuplicated)));
+      // The copy appears below; this one stays where it is.
+      return false;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.deleteRoutineTitle),
+        content: Text(l.deleteRoutineBody(routine.name)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+          TextButton(
+            key: const Key('routines.confirmDelete'),
+            onPressed: () => Navigator.pop(context, true),
+            style: TextButton.styleFrom(foregroundColor: StillsetColors.danger),
+            child: Text(l.delete),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Dismissible(
+      key: ValueKey('routine-${routine.id}'),
+      confirmDismiss: (direction) => _confirm(context, direction),
+      onDismissed: (_) => AppScope.of(context).deleteRoutine(routine.id),
+      background: _SwipeBackground(
+        alignment: Alignment.centerLeft,
+        color: StillsetColors.work,
+        icon: Icons.copy_rounded,
+        label: l.duplicateRoutine,
+      ),
+      secondaryBackground: _SwipeBackground(
+        alignment: Alignment.centerRight,
+        color: StillsetColors.danger,
+        icon: Icons.delete_outline_rounded,
+        label: l.delete,
+      ),
+      child: child,
+    );
+  }
+}
+
+class _SwipeBackground extends StatelessWidget {
+  const _SwipeBackground({required this.alignment, required this.color, required this.icon, required this.label});
+
+  final Alignment alignment;
+  final Color color;
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final left = alignment == Alignment.centerLeft;
+    return Container(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      alignment: alignment,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!left) Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+          if (!left) const SizedBox(width: 8),
+          Icon(icon, color: color),
+          if (left) const SizedBox(width: 8),
+          if (left) Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
         ],
       ),
     );
