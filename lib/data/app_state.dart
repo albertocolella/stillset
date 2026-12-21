@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/widgets.dart';
@@ -10,24 +11,71 @@ import '../models/week_plan.dart';
 import '../models/workout_prefs.dart';
 import '../workout/session_log.dart';
 import 'exercise_catalog.dart';
+import 'health_sync.dart';
 import 'local_store.dart';
 
 /// The routines, weekly plan and custom exercises, kept in memory and saved
 /// to the [LocalStore] after every change.
 class AppState extends ChangeNotifier {
-  AppState({required this.catalog, required this.store, StoredData? data, this.pendingWorkout})
-      : _data = data ?? StoredData();
+  AppState({
+    required this.catalog,
+    required this.store,
+    StoredData? data,
+    this.pendingWorkout,
+    this.health = const NoHealthSync(),
+  }) : _data = data ?? StoredData();
 
   final ExerciseCatalog catalog;
   final LocalStore store;
   StoredData _data;
 
-  static Future<AppState> load({required ExerciseCatalog catalog, required LocalStore store}) async => AppState(
+  static Future<AppState> load({
+    required ExerciseCatalog catalog,
+    required LocalStore store,
+    HealthSync health = const NoHealthSync(),
+  }) async =>
+      AppState(
         catalog: catalog,
         store: store,
         data: await store.load(),
         pendingWorkout: await store.loadActiveWorkout(),
+        health: health,
       );
+
+  final HealthSync health;
+
+  bool get healthConnect => _data.healthConnect;
+
+  /// Turns Health Connect on: asks for permission, then sends every workout
+  /// already in the history. Turning it off only stops sending.
+  Future<HealthConnectResult> setHealthConnect(bool on) async {
+    if (!on) {
+      await _update(_data.copyWith(healthConnect: false));
+      return const HealthConnectResult(HealthConnectOutcome.off);
+    }
+    switch (await health.availability()) {
+      case HealthAvailability.needsInstall:
+        return const HealthConnectResult(HealthConnectOutcome.needsInstall);
+      case HealthAvailability.unavailable:
+        return const HealthConnectResult(HealthConnectOutcome.unavailable);
+      case HealthAvailability.ready:
+        break;
+    }
+    if (!await health.connect()) return const HealthConnectResult(HealthConnectOutcome.denied);
+    await _update(_data.copyWith(healthConnect: true));
+    var sent = 0;
+    for (final s in sessions) {
+      if (await health.writeSession(s)) sent++;
+    }
+    return HealthConnectResult(HealthConnectOutcome.connected, sent: sent);
+  }
+
+  void _sendToHealth(Iterable<SessionLog> logs) {
+    if (!healthConnect) return;
+    for (final s in logs) {
+      unawaited(health.writeSession(s));
+    }
+  }
 
   /// A workout that was still running when the app was closed, saved with
   /// WorkoutEngine.toJson: offered for resuming on the next launch.
@@ -71,10 +119,15 @@ class AppState extends ChangeNotifier {
     return null;
   }
 
-  Future<void> saveSession(SessionLog log) => _update(_data.copyWith(sessions: [...sessions, log]));
+  Future<void> saveSession(SessionLog log) async {
+    await _update(_data.copyWith(sessions: [...sessions, log]));
+    _sendToHealth([log]);
+  }
 
-  Future<void> deleteSession(String id) =>
-      _update(_data.copyWith(sessions: [for (final s in sessions) if (s.id != id) s]));
+  Future<void> deleteSession(String id) async {
+    await _update(_data.copyWith(sessions: [for (final s in sessions) if (s.id != id) s]));
+    if (healthConnect) unawaited(health.deleteSession(id));
+  }
 
   DateTime? get lastRecapWeek => _data.lastRecapWeek;
 
@@ -181,6 +234,7 @@ class AppState extends ChangeNotifier {
     for (final e in plan.weekdays.entries) {
       week = week.setWeekday(e.key, e.value);
     }
+    _sendToHealth(plan.sessions);
     return _update(_data.copyWith(
       customExercises: [...customExercises, ...plan.newExercises],
       sessions: [...sessions, ...plan.sessions]..sort((a, b) => a.startedAt.compareTo(b.startedAt)),
@@ -195,6 +249,17 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     await store.save(data);
   }
+}
+
+enum HealthConnectOutcome { connected, off, needsInstall, unavailable, denied }
+
+class HealthConnectResult {
+  const HealthConnectResult(this.outcome, {this.sent = 0});
+
+  final HealthConnectOutcome outcome;
+
+  /// Workouts from the history sent when connecting.
+  final int sent;
 }
 
 /// Gives the screens below it the [AppState] and rebuilds them on change.

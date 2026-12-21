@@ -17,6 +17,7 @@ class StoredData {
     this.sessions = const [],
     this.lastRecapWeek,
     this.workoutPrefs = const WorkoutPrefs(),
+    this.healthConnect = false,
   }) : weekPlan = weekPlan ?? WeekPlan();
 
   final List<Routine> routines;
@@ -31,6 +32,9 @@ class StoredData {
 
   final WorkoutPrefs workoutPrefs;
 
+  /// Finished workouts are sent to Health Connect.
+  final bool healthConnect;
+
   StoredData copyWith({
     List<Routine>? routines,
     WeekPlan? weekPlan,
@@ -38,6 +42,7 @@ class StoredData {
     List<SessionLog>? sessions,
     DateTime? lastRecapWeek,
     WorkoutPrefs? workoutPrefs,
+    bool? healthConnect,
   }) =>
       StoredData(
         routines: routines ?? this.routines,
@@ -46,6 +51,7 @@ class StoredData {
         sessions: sessions ?? this.sessions,
         lastRecapWeek: lastRecapWeek ?? this.lastRecapWeek,
         workoutPrefs: workoutPrefs ?? this.workoutPrefs,
+        healthConnect: healthConnect ?? this.healthConnect,
       );
 
   static const formatVersion = 1;
@@ -57,6 +63,7 @@ class StoredData {
         'custom_exercises': [for (final e in customExercises) e.toJson()],
         'sessions': [for (final s in sessions) s.toJson()],
         'workout_prefs': workoutPrefs.toJson(),
+        if (healthConnect) 'health_connect': true,
         if (lastRecapWeek != null)
           'last_recap_week':
               '${lastRecapWeek!.year}-${lastRecapWeek!.month.toString().padLeft(2, '0')}-${lastRecapWeek!.day.toString().padLeft(2, '0')}',
@@ -82,6 +89,7 @@ class StoredData {
         workoutPrefs: json['workout_prefs'] == null
             ? const WorkoutPrefs()
             : WorkoutPrefs.fromJson((json['workout_prefs'] as Map).cast<String, Object?>()),
+        healthConnect: json['health_connect'] == true,
       );
 }
 

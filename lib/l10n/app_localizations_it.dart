@@ -859,6 +859,43 @@ class AppLocalizationsIt extends AppLocalizations {
   String get routineDuplicated => 'Routine duplicata';
 
   @override
+  String get healthConnect => 'Health Connect';
+
+  @override
+  String get healthConnectHint =>
+      'Invia ogni allenamento finito alle app di salute';
+
+  @override
+  String healthConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Collegato: $count allenamenti inviati',
+      one: 'Collegato: 1 allenamento inviato',
+      zero: 'Collegato a Health Connect',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthInstallTitle => 'Serve Health Connect';
+
+  @override
+  String get healthInstallBody =>
+      'Installa o aggiorna Health Connect dal Play Store, poi riprova.';
+
+  @override
+  String get healthInstall => 'Apri il Play Store';
+
+  @override
+  String get healthUnavailable =>
+      'Health Connect non è disponibile su questo telefono.';
+
+  @override
+  String get healthDenied =>
+      'Senza il permesso non posso inviare gli allenamenti.';
+
+  @override
   String get muscleAbdominals => 'Addominali';
 
   @override
