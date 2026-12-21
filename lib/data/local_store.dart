@@ -14,6 +14,7 @@ class StoredData {
     WeekPlan? weekPlan,
     this.customExercises = const [],
     this.sessions = const [],
+    this.lastRecapWeek,
   }) : weekPlan = weekPlan ?? WeekPlan();
 
   final List<Routine> routines;
@@ -23,17 +24,22 @@ class StoredData {
   /// Finished workouts, oldest first.
   final List<SessionLog> sessions;
 
+  /// The Monday of the last week whose recap was shown.
+  final DateTime? lastRecapWeek;
+
   StoredData copyWith({
     List<Routine>? routines,
     WeekPlan? weekPlan,
     List<Exercise>? customExercises,
     List<SessionLog>? sessions,
+    DateTime? lastRecapWeek,
   }) =>
       StoredData(
         routines: routines ?? this.routines,
         weekPlan: weekPlan ?? this.weekPlan,
         customExercises: customExercises ?? this.customExercises,
         sessions: sessions ?? this.sessions,
+        lastRecapWeek: lastRecapWeek ?? this.lastRecapWeek,
       );
 
   static const formatVersion = 1;
@@ -44,6 +50,9 @@ class StoredData {
         'week_plan': weekPlan.toJson(),
         'custom_exercises': [for (final e in customExercises) e.toJson()],
         'sessions': [for (final s in sessions) s.toJson()],
+        if (lastRecapWeek != null)
+          'last_recap_week':
+              '${lastRecapWeek!.year}-${lastRecapWeek!.month.toString().padLeft(2, '0')}-${lastRecapWeek!.day.toString().padLeft(2, '0')}',
       };
 
   factory StoredData.fromJson(Map<String, Object?> json) => StoredData(
@@ -62,6 +71,7 @@ class StoredData {
           for (final s in json['sessions'] as List? ?? const [])
             SessionLog.fromJson((s as Map).cast<String, Object?>()),
         ],
+        lastRecapWeek: json['last_recap_week'] == null ? null : DateTime.parse(json['last_recap_week'] as String),
       );
 }
 

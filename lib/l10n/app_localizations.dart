@@ -233,12 +233,6 @@ abstract class AppLocalizations {
   /// **'Profilo'**
   String get tabProfile;
 
-  /// No description provided for @historyPlaceholder.
-  ///
-  /// In it, this message translates to:
-  /// **'Qui troverai i tuoi allenamenti.'**
-  String get historyPlaceholder;
-
   /// No description provided for @onboardingTitle.
   ///
   /// In it, this message translates to:
@@ -1060,6 +1054,143 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'English'**
   String get languageEnglish;
+
+  /// No description provided for @historyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Storico'**
+  String get historyTitle;
+
+  /// No description provided for @lastWeeks.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultime {count} settimane'**
+  String lastWeeks(int count);
+
+  /// No description provided for @streakWeeks.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{serie: 1 settimana} other{serie: {count} settimane}}'**
+  String streakWeeks(int count);
+
+  /// No description provided for @weekOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Settimana {range}'**
+  String weekOf(String range);
+
+  /// No description provided for @statWorkouts.
+  ///
+  /// In it, this message translates to:
+  /// **'allenamenti'**
+  String get statWorkouts;
+
+  /// No description provided for @statVolume.
+  ///
+  /// In it, this message translates to:
+  /// **'volume'**
+  String get statVolume;
+
+  /// No description provided for @sessionLine.
+  ///
+  /// In it, this message translates to:
+  /// **'{duration} · {exercises}'**
+  String sessionLine(String duration, String exercises);
+
+  /// No description provided for @noSessions.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessun allenamento. Il primo apparirà qui.'**
+  String get noSessions;
+
+  /// No description provided for @recapHeader.
+  ///
+  /// In it, this message translates to:
+  /// **'Lunedì · riepilogo'**
+  String get recapHeader;
+
+  /// No description provided for @recapTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'La tua settimana,\n{range}'**
+  String recapTitle(String range);
+
+  /// No description provided for @workoutsDone.
+  ///
+  /// In it, this message translates to:
+  /// **'allenamenti fatti'**
+  String get workoutsDone;
+
+  /// No description provided for @totalTime.
+  ///
+  /// In it, this message translates to:
+  /// **'tempo totale'**
+  String get totalTime;
+
+  /// No description provided for @volumeChange.
+  ///
+  /// In it, this message translates to:
+  /// **'volume, {change}'**
+  String volumeChange(String change);
+
+  /// No description provided for @weeksInARow.
+  ///
+  /// In it, this message translates to:
+  /// **'settimane di fila'**
+  String get weeksInARow;
+
+  /// No description provided for @improvement.
+  ///
+  /// In it, this message translates to:
+  /// **'Miglioramento'**
+  String get improvement;
+
+  /// No description provided for @improvementText.
+  ///
+  /// In it, this message translates to:
+  /// **'{name}: {weight} × {reps} (prima {previous})'**
+  String improvementText(
+    String name,
+    String weight,
+    String reps,
+    String previous,
+  );
+
+  /// No description provided for @seeNewWeek.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi la settimana che inizia'**
+  String get seeNewWeek;
+
+  /// No description provided for @deleteWorkout.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina allenamento'**
+  String get deleteWorkout;
+
+  /// No description provided for @deleteWorkoutTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare questo allenamento?'**
+  String get deleteWorkoutTitle;
+
+  /// No description provided for @deleteWorkoutBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Sparisce dallo storico e dalle statistiche.'**
+  String get deleteWorkoutBody;
+
+  /// No description provided for @setsCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 serie} other{{count} serie}}'**
+  String setsCount(int count);
+
+  /// No description provided for @openWeekRecap.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il riepilogo della settimana'**
+  String get openWeekRecap;
 
   /// No description provided for @muscleAbdominals.
   ///

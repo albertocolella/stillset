@@ -54,7 +54,6 @@
   "tabRoutines": "Routine",
   "tabHistory": "Storico",
   "tabProfile": "Profilo",
-  "historyPlaceholder": "Qui troverai i tuoi allenamenti.",
   "onboardingTitle": "Ciao! Due cose su di te",
   "onboardingBody": "Servono per le calorie in Health Connect e per mostrarti le immagini giuste. Puoi cambiarle quando vuoi.",
   "name": "Nome",
@@ -437,6 +436,96 @@
   "languageSystem": "Come il telefono",
   "languageItalian": "Italiano",
   "languageEnglish": "English",
+  "historyTitle": "Storico",
+  "lastWeeks": "Ultime {count} settimane",
+  "@lastWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakWeeks": "{count, plural, =1{serie: 1 settimana} other{serie: {count} settimane}}",
+  "@streakWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekOf": "Settimana {range}",
+  "@weekOf": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "statWorkouts": "allenamenti",
+  "statVolume": "volume",
+  "sessionLine": "{duration} · {exercises}",
+  "@sessionLine": {
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      },
+      "exercises": {
+        "type": "String"
+      }
+    }
+  },
+  "noSessions": "Ancora nessun allenamento. Il primo apparirà qui.",
+  "recapHeader": "Lunedì · riepilogo",
+  "recapTitle": "La tua settimana,\n{range}",
+  "@recapTitle": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "workoutsDone": "allenamenti fatti",
+  "totalTime": "tempo totale",
+  "volumeChange": "volume, {change}",
+  "@volumeChange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      }
+    }
+  },
+  "weeksInARow": "settimane di fila",
+  "improvement": "Miglioramento",
+  "improvementText": "{name}: {weight} × {reps} (prima {previous})",
+  "@improvementText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "reps": {
+        "type": "String"
+      },
+      "previous": {
+        "type": "String"
+      }
+    }
+  },
+  "seeNewWeek": "Vedi la settimana che inizia",
+  "deleteWorkout": "Elimina allenamento",
+  "deleteWorkoutTitle": "Eliminare questo allenamento?",
+  "deleteWorkoutBody": "Sparisce dallo storico e dalle statistiche.",
+  "setsCount": "{count, plural, =1{1 serie} other{{count} serie}}",
+  "@setsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "openWeekRecap": "Apri il riepilogo della settimana",
   "muscleAbdominals": "Addominali",
   "muscleAbductors": "Abduttori",
   "muscleAdductors": "Adduttori",
