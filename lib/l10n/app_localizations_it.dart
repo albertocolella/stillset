@@ -1175,4 +1175,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get holdToUnlock => 'Tieni premuto per sbloccare';
+
+  @override
+  String appVersion(String version, String build) {
+    return 'Versione $version ($build)';
+  }
 }

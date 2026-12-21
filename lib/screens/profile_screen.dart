@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 
 import '../data/app_state.dart';
@@ -140,7 +141,32 @@ class ProfileScreen extends StatelessWidget {
           hint: l.creditsTileHint,
           open: (_) => const CreditsScreen(),
         ),
+        const SizedBox(height: 18),
+        const _AppVersion(),
       ],
+    );
+  }
+}
+
+/// "Versione 0.9.0 (48)": the version from pubspec.yaml and the build
+/// number, so a test build can be told apart from the next one.
+class _AppVersion extends StatelessWidget {
+  const _AppVersion();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<PackageInfo>(
+      future: PackageInfo.fromPlatform(),
+      builder: (context, snap) {
+        final info = snap.data;
+        return Center(
+          child: Text(
+            info == null ? '' : context.l10n.appVersion(info.version, info.buildNumber),
+            key: const Key('profile.version'),
+            style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+          ),
+        );
+      },
     );
   }
 }

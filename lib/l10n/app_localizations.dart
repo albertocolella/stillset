@@ -1971,6 +1971,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tieni premuto per sbloccare'**
   String get holdToUnlock;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {version} ({build})'**
+  String appVersion(String version, String build);
 }
 
 class _AppLocalizationsDelegate
