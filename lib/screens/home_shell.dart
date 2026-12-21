@@ -1,16 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
+import '../widgets/format.dart';
+import 'profile_screen.dart';
 import 'routines_screen.dart';
 import 'week_screen.dart';
 
-/// The four tabs: Settimana, Routine, Storico, Profilo. Storico and Profilo
-/// are filled in by later development phases.
+/// The four tabs: Settimana, Routine, Storico, Profilo. Storico is filled in
+/// by a later development phase.
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.profile});
+  const HomeShell({
+    super.key,
+    required this.profile,
+    required this.onProfileChanged,
+    required this.language,
+    required this.onLanguageChanged,
+  });
 
   final Profile profile;
+  final ValueChanged<Profile> onProfileChanged;
+  final AppLanguage language;
+  final ValueChanged<AppLanguage> onLanguageChanged;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -24,8 +36,13 @@ class _HomeShellState extends State<HomeShell> {
     final pages = [
       WeekScreen(units: widget.profile.units),
       RoutinesScreen(units: widget.profile.units),
-      const _Placeholder(title: 'Storico', message: 'Qui troverai i tuoi allenamenti.'),
-      _ProfileSummary(profile: widget.profile),
+      _Placeholder(title: context.l10n.tabHistory, message: context.l10n.historyPlaceholder),
+      ProfileScreen(
+        profile: widget.profile,
+        onProfileChanged: widget.onProfileChanged,
+        language: widget.language,
+        onLanguageChanged: widget.onLanguageChanged,
+      ),
     ];
 
     return Scaffold(
@@ -33,11 +50,11 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.calendar_view_week_outlined), label: 'Settimana'),
-          NavigationDestination(icon: Icon(Icons.list_rounded), label: 'Routine'),
-          NavigationDestination(icon: Icon(Icons.bar_chart_rounded), label: 'Storico'),
-          NavigationDestination(icon: Icon(Icons.person_outline_rounded), label: 'Profilo'),
+        destinations: [
+          NavigationDestination(icon: const Icon(Icons.calendar_view_week_outlined), label: context.l10n.tabWeek),
+          NavigationDestination(icon: const Icon(Icons.list_rounded), label: context.l10n.tabRoutines),
+          NavigationDestination(icon: const Icon(Icons.bar_chart_rounded), label: context.l10n.tabHistory),
+          NavigationDestination(icon: const Icon(Icons.person_outline_rounded), label: context.l10n.tabProfile),
         ],
       ),
     );
@@ -67,39 +84,4 @@ class _Placeholder extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ProfileSummary extends StatelessWidget {
-  const _ProfileSummary({required this.profile});
-
-  final Profile profile;
-
-  @override
-  Widget build(BuildContext context) {
-    final metric = profile.units == UnitSystem.metric;
-    final height = metric
-        ? '${profile.heightCm.round()} cm'
-        : '${Units.cmToInch(profile.heightCm).round()} in';
-    final weight = metric
-        ? '${_trim(profile.weightKg)} kg'
-        : '${_trim(Units.kgToLb(profile.weightKg))} lb';
-    final sex = profile.sex == Sex.male ? 'Uomo' : 'Donna';
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(profile.name, style: StillsetFonts.heading(28)),
-          const SizedBox(height: 4),
-          Text(
-            '$sex · $height · $weight',
-            style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-
-  static String _trim(double v) =>
-      v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1).replaceAll('.', ',');
 }

@@ -1,23 +1,34 @@
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../l10n/app_localizations.dart';
+import '../models/exercise.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
 
-/// Italian labels and number formats used across the screens.
-abstract final class Fmt {
-  static const weekdaysShort = ['LUN', 'MAR', 'MER', 'GIO', 'VEN', 'SAB', 'DOM'];
-  static const weekdays = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
-  static const months = [
-    'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
-    'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre',
-  ];
+extension L10nContext on BuildContext {
+  AppLocalizations get l10n => AppLocalizations.of(this);
+}
 
-  /// "lunedì 21 dicembre".
-  static String date(DateTime d) => '${weekdays[d.weekday - 1]} ${d.day} ${months[d.month - 1]}';
+/// Dates, numbers and workout amounts in the app's language.
+class Fmt {
+  Fmt(this.l10n, this.locale);
 
-  /// "Tutti i venerdì", "Tutte le domeniche".
-  static String everyWeekday(int weekday) =>
-      weekday == DateTime.sunday ? 'Tutte le domeniche' : 'Tutti i ${weekdays[weekday - 1]}';
+  factory Fmt.of(BuildContext context) =>
+      Fmt(AppLocalizations.of(context), Localizations.localeOf(context).toLanguageTag());
 
-  static String capitalize(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+  final AppLocalizations l10n;
+  final String locale;
+
+  /// "lunedì 21 dicembre" / "Monday, December 21".
+  String date(DateTime d) =>
+      DateFormat(locale.startsWith('it') ? 'EEEE d MMMM' : 'EEEE, MMMM d', locale).format(d);
+
+  /// "LUN" / "MON".
+  String weekdayShort(DateTime d) => DateFormat.E(locale).format(d).replaceAll('.', '').toUpperCase();
+
+  /// "Tutti i venerdì" / "Every Friday".
+  String everyWeekday(int weekday) => l10n.everyWeekday('$weekday');
 
   /// "45 s" under a minute, otherwise "1:30".
   static String duration(Duration d) {
@@ -26,12 +37,11 @@ abstract final class Fmt {
     return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
-  /// "circa 40 min".
-  static String minutes(Duration d) => 'circa ${(d.inSeconds / 60).ceil().clamp(1, 999)} min';
+  /// "circa 40 min" / "about 40 min".
+  String minutes(Duration d) => l10n.aboutMinutes((d.inSeconds / 60).ceil().clamp(1, 999));
 
-  /// A number with an Italian decimal comma and no trailing ",0".
-  static String number(double v) =>
-      v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1).replaceAll('.', ',');
+  /// A number with the local decimal mark and no trailing zero.
+  String number(double v) => NumberFormat('0.#', locale).format(v);
 
   /// A stored weight (always kg) in the person's units.
   static double weightValue(double kg, UnitSystem units) =>
@@ -39,17 +49,59 @@ abstract final class Fmt {
 
   static String weightUnit(UnitSystem units) => units == UnitSystem.metric ? 'kg' : 'lb';
 
-  static String weight(double kg, UnitSystem units) =>
-      '${number(weightValue(kg, units))} ${weightUnit(units)}';
+  String weight(double kg, UnitSystem units) => '${number(weightValue(kg, units))} ${weightUnit(units)}';
 
   /// "4 × 10 · 20 kg", "3 × 45 s". With mixed values the first set is shown.
-  static String sets(RoutineExercise e, UnitSystem units) {
+  String sets(RoutineExercise e, UnitSystem units) {
     final first = e.sets.first;
     final amount = first.reps != null ? '${first.reps}' : duration(first.duration!);
-    final weight = first.weightKg == null ? '' : ' · ${Fmt.weight(first.weightKg!, units)}';
-    return '${e.sets.length} × $amount$weight';
+    final w = first.weightKg == null ? '' : ' · ${weight(first.weightKg!, units)}';
+    return '${l10n.setsSummary('${e.sets.length}', amount)}$w';
   }
 
-  /// "6 esercizi", "1 esercizio".
-  static String exercises(int n) => n == 1 ? '1 esercizio' : '$n esercizi';
+  /// "6 esercizi" / "6 exercises".
+  String exercises(int n) => l10n.exerciseCount(n);
+
+  String muscle(Muscle m) => switch (m) {
+        Muscle.abdominals => l10n.muscleAbdominals,
+        Muscle.abductors => l10n.muscleAbductors,
+        Muscle.adductors => l10n.muscleAdductors,
+        Muscle.biceps => l10n.muscleBiceps,
+        Muscle.calves => l10n.muscleCalves,
+        Muscle.chest => l10n.muscleChest,
+        Muscle.forearms => l10n.muscleForearms,
+        Muscle.glutes => l10n.muscleGlutes,
+        Muscle.hamstrings => l10n.muscleHamstrings,
+        Muscle.lats => l10n.muscleLats,
+        Muscle.lowerBack => l10n.muscleLowerBack,
+        Muscle.middleBack => l10n.muscleMiddleBack,
+        Muscle.neck => l10n.muscleNeck,
+        Muscle.quadriceps => l10n.muscleQuadriceps,
+        Muscle.shoulders => l10n.muscleShoulders,
+        Muscle.traps => l10n.muscleTraps,
+        Muscle.triceps => l10n.muscleTriceps,
+      };
+
+  String group(MuscleGroup g) => switch (g) {
+        MuscleGroup.legs => l10n.groupLegs,
+        MuscleGroup.core => l10n.groupCore,
+        MuscleGroup.chest => l10n.groupChest,
+        MuscleGroup.back => l10n.groupBack,
+        MuscleGroup.shoulders => l10n.groupShoulders,
+        MuscleGroup.arms => l10n.groupArms,
+      };
+
+  /// Main muscle and equipment under an exercise name.
+  String exerciseSubtitle(Exercise e) => [
+        if (e.primaryMuscles.isNotEmpty) muscle(e.primaryMuscles.first),
+        ?e.equipment,
+      ].join(' · ');
+
+  /// Elapsed workout time: "12:48" or "1:02:05".
+  static String clock(Duration d) {
+    final h = d.inHours;
+    final m = d.inMinutes % 60;
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return h > 0 ? '$h:${m.toString().padLeft(2, '0')}:$s' : '$m:$s';
+  }
 }

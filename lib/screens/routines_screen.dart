@@ -22,6 +22,7 @@ class RoutinesScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final state = AppScope.of(context);
     final routines = state.routines;
     return Column(
@@ -29,15 +30,15 @@ class RoutinesScreen extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 28, 20, 16),
-          child: Text('Routine', style: StillsetFonts.heading(32)),
+          child: Text(l.routinesTitle, style: StillsetFonts.heading(32)),
         ),
         Expanded(
           child: routines.isEmpty
-              ? const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
-                    'Ancora nessuna routine.\nCreane una e poi assegnala ai giorni della settimana.',
-                    style: TextStyle(fontSize: 15, height: 1.5, color: StillsetColors.textSecondary),
+                    l.noRoutines,
+                    style: const TextStyle(fontSize: 15, height: 1.5, color: StillsetColors.textSecondary),
                   ),
                 )
               : ListView.separated(
@@ -49,7 +50,7 @@ class RoutinesScreen extends StatelessWidget {
         ),
         BottomAction(
           child: GradientButton(
-            label: 'Nuova routine',
+            label: l.newRoutine,
             onPressed: () => openEditor(context, units),
           ),
         ),
@@ -66,10 +67,12 @@ class _RoutineTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
     final details = [
-      Fmt.exercises(routine.exercises.length),
-      Fmt.minutes(routine.estimatedDuration),
-      if (routine.isWarmUp) 'riscaldamento',
+      fmt.exercises(routine.exercises.length),
+      fmt.minutes(routine.estimatedDuration),
+      if (routine.isWarmUp) l.warmUpTag,
     ].join(' · ');
     return SurfaceCard(
       onTap: () => RoutinesScreen.openEditor(context, units, routine: routine),
@@ -87,7 +90,7 @@ class _RoutineTile extends StatelessWidget {
           ),
           IconButton(
             key: Key('routines.start.${routine.id}'),
-            tooltip: 'Inizia ${routine.name}',
+            tooltip: l.startRoutine(routine.name),
             onPressed: () => startWorkout(context, routines: [routine], units: units),
             style: IconButton.styleFrom(
               backgroundColor: StillsetColors.surfaceRaised,

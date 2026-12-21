@@ -3,6 +3,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
+import '../l10n/app_localizations.dart';
 import 'workout_engine.dart';
 
 /// Tells the person a rest is over while the app is in the background.
@@ -10,7 +11,8 @@ import 'workout_engine.dart';
 /// cancelled when it comes back, where the screen itself gives the signal.
 abstract class RestAlerts {
   Future<void> prepare();
-  Future<void> schedule(List<UpcomingAlert> alerts);
+  /// Texts come from [l10n], the app's current language.
+  Future<void> schedule(List<UpcomingAlert> alerts, AppLocalizations l10n);
   Future<void> cancelAll();
 }
 
@@ -22,7 +24,7 @@ class SilentRestAlerts implements RestAlerts {
   Future<void> prepare() async {}
 
   @override
-  Future<void> schedule(List<UpcomingAlert> alerts) async {}
+  Future<void> schedule(List<UpcomingAlert> alerts, AppLocalizations l10n) async {}
 
   @override
   Future<void> cancelAll() async {}
@@ -35,14 +37,6 @@ class LocalRestAlerts implements RestAlerts {
   bool _ready = false;
   bool _exact = false;
 
-  static const _channel = AndroidNotificationDetails(
-    'rest_end',
-    'Fine recupero',
-    channelDescription: 'Avvisa quando il recupero è finito',
-    importance: Importance.high,
-    priority: Priority.high,
-    category: AndroidNotificationCategory.alarm,
-  );
 
   /// Sets up the plugin and asks for the notification permission once.
   @override
@@ -68,16 +62,29 @@ class LocalRestAlerts implements RestAlerts {
   }
 
   @override
-  Future<void> schedule(List<UpcomingAlert> alerts) async {
+  Future<void> schedule(List<UpcomingAlert> alerts, AppLocalizations l10n) async {
     if (!_ready) return;
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'rest_end',
+        l10n.restChannel,
+        channelDescription: l10n.restChannelDescription,
+        importance: Importance.high,
+        priority: Priority.high,
+        category: AndroidNotificationCategory.alarm,
+      ),
+      iOS: const DarwinNotificationDetails(),
+    );
     var id = 100;
     for (final a in alerts.take(20)) {
       await _plugin.zonedSchedule(
         id: id++,
-        title: 'Recupero finito',
-        body: 'Tocca a: ${a.next}',
+        title: l10n.restOverTitle,
+        body: l10n.restOverBody(
+          a.setNumber == null ? a.exerciseName : l10n.nextSetOf(a.exerciseName, a.setNumber!),
+        ),
         scheduledDate: tz.TZDateTime.from(a.at.toUtc(), tz.UTC),
-        notificationDetails: const NotificationDetails(android: _channel, iOS: DarwinNotificationDetails()),
+        notificationDetails: details,
         androidScheduleMode:
             _exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
       );

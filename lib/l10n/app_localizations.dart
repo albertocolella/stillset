@@ -1,0 +1,1235 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_it.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('it'),
+  ];
+
+  /// No description provided for @save.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva'**
+  String get save;
+
+  /// No description provided for @cancel.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get cancel;
+
+  /// No description provided for @delete.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina'**
+  String get delete;
+
+  /// No description provided for @close.
+  ///
+  /// In it, this message translates to:
+  /// **'Chiudi'**
+  String get close;
+
+  /// No description provided for @done.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto'**
+  String get done;
+
+  /// No description provided for @start.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia'**
+  String get start;
+
+  /// No description provided for @more.
+  ///
+  /// In it, this message translates to:
+  /// **'Più'**
+  String get more;
+
+  /// No description provided for @less.
+  ///
+  /// In it, this message translates to:
+  /// **'Meno'**
+  String get less;
+
+  /// No description provided for @moreOptions.
+  ///
+  /// In it, this message translates to:
+  /// **'Altro'**
+  String get moreOptions;
+
+  /// No description provided for @restDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Riposo'**
+  String get restDay;
+
+  /// No description provided for @newRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuova routine'**
+  String get newRoutine;
+
+  /// No description provided for @male.
+  ///
+  /// In it, this message translates to:
+  /// **'Uomo'**
+  String get male;
+
+  /// No description provided for @female.
+  ///
+  /// In it, this message translates to:
+  /// **'Donna'**
+  String get female;
+
+  /// No description provided for @unitsMetric.
+  ///
+  /// In it, this message translates to:
+  /// **'kg · cm'**
+  String get unitsMetric;
+
+  /// No description provided for @unitsImperial.
+  ///
+  /// In it, this message translates to:
+  /// **'lb · in'**
+  String get unitsImperial;
+
+  /// No description provided for @exerciseCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 esercizio} other{{count} esercizi}}'**
+  String exerciseCount(int count);
+
+  /// No description provided for @aboutMinutes.
+  ///
+  /// In it, this message translates to:
+  /// **'circa {minutes} min'**
+  String aboutMinutes(int minutes);
+
+  /// No description provided for @setsSummary.
+  ///
+  /// In it, this message translates to:
+  /// **'{sets} × {amount}'**
+  String setsSummary(String sets, String amount);
+
+  /// No description provided for @everyWeekday.
+  ///
+  /// In it, this message translates to:
+  /// **'{weekday, select, 1{Tutti i lunedì} 2{Tutti i martedì} 3{Tutti i mercoledì} 4{Tutti i giovedì} 5{Tutti i venerdì} 6{Tutti i sabati} other{Tutte le domeniche}}'**
+  String everyWeekday(String weekday);
+
+  /// No description provided for @tabWeek.
+  ///
+  /// In it, this message translates to:
+  /// **'Settimana'**
+  String get tabWeek;
+
+  /// No description provided for @tabRoutines.
+  ///
+  /// In it, this message translates to:
+  /// **'Routine'**
+  String get tabRoutines;
+
+  /// No description provided for @tabHistory.
+  ///
+  /// In it, this message translates to:
+  /// **'Storico'**
+  String get tabHistory;
+
+  /// No description provided for @tabProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo'**
+  String get tabProfile;
+
+  /// No description provided for @historyPlaceholder.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui troverai i tuoi allenamenti.'**
+  String get historyPlaceholder;
+
+  /// No description provided for @onboardingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ciao! Due cose su di te'**
+  String get onboardingTitle;
+
+  /// No description provided for @onboardingBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Servono per le calorie in Health Connect e per mostrarti le immagini giuste. Puoi cambiarle quando vuoi.'**
+  String get onboardingBody;
+
+  /// No description provided for @name.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get name;
+
+  /// No description provided for @exerciseImages.
+  ///
+  /// In it, this message translates to:
+  /// **'Immagini degli esercizi'**
+  String get exerciseImages;
+
+  /// No description provided for @units.
+  ///
+  /// In it, this message translates to:
+  /// **'Unità'**
+  String get units;
+
+  /// No description provided for @height.
+  ///
+  /// In it, this message translates to:
+  /// **'Altezza'**
+  String get height;
+
+  /// No description provided for @weight.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso'**
+  String get weight;
+
+  /// No description provided for @weekTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Settimana'**
+  String get weekTitle;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa settimana'**
+  String get thisWeek;
+
+  /// No description provided for @tapToChange.
+  ///
+  /// In it, this message translates to:
+  /// **'tocca per cambiare'**
+  String get tapToChange;
+
+  /// No description provided for @today.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi'**
+  String get today;
+
+  /// No description provided for @nothingPlanned.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente in programma. Tocca un giorno qui sotto per assegnare una routine.'**
+  String get nothingPlanned;
+
+  /// No description provided for @allDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutto fatto'**
+  String get allDone;
+
+  /// No description provided for @sessionOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{index} di {total}'**
+  String sessionOf(int index, int total);
+
+  /// No description provided for @thenSession.
+  ///
+  /// In it, this message translates to:
+  /// **'Poi: {names} · {exercises}'**
+  String thenSession(String names, String exercises);
+
+  /// No description provided for @thisWeekOnlyTag.
+  ///
+  /// In it, this message translates to:
+  /// **'solo questa settimana'**
+  String get thisWeekOnlyTag;
+
+  /// No description provided for @assignTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Assegna routine'**
+  String get assignTitle;
+
+  /// No description provided for @assignHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli una o più routine, nell\'ordine in cui le farai'**
+  String get assignHint;
+
+  /// No description provided for @noRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'nessuna routine'**
+  String get noRoutine;
+
+  /// No description provided for @sessions.
+  ///
+  /// In it, this message translates to:
+  /// **'Sessioni'**
+  String get sessions;
+
+  /// No description provided for @linkedHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Le routine collegate partono una dopo l\'altra come un unico allenamento.'**
+  String get linkedHint;
+
+  /// No description provided for @linkToNext.
+  ///
+  /// In it, this message translates to:
+  /// **'Collega alla successiva'**
+  String get linkToNext;
+
+  /// No description provided for @appliesTo.
+  ///
+  /// In it, this message translates to:
+  /// **'Vale per'**
+  String get appliesTo;
+
+  /// No description provided for @thisWeekOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo questa settimana'**
+  String get thisWeekOnly;
+
+  /// No description provided for @routinesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Routine'**
+  String get routinesTitle;
+
+  /// No description provided for @noRoutines.
+  ///
+  /// In it, this message translates to:
+  /// **'Ancora nessuna routine.\nCreane una e poi assegnala ai giorni della settimana.'**
+  String get noRoutines;
+
+  /// No description provided for @warmUpTag.
+  ///
+  /// In it, this message translates to:
+  /// **'riscaldamento'**
+  String get warmUpTag;
+
+  /// No description provided for @startRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia {name}'**
+  String startRoutine(String name);
+
+  /// No description provided for @editRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica routine'**
+  String get editRoutine;
+
+  /// No description provided for @deleteRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina routine'**
+  String get deleteRoutine;
+
+  /// No description provided for @deleteRoutineTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare la routine?'**
+  String get deleteRoutineTitle;
+
+  /// No description provided for @deleteRoutineBody.
+  ///
+  /// In it, this message translates to:
+  /// **'«{name}» sparisce anche dai giorni a cui è assegnata.'**
+  String deleteRoutineBody(String name);
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Uscire senza salvare?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Le modifiche a questa routine andranno perse.'**
+  String get discardBody;
+
+  /// No description provided for @stay.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta'**
+  String get stay;
+
+  /// No description provided for @leave.
+  ///
+  /// In it, this message translates to:
+  /// **'Esci'**
+  String get leave;
+
+  /// No description provided for @routineName.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome routine'**
+  String get routineName;
+
+  /// No description provided for @routineNameHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. Gambe e core'**
+  String get routineNameHint;
+
+  /// No description provided for @restBetweenExercises.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero tra esercizi'**
+  String get restBetweenExercises;
+
+  /// No description provided for @readyBeforeEach.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronto prima di ognuno'**
+  String get readyBeforeEach;
+
+  /// No description provided for @readyBeforeEachLong.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronto prima di ogni esercizio'**
+  String get readyBeforeEachLong;
+
+  /// No description provided for @off.
+  ///
+  /// In it, this message translates to:
+  /// **'No'**
+  String get off;
+
+  /// No description provided for @warmUpRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'Routine di riscaldamento'**
+  String get warmUpRoutine;
+
+  /// No description provided for @prependWarmUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi in testa a ogni allenamento'**
+  String get prependWarmUp;
+
+  /// No description provided for @prependWarmUpHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Parte prima della prima routine di ogni giorno'**
+  String get prependWarmUpHint;
+
+  /// No description provided for @exercisesHeader.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizi · {count}'**
+  String exercisesHeader(int count);
+
+  /// No description provided for @dragToReorder.
+  ///
+  /// In it, this message translates to:
+  /// **'trascina per riordinare'**
+  String get dragToReorder;
+
+  /// No description provided for @addExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi esercizio'**
+  String get addExercise;
+
+  /// No description provided for @kindRepsShort.
+  ///
+  /// In it, this message translates to:
+  /// **'rip.'**
+  String get kindRepsShort;
+
+  /// No description provided for @kindTimeShort.
+  ///
+  /// In it, this message translates to:
+  /// **'tempo'**
+  String get kindTimeShort;
+
+  /// No description provided for @addExercises.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi esercizi'**
+  String get addExercises;
+
+  /// No description provided for @searchExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca un esercizio'**
+  String get searchExercise;
+
+  /// No description provided for @all.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti'**
+  String get all;
+
+  /// No description provided for @createNamed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non c\'è? Crea «{name}»'**
+  String createNamed(String name);
+
+  /// No description provided for @createHint.
+  ///
+  /// In it, this message translates to:
+  /// **'nome, muscolo e attrezzo'**
+  String get createHint;
+
+  /// No description provided for @yours.
+  ///
+  /// In it, this message translates to:
+  /// **'tuo'**
+  String get yours;
+
+  /// No description provided for @addNExercises.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Aggiungi 1 esercizio} other{Aggiungi {count} esercizi}}'**
+  String addNExercises(int count);
+
+  /// No description provided for @newExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuovo esercizio'**
+  String get newExercise;
+
+  /// No description provided for @mainMuscle.
+  ///
+  /// In it, this message translates to:
+  /// **'Muscolo principale'**
+  String get mainMuscle;
+
+  /// No description provided for @equipmentOptional.
+  ///
+  /// In it, this message translates to:
+  /// **'Attrezzo (facoltativo)'**
+  String get equipmentOptional;
+
+  /// No description provided for @equipmentHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. manubri, elastico'**
+  String get equipmentHint;
+
+  /// No description provided for @createExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Crea esercizio'**
+  String get createExercise;
+
+  /// No description provided for @configureExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Configura esercizio'**
+  String get configureExercise;
+
+  /// No description provided for @reps.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripetizioni'**
+  String get reps;
+
+  /// No description provided for @timed.
+  ///
+  /// In it, this message translates to:
+  /// **'A tempo'**
+  String get timed;
+
+  /// No description provided for @duration.
+  ///
+  /// In it, this message translates to:
+  /// **'Durata'**
+  String get duration;
+
+  /// No description provided for @weightUnit.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso {unit}'**
+  String weightUnit(String unit);
+
+  /// No description provided for @repsOfSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripetizioni serie {n}'**
+  String repsOfSet(int n);
+
+  /// No description provided for @durationOfSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Durata serie {n}'**
+  String durationOfSet(int n);
+
+  /// No description provided for @weightOfSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso serie {n}'**
+  String weightOfSet(int n);
+
+  /// No description provided for @swipeToRemoveSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Scorri una serie verso sinistra per toglierla'**
+  String get swipeToRemoveSet;
+
+  /// No description provided for @addSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi serie'**
+  String get addSet;
+
+  /// No description provided for @restBetweenSets.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero tra le serie'**
+  String get restBetweenSets;
+
+  /// No description provided for @notes.
+  ///
+  /// In it, this message translates to:
+  /// **'Note'**
+  String get notes;
+
+  /// No description provided for @notesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Es. peso sui talloni, schiena dritta'**
+  String get notesHint;
+
+  /// No description provided for @removeFromRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli dalla routine'**
+  String get removeFromRoutine;
+
+  /// No description provided for @imageComing.
+  ///
+  /// In it, this message translates to:
+  /// **'Immagine in arrivo'**
+  String get imageComing;
+
+  /// No description provided for @yourNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'Le tue note'**
+  String get yourNotes;
+
+  /// No description provided for @noNotes.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna nota. Puoi aggiungerla dalla routine.'**
+  String get noNotes;
+
+  /// No description provided for @endWorkoutTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Terminare l\'allenamento?'**
+  String get endWorkoutTitle;
+
+  /// No description provided for @endWorkoutBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{done} esercizi su {total} completati · {time}'**
+  String endWorkoutBody(String done, int total, String time);
+
+  /// No description provided for @saveAndEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva e termina'**
+  String get saveAndEnd;
+
+  /// No description provided for @continueWorkout.
+  ///
+  /// In it, this message translates to:
+  /// **'Continua'**
+  String get continueWorkout;
+
+  /// No description provided for @discardSession.
+  ///
+  /// In it, this message translates to:
+  /// **'Scarta sessione'**
+  String get discardSession;
+
+  /// No description provided for @exerciseOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizio {index} di {total}'**
+  String exerciseOf(int index, int total);
+
+  /// No description provided for @nextOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Prossimo {index} di {total}'**
+  String nextOf(int index, int total);
+
+  /// No description provided for @setOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie {index} / {total}'**
+  String setOf(int index, int total);
+
+  /// No description provided for @setOfLong.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie {index} di {total}'**
+  String setOfLong(int index, int total);
+
+  /// No description provided for @paused.
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa'**
+  String get paused;
+
+  /// No description provided for @ready.
+  ///
+  /// In it, this message translates to:
+  /// **'Pronto'**
+  String get ready;
+
+  /// No description provided for @work.
+  ///
+  /// In it, this message translates to:
+  /// **'Lavoro'**
+  String get work;
+
+  /// No description provided for @rest.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero'**
+  String get rest;
+
+  /// No description provided for @breathe.
+  ///
+  /// In it, this message translates to:
+  /// **'Respira'**
+  String get breathe;
+
+  /// No description provided for @exerciseCompleted.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} completato'**
+  String exerciseCompleted(String name);
+
+  /// No description provided for @setDone.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} · serie {n} fatta'**
+  String setDone(String name, int n);
+
+  /// No description provided for @lastTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima volta: {sets} × {amount}'**
+  String lastTime(String sets, String amount);
+
+  /// No description provided for @lastTimeWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima volta: {sets} × {amount} a {weight}'**
+  String lastTimeWeight(String sets, String amount, String weight);
+
+  /// No description provided for @fewerReps.
+  ///
+  /// In it, this message translates to:
+  /// **'Meno ripetizioni'**
+  String get fewerReps;
+
+  /// No description provided for @moreReps.
+  ///
+  /// In it, this message translates to:
+  /// **'Più ripetizioni'**
+  String get moreReps;
+
+  /// No description provided for @target.
+  ///
+  /// In it, this message translates to:
+  /// **'obiettivo {reps}'**
+  String target(String reps);
+
+  /// No description provided for @ofTime.
+  ///
+  /// In it, this message translates to:
+  /// **'di {time}'**
+  String ofTime(String time);
+
+  /// No description provided for @lessWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Meno peso'**
+  String get lessWeight;
+
+  /// No description provided for @moreWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Più peso'**
+  String get moreWeight;
+
+  /// No description provided for @tapToResume.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca ▶ per riprendere'**
+  String get tapToResume;
+
+  /// No description provided for @startsByItself.
+  ///
+  /// In it, this message translates to:
+  /// **'Si parte da solo'**
+  String get startsByItself;
+
+  /// No description provided for @notifyWhenRestEnds.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti avviso con una notifica quando finisce'**
+  String get notifyWhenRestEnds;
+
+  /// No description provided for @lastSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima serie'**
+  String get lastSet;
+
+  /// No description provided for @thenSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Poi: serie {n}'**
+  String thenSet(int n);
+
+  /// No description provided for @thenExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Poi: {name}'**
+  String thenExercise(String name);
+
+  /// No description provided for @automatically.
+  ///
+  /// In it, this message translates to:
+  /// **'{text} · in automatico'**
+  String automatically(String text);
+
+  /// No description provided for @endSession.
+  ///
+  /// In it, this message translates to:
+  /// **'Termina sessione'**
+  String get endSession;
+
+  /// No description provided for @next.
+  ///
+  /// In it, this message translates to:
+  /// **'Poi'**
+  String get next;
+
+  /// No description provided for @addRest.
+  ///
+  /// In it, this message translates to:
+  /// **'+15 s'**
+  String get addRest;
+
+  /// No description provided for @resume.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi'**
+  String get resume;
+
+  /// No description provided for @pause.
+  ///
+  /// In it, this message translates to:
+  /// **'Pausa'**
+  String get pause;
+
+  /// No description provided for @back.
+  ///
+  /// In it, this message translates to:
+  /// **'Indietro'**
+  String get back;
+
+  /// No description provided for @skip.
+  ///
+  /// In it, this message translates to:
+  /// **'Salta'**
+  String get skip;
+
+  /// No description provided for @tapToAddNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca per aggiungere una nota'**
+  String get tapToAddNote;
+
+  /// No description provided for @musclesList.
+  ///
+  /// In it, this message translates to:
+  /// **'Muscoli: {list}'**
+  String musclesList(String list);
+
+  /// No description provided for @summaryTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Fatto!'**
+  String get summaryTitle;
+
+  /// No description provided for @statTime.
+  ///
+  /// In it, this message translates to:
+  /// **'tempo'**
+  String get statTime;
+
+  /// No description provided for @statExercises.
+  ///
+  /// In it, this message translates to:
+  /// **'esercizi'**
+  String get statExercises;
+
+  /// No description provided for @statSets.
+  ///
+  /// In it, this message translates to:
+  /// **'serie'**
+  String get statSets;
+
+  /// No description provided for @nothingSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna serie completata: la sessione non è stata salvata.'**
+  String get nothingSaved;
+
+  /// No description provided for @exercisesDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizi completati: {done} di {total}'**
+  String exercisesDone(String done, int total);
+
+  /// No description provided for @restChannel.
+  ///
+  /// In it, this message translates to:
+  /// **'Fine recupero'**
+  String get restChannel;
+
+  /// No description provided for @restChannelDescription.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvisa quando il recupero è finito'**
+  String get restChannelDescription;
+
+  /// No description provided for @restOverTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero finito'**
+  String get restOverTitle;
+
+  /// No description provided for @restOverBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca a: {next}'**
+  String restOverBody(String next);
+
+  /// No description provided for @nextSetOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} · serie {n}'**
+  String nextSetOf(String name, int n);
+
+  /// No description provided for @profileTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo e impostazioni'**
+  String get profileTitle;
+
+  /// No description provided for @sectionProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo'**
+  String get sectionProfile;
+
+  /// No description provided for @sectionApp.
+  ///
+  /// In it, this message translates to:
+  /// **'App'**
+  String get sectionApp;
+
+  /// No description provided for @language.
+  ///
+  /// In it, this message translates to:
+  /// **'Lingua'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In it, this message translates to:
+  /// **'Come il telefono'**
+  String get languageSystem;
+
+  /// No description provided for @languageItalian.
+  ///
+  /// In it, this message translates to:
+  /// **'Italiano'**
+  String get languageItalian;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In it, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// No description provided for @muscleAbdominals.
+  ///
+  /// In it, this message translates to:
+  /// **'Addominali'**
+  String get muscleAbdominals;
+
+  /// No description provided for @muscleAbductors.
+  ///
+  /// In it, this message translates to:
+  /// **'Abduttori'**
+  String get muscleAbductors;
+
+  /// No description provided for @muscleAdductors.
+  ///
+  /// In it, this message translates to:
+  /// **'Adduttori'**
+  String get muscleAdductors;
+
+  /// No description provided for @muscleBiceps.
+  ///
+  /// In it, this message translates to:
+  /// **'Bicipiti'**
+  String get muscleBiceps;
+
+  /// No description provided for @muscleCalves.
+  ///
+  /// In it, this message translates to:
+  /// **'Polpacci'**
+  String get muscleCalves;
+
+  /// No description provided for @muscleChest.
+  ///
+  /// In it, this message translates to:
+  /// **'Petto'**
+  String get muscleChest;
+
+  /// No description provided for @muscleForearms.
+  ///
+  /// In it, this message translates to:
+  /// **'Avambracci'**
+  String get muscleForearms;
+
+  /// No description provided for @muscleGlutes.
+  ///
+  /// In it, this message translates to:
+  /// **'Glutei'**
+  String get muscleGlutes;
+
+  /// No description provided for @muscleHamstrings.
+  ///
+  /// In it, this message translates to:
+  /// **'Femorali'**
+  String get muscleHamstrings;
+
+  /// No description provided for @muscleLats.
+  ///
+  /// In it, this message translates to:
+  /// **'Dorsali'**
+  String get muscleLats;
+
+  /// No description provided for @muscleLowerBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Lombari'**
+  String get muscleLowerBack;
+
+  /// No description provided for @muscleMiddleBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Schiena media'**
+  String get muscleMiddleBack;
+
+  /// No description provided for @muscleNeck.
+  ///
+  /// In it, this message translates to:
+  /// **'Collo'**
+  String get muscleNeck;
+
+  /// No description provided for @muscleQuadriceps.
+  ///
+  /// In it, this message translates to:
+  /// **'Quadricipiti'**
+  String get muscleQuadriceps;
+
+  /// No description provided for @muscleShoulders.
+  ///
+  /// In it, this message translates to:
+  /// **'Spalle'**
+  String get muscleShoulders;
+
+  /// No description provided for @muscleTraps.
+  ///
+  /// In it, this message translates to:
+  /// **'Trapezi'**
+  String get muscleTraps;
+
+  /// No description provided for @muscleTriceps.
+  ///
+  /// In it, this message translates to:
+  /// **'Tricipiti'**
+  String get muscleTriceps;
+
+  /// No description provided for @groupLegs.
+  ///
+  /// In it, this message translates to:
+  /// **'Gambe'**
+  String get groupLegs;
+
+  /// No description provided for @groupCore.
+  ///
+  /// In it, this message translates to:
+  /// **'Core'**
+  String get groupCore;
+
+  /// No description provided for @groupChest.
+  ///
+  /// In it, this message translates to:
+  /// **'Petto'**
+  String get groupChest;
+
+  /// No description provided for @groupBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Schiena'**
+  String get groupBack;
+
+  /// No description provided for @groupShoulders.
+  ///
+  /// In it, this message translates to:
+  /// **'Spalle'**
+  String get groupShoulders;
+
+  /// No description provided for @groupArms.
+  ///
+  /// In it, this message translates to:
+  /// **'Braccia'**
+  String get groupArms;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'it'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'it':
+      return AppLocalizationsIt();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

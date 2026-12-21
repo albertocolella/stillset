@@ -110,7 +110,7 @@ void main() {
     final e = WorkoutEngine(routines: [routine], now: t0);
     final alerts = e.upcomingRestEnds(at(0));
     expect(alerts.map((a) => a.at), [at(80), at(185)]);
-    expect(alerts.map((a) => a.next), ['Plank · serie 2', 'Squat']);
+    expect(alerts.map((a) => (a.exerciseName, a.setNumber)), [('Plank', 2), ('Squat', null)]);
   });
 
   test('progress fills per exercise as sets are done', () {

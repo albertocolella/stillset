@@ -40,6 +40,9 @@ dependencies:
   flutter_local_notifications: ^23.2.0
   timezone: ^0.11.2
   wakelock_plus: ^1.8.2
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
 
 dev_dependencies:
   flutter_test:
@@ -63,6 +66,7 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+  generate: true
 
   assets:
     - assets/data/exercises.json

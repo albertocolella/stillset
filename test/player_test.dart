@@ -6,7 +6,10 @@ import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/screens/player_screen.dart';
+import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+
+import 'test_locale.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
@@ -48,6 +51,10 @@ void main() {
     await tester.pumpWidget(AppScope(
       state: state,
       child: MaterialApp(
+        locale: testLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        
         theme: buildStillsetTheme(),
         home: PlayerScreen(
           routines: [routine],

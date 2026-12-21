@@ -1,0 +1,658 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Italian (`it`).
+class AppLocalizationsIt extends AppLocalizations {
+  AppLocalizationsIt([String locale = 'it']) : super(locale);
+
+  @override
+  String get save => 'Salva';
+
+  @override
+  String get cancel => 'Annulla';
+
+  @override
+  String get delete => 'Elimina';
+
+  @override
+  String get close => 'Chiudi';
+
+  @override
+  String get done => 'Fatto';
+
+  @override
+  String get start => 'Inizia';
+
+  @override
+  String get more => 'Più';
+
+  @override
+  String get less => 'Meno';
+
+  @override
+  String get moreOptions => 'Altro';
+
+  @override
+  String get restDay => 'Riposo';
+
+  @override
+  String get newRoutine => 'Nuova routine';
+
+  @override
+  String get male => 'Uomo';
+
+  @override
+  String get female => 'Donna';
+
+  @override
+  String get unitsMetric => 'kg · cm';
+
+  @override
+  String get unitsImperial => 'lb · in';
+
+  @override
+  String exerciseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count esercizi',
+      one: '1 esercizio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aboutMinutes(int minutes) {
+    return 'circa $minutes min';
+  }
+
+  @override
+  String setsSummary(String sets, String amount) {
+    return '$sets × $amount';
+  }
+
+  @override
+  String everyWeekday(String weekday) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '1': 'Tutti i lunedì',
+      '2': 'Tutti i martedì',
+      '3': 'Tutti i mercoledì',
+      '4': 'Tutti i giovedì',
+      '5': 'Tutti i venerdì',
+      '6': 'Tutti i sabati',
+      'other': 'Tutte le domeniche',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get tabWeek => 'Settimana';
+
+  @override
+  String get tabRoutines => 'Routine';
+
+  @override
+  String get tabHistory => 'Storico';
+
+  @override
+  String get tabProfile => 'Profilo';
+
+  @override
+  String get historyPlaceholder => 'Qui troverai i tuoi allenamenti.';
+
+  @override
+  String get onboardingTitle => 'Ciao! Due cose su di te';
+
+  @override
+  String get onboardingBody =>
+      'Servono per le calorie in Health Connect e per mostrarti le immagini giuste. Puoi cambiarle quando vuoi.';
+
+  @override
+  String get name => 'Nome';
+
+  @override
+  String get exerciseImages => 'Immagini degli esercizi';
+
+  @override
+  String get units => 'Unità';
+
+  @override
+  String get height => 'Altezza';
+
+  @override
+  String get weight => 'Peso';
+
+  @override
+  String get weekTitle => 'Settimana';
+
+  @override
+  String get thisWeek => 'Questa settimana';
+
+  @override
+  String get tapToChange => 'tocca per cambiare';
+
+  @override
+  String get today => 'Oggi';
+
+  @override
+  String get nothingPlanned =>
+      'Niente in programma. Tocca un giorno qui sotto per assegnare una routine.';
+
+  @override
+  String get allDone => 'Tutto fatto';
+
+  @override
+  String sessionOf(int index, int total) {
+    return '$index di $total';
+  }
+
+  @override
+  String thenSession(String names, String exercises) {
+    return 'Poi: $names · $exercises';
+  }
+
+  @override
+  String get thisWeekOnlyTag => 'solo questa settimana';
+
+  @override
+  String get assignTitle => 'Assegna routine';
+
+  @override
+  String get assignHint =>
+      'Scegli una o più routine, nell\'ordine in cui le farai';
+
+  @override
+  String get noRoutine => 'nessuna routine';
+
+  @override
+  String get sessions => 'Sessioni';
+
+  @override
+  String get linkedHint =>
+      'Le routine collegate partono una dopo l\'altra come un unico allenamento.';
+
+  @override
+  String get linkToNext => 'Collega alla successiva';
+
+  @override
+  String get appliesTo => 'Vale per';
+
+  @override
+  String get thisWeekOnly => 'Solo questa settimana';
+
+  @override
+  String get routinesTitle => 'Routine';
+
+  @override
+  String get noRoutines =>
+      'Ancora nessuna routine.\nCreane una e poi assegnala ai giorni della settimana.';
+
+  @override
+  String get warmUpTag => 'riscaldamento';
+
+  @override
+  String startRoutine(String name) {
+    return 'Inizia $name';
+  }
+
+  @override
+  String get editRoutine => 'Modifica routine';
+
+  @override
+  String get deleteRoutine => 'Elimina routine';
+
+  @override
+  String get deleteRoutineTitle => 'Eliminare la routine?';
+
+  @override
+  String deleteRoutineBody(String name) {
+    return '«$name» sparisce anche dai giorni a cui è assegnata.';
+  }
+
+  @override
+  String get discardTitle => 'Uscire senza salvare?';
+
+  @override
+  String get discardBody => 'Le modifiche a questa routine andranno perse.';
+
+  @override
+  String get stay => 'Resta';
+
+  @override
+  String get leave => 'Esci';
+
+  @override
+  String get routineName => 'Nome routine';
+
+  @override
+  String get routineNameHint => 'Es. Gambe e core';
+
+  @override
+  String get restBetweenExercises => 'Recupero tra esercizi';
+
+  @override
+  String get readyBeforeEach => 'Pronto prima di ognuno';
+
+  @override
+  String get readyBeforeEachLong => 'Pronto prima di ogni esercizio';
+
+  @override
+  String get off => 'No';
+
+  @override
+  String get warmUpRoutine => 'Routine di riscaldamento';
+
+  @override
+  String get prependWarmUp => 'Aggiungi in testa a ogni allenamento';
+
+  @override
+  String get prependWarmUpHint =>
+      'Parte prima della prima routine di ogni giorno';
+
+  @override
+  String exercisesHeader(int count) {
+    return 'Esercizi · $count';
+  }
+
+  @override
+  String get dragToReorder => 'trascina per riordinare';
+
+  @override
+  String get addExercise => 'Aggiungi esercizio';
+
+  @override
+  String get kindRepsShort => 'rip.';
+
+  @override
+  String get kindTimeShort => 'tempo';
+
+  @override
+  String get addExercises => 'Aggiungi esercizi';
+
+  @override
+  String get searchExercise => 'Cerca un esercizio';
+
+  @override
+  String get all => 'Tutti';
+
+  @override
+  String createNamed(String name) {
+    return 'Non c\'è? Crea «$name»';
+  }
+
+  @override
+  String get createHint => 'nome, muscolo e attrezzo';
+
+  @override
+  String get yours => 'tuo';
+
+  @override
+  String addNExercises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aggiungi $count esercizi',
+      one: 'Aggiungi 1 esercizio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newExercise => 'Nuovo esercizio';
+
+  @override
+  String get mainMuscle => 'Muscolo principale';
+
+  @override
+  String get equipmentOptional => 'Attrezzo (facoltativo)';
+
+  @override
+  String get equipmentHint => 'Es. manubri, elastico';
+
+  @override
+  String get createExercise => 'Crea esercizio';
+
+  @override
+  String get configureExercise => 'Configura esercizio';
+
+  @override
+  String get reps => 'Ripetizioni';
+
+  @override
+  String get timed => 'A tempo';
+
+  @override
+  String get duration => 'Durata';
+
+  @override
+  String weightUnit(String unit) {
+    return 'Peso $unit';
+  }
+
+  @override
+  String repsOfSet(int n) {
+    return 'Ripetizioni serie $n';
+  }
+
+  @override
+  String durationOfSet(int n) {
+    return 'Durata serie $n';
+  }
+
+  @override
+  String weightOfSet(int n) {
+    return 'Peso serie $n';
+  }
+
+  @override
+  String get swipeToRemoveSet =>
+      'Scorri una serie verso sinistra per toglierla';
+
+  @override
+  String get addSet => 'Aggiungi serie';
+
+  @override
+  String get restBetweenSets => 'Recupero tra le serie';
+
+  @override
+  String get notes => 'Note';
+
+  @override
+  String get notesHint => 'Es. peso sui talloni, schiena dritta';
+
+  @override
+  String get removeFromRoutine => 'Togli dalla routine';
+
+  @override
+  String get imageComing => 'Immagine in arrivo';
+
+  @override
+  String get yourNotes => 'Le tue note';
+
+  @override
+  String get noNotes => 'Nessuna nota. Puoi aggiungerla dalla routine.';
+
+  @override
+  String get endWorkoutTitle => 'Terminare l\'allenamento?';
+
+  @override
+  String endWorkoutBody(String done, int total, String time) {
+    return '$done esercizi su $total completati · $time';
+  }
+
+  @override
+  String get saveAndEnd => 'Salva e termina';
+
+  @override
+  String get continueWorkout => 'Continua';
+
+  @override
+  String get discardSession => 'Scarta sessione';
+
+  @override
+  String exerciseOf(int index, int total) {
+    return 'Esercizio $index di $total';
+  }
+
+  @override
+  String nextOf(int index, int total) {
+    return 'Prossimo $index di $total';
+  }
+
+  @override
+  String setOf(int index, int total) {
+    return 'Serie $index / $total';
+  }
+
+  @override
+  String setOfLong(int index, int total) {
+    return 'Serie $index di $total';
+  }
+
+  @override
+  String get paused => 'In pausa';
+
+  @override
+  String get ready => 'Pronto';
+
+  @override
+  String get work => 'Lavoro';
+
+  @override
+  String get rest => 'Recupero';
+
+  @override
+  String get breathe => 'Respira';
+
+  @override
+  String exerciseCompleted(String name) {
+    return '$name completato';
+  }
+
+  @override
+  String setDone(String name, int n) {
+    return '$name · serie $n fatta';
+  }
+
+  @override
+  String lastTime(String sets, String amount) {
+    return 'Ultima volta: $sets × $amount';
+  }
+
+  @override
+  String lastTimeWeight(String sets, String amount, String weight) {
+    return 'Ultima volta: $sets × $amount a $weight';
+  }
+
+  @override
+  String get fewerReps => 'Meno ripetizioni';
+
+  @override
+  String get moreReps => 'Più ripetizioni';
+
+  @override
+  String target(String reps) {
+    return 'obiettivo $reps';
+  }
+
+  @override
+  String ofTime(String time) {
+    return 'di $time';
+  }
+
+  @override
+  String get lessWeight => 'Meno peso';
+
+  @override
+  String get moreWeight => 'Più peso';
+
+  @override
+  String get tapToResume => 'Tocca ▶ per riprendere';
+
+  @override
+  String get startsByItself => 'Si parte da solo';
+
+  @override
+  String get notifyWhenRestEnds => 'Ti avviso con una notifica quando finisce';
+
+  @override
+  String get lastSet => 'Ultima serie';
+
+  @override
+  String thenSet(int n) {
+    return 'Poi: serie $n';
+  }
+
+  @override
+  String thenExercise(String name) {
+    return 'Poi: $name';
+  }
+
+  @override
+  String automatically(String text) {
+    return '$text · in automatico';
+  }
+
+  @override
+  String get endSession => 'Termina sessione';
+
+  @override
+  String get next => 'Poi';
+
+  @override
+  String get addRest => '+15 s';
+
+  @override
+  String get resume => 'Riprendi';
+
+  @override
+  String get pause => 'Pausa';
+
+  @override
+  String get back => 'Indietro';
+
+  @override
+  String get skip => 'Salta';
+
+  @override
+  String get tapToAddNote => 'Tocca per aggiungere una nota';
+
+  @override
+  String musclesList(String list) {
+    return 'Muscoli: $list';
+  }
+
+  @override
+  String get summaryTitle => 'Fatto!';
+
+  @override
+  String get statTime => 'tempo';
+
+  @override
+  String get statExercises => 'esercizi';
+
+  @override
+  String get statSets => 'serie';
+
+  @override
+  String get nothingSaved =>
+      'Nessuna serie completata: la sessione non è stata salvata.';
+
+  @override
+  String exercisesDone(String done, int total) {
+    return 'Esercizi completati: $done di $total';
+  }
+
+  @override
+  String get restChannel => 'Fine recupero';
+
+  @override
+  String get restChannelDescription => 'Avvisa quando il recupero è finito';
+
+  @override
+  String get restOverTitle => 'Recupero finito';
+
+  @override
+  String restOverBody(String next) {
+    return 'Tocca a: $next';
+  }
+
+  @override
+  String nextSetOf(String name, int n) {
+    return '$name · serie $n';
+  }
+
+  @override
+  String get profileTitle => 'Profilo e impostazioni';
+
+  @override
+  String get sectionProfile => 'Profilo';
+
+  @override
+  String get sectionApp => 'App';
+
+  @override
+  String get language => 'Lingua';
+
+  @override
+  String get languageSystem => 'Come il telefono';
+
+  @override
+  String get languageItalian => 'Italiano';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get muscleAbdominals => 'Addominali';
+
+  @override
+  String get muscleAbductors => 'Abduttori';
+
+  @override
+  String get muscleAdductors => 'Adduttori';
+
+  @override
+  String get muscleBiceps => 'Bicipiti';
+
+  @override
+  String get muscleCalves => 'Polpacci';
+
+  @override
+  String get muscleChest => 'Petto';
+
+  @override
+  String get muscleForearms => 'Avambracci';
+
+  @override
+  String get muscleGlutes => 'Glutei';
+
+  @override
+  String get muscleHamstrings => 'Femorali';
+
+  @override
+  String get muscleLats => 'Dorsali';
+
+  @override
+  String get muscleLowerBack => 'Lombari';
+
+  @override
+  String get muscleMiddleBack => 'Schiena media';
+
+  @override
+  String get muscleNeck => 'Collo';
+
+  @override
+  String get muscleQuadriceps => 'Quadricipiti';
+
+  @override
+  String get muscleShoulders => 'Spalle';
+
+  @override
+  String get muscleTraps => 'Trapezi';
+
+  @override
+  String get muscleTriceps => 'Tricipiti';
+
+  @override
+  String get groupLegs => 'Gambe';
+
+  @override
+  String get groupCore => 'Core';
+
+  @override
+  String get groupChest => 'Petto';
+
+  @override
+  String get groupBack => 'Schiena';
+
+  @override
+  String get groupShoulders => 'Spalle';
+
+  @override
+  String get groupArms => 'Braccia';
+}

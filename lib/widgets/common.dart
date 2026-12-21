@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
+import 'format.dart';
 
 /// The pill-shaped primary action with the work gradient ("Inizia", "Fatto").
 class GradientButton extends StatelessWidget {
@@ -152,7 +153,7 @@ class ValueStepper extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _RoundIconButton(icon: Icons.remove_rounded, onPressed: onMinus, tooltip: 'Meno'),
+        _RoundIconButton(icon: Icons.remove_rounded, onPressed: onMinus, tooltip: context.l10n.less),
         SizedBox(
           width: width,
           child: Text(
@@ -162,7 +163,7 @@ class ValueStepper extends StatelessWidget {
             style: StillsetFonts.heading(20),
           ),
         ),
-        _RoundIconButton(icon: Icons.add_rounded, onPressed: onPlus, tooltip: 'Più'),
+        _RoundIconButton(icon: Icons.add_rounded, onPressed: onPlus, tooltip: context.l10n.more),
       ],
     );
   }

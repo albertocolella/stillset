@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
+import 'format.dart';
 
 /// One bar per exercise at the top of the workout screen. The filled parts
 /// share one gradient across the full width, so the colour moves from lime to
@@ -17,7 +18,7 @@ class ExerciseBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Esercizi completati: ${progress.where((p) => p >= 1).length} di ${progress.length}',
+      label: context.l10n.exercisesDone('${progress.where((p) => p >= 1).length}', progress.length),
       child: SizedBox(
         height: 4,
         width: double.infinity,

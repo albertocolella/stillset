@@ -1,0 +1,463 @@
+{
+  "@@locale": "it",
+  "save": "Salva",
+  "cancel": "Annulla",
+  "delete": "Elimina",
+  "close": "Chiudi",
+  "done": "Fatto",
+  "start": "Inizia",
+  "more": "Più",
+  "less": "Meno",
+  "moreOptions": "Altro",
+  "restDay": "Riposo",
+  "newRoutine": "Nuova routine",
+  "male": "Uomo",
+  "female": "Donna",
+  "unitsMetric": "kg · cm",
+  "unitsImperial": "lb · in",
+  "exerciseCount": "{count, plural, =1{1 esercizio} other{{count} esercizi}}",
+  "@exerciseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutMinutes": "circa {minutes} min",
+  "@aboutMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "setsSummary": "{sets} × {amount}",
+  "@setsSummary": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "everyWeekday": "{weekday, select, 1{Tutti i lunedì} 2{Tutti i martedì} 3{Tutti i mercoledì} 4{Tutti i giovedì} 5{Tutti i venerdì} 6{Tutti i sabati} other{Tutte le domeniche}}",
+  "@everyWeekday": {
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "tabWeek": "Settimana",
+  "tabRoutines": "Routine",
+  "tabHistory": "Storico",
+  "tabProfile": "Profilo",
+  "historyPlaceholder": "Qui troverai i tuoi allenamenti.",
+  "onboardingTitle": "Ciao! Due cose su di te",
+  "onboardingBody": "Servono per le calorie in Health Connect e per mostrarti le immagini giuste. Puoi cambiarle quando vuoi.",
+  "name": "Nome",
+  "exerciseImages": "Immagini degli esercizi",
+  "units": "Unità",
+  "height": "Altezza",
+  "weight": "Peso",
+  "weekTitle": "Settimana",
+  "thisWeek": "Questa settimana",
+  "tapToChange": "tocca per cambiare",
+  "today": "Oggi",
+  "nothingPlanned": "Niente in programma. Tocca un giorno qui sotto per assegnare una routine.",
+  "allDone": "Tutto fatto",
+  "sessionOf": "{index} di {total}",
+  "@sessionOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "thenSession": "Poi: {names} · {exercises}",
+  "@thenSession": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      },
+      "exercises": {
+        "type": "String"
+      }
+    }
+  },
+  "thisWeekOnlyTag": "solo questa settimana",
+  "assignTitle": "Assegna routine",
+  "assignHint": "Scegli una o più routine, nell'ordine in cui le farai",
+  "noRoutine": "nessuna routine",
+  "sessions": "Sessioni",
+  "linkedHint": "Le routine collegate partono una dopo l'altra come un unico allenamento.",
+  "linkToNext": "Collega alla successiva",
+  "appliesTo": "Vale per",
+  "thisWeekOnly": "Solo questa settimana",
+  "routinesTitle": "Routine",
+  "noRoutines": "Ancora nessuna routine.\nCreane una e poi assegnala ai giorni della settimana.",
+  "warmUpTag": "riscaldamento",
+  "startRoutine": "Inizia {name}",
+  "@startRoutine": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "editRoutine": "Modifica routine",
+  "deleteRoutine": "Elimina routine",
+  "deleteRoutineTitle": "Eliminare la routine?",
+  "deleteRoutineBody": "«{name}» sparisce anche dai giorni a cui è assegnata.",
+  "@deleteRoutineBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "discardTitle": "Uscire senza salvare?",
+  "discardBody": "Le modifiche a questa routine andranno perse.",
+  "stay": "Resta",
+  "leave": "Esci",
+  "routineName": "Nome routine",
+  "routineNameHint": "Es. Gambe e core",
+  "restBetweenExercises": "Recupero tra esercizi",
+  "readyBeforeEach": "Pronto prima di ognuno",
+  "readyBeforeEachLong": "Pronto prima di ogni esercizio",
+  "off": "No",
+  "warmUpRoutine": "Routine di riscaldamento",
+  "prependWarmUp": "Aggiungi in testa a ogni allenamento",
+  "prependWarmUpHint": "Parte prima della prima routine di ogni giorno",
+  "exercisesHeader": "Esercizi · {count}",
+  "@exercisesHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dragToReorder": "trascina per riordinare",
+  "addExercise": "Aggiungi esercizio",
+  "kindRepsShort": "rip.",
+  "kindTimeShort": "tempo",
+  "addExercises": "Aggiungi esercizi",
+  "searchExercise": "Cerca un esercizio",
+  "all": "Tutti",
+  "createNamed": "Non c'è? Crea «{name}»",
+  "@createNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createHint": "nome, muscolo e attrezzo",
+  "yours": "tuo",
+  "addNExercises": "{count, plural, =1{Aggiungi 1 esercizio} other{Aggiungi {count} esercizi}}",
+  "@addNExercises": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newExercise": "Nuovo esercizio",
+  "mainMuscle": "Muscolo principale",
+  "equipmentOptional": "Attrezzo (facoltativo)",
+  "equipmentHint": "Es. manubri, elastico",
+  "createExercise": "Crea esercizio",
+  "configureExercise": "Configura esercizio",
+  "reps": "Ripetizioni",
+  "timed": "A tempo",
+  "duration": "Durata",
+  "weightUnit": "Peso {unit}",
+  "@weightUnit": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "repsOfSet": "Ripetizioni serie {n}",
+  "@repsOfSet": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "durationOfSet": "Durata serie {n}",
+  "@durationOfSet": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "weightOfSet": "Peso serie {n}",
+  "@weightOfSet": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "swipeToRemoveSet": "Scorri una serie verso sinistra per toglierla",
+  "addSet": "Aggiungi serie",
+  "restBetweenSets": "Recupero tra le serie",
+  "notes": "Note",
+  "notesHint": "Es. peso sui talloni, schiena dritta",
+  "removeFromRoutine": "Togli dalla routine",
+  "imageComing": "Immagine in arrivo",
+  "yourNotes": "Le tue note",
+  "noNotes": "Nessuna nota. Puoi aggiungerla dalla routine.",
+  "endWorkoutTitle": "Terminare l'allenamento?",
+  "endWorkoutBody": "{done} esercizi su {total} completati · {time}",
+  "@endWorkoutBody": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "saveAndEnd": "Salva e termina",
+  "continueWorkout": "Continua",
+  "discardSession": "Scarta sessione",
+  "exerciseOf": "Esercizio {index} di {total}",
+  "@exerciseOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nextOf": "Prossimo {index} di {total}",
+  "@nextOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setOf": "Serie {index} / {total}",
+  "@setOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "setOfLong": "Serie {index} di {total}",
+  "@setOfLong": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "paused": "In pausa",
+  "ready": "Pronto",
+  "work": "Lavoro",
+  "rest": "Recupero",
+  "breathe": "Respira",
+  "exerciseCompleted": "{name} completato",
+  "@exerciseCompleted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "setDone": "{name} · serie {n} fatta",
+  "@setDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "lastTime": "Ultima volta: {sets} × {amount}",
+  "@lastTime": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "lastTimeWeight": "Ultima volta: {sets} × {amount} a {weight}",
+  "@lastTimeWeight": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "fewerReps": "Meno ripetizioni",
+  "moreReps": "Più ripetizioni",
+  "target": "obiettivo {reps}",
+  "@target": {
+    "placeholders": {
+      "reps": {
+        "type": "String"
+      }
+    }
+  },
+  "ofTime": "di {time}",
+  "@ofTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lessWeight": "Meno peso",
+  "moreWeight": "Più peso",
+  "tapToResume": "Tocca ▶ per riprendere",
+  "startsByItself": "Si parte da solo",
+  "notifyWhenRestEnds": "Ti avviso con una notifica quando finisce",
+  "lastSet": "Ultima serie",
+  "thenSet": "Poi: serie {n}",
+  "@thenSet": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "thenExercise": "Poi: {name}",
+  "@thenExercise": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "automatically": "{text} · in automatico",
+  "@automatically": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "endSession": "Termina sessione",
+  "next": "Poi",
+  "addRest": "+15 s",
+  "resume": "Riprendi",
+  "pause": "Pausa",
+  "back": "Indietro",
+  "skip": "Salta",
+  "tapToAddNote": "Tocca per aggiungere una nota",
+  "musclesList": "Muscoli: {list}",
+  "@musclesList": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryTitle": "Fatto!",
+  "statTime": "tempo",
+  "statExercises": "esercizi",
+  "statSets": "serie",
+  "nothingSaved": "Nessuna serie completata: la sessione non è stata salvata.",
+  "exercisesDone": "Esercizi completati: {done} di {total}",
+  "@exercisesDone": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "restChannel": "Fine recupero",
+  "restChannelDescription": "Avvisa quando il recupero è finito",
+  "restOverTitle": "Recupero finito",
+  "restOverBody": "Tocca a: {next}",
+  "@restOverBody": {
+    "placeholders": {
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "nextSetOf": "{name} · serie {n}",
+  "@nextSetOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "profileTitle": "Profilo e impostazioni",
+  "sectionProfile": "Profilo",
+  "sectionApp": "App",
+  "language": "Lingua",
+  "languageSystem": "Come il telefono",
+  "languageItalian": "Italiano",
+  "languageEnglish": "English",
+  "muscleAbdominals": "Addominali",
+  "muscleAbductors": "Abduttori",
+  "muscleAdductors": "Adduttori",
+  "muscleBiceps": "Bicipiti",
+  "muscleCalves": "Polpacci",
+  "muscleChest": "Petto",
+  "muscleForearms": "Avambracci",
+  "muscleGlutes": "Glutei",
+  "muscleHamstrings": "Femorali",
+  "muscleLats": "Dorsali",
+  "muscleLowerBack": "Lombari",
+  "muscleMiddleBack": "Schiena media",
+  "muscleNeck": "Collo",
+  "muscleQuadriceps": "Quadricipiti",
+  "muscleShoulders": "Spalle",
+  "muscleTraps": "Trapezi",
+  "muscleTriceps": "Tricipiti",
+  "groupLegs": "Gambe",
+  "groupCore": "Core",
+  "groupChest": "Petto",
+  "groupBack": "Schiena",
+  "groupShoulders": "Spalle",
+  "groupArms": "Braccia"
+}

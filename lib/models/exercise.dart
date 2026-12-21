@@ -41,12 +41,6 @@ class Exercise {
     return timed.any(n.contains) ? ExerciseKind.time : ExerciseKind.reps;
   }
 
-  /// A short description under the name: main muscle and equipment.
-  String get subtitle => [
-        if (primaryMuscles.isNotEmpty) primaryMuscles.first.label,
-        ?equipment,
-      ].join(' · ');
-
   Map<String, Object?> toJson() => {
         'id': id,
         'name': name,
@@ -76,31 +70,29 @@ class Exercise {
       ];
 }
 
-/// Muscle groups as named in the catalog, with the Italian label and the
-/// broader group used by the search filter chips.
+/// Muscles as named in the catalog, with the broader group used by the search filter chips.
 enum Muscle {
-  abdominals('abdominals', 'Addominali', MuscleGroup.core),
-  abductors('abductors', 'Abduttori', MuscleGroup.legs),
-  adductors('adductors', 'Adduttori', MuscleGroup.legs),
-  biceps('biceps', 'Bicipiti', MuscleGroup.arms),
-  calves('calves', 'Polpacci', MuscleGroup.legs),
-  chest('chest', 'Petto', MuscleGroup.chest),
-  forearms('forearms', 'Avambracci', MuscleGroup.arms),
-  glutes('glutes', 'Glutei', MuscleGroup.legs),
-  hamstrings('hamstrings', 'Femorali', MuscleGroup.legs),
-  lats('lats', 'Dorsali', MuscleGroup.back),
-  lowerBack('lower back', 'Lombari', MuscleGroup.back),
-  middleBack('middle back', 'Schiena media', MuscleGroup.back),
-  neck('neck', 'Collo', MuscleGroup.shoulders),
-  quadriceps('quadriceps', 'Quadricipiti', MuscleGroup.legs),
-  shoulders('shoulders', 'Spalle', MuscleGroup.shoulders),
-  traps('traps', 'Trapezi', MuscleGroup.back),
-  triceps('triceps', 'Tricipiti', MuscleGroup.arms);
+  abdominals('abdominals', MuscleGroup.core),
+  abductors('abductors', MuscleGroup.legs),
+  adductors('adductors', MuscleGroup.legs),
+  biceps('biceps', MuscleGroup.arms),
+  calves('calves', MuscleGroup.legs),
+  chest('chest', MuscleGroup.chest),
+  forearms('forearms', MuscleGroup.arms),
+  glutes('glutes', MuscleGroup.legs),
+  hamstrings('hamstrings', MuscleGroup.legs),
+  lats('lats', MuscleGroup.back),
+  lowerBack('lower back', MuscleGroup.back),
+  middleBack('middle back', MuscleGroup.back),
+  neck('neck', MuscleGroup.shoulders),
+  quadriceps('quadriceps', MuscleGroup.legs),
+  shoulders('shoulders', MuscleGroup.shoulders),
+  traps('traps', MuscleGroup.back),
+  triceps('triceps', MuscleGroup.arms);
 
-  const Muscle(this.catalogName, this.label, this.group);
+  const Muscle(this.catalogName, this.group);
 
   final String catalogName;
-  final String label;
   final MuscleGroup group;
 
   static Muscle? fromCatalog(String name) {
@@ -111,15 +103,6 @@ enum Muscle {
   }
 }
 
-/// The filter chips of the exercise search.
-enum MuscleGroup {
-  legs('Gambe'),
-  core('Core'),
-  chest('Petto'),
-  back('Schiena'),
-  shoulders('Spalle'),
-  arms('Braccia');
-
-  const MuscleGroup(this.label);
-  final String label;
-}
+/// The filter chips of the exercise search. Labels come from the
+/// translations.
+enum MuscleGroup { legs, core, chest, back, shoulders, arms }
