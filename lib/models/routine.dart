@@ -48,26 +48,21 @@ class RoutineExercise {
     required this.name,
     required this.kind,
     required List<PlannedSet> sets,
-    Duration? restBetweenSets,
+    this.restBetweenSets,
     this.note,
   })  : assert(sets.isNotEmpty, 'An exercise needs at least one set'),
         assert(sets.every((s) => s.kind == kind),
             'Every set must match the exercise kind'),
-        sets = List.unmodifiable(sets),
-        restBetweenSets = restBetweenSets ?? defaultRestBetweenSets(kind);
-
-  /// Default rest between sets: 30 s for timed exercises (agreed in the spec),
-  /// 90 s for rep exercises.
-  static Duration defaultRestBetweenSets(ExerciseKind kind) => switch (kind) {
-        ExerciseKind.time => const Duration(seconds: 30),
-        ExerciseKind.reps => const Duration(seconds: 90),
-      };
+        sets = List.unmodifiable(sets);
 
   final String exerciseId;
   final String name;
   final ExerciseKind kind;
   final List<PlannedSet> sets;
-  final Duration restBetweenSets;
+
+  /// This exercise's own rest between sets; null uses the routine's
+  /// [Routine.restBetweenSets].
+  final Duration? restBetweenSets;
   final String? note;
 
   /// Default sets for a newly added exercise: 3 × 10 reps or 3 × 30 s.
@@ -89,7 +84,7 @@ class RoutineExercise {
   RoutineExercise copyWith({
     ExerciseKind? kind,
     List<PlannedSet>? sets,
-    Duration? restBetweenSets,
+    Duration? Function()? restBetweenSets,
     String? Function()? note,
   }) =>
       RoutineExercise(
@@ -97,7 +92,8 @@ class RoutineExercise {
         name: name,
         kind: kind ?? this.kind,
         sets: sets ?? this.sets,
-        restBetweenSets: restBetweenSets ?? this.restBetweenSets,
+        restBetweenSets:
+            restBetweenSets != null ? restBetweenSets() : this.restBetweenSets,
         note: note != null ? note() : this.note,
       );
 
@@ -106,7 +102,8 @@ class RoutineExercise {
         'name': name,
         'kind': kind.name,
         'sets': [for (final s in sets) s.toJson()],
-        'rest_between_sets_s': restBetweenSets.inSeconds,
+        if (restBetweenSets != null)
+          'rest_between_sets_s': restBetweenSets!.inSeconds,
         if (note != null) 'note': note,
       };
 
@@ -117,7 +114,10 @@ class RoutineExercise {
         sets: [
           for (final s in json['sets'] as List) PlannedSet.fromJson((s as Map).cast<String, Object?>()),
         ],
-        restBetweenSets: Duration(seconds: json['rest_between_sets_s'] as int),
+        restBetweenSets: switch (json['rest_between_sets_s']) {
+          final int s => Duration(seconds: s),
+          _ => null,
+        },
         note: json['note'] as String?,
       );
 }
@@ -127,6 +127,7 @@ class Routine {
     required this.id,
     required this.name,
     required List<RoutineExercise> exercises,
+    this.restBetweenSets = defaultRestBetweenSets,
     this.restBetweenExercises = const Duration(minutes: 1),
     this.readyCountdown = const Duration(seconds: 5),
     this.isWarmUp = false,
@@ -136,7 +137,15 @@ class Routine {
   final String id;
   final String name;
   final List<RoutineExercise> exercises;
+
+  /// Rest between the sets of every exercise, unless an exercise sets its own.
+  final Duration restBetweenSets;
+  static const defaultRestBetweenSets = Duration(seconds: 90);
+
   final Duration restBetweenExercises;
+
+  /// The rest between sets that [e] actually gets.
+  Duration restFor(RoutineExercise e) => e.restBetweenSets ?? restBetweenSets;
 
   /// The "Pronto" countdown before each exercise; zero turns it off.
   final Duration readyCountdown;
@@ -156,7 +165,7 @@ class Routine {
       for (final s in e.sets) {
         seconds += s.duration?.inSeconds ?? (s.reps ?? 0) * 3;
       }
-      seconds += e.restBetweenSets.inSeconds * (e.sets.length - 1);
+      seconds += restFor(e).inSeconds * (e.sets.length - 1);
       if (i < exercises.length - 1) seconds += restBetweenExercises.inSeconds;
     }
     return Duration(seconds: seconds);
@@ -165,6 +174,7 @@ class Routine {
   Routine copyWith({
     String? name,
     List<RoutineExercise>? exercises,
+    Duration? restBetweenSets,
     Duration? restBetweenExercises,
     Duration? readyCountdown,
     bool? isWarmUp,
@@ -174,6 +184,7 @@ class Routine {
         id: id,
         name: name ?? this.name,
         exercises: exercises ?? this.exercises,
+        restBetweenSets: restBetweenSets ?? this.restBetweenSets,
         restBetweenExercises: restBetweenExercises ?? this.restBetweenExercises,
         readyCountdown: readyCountdown ?? this.readyCountdown,
         isWarmUp: isWarmUp ?? this.isWarmUp,
@@ -184,22 +195,41 @@ class Routine {
         'id': id,
         'name': name,
         'exercises': [for (final e in exercises) e.toJson()],
+        'rest_between_sets_s': restBetweenSets.inSeconds,
         'rest_between_exercises_s': restBetweenExercises.inSeconds,
         'ready_countdown_s': readyCountdown.inSeconds,
         'warm_up': isWarmUp,
         'prepend_to_every_workout': prependToEveryWorkout,
       };
 
-  factory Routine.fromJson(Map<String, Object?> json) => Routine(
-        id: json['id'] as String,
-        name: json['name'] as String,
-        exercises: [
-          for (final e in json['exercises'] as List)
-            RoutineExercise.fromJson((e as Map).cast<String, Object?>()),
-        ],
-        restBetweenExercises: Duration(seconds: json['rest_between_exercises_s'] as int),
-        readyCountdown: Duration(seconds: json['ready_countdown_s'] as int),
-        isWarmUp: json['warm_up'] as bool? ?? false,
-        prependToEveryWorkout: json['prepend_to_every_workout'] as bool? ?? false,
-      );
+  factory Routine.fromJson(Map<String, Object?> json) {
+    final exercises = [
+      for (final e in json['exercises'] as List)
+        RoutineExercise.fromJson((e as Map).cast<String, Object?>()),
+    ];
+    final setRest = json['rest_between_sets_s'];
+    final restBetweenSets =
+        setRest is int ? Duration(seconds: setRest) : defaultRestBetweenSets;
+    return Routine(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      // Files written before the routine had its own rest between sets kept
+      // it on every exercise: those matching the default now follow the
+      // routine, the others stay as the exercise's own.
+      exercises: setRest is int
+          ? exercises
+          : [
+              for (final e in exercises)
+                e.restBetweenSets == restBetweenSets
+                    ? e.copyWith(restBetweenSets: () => null)
+                    : e,
+            ],
+      restBetweenSets: restBetweenSets,
+      restBetweenExercises:
+          Duration(seconds: json['rest_between_exercises_s'] as int),
+      readyCountdown: Duration(seconds: json['ready_countdown_s'] as int),
+      isWarmUp: json['warm_up'] as bool? ?? false,
+      prependToEveryWorkout: json['prepend_to_every_workout'] as bool? ?? false,
+    );
+  }
 }

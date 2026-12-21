@@ -108,12 +108,13 @@ class WorkoutEngine {
       }
       for (var j = 0; j < e.sets.length; j++) {
         steps.add(WorkoutStep(kind: StepKind.work, exerciseIndex: k, setIndex: j, duration: e.sets[j].duration));
-        if (j < e.sets.length - 1 && e.restBetweenSets > Duration.zero) {
+        final rest = routine.restFor(e);
+        if (j < e.sets.length - 1 && rest > Duration.zero) {
           steps.add(WorkoutStep(
             kind: StepKind.restSet,
             exerciseIndex: k,
             setIndex: j + 1,
-            duration: e.restBetweenSets,
+            duration: rest,
           ));
         }
       }

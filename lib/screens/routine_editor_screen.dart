@@ -24,8 +24,7 @@ class RoutineEditorScreen extends StatefulWidget {
 }
 
 class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
-  late Routine _draft = widget.routine ??
-      Routine(id: AppState.newId('routine'), name: '', exercises: const []);
+  late Routine _draft = widget.routine ?? Routine(id: AppState.newId('routine'), name: '', exercises: const []);
   late final _name = TextEditingController(text: _draft.name);
   bool _dirty = false;
 
@@ -33,9 +32,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   bool get _canSave => _name.text.trim().isNotEmpty && _draft.exercises.isNotEmpty;
 
   void _change(Routine r) => setState(() {
-        _draft = r;
-        _dirty = true;
-      });
+    _draft = r;
+    _dirty = true;
+  });
 
   @override
   void dispose() {
@@ -86,20 +85,22 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   }
 
   Future<void> _addExercises() async {
-    final picked = await Navigator.of(context).push<List<Exercise>>(
-      MaterialPageRoute(builder: (_) => const ExercisePickerScreen()),
-    );
+    final picked = await Navigator.of(context)
+        .push<List<Exercise>>(MaterialPageRoute(builder: (_) => const ExercisePickerScreen()));
     if (picked == null || picked.isEmpty) return;
-    _change(_draft.copyWith(exercises: [
-      ..._draft.exercises,
-      for (final e in picked) RoutineExercise.fromExercise(e),
-    ]));
+    _change(_draft.copyWith(exercises: [..._draft.exercises, for (final e in picked) RoutineExercise.fromExercise(e)]));
   }
 
   Future<void> _configure(int index) async {
-    final result = await Navigator.of(context).push<ExerciseEdit>(MaterialPageRoute(
-      builder: (_) => ExerciseConfigScreen(exercise: _draft.exercises[index], units: widget.units),
-    ));
+    final result = await Navigator.of(context).push<ExerciseEdit>(
+      MaterialPageRoute(
+        builder: (_) => ExerciseConfigScreen(
+          exercise: _draft.exercises[index],
+          units: widget.units,
+          routineRest: _draft.restBetweenSets,
+        ),
+      ),
+    );
     if (result == null) return;
     final list = [..._draft.exercises];
     if (result.removed) {
@@ -140,9 +141,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               PopupMenuButton<String>(
                 tooltip: l.moreOptions,
                 onSelected: (_) => _delete(),
-                itemBuilder: (_) => [
-                  PopupMenuItem(value: 'delete', child: Text(l.deleteRoutine)),
-                ],
+                itemBuilder: (_) => [PopupMenuItem(value: 'delete', child: Text(l.deleteRoutine))],
               ),
             TextButton(
               key: const Key('routine.save'),
@@ -172,6 +171,28 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 children: [
                   Expanded(
                     child: _SettingBlock(
+                      label: l.restBetweenSets,
+                      child: ValueStepper(
+                        key: const Key('routine.setRest'),
+                        value: Fmt.duration(_draft.restBetweenSets),
+                        semanticLabel: l.restBetweenSets,
+                        width: 56,
+                        onMinus: _draft.restBetweenSets.inSeconds <= 0
+                            ? null
+                            : () => _change(
+                                _draft.copyWith(restBetweenSets: _draft.restBetweenSets - const Duration(seconds: 15)),
+                              ),
+                        onPlus: _draft.restBetweenSets.inMinutes >= 10
+                            ? null
+                            : () => _change(
+                                _draft.copyWith(restBetweenSets: _draft.restBetweenSets + const Duration(seconds: 15)),
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _SettingBlock(
                       label: l.restBetweenExercises,
                       child: ValueStepper(
                         value: Fmt.duration(_draft.restBetweenExercises),
@@ -179,16 +200,26 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                         width: 56,
                         onMinus: _draft.restBetweenExercises.inSeconds <= 0
                             ? null
-                            : () => _change(_draft.copyWith(
-                                restBetweenExercises: _draft.restBetweenExercises - const Duration(seconds: 15))),
+                            : () => _change(
+                                _draft.copyWith(
+                                  restBetweenExercises: _draft.restBetweenExercises - const Duration(seconds: 15),
+                                ),
+                              ),
                         onPlus: _draft.restBetweenExercises.inMinutes >= 10
                             ? null
-                            : () => _change(_draft.copyWith(
-                                restBetweenExercises: _draft.restBetweenExercises + const Duration(seconds: 15))),
+                            : () => _change(
+                                _draft.copyWith(
+                                  restBetweenExercises: _draft.restBetweenExercises + const Duration(seconds: 15),
+                                ),
+                              ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
                   Expanded(
                     child: _SettingBlock(
                       label: l.readyBeforeEach,
@@ -198,15 +229,19 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                         width: 56,
                         onMinus: _draft.readyCountdown.inSeconds <= 0
                             ? null
-                            : () => _change(_draft.copyWith(
-                                readyCountdown: _draft.readyCountdown - const Duration(seconds: 1))),
+                            : () => _change(
+                                _draft.copyWith(readyCountdown: _draft.readyCountdown - const Duration(seconds: 1)),
+                              ),
                         onPlus: _draft.readyCountdown.inSeconds >= 10
                             ? null
-                            : () => _change(_draft.copyWith(
-                                readyCountdown: _draft.readyCountdown + const Duration(seconds: 1))),
+                            : () => _change(
+                                _draft.copyWith(readyCountdown: _draft.readyCountdown + const Duration(seconds: 1)),
+                              ),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 10),
+                  const Expanded(child: SizedBox()),
                 ],
               ),
               const SizedBox(height: 8),
@@ -214,7 +249,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(l.warmUpRoutine),
                 value: _draft.isWarmUp,
-                onChanged: (v) => _change(_draft.copyWith(isWarmUp: v, prependToEveryWorkout: v && _draft.prependToEveryWorkout)),
+                onChanged: (v) =>
+                    _change(_draft.copyWith(isWarmUp: v, prependToEveryWorkout: v && _draft.prependToEveryWorkout)),
               ),
               if (_draft.isWarmUp)
                 SwitchListTile(
@@ -231,10 +267,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                   const SizedBox(width: 12),
                   if (exercises.length > 1)
                     Expanded(
-                      child: Text(l.dragToReorder,
-                          textAlign: TextAlign.right,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
+                      child: Text(
+                        l.dragToReorder,
+                        textAlign: TextAlign.right,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+                      ),
                     ),
                 ],
               ),
@@ -259,7 +297,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                           Text(e.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 4),
                           Text(
-                            '${fmt.sets(e, widget.units)} · ${e.kind == ExerciseKind.reps ? l.kindRepsShort : l.kindTimeShort}',
+                            [
+                              fmt.sets(e, widget.units),
+                              e.kind == ExerciseKind.reps ? l.kindRepsShort : l.kindTimeShort,
+                              if (e.sets.length > 1 && e.restBetweenSets != null)
+                                l.restBetweenSetsShort(Fmt.duration(e.restBetweenSets!)),
+                            ].join(' · '),
                             style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                           ),
                         ],

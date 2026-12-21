@@ -587,7 +587,7 @@ class _CounterRow extends StatelessWidget {
           child: Text(left, overflow: TextOverflow.ellipsis, style: StillsetFonts.label()),
         ),
         const SizedBox(width: 12),
-        Text(right, style: StillsetFonts.label()),
+        Flexible(child: Text(right, overflow: TextOverflow.ellipsis, style: StillsetFonts.label())),
       ],
     );
   }

@@ -43,6 +43,18 @@ void main() {
     final back = Routine.fromJson(legs().toJson());
     expect(back.toJson(), legs().toJson());
     expect(back.exercises.first.sets.last, const PlannedSet.reps(8, weightKg: 22.5));
+    expect(back.exercises.last.restBetweenSets, isNull);
+    expect(back.restFor(back.exercises.last), Routine.defaultRestBetweenSets);
+  });
+
+  test('older files move the default rest between sets up to the routine', () {
+    final json = legs().toJson()..remove('rest_between_sets_s');
+    final exercises = (json['exercises'] as List).cast<Map<String, Object?>>();
+    exercises.first['rest_between_sets_s'] = 90;
+    exercises.last['rest_between_sets_s'] = 30;
+    final back = Routine.fromJson(json);
+    expect(back.restBetweenSets, const Duration(seconds: 90));
+    expect(back.exercises.first.restBetweenSets, isNull);
     expect(back.exercises.last.restBetweenSets, const Duration(seconds: 30));
   });
 

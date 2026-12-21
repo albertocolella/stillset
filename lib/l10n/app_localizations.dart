@@ -260,7 +260,7 @@ abstract class AppLocalizations {
   /// No description provided for @units.
   ///
   /// In it, this message translates to:
-  /// **'Unità'**
+  /// **'Unità di misura'**
   String get units;
 
   /// No description provided for @height.
@@ -470,13 +470,13 @@ abstract class AppLocalizations {
   /// No description provided for @readyBeforeEach.
   ///
   /// In it, this message translates to:
-  /// **'Pronto prima di ognuno'**
+  /// **'Preparazione'**
   String get readyBeforeEach;
 
   /// No description provided for @readyBeforeEachLong.
   ///
   /// In it, this message translates to:
-  /// **'Pronto prima di ogni esercizio'**
+  /// **'Preparazione prima di ogni esercizio'**
   String get readyBeforeEachLong;
 
   /// No description provided for @off.
@@ -671,6 +671,24 @@ abstract class AppLocalizations {
   /// **'Recupero tra le serie'**
   String get restBetweenSets;
 
+  /// No description provided for @restBetweenSetsShort.
+  ///
+  /// In it, this message translates to:
+  /// **'recupero {time}'**
+  String restBetweenSetsShort(String time);
+
+  /// No description provided for @sameAsRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'Come la routine'**
+  String get sameAsRoutine;
+
+  /// No description provided for @useRoutineRest.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa quello della routine ({time})'**
+  String useRoutineRest(String time);
+
   /// No description provided for @notes.
   ///
   /// In it, this message translates to:
@@ -734,7 +752,7 @@ abstract class AppLocalizations {
   /// No description provided for @discardSession.
   ///
   /// In it, this message translates to:
-  /// **'Scarta sessione'**
+  /// **'Scarta allenamento'**
   String get discardSession;
 
   /// No description provided for @exerciseOf.
@@ -746,7 +764,7 @@ abstract class AppLocalizations {
   /// No description provided for @nextOf.
   ///
   /// In it, this message translates to:
-  /// **'Prossimo {index} di {total}'**
+  /// **'Prossimo: {index} di {total}'**
   String nextOf(int index, int total);
 
   /// No description provided for @setOf.
@@ -860,7 +878,7 @@ abstract class AppLocalizations {
   /// No description provided for @startsByItself.
   ///
   /// In it, this message translates to:
-  /// **'Si parte da solo'**
+  /// **'Parte in automatico'**
   String get startsByItself;
 
   /// No description provided for @notifyWhenRestEnds.
@@ -896,7 +914,7 @@ abstract class AppLocalizations {
   /// No description provided for @endSession.
   ///
   /// In it, this message translates to:
-  /// **'Termina sessione'**
+  /// **'Termina allenamento'**
   String get endSession;
 
   /// No description provided for @next.
@@ -1004,7 +1022,7 @@ abstract class AppLocalizations {
   /// No description provided for @restOverBody.
   ///
   /// In it, this message translates to:
-  /// **'Tocca a: {next}'**
+  /// **'Ora: {next}'**
   String restOverBody(String next);
 
   /// No description provided for @nextSetOf.
@@ -1070,7 +1088,7 @@ abstract class AppLocalizations {
   /// No description provided for @streakWeeks.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{serie: 1 settimana} other{serie: {count} settimane}}'**
+  /// **'{count, plural, =1{1 settimana di fila} other{{count} settimane di fila}}'**
   String streakWeeks(int count);
 
   /// No description provided for @weekOf.

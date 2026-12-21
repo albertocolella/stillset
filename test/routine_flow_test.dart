@@ -86,9 +86,15 @@ void main() {
       matching: find.byTooltip('Più'),
     ));
     await tester.pump();
+    // Its own rest between sets: 15 s more than the routine's 1:30.
+    expect(find.text('Come la routine'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const Key('config.rest')));
+    await tester.tap(find.descendant(of: find.byKey(const Key('config.rest')), matching: find.byTooltip('Più')));
+    await tester.pump();
+    expect(find.text('Usa quello della routine (1:30)'), findsOneWidget);
     await tester.tap(find.byKey(const Key('config.done')));
     await tester.pumpAndSettle();
-    expect(find.text('4 × 10 · 2,5 kg · rip.'), findsOneWidget);
+    expect(find.text('4 × 10 · 2,5 kg · rip. · recupero 1:45'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('routine.save')));
     await tester.pumpAndSettle();
