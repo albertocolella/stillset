@@ -210,6 +210,14 @@
   "swipeToRemoveSet": "Scorri una serie verso sinistra per toglierla",
   "addSet": "Aggiungi serie",
   "restBetweenSets": "Recupero tra le serie",
+  "restBetweenSetsShort": "recupero {time}",
+  "@restBetweenSetsShort": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "notes": "Note",
   "notesHint": "Es. peso sui talloni, schiena dritta",
   "removeFromRoutine": "Togli dalla routine",

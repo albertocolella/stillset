@@ -354,6 +354,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restBetweenSets => 'Rest between sets';
 
   @override
+  String restBetweenSetsShort(String time) {
+    return 'rest $time';
+  }
+
+  @override
   String get notes => 'Notes';
 
   @override

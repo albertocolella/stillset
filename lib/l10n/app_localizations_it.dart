@@ -356,6 +356,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get restBetweenSets => 'Recupero tra le serie';
 
   @override
+  String restBetweenSetsShort(String time) {
+    return 'recupero $time';
+  }
+
+  @override
   String get notes => 'Note';
 
   @override

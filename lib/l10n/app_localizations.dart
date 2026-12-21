@@ -671,6 +671,12 @@ abstract class AppLocalizations {
   /// **'Recupero tra le serie'**
   String get restBetweenSets;
 
+  /// No description provided for @restBetweenSetsShort.
+  ///
+  /// In it, this message translates to:
+  /// **'recupero {time}'**
+  String restBetweenSetsShort(String time);
+
   /// No description provided for @notes.
   ///
   /// In it, this message translates to:

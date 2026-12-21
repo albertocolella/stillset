@@ -96,6 +96,7 @@
   "swipeToRemoveSet": "Swipe a set left to remove it",
   "addSet": "Add set",
   "restBetweenSets": "Rest between sets",
+  "restBetweenSetsShort": "rest {time}",
   "notes": "Notes",
   "notesHint": "E.g. weight on heels, straight back",
   "removeFromRoutine": "Remove from routine",
