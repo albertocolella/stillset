@@ -31,11 +31,24 @@ android {
         versionName = flutter.versionName
     }
 
+    // Test builds from CI are signed with a fixed key kept in the repository
+    // secrets, so a newer APK installs over an older one. Without it (local
+    // builds, forks) the debug key is used.
+    val testKeystore = System.getenv("STILLSET_KEYSTORE_PATH")
+    signingConfigs {
+        if (testKeystore != null) {
+            create("test") {
+                storeFile = file(testKeystore)
+                storePassword = System.getenv("STILLSET_KEYSTORE_PASSWORD")
+                keyAlias = "stillset-test"
+                keyPassword = System.getenv("STILLSET_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (testKeystore != null) "test" else "debug")
         }
     }
 }

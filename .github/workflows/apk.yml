@@ -23,7 +23,16 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - run: flutter build apk --release
+      - name: Restore test signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.STILLSET_KEYSTORE }}
+        if: env.KEYSTORE_B64 != ''
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stillset-test.jks"
+          echo "STILLSET_KEYSTORE_PATH=$RUNNER_TEMP/stillset-test.jks" >> "$GITHUB_ENV"
+      - run: flutter build apk --release --build-number=${{ github.run_number }}
+        env:
+          STILLSET_KEYSTORE_PASSWORD: ${{ secrets.STILLSET_KEYSTORE_PASSWORD }}
       - uses: actions/upload-artifact@v4
         with:
           name: stillset-apk-${{ github.run_number }}
