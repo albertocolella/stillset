@@ -1660,6 +1660,12 @@ abstract class AppLocalizations {
   /// **'Licenze open source'**
   String get openSourceLicenses;
 
+  /// No description provided for @importNoRoutinesGymMane.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo file ha solo lo storico. Per avere anche le routine usa il backup di GymMane: Impostazioni → Esporta backup (ZIP).'**
+  String get importNoRoutinesGymMane;
+
   /// No description provided for @muscleAbdominals.
   ///
   /// In it, this message translates to:

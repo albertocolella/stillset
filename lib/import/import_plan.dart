@@ -16,6 +16,7 @@ class ImportPlan {
     required this.newExercises,
     required this.routines,
     required this.weekdays,
+    required this.fileHasRoutines,
   });
 
   final ImportSource source;
@@ -30,6 +31,10 @@ class ImportPlan {
 
   /// Only weekdays that are rest days in the current plan.
   final Map<int, DayPlan> weekdays;
+
+  /// False for exports that hold only history, like GymMane's CSV: the
+  /// screen then says where routines come from.
+  final bool fileHasRoutines;
 
   bool get isEmpty => sessions.isEmpty && routines.isEmpty && weekdays.isEmpty;
 
@@ -163,6 +168,7 @@ class ImportPlan {
       newExercises: newExercises,
       routines: newRoutines,
       weekdays: weekdays,
+      fileHasRoutines: data.routines.isNotEmpty,
     );
   }
 

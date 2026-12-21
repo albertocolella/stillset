@@ -194,6 +194,17 @@ void main() {
   });
 
   group('import plan', () {
+    test("GymMane's CSV has only history, and the plan says so", () {
+      const csv = 'date,exercise,muscle,set,reps,weight_kg,volume_kg,est_1rm_kg,distance_km,duration_s,set_type,rpe,rir,note\n'
+          '2026-12-14,Banded Row,back,1,15,20,300,30,,,normal,,,\n'
+          '2026-12-15,Side Plank,obliques,1,0,0,0,0,,20,normal,,,\n';
+      final p = plan(parseOtherAppExport(bytes(csv)));
+      expect(p.source, ImportSource.gymmane);
+      expect(p.sessions, hasLength(2));
+      expect(p.fileHasRoutines, isFalse);
+      expect(plan(parseOtherAppExport(bytes(jsonEncode(gymManeBackup())))).fileHasRoutines, isTrue);
+    });
+
     test('names match the catalog however they are written; others become yours once', () {
       final p = plan(parseOtherAppExport(bytes(strongCsv)));
       expect(p.sessions, hasLength(2));

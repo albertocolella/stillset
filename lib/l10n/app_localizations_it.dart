@@ -1001,6 +1001,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get openSourceLicenses => 'Licenze open source';
 
   @override
+  String get importNoRoutinesGymMane =>
+      'Questo file ha solo lo storico. Per avere anche le routine usa il backup di GymMane: Impostazioni → Esporta backup (ZIP).';
+
+  @override
   String get muscleAbdominals => 'Addominali';
 
   @override

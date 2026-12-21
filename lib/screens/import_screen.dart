@@ -140,6 +140,8 @@ class _Summary extends StatelessWidget {
           if (plan.newExercises.isNotEmpty) line(l.importNewExercises(plan.newExercises.length)),
           if (plan.skippedWorkouts > 0)
             line(l.importSkipped(plan.skippedWorkouts), color: StillsetColors.textSecondary),
+          if (!plan.fileHasRoutines && plan.source == ImportSource.gymmane)
+            line(l.importNoRoutinesGymMane, color: StillsetColors.textSecondary),
         ],
       ),
     );
