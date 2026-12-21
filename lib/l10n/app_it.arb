@@ -218,6 +218,15 @@
       }
     }
   },
+  "sameAsRoutine": "Come la routine",
+  "useRoutineRest": "Usa quello della routine ({time})",
+  "@useRoutineRest": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "notes": "Note",
   "notesHint": "Es. peso sui talloni, schiena dritta",
   "removeFromRoutine": "Togli dalla routine",

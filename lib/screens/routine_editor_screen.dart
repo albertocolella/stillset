@@ -94,7 +94,11 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   Future<void> _configure(int index) async {
     final result = await Navigator.of(context).push<ExerciseEdit>(
       MaterialPageRoute(
-        builder: (_) => ExerciseConfigScreen(exercise: _draft.exercises[index], units: widget.units),
+        builder: (_) => ExerciseConfigScreen(
+          exercise: _draft.exercises[index],
+          units: widget.units,
+          routineRest: _draft.restBetweenSets,
+        ),
       ),
     );
     if (result == null) return;
@@ -167,6 +171,28 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 children: [
                   Expanded(
                     child: _SettingBlock(
+                      label: l.restBetweenSets,
+                      child: ValueStepper(
+                        key: const Key('routine.setRest'),
+                        value: Fmt.duration(_draft.restBetweenSets),
+                        semanticLabel: l.restBetweenSets,
+                        width: 56,
+                        onMinus: _draft.restBetweenSets.inSeconds <= 0
+                            ? null
+                            : () => _change(
+                                _draft.copyWith(restBetweenSets: _draft.restBetweenSets - const Duration(seconds: 15)),
+                              ),
+                        onPlus: _draft.restBetweenSets.inMinutes >= 10
+                            ? null
+                            : () => _change(
+                                _draft.copyWith(restBetweenSets: _draft.restBetweenSets + const Duration(seconds: 15)),
+                              ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _SettingBlock(
                       label: l.restBetweenExercises,
                       child: ValueStepper(
                         value: Fmt.duration(_draft.restBetweenExercises),
@@ -189,7 +215,11 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 10),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
                   Expanded(
                     child: _SettingBlock(
                       label: l.readyBeforeEach,
@@ -210,6 +240,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                       ),
                     ),
                   ),
+                  const SizedBox(width: 10),
+                  const Expanded(child: SizedBox()),
                 ],
               ),
               const SizedBox(height: 8),
@@ -268,7 +300,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                             [
                               fmt.sets(e, widget.units),
                               e.kind == ExerciseKind.reps ? l.kindRepsShort : l.kindTimeShort,
-                              if (e.sets.length > 1) l.restBetweenSetsShort(Fmt.duration(e.restBetweenSets)),
+                              if (e.sets.length > 1 && e.restBetweenSets != null)
+                                l.restBetweenSetsShort(Fmt.duration(e.restBetweenSets!)),
                             ].join(' · '),
                             style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                           ),

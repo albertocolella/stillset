@@ -17,7 +17,6 @@ Routine _legsAndCore() => Routine(
           exerciseId: 'Dumbbell_Squat',
           name: 'Squat con manubri',
           kind: ExerciseKind.reps,
-          restBetweenSets: const Duration(seconds: 90),
           note: 'Peso sui talloni',
           sets: const [
             PlannedSet.reps(10, weightKg: 20),
@@ -29,6 +28,7 @@ Routine _legsAndCore() => Routine(
           exerciseId: 'Plank',
           name: 'Plank',
           kind: ExerciseKind.time,
+          restBetweenSets: const Duration(seconds: 30),
           sets: const [
             PlannedSet.timed(Duration(seconds: 45)),
             PlannedSet.timed(Duration(seconds: 45)),
@@ -95,6 +95,7 @@ void main() {
 
     expect(decoded.id, original.id);
     expect(decoded.name, original.name);
+    expect(decoded.restBetweenSets, original.restBetweenSets);
     expect(decoded.restBetweenExercises, original.restBetweenExercises);
     expect(decoded.readyCountdown, original.readyCountdown);
     for (final (i, e) in original.exercises.indexed) {
@@ -107,9 +108,10 @@ void main() {
     }
   });
 
-  test('timed exercises default to 30 s of rest between sets', () {
-    final plank = _legsAndCore().exercises.last;
-    expect(plank.restBetweenSets, const Duration(seconds: 30));
+  test('exercises follow the routine rest unless they set their own', () {
+    final routine = _legsAndCore();
+    expect(routine.restFor(routine.exercises.first), const Duration(seconds: 90));
+    expect(routine.restFor(routine.exercises.last), const Duration(seconds: 30));
   });
 
   test('documents Stillset cannot represent are rejected clearly', () {

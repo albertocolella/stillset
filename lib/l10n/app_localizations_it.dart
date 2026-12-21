@@ -361,6 +361,14 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get sameAsRoutine => 'Come la routine';
+
+  @override
+  String useRoutineRest(String time) {
+    return 'Usa quello della routine ($time)';
+  }
+
+  @override
   String get notes => 'Note';
 
   @override

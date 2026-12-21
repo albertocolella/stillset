@@ -27,6 +27,7 @@ abstract final class OpenSetCodec {
         'name': routine.name,
         'sports': ['strength'],
         extensionKey: {
+          'rest_between_sets_s': routine.restBetweenSets.inSeconds,
           'rest_between_exercises_s': routine.restBetweenExercises.inSeconds,
           'ready_countdown_s': routine.readyCountdown.inSeconds,
           'warm_up': routine.isWarmUp,
@@ -44,14 +45,20 @@ abstract final class OpenSetCodec {
                   'execution_mode': 'SEQUENTIAL',
                   if (i < routine.exercises.length - 1)
                     'rest_after': _seconds(routine.restBetweenExercises),
-                  'exercises': [_encodeExercise(exercise)],
+                  'exercises': [
+                    _encodeExercise(exercise, routine.restFor(exercise)),
+                  ],
                 },
             ],
           },
         ],
       };
 
-  static Map<String, Object?> _encodeExercise(RoutineExercise exercise) => {
+  static Map<String, Object?> _encodeExercise(
+    RoutineExercise exercise,
+    Duration rest,
+  ) =>
+      {
         'exercise_id': exercise.exerciseId,
         if (exercise.note case final note? when note.isNotEmpty) 'note': note,
         'sets': [
@@ -66,7 +73,7 @@ abstract final class OpenSetCodec {
               if (set.weightKg case final kg?)
                 'load': {'type': 'fixed', 'value': kg, 'unit': 'kg'},
               if (i < exercise.sets.length - 1)
-                'rest_after': _seconds(exercise.restBetweenSets),
+                'rest_after': _seconds(rest),
             },
         ],
       };
@@ -100,10 +107,20 @@ abstract final class OpenSetCodec {
       }
     }
 
+    final restBetweenSets = _readExtSeconds(ext['rest_between_sets_s']) ??
+        Routine.defaultRestBetweenSets;
     return Routine(
       id: doc['id'] as String? ?? '',
       name: doc['name'] as String? ?? 'Routine',
-      exercises: exercises,
+      // OpenSet keeps the rest on every set: only the ones that differ from
+      // the routine's stay on the exercise.
+      exercises: [
+        for (final e in exercises)
+          e.restBetweenSets == restBetweenSets
+              ? e.copyWith(restBetweenSets: () => null)
+              : e,
+      ],
+      restBetweenSets: restBetweenSets,
       restBetweenExercises: _readExtSeconds(ext['rest_between_exercises_s']) ??
           restBetweenExercises ??
           const Duration(minutes: 1),

@@ -97,6 +97,8 @@
   "addSet": "Add set",
   "restBetweenSets": "Rest between sets",
   "restBetweenSetsShort": "rest {time}",
+  "sameAsRoutine": "Same as the routine",
+  "useRoutineRest": "Use the routine's ({time})",
   "notes": "Notes",
   "notesHint": "E.g. weight on heels, straight back",
   "removeFromRoutine": "Remove from routine",

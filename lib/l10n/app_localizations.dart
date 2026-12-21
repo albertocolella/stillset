@@ -677,6 +677,18 @@ abstract class AppLocalizations {
   /// **'recupero {time}'**
   String restBetweenSetsShort(String time);
 
+  /// No description provided for @sameAsRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'Come la routine'**
+  String get sameAsRoutine;
+
+  /// No description provided for @useRoutineRest.
+  ///
+  /// In it, this message translates to:
+  /// **'Usa quello della routine ({time})'**
+  String useRoutineRest(String time);
+
   /// No description provided for @notes.
   ///
   /// In it, this message translates to:

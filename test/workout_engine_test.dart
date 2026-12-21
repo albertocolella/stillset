@@ -7,7 +7,8 @@ void main() {
   final t0 = DateTime(2026, 12, 21, 18);
   DateTime at(int seconds) => t0.add(Duration(seconds: seconds));
 
-  // Plank 2 × 45 s (30 s rest), then squat 2 × 10 at 20 kg (90 s rest);
+  // Plank 2 × 45 s (its own 30 s rest), then squat 2 × 10 at 20 kg (the
+  // routine's 90 s rest);
   // 60 s between exercises, 5 s countdown.
   final routine = Routine(
     id: 'legs',
@@ -17,6 +18,7 @@ void main() {
         exerciseId: 'Plank',
         name: 'Plank',
         kind: ExerciseKind.time,
+        restBetweenSets: const Duration(seconds: 30),
         sets: const [PlannedSet.timed(Duration(seconds: 45)), PlannedSet.timed(Duration(seconds: 45))],
       ),
       RoutineExercise(

@@ -10,9 +10,7 @@ import '../widgets/format.dart';
 /// What the config screen hands back: the changed exercise, or a removal.
 class ExerciseEdit {
   const ExerciseEdit.changed(RoutineExercise this.exercise) : removed = false;
-  const ExerciseEdit.removed()
-      : exercise = null,
-        removed = true;
+  const ExerciseEdit.removed() : exercise = null, removed = true;
 
   final RoutineExercise? exercise;
   final bool removed;
@@ -21,10 +19,13 @@ class ExerciseEdit {
 /// Sets of one exercise in a routine: reps or time, weight per set, rest
 /// between sets and a note. "Fatto" hands the result back.
 class ExerciseConfigScreen extends StatefulWidget {
-  const ExerciseConfigScreen({super.key, required this.exercise, required this.units});
+  const ExerciseConfigScreen({super.key, required this.exercise, required this.units, required this.routineRest});
 
   final RoutineExercise exercise;
   final UnitSystem units;
+
+  /// The routine's rest between sets, used while the exercise has none of its own.
+  final Duration routineRest;
 
   @override
   State<ExerciseConfigScreen> createState() => _ExerciseConfigScreenState();
@@ -45,23 +46,30 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
 
   void _setKind(ExerciseKind kind) {
     if (kind == _e.kind) return;
-    setState(() => _e = _e.copyWith(
-          kind: kind,
-          sets: [
-            for (final s in _e.sets)
-              kind == ExerciseKind.reps
-                  ? PlannedSet.reps(10, weightKg: s.weightKg)
-                  : PlannedSet.timed(const Duration(seconds: 30), weightKg: s.weightKg),
-          ],
-          restBetweenSets: RoutineExercise.defaultRestBetweenSets(kind),
-        ));
+    setState(
+      () => _e = _e.copyWith(
+        kind: kind,
+        sets: [
+          for (final s in _e.sets)
+            kind == ExerciseKind.reps
+                ? PlannedSet.reps(10, weightKg: s.weightKg)
+                : PlannedSet.timed(const Duration(seconds: 30), weightKg: s.weightKg),
+        ],
+      ),
+    );
   }
 
+  Duration get _rest => _e.restBetweenSets ?? widget.routineRest;
+
+  /// Back to following the routine when the value matches it again.
+  void _setRest(Duration d) =>
+      setState(() => _e = _e.copyWith(restBetweenSets: () => d == widget.routineRest ? null : d));
+
   void _setAt(int i, PlannedSet s) => setState(() {
-        final sets = [..._e.sets];
-        sets[i] = s;
-        _e = _e.copyWith(sets: sets);
-      });
+    final sets = [..._e.sets];
+    sets[i] = s;
+    _e = _e.copyWith(sets: sets);
+  });
 
   void _amount(int i, int delta) {
     final s = _e.sets[i];
@@ -179,8 +187,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
           if (_e.sets.length > 1)
             Padding(
               padding: const EdgeInsets.only(top: 4),
-              child: Text(l.swipeToRemoveSet,
-                  style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
+              child: Text(l.swipeToRemoveSet, style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
             ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
@@ -199,19 +206,32 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
             padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
             child: Row(
               children: [
-                Expanded(child: Text(l.restBetweenSets, style: const TextStyle(fontSize: 15))),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(l.restBetweenSets, style: const TextStyle(fontSize: 15)),
+                      if (_e.restBetweenSets == null)
+                        Text(l.sameAsRoutine, style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary))
+                      else
+                        GestureDetector(
+                          key: const Key('config.useRoutineRest'),
+                          onTap: () => setState(() => _e = _e.copyWith(restBetweenSets: () => null)),
+                          child: Text(
+                            l.useRoutineRest(Fmt.duration(widget.routineRest)),
+                            style: const TextStyle(fontSize: 12, color: StillsetColors.work),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
                 ValueStepper(
-                  value: Fmt.duration(_e.restBetweenSets),
+                  key: const Key('config.rest'),
+                  value: Fmt.duration(_rest),
                   semanticLabel: l.restBetweenSets,
                   width: 56,
-                  onMinus: _e.restBetweenSets.inSeconds <= 0
-                      ? null
-                      : () => setState(() => _e = _e.copyWith(
-                          restBetweenSets: _e.restBetweenSets - const Duration(seconds: 15))),
-                  onPlus: _e.restBetweenSets.inMinutes >= 10
-                      ? null
-                      : () => setState(() => _e = _e.copyWith(
-                          restBetweenSets: _e.restBetweenSets + const Duration(seconds: 15))),
+                  onMinus: _rest.inSeconds <= 0 ? null : () => _setRest(_rest - const Duration(seconds: 15)),
+                  onPlus: _rest.inMinutes >= 10 ? null : () => _setRest(_rest + const Duration(seconds: 15)),
                 ),
               ],
             ),
