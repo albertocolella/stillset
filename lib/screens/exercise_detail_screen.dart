@@ -4,6 +4,7 @@ import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/format.dart';
 
 /// The exercise image and notes at full size. The workout stays paused while
 /// it is open.
@@ -16,9 +17,11 @@ class ExerciseDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
     final muscles = [
-      ...?catalogEntry?.primaryMuscles.map((m) => m.label),
-      ...?catalogEntry?.secondaryMuscles.map((m) => m.label.toLowerCase()),
+      ...?catalogEntry?.primaryMuscles.map(fmt.muscle),
+      ...?catalogEntry?.secondaryMuscles.map((m) => fmt.muscle(m).toLowerCase()),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -26,7 +29,7 @@ class ExerciseDetailScreen extends StatelessWidget {
         title: Text(header, style: StillsetFonts.label()),
         centerTitle: true,
         leading: IconButton(
-          tooltip: 'Chiudi',
+          tooltip: l.close,
           onPressed: () => Navigator.of(context).pop(),
           icon: const Icon(Icons.close_rounded),
         ),
@@ -43,12 +46,12 @@ class ExerciseDetailScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(24),
               ),
               alignment: Alignment.center,
-              child: const Column(
+              child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.fitness_center_rounded, size: 48, color: StillsetColors.textTertiary),
-                  SizedBox(height: 8),
-                  Text('Immagine in arrivo', style: TextStyle(color: StillsetColors.textTertiary)),
+                  const Icon(Icons.fitness_center_rounded, size: 48, color: StillsetColors.textTertiary),
+                  const SizedBox(height: 8),
+                  Text(l.imageComing, style: const TextStyle(color: StillsetColors.textTertiary)),
                 ],
               ),
             ),
@@ -60,10 +63,10 @@ class ExerciseDetailScreen extends StatelessWidget {
             Text(muscles.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),
           ],
           const SizedBox(height: 24),
-          const SectionLabel('Le tue note'),
+          SectionLabel(l.yourNotes),
           const SizedBox(height: 8),
           Text(
-            exercise.note ?? 'Nessuna nota. Puoi aggiungerla dalla routine.',
+            exercise.note ?? l.noNotes,
             style: const TextStyle(fontSize: 16, height: 1.5, color: Color(0xFFD4D4D8)),
           ),
         ],

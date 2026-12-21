@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart' show toBeginningOfSentenceCase;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
@@ -66,26 +67,28 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
     final state = AppScope.of(context);
     final routines = state.routines;
     final rest = _selected.isEmpty;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text('Assegna routine', style: StillsetFonts.heading(20)),
+        title: Text(l.assignTitle, style: StillsetFonts.heading(20)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
-          Text(Fmt.capitalize(Fmt.date(widget.date)), style: StillsetFonts.heading(26)),
+          Text(toBeginningOfSentenceCase(fmt.date(widget.date)), style: StillsetFonts.heading(26)),
           const SizedBox(height: 6),
-          const Text('Scegli una o più routine, nell\'ordine in cui le farai',
-              style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+          Text(l.assignHint,
+              style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
           const SizedBox(height: 18),
           _ChoiceRow(
             key: const Key('assign.rest'),
-            title: 'Riposo',
-            subtitle: 'nessuna routine',
+            title: l.restDay,
+            subtitle: l.noRoutine,
             badge: rest ? const Icon(Icons.check_rounded, size: 16, color: StillsetColors.background) : null,
             onTap: () => setState(() {
               _selected.clear();
@@ -97,7 +100,7 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
             _ChoiceRow(
               key: Key('assign.routine.${r.id}'),
               title: r.name,
-              subtitle: '${Fmt.exercises(r.exercises.length)} · ${Fmt.minutes(r.estimatedDuration)}',
+              subtitle: '${fmt.exercises(r.exercises.length)} · ${fmt.minutes(r.estimatedDuration)}',
               badge: _selected.contains(r.id)
                   ? Text('${_selected.indexOf(r.id) + 1}',
                       style: const TextStyle(
@@ -110,37 +113,37 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
           TextButton.icon(
             onPressed: _newRoutine,
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Nuova routine'),
+            label: Text(l.newRoutine),
           ),
           if (_selected.length > 1) ...[
             const SizedBox(height: 16),
-            const SectionLabel('Sessioni'),
+            SectionLabel(l.sessions),
             const SizedBox(height: 4),
-            const Text('Le routine collegate partono una dopo l\'altra come un unico allenamento.',
-                style: TextStyle(fontSize: 13, color: StillsetColors.textTertiary)),
+            Text(l.linkedHint,
+                style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary)),
             for (var i = 0; i < _selected.length - 1; i++)
               SwitchListTile(
                 key: Key('assign.link.$i'),
                 contentPadding: EdgeInsets.zero,
                 title: Text(
                     '${state.routineById(_selected[i])?.name ?? ''} → ${state.routineById(_selected[i + 1])?.name ?? ''}'),
-                subtitle: const Text('Collega alla successiva'),
+                subtitle: Text(l.linkToNext),
                 value: _linked.contains(_selected[i]),
                 onChanged: (v) => setState(() => v ? _linked.add(_selected[i]) : _linked.remove(_selected[i])),
               ),
           ],
           const SizedBox(height: 20),
-          const SectionLabel('Vale per'),
+          SectionLabel(l.appliesTo),
           const SizedBox(height: 8),
           SegmentedChoice<bool>(
-            options: {true: Fmt.everyWeekday(widget.date.weekday), false: 'Solo questa settimana'},
+            options: {true: fmt.everyWeekday(widget.date.weekday), false: l.thisWeekOnly},
             selected: _everyWeek,
             onChanged: (v) => setState(() => _everyWeek = v),
           ),
         ],
       ),
       bottomNavigationBar: BottomAction(
-        child: GradientButton(key: const Key('assign.save'), label: 'Salva', onPressed: _save),
+        child: GradientButton(key: const Key('assign.save'), label: l.save, onPressed: _save),
       ),
     );
   }

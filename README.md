@@ -46,3 +46,11 @@ The code is licensed under the [Apache License 2.0](LICENSE). Bundled fonts
 and data keep their own licences, listed in [NOTICE](NOTICE). The Stillset
 name and logo are not covered by the code licence: see
 [TRADEMARK.md](TRADEMARK.md).
+
+## Languages
+
+Italian and English. Texts live in `lib/l10n/app_it.arb` (the template) and
+`lib/l10n/app_en.arb`; `flutter gen-l10n` (run by `flutter pub get`) builds
+`AppLocalizations`. The app follows the phone: Italian on Italian phones,
+English everywhere else. To add a language, copy `app_en.arb`, translate it
+and add the locale to the resolution in `lib/main.dart`.

@@ -21,6 +21,8 @@ class WeekScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
     final state = AppScope.of(context);
     final now = today ?? DateTime.now();
     final day = DateTime(now.year, now.month, now.day);
@@ -43,9 +45,9 @@ class WeekScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
       children: [
-        Text('Settimana', style: StillsetFonts.heading(32)),
+        Text(l.weekTitle, style: StillsetFonts.heading(32)),
         const SizedBox(height: 4),
-        Text(Fmt.date(day).toUpperCase(), style: StillsetFonts.label()),
+        Text(fmt.date(day).toUpperCase(), style: StillsetFonts.label()),
         const SizedBox(height: 18),
         _TodayCard(
           sessions: sessions,
@@ -62,13 +64,13 @@ class WeekScreen extends StatelessWidget {
         const SizedBox(height: 26),
         Row(
           children: [
-            const SectionLabel('Questa settimana'),
+            SectionLabel(l.thisWeek),
             const SizedBox(width: 12),
-            const Expanded(
-              child: Text('tocca per cambiare',
+            Expanded(
+              child: Text(l.tapToChange,
                   textAlign: TextAlign.right,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
+                  style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
             ),
           ],
         ),
@@ -96,18 +98,20 @@ class _TodayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
     if (sessions.isEmpty) {
       return SurfaceCard(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('OGGI', style: StillsetFonts.label()),
+            Text(l.today.toUpperCase(), style: StillsetFonts.label()),
             const SizedBox(height: 8),
-            Text('Riposo', style: StillsetFonts.heading(28)),
+            Text(l.restDay, style: StillsetFonts.heading(28)),
             const SizedBox(height: 6),
-            const Text('Niente in programma. Tocca un giorno qui sotto per assegnare una routine.',
-                style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+            Text(l.nothingPlanned,
+                style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
           ],
         ),
       );
@@ -118,9 +122,9 @@ class _TodayCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('OGGI', style: StillsetFonts.label()),
+            Text(l.today.toUpperCase(), style: StillsetFonts.label()),
             const SizedBox(height: 8),
-            Text('Tutto fatto', style: StillsetFonts.heading(28, color: StillsetColors.work)),
+            Text(l.allDone, style: StillsetFonts.heading(28, color: StillsetColors.work)),
             const SizedBox(height: 6),
             Text(sessions.map((s) => s.map((r) => r.name).join(' + ')).join(' · '),
                 style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
@@ -138,16 +142,16 @@ class _TodayCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('OGGI', style: StillsetFonts.label()),
+              Text(l.today.toUpperCase(), style: StillsetFonts.label()),
               const Spacer(),
               if (sessions.length > 1)
-                Text('${nextIndex + 1} di ${sessions.length}', style: StillsetFonts.label(color: StillsetColors.textTertiary)),
+                Text(l.sessionOf(nextIndex + 1, sessions.length), style: StillsetFonts.label(color: StillsetColors.textTertiary)),
             ],
           ),
           const SizedBox(height: 8),
           Text(first.map((r) => r.name).join(' + '), style: StillsetFonts.heading(28)),
           const SizedBox(height: 6),
-          Text('${Fmt.exercises(exercises)} · ${Fmt.minutes(duration)}',
+          Text('${fmt.exercises(exercises)} · ${fmt.minutes(duration)}',
               style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
           const SizedBox(height: 18),
           GradientButton(key: const Key('week.start'), label: 'Inizia', onPressed: () => onStart(first)),
@@ -155,8 +159,10 @@ class _TodayCard extends StatelessWidget {
             const SizedBox(height: 12),
             for (final next in sessions.skip(nextIndex + 1))
               Text(
-                'Poi: ${next.map((r) => r.name).join(' + ')} · '
-                '${Fmt.exercises(next.fold<int>(0, (n, r) => n + r.exercises.length))}',
+                l.thenSession(
+                  next.map((r) => r.name).join(' + '),
+                  fmt.exercises(next.fold<int>(0, (n, r) => n + r.exercises.length)),
+                ),
                 style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary),
               ),
           ],
@@ -175,6 +181,8 @@ class _DayRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
     final state = AppScope.of(context);
     final plan = state.weekPlan.forDate(date);
     final sessions = [
@@ -198,7 +206,7 @@ class _DayRow extends StatelessWidget {
               width: 44,
               child: Column(
                 children: [
-                  Text(Fmt.weekdaysShort[date.weekday - 1],
+                  Text(fmt.weekdayShort(date),
                       style: StillsetFonts.label(color: isToday ? StillsetColors.work : null)),
                   Text('${date.day}', style: StillsetFonts.heading(20)),
                 ],
@@ -210,7 +218,7 @@ class _DayRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    rest ? 'Riposo' : sessions.join(' · '),
+                    rest ? l.restDay : sessions.join(' · '),
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: rest ? FontWeight.w400 : FontWeight.w600,
@@ -218,8 +226,8 @@ class _DayRow extends StatelessWidget {
                     ),
                   ),
                   if (oneOff)
-                    const Text('solo questa settimana',
-                        style: TextStyle(fontSize: 12, color: StillsetColors.rest)),
+                    Text(l.thisWeekOnlyTag,
+                        style: const TextStyle(fontSize: 12, color: StillsetColors.rest)),
                 ],
               ),
             ),

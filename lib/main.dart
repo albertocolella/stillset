@@ -7,6 +7,7 @@ import 'data/app_state.dart';
 import 'data/exercise_catalog.dart';
 import 'data/local_store.dart';
 import 'data/profile_store.dart';
+import 'l10n/app_localizations.dart';
 import 'models/profile.dart';
 import 'screens/home_shell.dart';
 import 'screens/onboarding_screen.dart';
@@ -62,8 +63,7 @@ class _StillsetAppState extends State<StillsetApp> {
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text('Non riesco a leggere i dati salvati.\n${snapshot.error}',
-                    textAlign: TextAlign.center),
+                child: Text('Stillset: ${snapshot.error}', textAlign: TextAlign.center),
               ),
             ),
           );
@@ -79,6 +79,11 @@ class _StillsetAppState extends State<StillsetApp> {
           title: 'Stillset',
           debugShowCheckedModeBanner: false,
           theme: buildStillsetTheme(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          // Italian on Italian phones, English everywhere else.
+          localeResolutionCallback: (locale, supported) =>
+              locale?.languageCode == 'it' ? const Locale('it') : const Locale('en'),
           // Above the navigator, so every pushed screen can reach the data.
           builder: (context, child) =>
               state == null ? child! : AppScope(state: state, child: child!),

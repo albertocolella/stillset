@@ -53,14 +53,14 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Eliminare la routine?'),
-        content: Text('«${_draft.name}» sparisce anche dai giorni a cui è assegnata.'),
+        title: Text(context.l10n.deleteRoutineTitle),
+        content: Text(context.l10n.deleteRoutineBody(_draft.name)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annulla')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.cancel)),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: StillsetColors.danger),
-            child: const Text('Elimina'),
+            child: Text(context.l10n.delete),
           ),
         ],
       ),
@@ -74,11 +74,11 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Uscire senza salvare?'),
-        content: const Text('Le modifiche a questa routine andranno perse.'),
+        title: Text(context.l10n.discardTitle),
+        content: Text(context.l10n.discardBody),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Resta')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Esci')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(context.l10n.stay)),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(context.l10n.leave)),
         ],
       ),
     );
@@ -119,6 +119,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
     final exercises = _draft.exercises;
     return PopScope(
       canPop: !_dirty,
@@ -132,20 +134,20 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: StillsetColors.background,
-          title: Text(_isNew ? 'Nuova routine' : 'Modifica routine', style: StillsetFonts.heading(20)),
+          title: Text(_isNew ? l.newRoutine : l.editRoutine, style: StillsetFonts.heading(20)),
           actions: [
             if (!_isNew)
               PopupMenuButton<String>(
-                tooltip: 'Altro',
+                tooltip: l.moreOptions,
                 onSelected: (_) => _delete(),
-                itemBuilder: (_) => const [
-                  PopupMenuItem(value: 'delete', child: Text('Elimina routine')),
+                itemBuilder: (_) => [
+                  PopupMenuItem(value: 'delete', child: Text(l.deleteRoutine)),
                 ],
               ),
             TextButton(
               key: const Key('routine.save'),
               onPressed: _canSave ? _save : null,
-              child: const Text('Salva', style: TextStyle(fontSize: 16)),
+              child: Text(l.save, style: const TextStyle(fontSize: 16)),
             ),
           ],
         ),
@@ -156,13 +158,13 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
           header: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const SectionLabel('Nome routine'),
+              SectionLabel(l.routineName),
               const SizedBox(height: 8),
               TextField(
                 key: const Key('routine.name'),
                 controller: _name,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'Es. Gambe e core'),
+                decoration: InputDecoration(hintText: l.routineNameHint),
                 onChanged: (_) => setState(() => _dirty = true),
               ),
               const SizedBox(height: 20),
@@ -170,10 +172,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 children: [
                   Expanded(
                     child: _SettingBlock(
-                      label: 'Recupero tra esercizi',
+                      label: l.restBetweenExercises,
                       child: ValueStepper(
                         value: Fmt.duration(_draft.restBetweenExercises),
-                        semanticLabel: 'Recupero tra esercizi',
+                        semanticLabel: l.restBetweenExercises,
                         width: 56,
                         onMinus: _draft.restBetweenExercises.inSeconds <= 0
                             ? null
@@ -189,10 +191,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: _SettingBlock(
-                      label: 'Pronto prima di ognuno',
+                      label: l.readyBeforeEach,
                       child: ValueStepper(
-                        value: _draft.readyCountdown == Duration.zero ? 'No' : Fmt.duration(_draft.readyCountdown),
-                        semanticLabel: 'Pronto prima di ogni esercizio',
+                        value: _draft.readyCountdown == Duration.zero ? l.off : Fmt.duration(_draft.readyCountdown),
+                        semanticLabel: l.readyBeforeEachLong,
                         width: 56,
                         onMinus: _draft.readyCountdown.inSeconds <= 0
                             ? null
@@ -210,26 +212,26 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               const SizedBox(height: 8),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Routine di riscaldamento'),
+                title: Text(l.warmUpRoutine),
                 value: _draft.isWarmUp,
                 onChanged: (v) => _change(_draft.copyWith(isWarmUp: v, prependToEveryWorkout: v && _draft.prependToEveryWorkout)),
               ),
               if (_draft.isWarmUp)
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: const Text('Aggiungi in testa a ogni allenamento'),
-                  subtitle: const Text('Parte prima della prima routine di ogni giorno'),
+                  title: Text(l.prependWarmUp),
+                  subtitle: Text(l.prependWarmUpHint),
                   value: _draft.prependToEveryWorkout,
                   onChanged: (v) => _change(_draft.copyWith(prependToEveryWorkout: v)),
                 ),
               const SizedBox(height: 12),
               Row(
                 children: [
-                  SectionLabel('Esercizi · ${exercises.length}'),
+                  SectionLabel(l.exercisesHeader(exercises.length)),
                   const SizedBox(width: 12),
                   if (exercises.length > 1)
-                    const Expanded(
-                      child: Text('trascina per riordinare',
+                    Expanded(
+                      child: Text(l.dragToReorder,
                           textAlign: TextAlign.right,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
@@ -257,7 +259,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                           Text(e.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 4),
                           Text(
-                            '${Fmt.sets(e, widget.units)} · ${e.kind == ExerciseKind.reps ? 'rip.' : 'tempo'}',
+                            '${fmt.sets(e, widget.units)} · ${e.kind == ExerciseKind.reps ? l.kindRepsShort : l.kindTimeShort}',
                             style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                           ),
                         ],
@@ -284,7 +286,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
             ),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Aggiungi esercizio'),
+            label: Text(l.addExercise),
           ),
         ),
       ),

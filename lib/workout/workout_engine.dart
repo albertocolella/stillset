@@ -49,10 +49,14 @@ class WorkoutStep {
 /// A rest that will end at [at] while nobody touches the phone, and what comes
 /// after it. Used to schedule the "recupero finito" notifications.
 class UpcomingAlert {
-  const UpcomingAlert({required this.at, required this.next});
+  const UpcomingAlert({required this.at, required this.exerciseName, this.setNumber});
 
   final DateTime at;
-  final String next;
+  final String exerciseName;
+
+  /// The set that follows a rest between sets; null after a rest between
+  /// exercises.
+  final int? setNumber;
 }
 
 /// Runs a workout session: one routine, or several linked ones.
@@ -300,8 +304,11 @@ class WorkoutEngine {
       if (i > _index) at = at.add(s.duration!);
       if (s.isRest) {
         final e = exercises[s.exerciseIndex].exercise;
-        final what = s.kind == StepKind.restSet ? '${e.name} · serie ${s.setIndex + 1}' : e.name;
-        alerts.add(UpcomingAlert(at: at, next: what));
+        alerts.add(UpcomingAlert(
+          at: at,
+          exerciseName: e.name,
+          setNumber: s.kind == StepKind.restSet ? s.setIndex + 1 : null,
+        ));
       }
     }
     return alerts;

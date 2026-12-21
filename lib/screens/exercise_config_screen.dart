@@ -89,16 +89,18 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
     final reps = _e.kind == ExerciseKind.reps;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text('Configura esercizio', style: StillsetFonts.heading(20)),
+        title: Text(l.configureExercise, style: StillsetFonts.heading(20)),
         actions: [
           TextButton(
             key: const Key('config.done'),
             onPressed: _done,
-            child: const Text('Fatto', style: TextStyle(fontSize: 16)),
+            child: Text(l.done, style: const TextStyle(fontSize: 16)),
           ),
         ],
       ),
@@ -108,7 +110,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
           Text(_e.name, style: StillsetFonts.heading(24)),
           const SizedBox(height: 16),
           SegmentedChoice<ExerciseKind>(
-            options: const {ExerciseKind.reps: 'Ripetizioni', ExerciseKind.time: 'A tempo'},
+            options: {ExerciseKind.reps: l.reps, ExerciseKind.time: l.timed},
             selected: _e.kind,
             onChanged: _setKind,
           ),
@@ -116,8 +118,8 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
           Row(
             children: [
               const SizedBox(width: 28, child: SectionLabel('#')),
-              Expanded(child: Center(child: SectionLabel(reps ? 'Ripetizioni' : 'Durata'))),
-              Expanded(child: Center(child: SectionLabel('Peso ${Fmt.weightUnit(widget.units)}'))),
+              Expanded(child: Center(child: SectionLabel(reps ? l.reps : l.duration))),
+              Expanded(child: Center(child: SectionLabel(l.weightUnit(Fmt.weightUnit(widget.units))))),
             ],
           ),
           const SizedBox(height: 6),
@@ -146,7 +148,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                           child: ValueStepper(
                             key: Key('config.amount.$i'),
                             value: reps ? '${_e.sets[i].reps}' : Fmt.duration(_e.sets[i].duration!),
-                            semanticLabel: reps ? 'Ripetizioni serie ${i + 1}' : 'Durata serie ${i + 1}',
+                            semanticLabel: reps ? l.repsOfSet(i + 1) : l.durationOfSet(i + 1),
                             width: 52,
                             onMinus: () => _amount(i, -1),
                             onPlus: () => _amount(i, 1),
@@ -161,8 +163,8 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                             key: Key('config.weight.$i'),
                             value: _e.sets[i].weightKg == null
                                 ? '—'
-                                : Fmt.number(Fmt.weightValue(_e.sets[i].weightKg!, widget.units)),
-                            semanticLabel: 'Peso serie ${i + 1}',
+                                : fmt.number(Fmt.weightValue(_e.sets[i].weightKg!, widget.units)),
+                            semanticLabel: l.weightOfSet(i + 1),
                             width: 56,
                             onMinus: _e.sets[i].weightKg == null ? null : () => _weight(i, -1),
                             onPlus: () => _weight(i, 1),
@@ -175,10 +177,10 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
               ),
             ),
           if (_e.sets.length > 1)
-            const Padding(
-              padding: EdgeInsets.only(top: 4),
-              child: Text('Scorri una serie verso sinistra per toglierla',
-                  style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(l.swipeToRemoveSet,
+                  style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
             ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
@@ -190,17 +192,17 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Aggiungi serie'),
+            label: Text(l.addSet),
           ),
           const SizedBox(height: 20),
           SurfaceCard(
             padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
             child: Row(
               children: [
-                const Expanded(child: Text('Recupero tra le serie', style: TextStyle(fontSize: 15))),
+                Expanded(child: Text(l.restBetweenSets, style: const TextStyle(fontSize: 15))),
                 ValueStepper(
                   value: Fmt.duration(_e.restBetweenSets),
-                  semanticLabel: 'Recupero tra le serie',
+                  semanticLabel: l.restBetweenSets,
                   width: 56,
                   onMinus: _e.restBetweenSets.inSeconds <= 0
                       ? null
@@ -215,21 +217,21 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
             ),
           ),
           const SizedBox(height: 20),
-          const SectionLabel('Note'),
+          SectionLabel(l.notes),
           const SizedBox(height: 8),
           TextField(
             controller: _note,
             minLines: 2,
             maxLines: 5,
             textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(hintText: 'Es. peso sui talloni, schiena dritta'),
+            decoration: InputDecoration(hintText: l.notesHint),
           ),
           const SizedBox(height: 24),
           TextButton.icon(
             onPressed: () => Navigator.of(context).pop(const ExerciseEdit.removed()),
             style: TextButton.styleFrom(foregroundColor: StillsetColors.danger),
             icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('Togli dalla routine'),
+            label: Text(l.removeFromRoutine),
           ),
         ],
       ),

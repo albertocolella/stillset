@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/format.dart';
 
 /// First launch: name, sex (for exercise images and calories), units, height
 /// and weight. Everything can be changed later from the profile.
@@ -62,6 +63,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final metric = _units == UnitSystem.metric;
     final profile = _profile;
     return Scaffold(
@@ -72,15 +74,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
                 children: [
-                  Text('Ciao! Due cose su di te', style: StillsetFonts.heading(32)),
+                  Text(l.onboardingTitle, style: StillsetFonts.heading(32)),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Servono per le calorie in Health Connect e per mostrarti le '
-                    'immagini giuste. Puoi cambiarle quando vuoi.',
-                    style: TextStyle(fontSize: 14, height: 1.5, color: StillsetColors.textSecondary),
+                  Text(
+                    l.onboardingBody,
+                    style: const TextStyle(fontSize: 14, height: 1.5, color: StillsetColors.textSecondary),
                   ),
                   const SizedBox(height: 26),
-                  const SectionLabel('Nome'),
+                  SectionLabel(l.name),
                   const SizedBox(height: 8),
                   TextField(
                     key: const Key('onboarding.name'),
@@ -89,18 +90,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     style: const TextStyle(fontSize: 17),
                   ),
                   const SizedBox(height: 18),
-                  const SectionLabel('Immagini degli esercizi'),
+                  SectionLabel(l.exerciseImages),
                   const SizedBox(height: 8),
                   SegmentedChoice<Sex>(
-                    options: const {Sex.male: 'Uomo', Sex.female: 'Donna'},
+                    options: {Sex.male: l.male, Sex.female: l.female},
                     selected: _sex,
                     onChanged: (v) => setState(() => _sex = v),
                   ),
                   const SizedBox(height: 18),
-                  const SectionLabel('Unità'),
+                  SectionLabel(l.units),
                   const SizedBox(height: 8),
                   SegmentedChoice<UnitSystem>(
-                    options: const {UnitSystem.metric: 'kg · cm', UnitSystem.imperial: 'lb · in'},
+                    options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
                     selected: _units,
                     onChanged: (v) => setState(() => _units = v),
                   ),
@@ -110,7 +111,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       Expanded(
                         child: _NumberField(
                           fieldKey: const Key('onboarding.height'),
-                          label: 'Altezza',
+                          label: l.height,
                           suffix: metric ? 'cm' : 'in',
                           controller: _height,
                         ),
@@ -119,7 +120,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       Expanded(
                         child: _NumberField(
                           fieldKey: const Key('onboarding.weight'),
-                          label: 'Peso',
+                          label: l.weight,
                           suffix: metric ? 'kg' : 'lb',
                           controller: _weight,
                         ),
@@ -132,7 +133,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
               child: GradientButton(
-                label: 'Inizia',
+                label: l.start,
                 onPressed: profile == null ? null : () => widget.onDone(profile),
               ),
             ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
+import '../widgets/format.dart';
 import 'routines_screen.dart';
 import 'week_screen.dart';
 
@@ -24,7 +25,7 @@ class _HomeShellState extends State<HomeShell> {
     final pages = [
       WeekScreen(units: widget.profile.units),
       RoutinesScreen(units: widget.profile.units),
-      const _Placeholder(title: 'Storico', message: 'Qui troverai i tuoi allenamenti.'),
+      _Placeholder(title: context.l10n.tabHistory, message: context.l10n.historyPlaceholder),
       _ProfileSummary(profile: widget.profile),
     ];
 
@@ -33,11 +34,11 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.calendar_view_week_outlined), label: 'Settimana'),
-          NavigationDestination(icon: Icon(Icons.list_rounded), label: 'Routine'),
-          NavigationDestination(icon: Icon(Icons.bar_chart_rounded), label: 'Storico'),
-          NavigationDestination(icon: Icon(Icons.person_outline_rounded), label: 'Profilo'),
+        destinations: [
+          NavigationDestination(icon: const Icon(Icons.calendar_view_week_outlined), label: context.l10n.tabWeek),
+          NavigationDestination(icon: const Icon(Icons.list_rounded), label: context.l10n.tabRoutines),
+          NavigationDestination(icon: const Icon(Icons.bar_chart_rounded), label: context.l10n.tabHistory),
+          NavigationDestination(icon: const Icon(Icons.person_outline_rounded), label: context.l10n.tabProfile),
         ],
       ),
     );
@@ -80,10 +81,9 @@ class _ProfileSummary extends StatelessWidget {
     final height = metric
         ? '${profile.heightCm.round()} cm'
         : '${Units.cmToInch(profile.heightCm).round()} in';
-    final weight = metric
-        ? '${_trim(profile.weightKg)} kg'
-        : '${_trim(Units.kgToLb(profile.weightKg))} lb';
-    final sex = profile.sex == Sex.male ? 'Uomo' : 'Donna';
+    final fmt = Fmt.of(context);
+    final weight = fmt.weight(profile.weightKg, profile.units);
+    final sex = profile.sex == Sex.male ? context.l10n.male : context.l10n.female;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
       child: Column(
@@ -100,6 +100,4 @@ class _ProfileSummary extends StatelessWidget {
     );
   }
 
-  static String _trim(double v) =>
-      v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1).replaceAll('.', ',');
 }

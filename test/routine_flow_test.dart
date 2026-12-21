@@ -10,7 +10,10 @@ import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/screens/routines_screen.dart';
 import 'package:stillset/screens/week_screen.dart';
+import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+
+import 'test_locale.dart';
 
 /// Keeps data in memory so widget tests need no files.
 class MemoryStore extends LocalStore {
@@ -40,7 +43,11 @@ void main() {
 
   Widget app(AppState state, Widget child) => AppScope(
         state: state,
-        child: MaterialApp(theme: buildStillsetTheme(), home: Scaffold(body: child)),
+        child: MaterialApp(
+        locale: testLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(), home: Scaffold(body: child)),
       );
 
   testWidgets('create a routine with two exercises and change one', (tester) async {

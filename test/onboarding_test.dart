@@ -2,12 +2,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/screens/onboarding_screen.dart';
+import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+
+import 'test_locale.dart';
 
 void main() {
   Future<Profile?> fill(WidgetTester tester, {bool imperial = false}) async {
     Profile? result;
     await tester.pumpWidget(MaterialApp(
+        locale: testLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        
       theme: buildStillsetTheme(),
       home: OnboardingScreen(onDone: (p) => result = p),
     ));

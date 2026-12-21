@@ -4,6 +4,7 @@ import '../data/app_state.dart';
 import '../models/exercise.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/format.dart';
 
 /// Search the catalog and the person's own exercises, tick one or more, and
 /// add them in the order they were ticked. Pops with the chosen exercises.
@@ -45,13 +46,15 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
     final results = AppScope.of(context).allExercises.search(_query.text, group: _group);
     final query = _query.text.trim();
     final n = _picked.length;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text('Aggiungi esercizi', style: StillsetFonts.heading(20)),
+        title: Text(l.addExercises, style: StillsetFonts.heading(20)),
       ),
       body: Column(
         children: [
@@ -61,9 +64,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               key: const Key('picker.search'),
               controller: _query,
               autofocus: false,
-              decoration: const InputDecoration(
-                hintText: 'Cerca un esercizio',
-                prefixIcon: Icon(Icons.search_rounded),
+              decoration: InputDecoration(
+                hintText: l.searchExercise,
+                prefixIcon: const Icon(Icons.search_rounded),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -74,8 +77,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               children: [
-                _chip('Tutti', null),
-                for (final g in MuscleGroup.values) _chip(g.label, g),
+                _chip(l.all, null),
+                for (final g in MuscleGroup.values) _chip(fmt.group(g), g),
               ],
             ),
           ),
@@ -92,8 +95,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                       backgroundColor: StillsetColors.surfaceRaised,
                       child: Icon(Icons.add_rounded, color: StillsetColors.work),
                     ),
-                    title: Text('Non c\'è? Crea «$query»'),
-                    subtitle: const Text('nome, muscolo e attrezzo'),
+                    title: Text(l.createNamed(query)),
+                    subtitle: Text(l.createHint),
                     onTap: _create,
                   );
                 }
@@ -102,7 +105,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 return ListTile(
                   title: Text(e.name),
                   subtitle: Text(
-                    [e.subtitle, if (e.custom) 'tuo'].where((s) => s.isNotEmpty).join(' · '),
+                    [fmt.exerciseSubtitle(e), if (e.custom) l.yours].where((s) => s.isNotEmpty).join(' · '),
                     style: const TextStyle(color: StillsetColors.textSecondary),
                   ),
                   trailing: order < 0
@@ -122,7 +125,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
           if (n > 0)
             BottomAction(
               child: GradientButton(
-                label: n == 1 ? 'Aggiungi 1 esercizio' : 'Aggiungi $n esercizi',
+                label: l.addNExercises(n),
                 onPressed: () => Navigator.of(context).pop(List<Exercise>.of(_picked)),
               ),
             ),
@@ -175,15 +178,17 @@ class _CreateExerciseSheetState extends State<_CreateExerciseSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 20, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Nuovo esercizio', style: StillsetFonts.heading(22)),
+          Text(l.newExercise, style: StillsetFonts.heading(22)),
           const SizedBox(height: 16),
-          const SectionLabel('Nome'),
+          SectionLabel(l.name),
           const SizedBox(height: 8),
           TextField(
             key: const Key('create.name'),
@@ -192,26 +197,26 @@ class _CreateExerciseSheetState extends State<_CreateExerciseSheet> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 16),
-          const SectionLabel('Muscolo principale'),
+          SectionLabel(l.mainMuscle),
           const SizedBox(height: 8),
           DropdownButtonFormField<Muscle>(
             initialValue: _muscle,
             items: [
-              for (final m in [...Muscle.values]..sort((a, b) => a.label.compareTo(b.label)))
-                DropdownMenuItem(value: m, child: Text(m.label)),
+              for (final m in [...Muscle.values]..sort((a, b) => fmt.muscle(a).compareTo(fmt.muscle(b))))
+                DropdownMenuItem(value: m, child: Text(fmt.muscle(m))),
             ],
             onChanged: (m) => setState(() => _muscle = m ?? _muscle),
           ),
           const SizedBox(height: 16),
-          const SectionLabel('Attrezzo (facoltativo)'),
+          SectionLabel(l.equipmentOptional),
           const SizedBox(height: 8),
           TextField(
             controller: _equipment,
-            decoration: const InputDecoration(hintText: 'Es. manubri, elastico'),
+            decoration: InputDecoration(hintText: l.equipmentHint),
           ),
           const SizedBox(height: 20),
           GradientButton(
-            label: 'Crea esercizio',
+            label: l.createExercise,
             onPressed: _name.text.trim().isEmpty ? null : _save,
           ),
         ],
