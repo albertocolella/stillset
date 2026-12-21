@@ -21,9 +21,10 @@ OpenSet import and export. The tabs are placeholders.
 3. **Workout engine:** ready countdown, timed and rep sets, rests with
    notifications, pause, stop, resume after the app is closed.
 4. **History:** sessions, heatmap, Monday recap, "last time" values.
-5. **Integrations:** Health Connect, Android backup, OpenSet export and
-   import, import from Strong and Hevy.
-6. **Release:** test builds, Play Store, Pro features.
+5. **Integrations:** Health Connect, import from GymMane, Strong, Hevy,
+   FitNotes and generic CSV files.
+6. **Release:** test builds, Play Store, Pro features (backup, OpenSet
+   export and import, Drive sync, progress charts).
 7. **Images:** Stillset's own male and female exercise animations.
 
 ## Data format
