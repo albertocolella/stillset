@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The release build drops resources that no Android code names. These are
+     named only from Dart (the notification icon in rest_alerts.dart), so
+     without this file notifications fail silently. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_stillset,@mipmap/ic_launcher" />
