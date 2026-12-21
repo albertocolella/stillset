@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/app_state.dart';
 import 'data/exercise_catalog.dart';
+import 'data/health_sync.dart';
 import 'data/local_store.dart';
 import 'data/profile_store.dart';
 import 'l10n/app_localizations.dart';
@@ -21,6 +22,7 @@ void main() {
     loadState: () async => AppState.load(
       catalog: await ExerciseCatalog.load(rootBundle),
       store: LocalStore(await getApplicationSupportDirectory()),
+      health: HealthConnectSync(),
     ),
   ));
 }

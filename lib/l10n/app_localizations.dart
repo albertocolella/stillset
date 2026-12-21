@@ -1426,6 +1426,54 @@ abstract class AppLocalizations {
   /// **'Routine duplicata'**
   String get routineDuplicated;
 
+  /// No description provided for @healthConnect.
+  ///
+  /// In it, this message translates to:
+  /// **'Health Connect'**
+  String get healthConnect;
+
+  /// No description provided for @healthConnectHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Invia ogni allenamento finito alle app di salute'**
+  String get healthConnectHint;
+
+  /// No description provided for @healthConnected.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Collegato a Health Connect} =1{Collegato: 1 allenamento inviato} other{Collegato: {count} allenamenti inviati}}'**
+  String healthConnected(int count);
+
+  /// No description provided for @healthInstallTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve Health Connect'**
+  String get healthInstallTitle;
+
+  /// No description provided for @healthInstallBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Installa o aggiorna Health Connect dal Play Store, poi riprova.'**
+  String get healthInstallBody;
+
+  /// No description provided for @healthInstall.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri il Play Store'**
+  String get healthInstall;
+
+  /// No description provided for @healthUnavailable.
+  ///
+  /// In it, this message translates to:
+  /// **'Health Connect non è disponibile su questo telefono.'**
+  String get healthUnavailable;
+
+  /// No description provided for @healthDenied.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza il permesso non posso inviare gli allenamenti.'**
+  String get healthDenied;
+
   /// No description provided for @muscleAbdominals.
   ///
   /// In it, this message translates to:

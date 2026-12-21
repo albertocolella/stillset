@@ -124,7 +124,74 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
         ),
+        if (AppScope.of(context).health.supported) ...[
+          const SizedBox(height: 10),
+          const _HealthConnectCard(),
+        ],
       ],
+    );
+  }
+}
+
+/// The Health Connect switch. Turning it on asks for permission and sends
+/// the history; anything in the way is explained in one line.
+class _HealthConnectCard extends StatefulWidget {
+  const _HealthConnectCard();
+
+  @override
+  State<_HealthConnectCard> createState() => _HealthConnectCardState();
+}
+
+class _HealthConnectCardState extends State<_HealthConnectCard> {
+  bool _busy = false;
+
+  Future<void> _toggle(bool on) async {
+    final state = AppScope.of(context);
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    final result = await state.setHealthConnect(on);
+    if (!mounted) return;
+    setState(() => _busy = false);
+    switch (result.outcome) {
+      case HealthConnectOutcome.connected:
+        messenger.showSnackBar(SnackBar(content: Text(l.healthConnected(result.sent))));
+      case HealthConnectOutcome.denied:
+        messenger.showSnackBar(SnackBar(content: Text(l.healthDenied)));
+      case HealthConnectOutcome.unavailable:
+        messenger.showSnackBar(SnackBar(content: Text(l.healthUnavailable)));
+      case HealthConnectOutcome.needsInstall:
+        final install = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            backgroundColor: StillsetColors.surface,
+            title: Text(l.healthInstallTitle),
+            content: Text(l.healthInstallBody),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+              FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l.healthInstall)),
+            ],
+          ),
+        );
+        if (install == true) await state.health.install();
+      case HealthConnectOutcome.off:
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final on = AppScope.of(context).healthConnect;
+    return SurfaceCard(
+      key: const Key('profile.health'),
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: _SwitchRow(
+        title: l.healthConnect,
+        hint: l.healthConnectHint,
+        value: on,
+        onChanged: _busy ? null : _toggle,
+      ),
     );
   }
 }
@@ -173,12 +240,14 @@ class _SwitchRow extends StatelessWidget {
   final String title;
   final String hint;
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// Null while the change is in progress.
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => onChanged(!value),
+      onTap: onChanged == null ? null : () => onChanged!(!value),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
         child: Row(

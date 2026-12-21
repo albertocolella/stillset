@@ -652,6 +652,21 @@
     }
   },
   "routineDuplicated": "Routine duplicata",
+  "healthConnect": "Health Connect",
+  "healthConnectHint": "Invia ogni allenamento finito alle app di salute",
+  "healthConnected": "{count, plural, =0{Collegato a Health Connect} =1{Collegato: 1 allenamento inviato} other{Collegato: {count} allenamenti inviati}}",
+  "@healthConnected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "healthInstallTitle": "Serve Health Connect",
+  "healthInstallBody": "Installa o aggiorna Health Connect dal Play Store, poi riprova.",
+  "healthInstall": "Apri il Play Store",
+  "healthUnavailable": "Health Connect non è disponibile su questo telefono.",
+  "healthDenied": "Senza il permesso non posso inviare gli allenamenti.",
   "muscleAbdominals": "Addominali",
   "muscleAbductors": "Abduttori",
   "muscleAdductors": "Adduttori",
