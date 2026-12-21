@@ -72,7 +72,9 @@ void main() {
 
     await tester.drag(find.byType(ListView), const Offset(0, -300));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('English'));
+    await tester.tap(find.byKey(const Key('profile.language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('language.english')));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView), const Offset(0, 2000));
     await tester.pumpAndSettle();

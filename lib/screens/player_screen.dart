@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -207,7 +206,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (!_hidden) {
         final prefs = _prefs;
         if (prefs.sound) unawaited(widget.beeper.end());
-        if (prefs.vibration) HapticFeedback.mediumImpact();
+        if (prefs.vibration) unawaited(widget.beeper.buzzLong());
       }
     } else {
       _softCountdown(now);
@@ -238,7 +237,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
       if (_hidden) return;
       final prefs = _prefs;
       if (prefs.sound) unawaited(widget.beeper.tick());
-      if (prefs.vibration) HapticFeedback.selectionClick();
+      if (prefs.vibration) unawaited(widget.beeper.buzzShort());
     }
   }
 
@@ -433,7 +432,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     if (paused) {
                       _act(_engine.resume);
                     } else if (isRepWork) {
-                      if (_prefs.vibration) HapticFeedback.mediumImpact();
+                      if (_prefs.vibration) unawaited(widget.beeper.buzzShort());
                       _act(_engine.done);
                     } else {
                       _act(_engine.pause);
