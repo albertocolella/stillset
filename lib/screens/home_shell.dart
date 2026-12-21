@@ -1,17 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/format.dart';
+import 'profile_screen.dart';
 import 'routines_screen.dart';
 import 'week_screen.dart';
 
-/// The four tabs: Settimana, Routine, Storico, Profilo. Storico and Profilo
-/// are filled in by later development phases.
+/// The four tabs: Settimana, Routine, Storico, Profilo. Storico is filled in
+/// by a later development phase.
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.profile});
+  const HomeShell({
+    super.key,
+    required this.profile,
+    required this.onProfileChanged,
+    required this.language,
+    required this.onLanguageChanged,
+  });
 
   final Profile profile;
+  final ValueChanged<Profile> onProfileChanged;
+  final AppLanguage language;
+  final ValueChanged<AppLanguage> onLanguageChanged;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -26,7 +37,12 @@ class _HomeShellState extends State<HomeShell> {
       WeekScreen(units: widget.profile.units),
       RoutinesScreen(units: widget.profile.units),
       _Placeholder(title: context.l10n.tabHistory, message: context.l10n.historyPlaceholder),
-      _ProfileSummary(profile: widget.profile),
+      ProfileScreen(
+        profile: widget.profile,
+        onProfileChanged: widget.onProfileChanged,
+        language: widget.language,
+        onLanguageChanged: widget.onLanguageChanged,
+      ),
     ];
 
     return Scaffold(
@@ -68,36 +84,4 @@ class _Placeholder extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ProfileSummary extends StatelessWidget {
-  const _ProfileSummary({required this.profile});
-
-  final Profile profile;
-
-  @override
-  Widget build(BuildContext context) {
-    final metric = profile.units == UnitSystem.metric;
-    final height = metric
-        ? '${profile.heightCm.round()} cm'
-        : '${Units.cmToInch(profile.heightCm).round()} in';
-    final fmt = Fmt.of(context);
-    final weight = fmt.weight(profile.weightKg, profile.units);
-    final sex = profile.sex == Sex.male ? context.l10n.male : context.l10n.female;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(profile.name, style: StillsetFonts.heading(28)),
-          const SizedBox(height: 4),
-          Text(
-            '$sex · $height · $weight',
-            style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
-          ),
-        ],
-      ),
-    );
-  }
-
 }

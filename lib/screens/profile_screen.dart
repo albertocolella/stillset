@@ -1,0 +1,96 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/app_language.dart';
+import '../models/profile.dart';
+import '../theme/stillset_theme.dart';
+import '../widgets/common.dart';
+import '../widgets/format.dart';
+
+/// The Profilo tab: who the person is and the app's settings. More settings
+/// (sounds, backup, Health Connect) join as their features land.
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({
+    super.key,
+    required this.profile,
+    required this.onProfileChanged,
+    required this.language,
+    required this.onLanguageChanged,
+  });
+
+  final Profile profile;
+  final ValueChanged<Profile> onProfileChanged;
+  final AppLanguage language;
+  final ValueChanged<AppLanguage> onLanguageChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
+    final metric = profile.units == UnitSystem.metric;
+    final height = metric
+        ? '${profile.heightCm.round()} cm'
+        : '${Units.cmToInch(profile.heightCm).round()} in';
+    final sex = profile.sex == Sex.male ? l.male : l.female;
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+      children: [
+        Text(l.profileTitle, style: StillsetFonts.heading(28)),
+        const SizedBox(height: 20),
+        Row(
+          children: [
+            Container(
+              width: 56,
+              height: 56,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: StillsetGradients.work),
+              child: Text(
+                profile.name.isEmpty ? '?' : profile.name.characters.first.toUpperCase(),
+                style: StillsetFonts.heading(24, color: StillsetColors.background),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(profile.name, style: StillsetFonts.heading(22)),
+                  const SizedBox(height: 2),
+                  Text(
+                    '$sex · $height · ${fmt.weight(profile.weightKg, profile.units)}',
+                    style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 28),
+        SectionLabel(l.sectionProfile),
+        const SizedBox(height: 10),
+        Text(l.units, style: const TextStyle(fontSize: 15)),
+        const SizedBox(height: 8),
+        SegmentedChoice<UnitSystem>(
+          options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
+          selected: profile.units,
+          onChanged: (u) => onProfileChanged(profile.copyWith(units: u)),
+        ),
+        const SizedBox(height: 28),
+        SectionLabel(l.sectionApp),
+        const SizedBox(height: 10),
+        Text(l.language, style: const TextStyle(fontSize: 15)),
+        const SizedBox(height: 8),
+        SegmentedChoice<AppLanguage>(
+          key: const Key('profile.language'),
+          options: {
+            AppLanguage.system: l.languageSystem,
+            AppLanguage.italian: l.languageItalian,
+            AppLanguage.english: l.languageEnglish,
+          },
+          selected: language,
+          onChanged: onLanguageChanged,
+        ),
+      ],
+    );
+  }
+}

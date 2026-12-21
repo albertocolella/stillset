@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/app_language.dart';
 import '../models/profile.dart';
 
 /// Keeps the profile on the device. Routines and history will live in the
@@ -21,4 +22,13 @@ class ProfileStore {
 
   Future<void> save(Profile profile) =>
       _prefs.setString(_key, jsonEncode(profile.toJson()));
+
+  static const _languageKey = 'language.v1';
+
+  Future<AppLanguage> loadLanguage() async {
+    final raw = await _prefs.getString(_languageKey);
+    return AppLanguage.values.asNameMap()[raw] ?? AppLanguage.system;
+  }
+
+  Future<void> saveLanguage(AppLanguage language) => _prefs.setString(_languageKey, language.name);
 }

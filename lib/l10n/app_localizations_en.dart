@@ -564,6 +564,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get profileTitle => 'Profile and settings';
+
+  @override
+  String get sectionProfile => 'Profile';
+
+  @override
+  String get sectionApp => 'App';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get languageSystem => 'Same as phone';
+
+  @override
+  String get languageItalian => 'Italiano';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
   String get muscleAbdominals => 'Abs';
 
   @override

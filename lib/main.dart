@@ -8,6 +8,7 @@ import 'data/exercise_catalog.dart';
 import 'data/local_store.dart';
 import 'data/profile_store.dart';
 import 'l10n/app_localizations.dart';
+import 'models/app_language.dart';
 import 'models/profile.dart';
 import 'screens/home_shell.dart';
 import 'screens/onboarding_screen.dart';
@@ -39,23 +40,30 @@ class StillsetApp extends StatefulWidget {
 /// Loads the profile and the saved data, then shows the first-launch
 /// questions until a profile exists, and the tabs after that.
 class _StillsetAppState extends State<StillsetApp> {
-  late final Future<(Profile?, AppState)> _loading =
-      (widget.profileStore.load(), widget.loadState()).wait;
+  late final Future<(Profile?, AppState, AppLanguage)> _loading =
+      (widget.profileStore.load(), widget.loadState(), widget.profileStore.loadLanguage()).wait;
   Profile? _profile;
+  AppLanguage? _language;
 
-  Future<void> _completeOnboarding(Profile profile) async {
+  Future<void> _saveProfile(Profile profile) async {
+    setState(() => _profile = profile);
     await widget.profileStore.save(profile);
-    if (mounted) setState(() => _profile = profile);
+  }
+
+  Future<void> _saveLanguage(AppLanguage language) async {
+    setState(() => _language = language);
+    await widget.profileStore.saveLanguage(language);
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<(Profile?, AppState)>(
+    return FutureBuilder<(Profile?, AppState, AppLanguage)>(
       future: _loading,
       builder: (context, snapshot) {
         final loaded = snapshot.connectionState == ConnectionState.done && !snapshot.hasError;
         final state = loaded ? snapshot.requireData.$2 : null;
         final profile = _profile ?? (loaded ? snapshot.requireData.$1 : null);
+        final language = _language ?? (loaded ? snapshot.requireData.$3 : AppLanguage.system);
 
         final Widget home;
         if (snapshot.hasError) {
@@ -70,9 +78,14 @@ class _StillsetAppState extends State<StillsetApp> {
         } else if (!loaded) {
           home = const Scaffold();
         } else if (profile == null) {
-          home = OnboardingScreen(onDone: _completeOnboarding);
+          home = OnboardingScreen(onDone: _saveProfile);
         } else {
-          home = HomeShell(profile: profile);
+          home = HomeShell(
+            profile: profile,
+            onProfileChanged: _saveProfile,
+            language: language,
+            onLanguageChanged: _saveLanguage,
+          );
         }
 
         return MaterialApp(
@@ -81,9 +94,8 @@ class _StillsetAppState extends State<StillsetApp> {
           theme: buildStillsetTheme(),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          // Italian on Italian phones, English everywhere else.
-          localeResolutionCallback: (locale, supported) =>
-              locale?.languageCode == 'it' ? const Locale('it') : const Locale('en'),
+          locale: language.locale,
+          localeResolutionCallback: (locale, _) => AppLanguage.resolve(locale),
           // Above the navigator, so every pushed screen can reach the data.
           builder: (context, child) =>
               state == null ? child! : AppScope(state: state, child: child!),

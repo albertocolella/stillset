@@ -430,6 +430,13 @@
       }
     }
   },
+  "profileTitle": "Profilo e impostazioni",
+  "sectionProfile": "Profilo",
+  "sectionApp": "App",
+  "language": "Lingua",
+  "languageSystem": "Come il telefono",
+  "languageItalian": "Italiano",
+  "languageEnglish": "English",
   "muscleAbdominals": "Addominali",
   "muscleAbductors": "Abduttori",
   "muscleAdductors": "Adduttori",

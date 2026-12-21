@@ -1019,6 +1019,48 @@ abstract class AppLocalizations {
   /// **'{name} · serie {n}'**
   String nextSetOf(String name, int n);
 
+  /// No description provided for @profileTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo e impostazioni'**
+  String get profileTitle;
+
+  /// No description provided for @sectionProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'Profilo'**
+  String get sectionProfile;
+
+  /// No description provided for @sectionApp.
+  ///
+  /// In it, this message translates to:
+  /// **'App'**
+  String get sectionApp;
+
+  /// No description provided for @language.
+  ///
+  /// In it, this message translates to:
+  /// **'Lingua'**
+  String get language;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In it, this message translates to:
+  /// **'Come il telefono'**
+  String get languageSystem;
+
+  /// No description provided for @languageItalian.
+  ///
+  /// In it, this message translates to:
+  /// **'Italiano'**
+  String get languageItalian;
+
+  /// No description provided for @languageEnglish.
+  ///
+  /// In it, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
   /// No description provided for @muscleAbdominals.
   ///
   /// In it, this message translates to:
