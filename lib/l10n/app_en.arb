@@ -261,6 +261,7 @@
   "creditsAppBody": "Stillset is open source, under the Apache 2.0 licence.",
   "openSourceLicenses": "Open source licences",
   "importNoRoutinesGymMane": "This file holds only your history. To bring your routines too, use GymMane's backup: Settings → Export backup (ZIP).",
+  "caloriesEstimated": "Estimated calories",
   "muscleAbdominals": "Abs",
   "muscleAbductors": "Abductors",
   "muscleAdductors": "Adductors",

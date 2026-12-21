@@ -1666,6 +1666,12 @@ abstract class AppLocalizations {
   /// **'Questo file ha solo lo storico. Per avere anche le routine usa il backup di GymMane: Impostazioni → Esporta backup (ZIP).'**
   String get importNoRoutinesGymMane;
 
+  /// No description provided for @caloriesEstimated.
+  ///
+  /// In it, this message translates to:
+  /// **'Calorie stimate'**
+  String get caloriesEstimated;
+
   /// No description provided for @muscleAbdominals.
   ///
   /// In it, this message translates to:

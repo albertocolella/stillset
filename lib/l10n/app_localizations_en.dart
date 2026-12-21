@@ -1002,6 +1002,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'This file holds only your history. To bring your routines too, use GymMane\'s backup: Settings → Export backup (ZIP).';
 
   @override
+  String get caloriesEstimated => 'Estimated calories';
+
+  @override
   String get muscleAbdominals => 'Abs';
 
   @override
