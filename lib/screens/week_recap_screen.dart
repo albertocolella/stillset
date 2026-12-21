@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_state.dart';
 import '../history/history_stats.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
@@ -91,7 +92,7 @@ class WeekRecapScreen extends StatelessWidget {
                             const SizedBox(height: 6),
                             Text(
                               l.improvementText(
-                                best.name,
+                                context.exerciseName(best.exerciseId, best.name),
                                 fmt.weight(best.weightKg, units),
                                 '${best.reps}',
                                 fmt.weight(best.previousKg, units),

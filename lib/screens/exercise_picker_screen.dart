@@ -48,7 +48,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final fmt = Fmt.of(context);
-    final results = AppScope.of(context).allExercises.search(_query.text, group: _group);
+    final results = AppScope.of(context).allExercises.search(_query.text, group: _group, languageCode: Localizations.localeOf(context).languageCode);
     final query = _query.text.trim();
     final n = _picked.length;
     return Scaffold(
@@ -103,7 +103,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 final e = results[i];
                 final order = _picked.indexWhere((p) => p.id == e.id);
                 return ListTile(
-                  title: Text(e.name),
+                  title: Text(e.nameFor(Localizations.localeOf(context).languageCode)),
                   subtitle: Text(
                     [fmt.exerciseSubtitle(e), if (e.custom) l.yours].where((s) => s.isNotEmpty).join(' · '),
                     style: const TextStyle(color: StillsetColors.textSecondary),
