@@ -1971,6 +1971,96 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tieni premuto per sbloccare'**
   String get holdToUnlock;
+
+  /// No description provided for @proIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Un acquisto unico, per sempre. Il resto dell\'app resta gratis e completo.'**
+  String get proIntro;
+
+  /// No description provided for @proThanks.
+  ///
+  /// In it, this message translates to:
+  /// **'Grazie! Pro è attivo sul tuo account e ti segue su ogni telefono.'**
+  String get proThanks;
+
+  /// No description provided for @proAutoBackupTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup automatico'**
+  String get proAutoBackupTitle;
+
+  /// No description provided for @proAutoBackupHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Android salva i tuoi dati e li rimette al loro posto su un nuovo telefono.'**
+  String get proAutoBackupHint;
+
+  /// No description provided for @proDriveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup su Google Drive'**
+  String get proDriveTitle;
+
+  /// No description provided for @proDriveHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Una copia in una cartella nascosta del tuo Drive, che solo Stillset può leggere.'**
+  String get proDriveHint;
+
+  /// No description provided for @proStatsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Statistiche avanzate'**
+  String get proStatsTitle;
+
+  /// No description provided for @proStatsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Grafici dei progressi per esercizio e per settimana.'**
+  String get proStatsHint;
+
+  /// No description provided for @proFreeNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Routine, allenamenti, storico, importazione ed esportazione manuale restano gratis.'**
+  String get proFreeNote;
+
+  /// No description provided for @proBuy.
+  ///
+  /// In it, this message translates to:
+  /// **'Sblocca Pro · {price}'**
+  String proBuy(String price);
+
+  /// No description provided for @proBuyNoPrice.
+  ///
+  /// In it, this message translates to:
+  /// **'Sblocca Pro'**
+  String get proBuyNoPrice;
+
+  /// No description provided for @proOnce.
+  ///
+  /// In it, this message translates to:
+  /// **'Pagamento unico, niente abbonamento'**
+  String get proOnce;
+
+  /// No description provided for @proRestore.
+  ///
+  /// In it, this message translates to:
+  /// **'Hai già Pro? Controlla di nuovo'**
+  String get proRestore;
+
+  /// No description provided for @proActive.
+  ///
+  /// In it, this message translates to:
+  /// **'Pro attivo'**
+  String get proActive;
+
+  /// No description provided for @proTileHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup automatico, Drive e statistiche'**
+  String get proTileHint;
 }
 
 class _AppLocalizationsDelegate

@@ -766,5 +766,27 @@
   "groupShoulders": "Spalle",
   "groupArms": "Braccia",
   "lockScreen": "Blocca lo schermo",
-  "holdToUnlock": "Tieni premuto per sbloccare"
+  "holdToUnlock": "Tieni premuto per sbloccare",
+  "proIntro": "Un acquisto unico, per sempre. Il resto dell'app resta gratis e completo.",
+  "proThanks": "Grazie! Pro è attivo sul tuo account e ti segue su ogni telefono.",
+  "proAutoBackupTitle": "Backup automatico",
+  "proAutoBackupHint": "Android salva i tuoi dati e li rimette al loro posto su un nuovo telefono.",
+  "proDriveTitle": "Backup su Google Drive",
+  "proDriveHint": "Una copia in una cartella nascosta del tuo Drive, che solo Stillset può leggere.",
+  "proStatsTitle": "Statistiche avanzate",
+  "proStatsHint": "Grafici dei progressi per esercizio e per settimana.",
+  "proFreeNote": "Routine, allenamenti, storico, importazione ed esportazione manuale restano gratis.",
+  "proBuy": "Sblocca Pro · {price}",
+  "@proBuy": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "proBuyNoPrice": "Sblocca Pro",
+  "proOnce": "Pagamento unico, niente abbonamento",
+  "proRestore": "Hai già Pro? Controlla di nuovo",
+  "proActive": "Pro attivo",
+  "proTileHint": "Backup automatico, Drive e statistiche"
 }

@@ -311,5 +311,20 @@
   "groupShoulders": "Shoulders",
   "groupArms": "Arms",
   "lockScreen": "Lock the screen",
-  "holdToUnlock": "Hold to unlock"
+  "holdToUnlock": "Hold to unlock",
+  "proIntro": "One purchase, forever. The rest of the app stays free and complete.",
+  "proThanks": "Thank you! Pro is active on your account and follows you to every phone.",
+  "proAutoBackupTitle": "Automatic backup",
+  "proAutoBackupHint": "Android saves your data and puts it back on a new phone.",
+  "proDriveTitle": "Google Drive backup",
+  "proDriveHint": "A copy in a hidden folder of your Drive that only Stillset can read.",
+  "proStatsTitle": "Advanced statistics",
+  "proStatsHint": "Progress charts per exercise and per week.",
+  "proFreeNote": "Routines, workouts, history, import and manual export stay free.",
+  "proBuy": "Unlock Pro · {price}",
+  "proBuyNoPrice": "Unlock Pro",
+  "proOnce": "One-time payment, no subscription",
+  "proRestore": "Already have Pro? Check again",
+  "proActive": "Pro active",
+  "proTileHint": "Automatic backup, Drive and statistics"
 }

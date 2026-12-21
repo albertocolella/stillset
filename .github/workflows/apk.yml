@@ -12,8 +12,26 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Read access to the private stillset-pro repository. Without it the
+      # APK is the free build, as anyone gets from this repository alone.
+      PRO_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check out Stillset Pro
+        if: env.PRO_TOKEN != ''
+        uses: actions/checkout@v4
+        with:
+          repository: albertocolella/stillset-pro
+          token: ${{ secrets.STILLSET_PRO_TOKEN }}
+          path: .pro
+      - name: Build with Stillset Pro
+        if: env.PRO_TOKEN != ''
+        run: |
+          flutter_pub_add='stillset_pro:{"path":".pro"}'
+          echo "PRO_DEP=$flutter_pub_add" >> "$GITHUB_ENV"
+          cp .pro/entry/main_pro.dart lib/main_pro.dart
+          echo "TARGET=lib/main_pro.dart" >> "$GITHUB_ENV"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -23,6 +41,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
+      - if: env.PRO_DEP != ''
+        run: flutter pub add "$PRO_DEP"
       - name: Restore test signing key
         env:
           KEYSTORE_B64: ${{ secrets.STILLSET_KEYSTORE }}
@@ -30,7 +50,7 @@ jobs:
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stillset-test.jks"
           echo "STILLSET_KEYSTORE_PATH=$RUNNER_TEMP/stillset-test.jks" >> "$GITHUB_ENV"
-      - run: flutter build apk --release --build-number=${{ github.run_number }}
+      - run: flutter build apk --release --build-number=${{ github.run_number }} -t ${TARGET:-lib/main.dart}
         env:
           STILLSET_KEYSTORE_PASSWORD: ${{ secrets.STILLSET_KEYSTORE_PASSWORD }}
       - uses: actions/upload-artifact@v4
