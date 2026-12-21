@@ -659,10 +659,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get restChannel => 'Rest finished';
+  String get restChannel => 'Workout alerts';
 
   @override
-  String get restChannelDescription => 'Tells you when a rest is over';
+  String get restChannelDescription =>
+      'With the app in the background, tells you when a set or a rest starts';
 
   @override
   String get restOverTitle => 'Rest over';
@@ -1003,6 +1004,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get caloriesEstimated => 'Estimated calories';
+
+  @override
+  String get alertWorkBody => 'Your turn';
+
+  @override
+  String get alertFinishedTitle => 'Workout finished';
+
+  @override
+  String get alertFinishedBody => 'Open Stillset to save it';
+
+  @override
+  String get exactAlarmTitle => 'On-time alerts';
+
+  @override
+  String get exactAlarmBody =>
+      'With the app in the background, Stillset tells you when a set or a rest starts. To do it on the dot, Android asks you to allow “Alarms & reminders”.';
+
+  @override
+  String get exactAlarmAllow => 'Allow';
+
+  @override
+  String get notNow => 'Not now';
 
   @override
   String get muscleAbdominals => 'Abs';

@@ -662,10 +662,11 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get restChannel => 'Fine recupero';
+  String get restChannel => 'Avvisi dell\'allenamento';
 
   @override
-  String get restChannelDescription => 'Avvisa quando il recupero è finito';
+  String get restChannelDescription =>
+      'Con l\'app in background, avvisa quando inizia una serie o un recupero';
 
   @override
   String get restOverTitle => 'Recupero finito';
@@ -1006,6 +1007,28 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get caloriesEstimated => 'Calorie stimate';
+
+  @override
+  String get alertWorkBody => 'Tocca a te';
+
+  @override
+  String get alertFinishedTitle => 'Allenamento finito';
+
+  @override
+  String get alertFinishedBody => 'Apri Stillset per salvarlo';
+
+  @override
+  String get exactAlarmTitle => 'Avvisi puntuali';
+
+  @override
+  String get exactAlarmBody =>
+      'Con l\'app in background Stillset ti avvisa quando inizia una serie o un recupero. Per farlo al secondo giusto, Android chiede di consentire «Sveglie e promemoria».';
+
+  @override
+  String get exactAlarmAllow => 'Consenti';
+
+  @override
+  String get notNow => 'Non ora';
 
   @override
   String get muscleAbdominals => 'Addominali';

@@ -495,8 +495,8 @@
       }
     }
   },
-  "restChannel": "Fine recupero",
-  "restChannelDescription": "Avvisa quando il recupero è finito",
+  "restChannel": "Avvisi dell'allenamento",
+  "restChannelDescription": "Con l'app in background, avvisa quando inizia una serie o un recupero",
   "restOverTitle": "Recupero finito",
   "restOverBody": "Ora: {next}",
   "@restOverBody": {
@@ -700,6 +700,13 @@
   "openSourceLicenses": "Licenze open source",
   "importNoRoutinesGymMane": "Questo file ha solo lo storico. Per avere anche le routine usa il backup di GymMane: Impostazioni → Esporta backup (ZIP).",
   "caloriesEstimated": "Calorie stimate",
+  "alertWorkBody": "Tocca a te",
+  "alertFinishedTitle": "Allenamento finito",
+  "alertFinishedBody": "Apri Stillset per salvarlo",
+  "exactAlarmTitle": "Avvisi puntuali",
+  "exactAlarmBody": "Con l'app in background Stillset ti avvisa quando inizia una serie o un recupero. Per farlo al secondo giusto, Android chiede di consentire «Sveglie e promemoria».",
+  "exactAlarmAllow": "Consenti",
+  "notNow": "Non ora",
   "muscleAbdominals": "Addominali",
   "muscleAbductors": "Abduttori",
   "muscleAdductors": "Adduttori",
