@@ -6,6 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,3 +29,15 @@ jobs:
           name: stillset-apk-${{ github.run_number }}
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
+      - name: Publish test release
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="test-${{ github.run_number }}"
+          cp build/app/outputs/flutter-apk/app-release.apk "stillset-$tag.apk"
+          gh release create "$tag" "stillset-$tag.apk" \
+            --prerelease \
+            --target "${{ github.sha }}" \
+            --title "Test build ${{ github.run_number }}" \
+            --notes "Test APK from ${{ github.ref_name }} at ${{ github.sha }}."
