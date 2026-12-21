@@ -136,6 +136,64 @@ class _PlayerScreenState extends State<PlayerScreen> {
     super.dispose();
   }
 
+  /// The screen ignores touches except the main button, until the lock is
+  /// held down.
+  bool _locked = false;
+
+  void _onMain(bool paused, bool isRepWork) {
+    if (paused) {
+      _act(_engine.resume);
+    } else if (isRepWork) {
+      if (_prefs.vibration) unawaited(widget.beeper.buzzShort());
+      _act(_engine.done);
+    } else {
+      _act(_engine.pause);
+    }
+  }
+
+  Widget _topBar(DateTime now, {required bool locked}) => _TopBar(
+        clock: Fmt.clock(_engine.activeTime(now)),
+        title: _engine.title,
+        kcal: _kcal(now),
+        onStop: _askStop,
+        locked: locked,
+        onLock: () => setState(() => _locked = true),
+        onUnlock: () {
+          if (_prefs.vibration) unawaited(widget.beeper.buzzShort());
+          setState(() => _locked = false);
+        },
+      );
+
+  /// While locked: a dimming layer that takes every touch, with the top bar
+  /// (to unlock) and the main button on top, in the same places.
+  List<Widget> _lockOverlay(DateTime now, bool isRepWork, bool paused) => [
+        Positioned.fill(
+          child: AbsorbPointer(
+            child: ColoredBox(color: StillsetColors.background.withValues(alpha: 0.72)),
+          ),
+        ),
+        Positioned.fill(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _topBar(now, locked: true),
+                const Spacer(),
+                _Controls(
+                  paused: paused,
+                  repWork: isRepWork,
+                  mainOnly: true,
+                  onPrevious: () {},
+                  onNext: () {},
+                  onMain: () => _onMain(paused, isRepWork),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ];
+
   /// What the time buttons add or take away.
   static const _timeStep = Duration(seconds: 15);
 
@@ -421,21 +479,18 @@ class _PlayerScreenState extends State<PlayerScreen> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _askStop();
+        if (!didPop && !_locked) _askStop();
       },
       child: Scaffold(
         body: SafeArea(
-          child: Padding(
+          child: Stack(
+            children: [
+          Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _TopBar(
-                  clock: Fmt.clock(_engine.activeTime(now)),
-                  title: _engine.title,
-                  kcal: _kcal(now),
-                  onStop: _askStop,
-                ),
+                _topBar(now, locked: false),
                 const SizedBox(height: 14),
                 ExerciseBars(progress: _engine.exerciseProgress(now)),
                 const SizedBox(height: 10),
@@ -492,19 +547,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   repWork: isRepWork,
                   onPrevious: () => _act(_engine.previous),
                   onNext: () => _act(_engine.next),
-                  onMain: () {
-                    if (paused) {
-                      _act(_engine.resume);
-                    } else if (isRepWork) {
-                      if (_prefs.vibration) unawaited(widget.beeper.buzzShort());
-                      _act(_engine.done);
-                    } else {
-                      _act(_engine.pause);
-                    }
-                  },
+                  onMain: () => _onMain(paused, isRepWork),
                 ),
               ],
             ),
+          ),
+              if (_locked) ..._lockOverlay(now, isRepWork, paused),
+            ],
           ),
         ),
       ),
@@ -733,12 +782,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.clock, required this.title, required this.kcal, required this.onStop});
+  const _TopBar({
+    required this.clock,
+    required this.title,
+    required this.kcal,
+    required this.onStop,
+    required this.locked,
+    required this.onLock,
+    required this.onUnlock,
+  });
 
   final String clock;
   final String title;
   final int kcal;
   final VoidCallback onStop;
+  final bool locked;
+  final VoidCallback onLock;
+  final VoidCallback onUnlock;
 
   @override
   Widget build(BuildContext context) {
@@ -748,53 +808,158 @@ class _TopBar extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: IconButton(
-              key: const Key('player.stop'),
-              tooltip: l.endSession,
-              onPressed: onStop,
-              style: IconButton.styleFrom(
-                backgroundColor: StillsetColors.surface,
-                side: const BorderSide(color: StillsetColors.border),
-                fixedSize: const Size(44, 44),
+          if (!locked)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Tooltip(
+                message: l.caloriesEstimated,
+                child: Row(
+                  key: const Key('player.kcal'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.local_fire_department_rounded, size: 16, color: StillsetColors.textTertiary),
+                    const SizedBox(width: 3),
+                    Text('$kcal', style: StillsetFonts.heading(15)),
+                    const SizedBox(width: 2),
+                    const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
+                  ],
+                ),
               ),
-              icon: const Icon(Icons.stop_rounded, size: 20),
             ),
-          ),
           Align(
             alignment: Alignment.centerRight,
-            child: Tooltip(
-              message: l.caloriesEstimated,
-              child: Row(
-                key: const Key('player.kcal'),
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.local_fire_department_rounded, size: 16, color: StillsetColors.textTertiary),
-                  const SizedBox(width: 3),
-                  Text('$kcal', style: StillsetFonts.heading(15)),
-                  const SizedBox(width: 2),
-                  const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
-                ],
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 56),
-            child: Column(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(clock, style: StillsetFonts.heading(17)),
-                Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                if (!locked) ...[
+                  IconButton(
+                    key: const Key('player.stop'),
+                    tooltip: l.endSession,
+                    onPressed: onStop,
+                    style: IconButton.styleFrom(
+                      backgroundColor: StillsetColors.surface,
+                      side: const BorderSide(color: StillsetColors.border),
+                      fixedSize: const Size(44, 44),
+                    ),
+                    icon: const Icon(Icons.stop_rounded, size: 20),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                IconButton(
+                  key: const Key('player.lock'),
+                  tooltip: l.lockScreen,
+                  onPressed: locked ? null : onLock,
+                  style: IconButton.styleFrom(
+                    backgroundColor: StillsetColors.surface,
+                    disabledBackgroundColor: StillsetColors.surface,
+                    side: const BorderSide(color: StillsetColors.border),
+                    fixedSize: const Size(44, 44),
+                  ),
+                  icon: Icon(
+                    locked ? Icons.lock_rounded : Icons.lock_open_rounded,
+                    size: 19,
+                    color: locked ? StillsetColors.work : StillsetColors.textSecondary,
+                  ),
                 ),
               ],
             ),
           ),
+          if (!locked)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 100),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(clock, style: StillsetFonts.heading(17)),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+          if (locked)
+            Padding(
+              padding: const EdgeInsets.only(right: 60),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _UnlockPill(onUnlock: onUnlock),
+              ),
+            ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Tieni premuto per sbloccare": holding it for a moment unlocks the
+/// screen, so a pocket or a sleeve can't.
+class _UnlockPill extends StatefulWidget {
+  const _UnlockPill({required this.onUnlock});
+
+  final VoidCallback onUnlock;
+
+  @override
+  State<_UnlockPill> createState() => _UnlockPillState();
+}
+
+class _UnlockPillState extends State<_UnlockPill> with SingleTickerProviderStateMixin {
+  late final AnimationController _hold = AnimationController(vsync: this, duration: const Duration(milliseconds: 700))
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed) widget.onUnlock();
+    });
+
+  @override
+  void dispose() {
+    _hold.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return GestureDetector(
+      key: const Key('player.unlock'),
+      onTapDown: (_) => _hold.forward(),
+      onTapUp: (_) => _hold.reverse(),
+      onTapCancel: () => _hold.reverse(),
+      child: Container(
+        height: 44,
+        padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
+        decoration: BoxDecoration(
+          color: StillsetColors.surfaceRaised,
+          border: Border.all(color: StillsetColors.border),
+          borderRadius: BorderRadius.circular(22),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              width: 32,
+              height: 32,
+              child: AnimatedBuilder(
+                animation: _hold,
+                builder: (context, _) => CircularProgressIndicator(
+                  value: _hold.value,
+                  strokeWidth: 3,
+                  color: StillsetColors.work,
+                  backgroundColor: StillsetColors.border,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                l.holdToUnlock,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1075,8 +1240,11 @@ class _Controls extends StatelessWidget {
     required this.onPrevious,
     required this.onNext,
     required this.onMain,
+    this.mainOnly = false,
   });
 
+  /// Only the main button, for the locked screen.
+  final bool mainOnly;
   final bool paused;
   final bool repWork;
   final VoidCallback onPrevious;
@@ -1124,6 +1292,7 @@ class _Controls extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
+          if (!mainOnly)
           Align(
             alignment: Alignment.centerLeft,
             child: IconButton(
@@ -1135,6 +1304,7 @@ class _Controls extends StatelessWidget {
             ),
           ),
           main,
+          if (!mainOnly)
           Align(
             alignment: Alignment.centerRight,
             child: IconButton(

@@ -764,5 +764,7 @@
   "groupChest": "Petto",
   "groupBack": "Schiena",
   "groupShoulders": "Spalle",
-  "groupArms": "Braccia"
+  "groupArms": "Braccia",
+  "lockScreen": "Blocca lo schermo",
+  "holdToUnlock": "Tieni premuto per sbloccare"
 }
