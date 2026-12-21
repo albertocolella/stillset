@@ -1,0 +1,90 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/stillset_theme.dart';
+import '../widgets/format.dart';
+
+/// The privacy policy. Also opened by Health Connect from its permission
+/// screen, so it must work without a profile or data.
+class PrivacyScreen extends StatelessWidget {
+  const PrivacyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return _TextPage(
+      title: l.privacyTitle,
+      subtitle: l.privacyUpdated,
+      sections: [
+        (l.privacyShortTitle, l.privacyShortBody),
+        (l.privacyDeviceTitle, l.privacyDeviceBody),
+        (l.privacyHealthTitle, l.privacyHealthBody),
+        (l.privacyImportTitle, l.privacyImportBody),
+        (l.privacyNotificationsTitle, l.privacyNotificationsBody),
+        (l.privacyNoTrackingTitle, l.privacyNoTrackingBody),
+        (l.privacyDeleteTitle, l.privacyDeleteBody),
+        (l.privacyContactTitle, l.privacyContactBody),
+      ],
+    );
+  }
+}
+
+/// Where the data and fonts come from, and every package's licence.
+class CreditsScreen extends StatelessWidget {
+  const CreditsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return _TextPage(
+      title: l.creditsTitle,
+      sections: [
+        (l.creditsExercisesTitle, l.creditsExercisesBody),
+        (l.creditsFormatTitle, l.creditsFormatBody),
+        (l.creditsFontsTitle, l.creditsFontsBody),
+        (l.creditsAppTitle, l.creditsAppBody),
+      ],
+      footer: OutlinedButton(
+        key: const Key('credits.licenses'),
+        onPressed: () => showLicensePage(context: context, applicationName: 'Stillset'),
+        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+        child: Text(l.openSourceLicenses),
+      ),
+    );
+  }
+}
+
+class _TextPage extends StatelessWidget {
+  const _TextPage({required this.title, this.subtitle, required this.sections, this.footer});
+
+  final String title;
+  final String? subtitle;
+  final List<(String, String)> sections;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(backgroundColor: StillsetColors.background),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 32),
+          children: [
+            Text(title, style: StillsetFonts.heading(28)),
+            if (subtitle != null) ...[
+              const SizedBox(height: 4),
+              Text(subtitle!, style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary)),
+            ],
+            for (final (heading, body) in sections) ...[
+              const SizedBox(height: 22),
+              Text(heading, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              Text(body, style: const TextStyle(fontSize: 15, height: 1.45, color: StillsetColors.textSecondary)),
+            ],
+            if (footer != null) ...[const SizedBox(height: 28), footer!],
+          ],
+        ),
+      ),
+    );
+  }
+}

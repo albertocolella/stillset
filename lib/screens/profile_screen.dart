@@ -7,6 +7,7 @@ import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
 import 'import_screen.dart';
+import 'info_screens.dart';
 
 /// The Profilo tab: who the person is and the app's settings. More settings
 /// (backup, Health Connect) join as their features land.
@@ -117,6 +118,24 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 10),
           const _HealthConnectCard(),
         ],
+        const SizedBox(height: 28),
+        SectionLabel(l.sectionInfo),
+        const SizedBox(height: 10),
+        _LinkTile(
+          key: const Key('profile.privacy'),
+          icon: Icons.lock_outline_rounded,
+          title: l.privacyTitle,
+          hint: l.privacyTileHint,
+          open: (_) => const PrivacyScreen(),
+        ),
+        const SizedBox(height: 10),
+        _LinkTile(
+          key: const Key('profile.credits'),
+          icon: Icons.info_outline_rounded,
+          title: l.creditsTitle,
+          hint: l.creditsTileHint,
+          open: (_) => const CreditsScreen(),
+        ),
       ],
     );
   }
@@ -322,6 +341,41 @@ class _LanguageRow extends StatelessWidget {
           Expanded(child: Text(l.language, style: const TextStyle(fontSize: 16))),
           Text(names[language]!, style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
           const SizedBox(width: 4),
+          const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+        ],
+      ),
+    );
+  }
+}
+
+
+class _LinkTile extends StatelessWidget {
+  const _LinkTile({super.key, required this.icon, required this.title, required this.hint, required this.open});
+
+  final IconData icon;
+  final String title;
+  final String hint;
+  final WidgetBuilder open;
+
+  @override
+  Widget build(BuildContext context) {
+    return SurfaceCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: open)),
+      child: Row(
+        children: [
+          Icon(icon, color: StillsetColors.textSecondary),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: const TextStyle(fontSize: 15)),
+                const SizedBox(height: 2),
+                Text(hint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+              ],
+            ),
+          ),
           const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
         ],
       ),

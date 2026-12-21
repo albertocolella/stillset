@@ -896,6 +896,111 @@ class AppLocalizationsIt extends AppLocalizations {
       'Senza il permesso non posso inviare gli allenamenti.';
 
   @override
+  String get sectionInfo => 'Info';
+
+  @override
+  String get privacyTitle => 'Informativa sulla privacy';
+
+  @override
+  String get privacyTileHint => 'Cosa fa Stillset con i tuoi dati';
+
+  @override
+  String get creditsTitle => 'Crediti';
+
+  @override
+  String get creditsTileHint => 'Dati, caratteri e licenze open source';
+
+  @override
+  String get privacyUpdated => 'Aggiornata il 21 dicembre 2026';
+
+  @override
+  String get privacyShortTitle => 'In breve';
+
+  @override
+  String get privacyShortBody =>
+      'Stillset funziona senza account e senza internet. I tuoi dati restano sul telefono: non li raccogliamo, non li vendiamo e non li condividiamo con nessuno.';
+
+  @override
+  String get privacyDeviceTitle => 'Cosa resta sul telefono';
+
+  @override
+  String get privacyDeviceBody =>
+      'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te e lo storico degli allenamenti. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android.';
+
+  @override
+  String get privacyHealthTitle => 'Health Connect';
+
+  @override
+  String get privacyHealthBody =>
+      'Solo se lo attivi in Profilo, Stillset scrive in Health Connect ogni allenamento finito: il tipo (allenamento con i pesi), il nome della routine, l\'ora di inizio e di fine. Stillset non legge nessun dato da Health Connect. I dati non sono usati per pubblicità né condivisi con altri. Puoi spegnere l\'invio in Profilo in qualsiasi momento e togliere il permesso dalle impostazioni di Health Connect.';
+
+  @override
+  String get privacyImportTitle => 'Import da altre app';
+
+  @override
+  String get privacyImportBody =>
+      'Il file che scegli viene letto solo sul telefono e non viene inviato da nessuna parte.';
+
+  @override
+  String get privacyNotificationsTitle => 'Notifiche';
+
+  @override
+  String get privacyNotificationsBody =>
+      'Le notifiche di fine recupero e quella durante l\'allenamento sono create dal telefono stesso e non passano da nessun server.';
+
+  @override
+  String get privacyNoTrackingTitle => 'Niente pubblicità né tracciamento';
+
+  @override
+  String get privacyNoTrackingBody =>
+      'L\'app non contiene pubblicità, strumenti di analisi o tracciamento, e non si collega a internet.';
+
+  @override
+  String get privacyDeleteTitle => 'Cancellare i dati';
+
+  @override
+  String get privacyDeleteBody =>
+      'Ogni allenamento si può cancellare dallo Storico. Disinstallando l\'app, o cancellandone i dati dalle impostazioni di Android, viene eliminato tutto.';
+
+  @override
+  String get privacyContactTitle => 'Contatti';
+
+  @override
+  String get privacyContactBody =>
+      'Per qualsiasi domanda scrivi all\'indirizzo indicato nella pagina di Stillset sul Play Store.';
+
+  @override
+  String get creditsExercisesTitle => 'Esercizi';
+
+  @override
+  String get creditsExercisesBody =>
+      'Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi italiani sono di Stillset.';
+
+  @override
+  String get creditsFormatTitle => 'Formato dei dati';
+
+  @override
+  String get creditsFormatBody =>
+      'Il formato degli allenamenti si basa su OpenSet di Diby (licenza MIT).';
+
+  @override
+  String get creditsFontsTitle => 'Caratteri';
+
+  @override
+  String get creditsFontsBody =>
+      'Inter (The Inter Project Authors) e Space Grotesk (The Space Grotesk Project Authors), con licenza SIL Open Font License 1.1.';
+
+  @override
+  String get creditsAppTitle => 'Stillset';
+
+  @override
+  String get creditsAppBody =>
+      'Stillset è open source, con licenza Apache 2.0.';
+
+  @override
+  String get openSourceLicenses => 'Licenze open source';
+
+  @override
   String get muscleAbdominals => 'Addominali';
 
   @override
