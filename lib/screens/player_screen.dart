@@ -811,65 +811,75 @@ class _TopBar extends StatelessWidget {
           if (!locked)
             Align(
               alignment: Alignment.centerLeft,
-              child: IconButton(
-                key: const Key('player.stop'),
-                tooltip: l.endSession,
-                onPressed: onStop,
-                style: IconButton.styleFrom(
-                  backgroundColor: StillsetColors.surface,
-                  side: const BorderSide(color: StillsetColors.border),
-                  fixedSize: const Size(44, 44),
+              child: Tooltip(
+                message: l.caloriesEstimated,
+                child: Row(
+                  key: const Key('player.kcal'),
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.local_fire_department_rounded, size: 16, color: StillsetColors.textTertiary),
+                    const SizedBox(width: 3),
+                    Text('$kcal', style: StillsetFonts.heading(15)),
+                    const SizedBox(width: 2),
+                    const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
+                  ],
                 ),
-                icon: const Icon(Icons.stop_rounded, size: 20),
               ),
             ),
           Align(
             alignment: Alignment.centerRight,
-            child: IconButton(
-              key: const Key('player.lock'),
-              tooltip: l.lockScreen,
-              onPressed: locked ? null : onLock,
-              style: IconButton.styleFrom(
-                backgroundColor: StillsetColors.surface,
-                disabledBackgroundColor: StillsetColors.surface,
-                side: const BorderSide(color: StillsetColors.border),
-                fixedSize: const Size(44, 44),
-              ),
-              icon: Icon(
-                locked ? Icons.lock_rounded : Icons.lock_open_rounded,
-                size: 19,
-                color: locked ? StillsetColors.work : StillsetColors.textSecondary,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 56),
-            child: Column(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(clock, style: StillsetFonts.heading(17)),
-                Row(
-                  key: const Key('player.kcal'),
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
-                      ),
+                if (!locked) ...[
+                  IconButton(
+                    key: const Key('player.stop'),
+                    tooltip: l.endSession,
+                    onPressed: onStop,
+                    style: IconButton.styleFrom(
+                      backgroundColor: StillsetColors.surface,
+                      side: const BorderSide(color: StillsetColors.border),
+                      fixedSize: const Size(44, 44),
                     ),
-                    const Text('  ·  ', style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
-                    Tooltip(
-                      message: l.caloriesEstimated,
-                      child: Text('$kcal kcal', style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary)),
-                    ),
-                  ],
+                    icon: const Icon(Icons.stop_rounded, size: 20),
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                IconButton(
+                  key: const Key('player.lock'),
+                  tooltip: l.lockScreen,
+                  onPressed: locked ? null : onLock,
+                  style: IconButton.styleFrom(
+                    backgroundColor: StillsetColors.surface,
+                    disabledBackgroundColor: StillsetColors.surface,
+                    side: const BorderSide(color: StillsetColors.border),
+                    fixedSize: const Size(44, 44),
+                  ),
+                  icon: Icon(
+                    locked ? Icons.lock_rounded : Icons.lock_open_rounded,
+                    size: 19,
+                    color: locked ? StillsetColors.work : StillsetColors.textSecondary,
+                  ),
                 ),
               ],
             ),
           ),
+          if (!locked)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 100),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(clock, style: StillsetFonts.heading(17)),
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
           if (locked)
             Padding(
               padding: const EdgeInsets.only(right: 60),

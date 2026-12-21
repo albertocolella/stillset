@@ -76,7 +76,7 @@ void main() {
     await open(tester);
     expect(find.text('PRONTO'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('player.kcal')), matching: find.text('0 kcal')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('player.kcal')), matching: find.text('0')), findsOneWidget);
 
     await wait(tester, 5);
     expect(find.text('RIPETIZIONI'), findsOneWidget);
