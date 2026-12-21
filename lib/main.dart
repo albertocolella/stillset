@@ -1,3 +1,6 @@
+import 'dart:ui' show PlatformDispatcher;
+
+import 'package:flutter/foundation.dart' show LicenseEntry, LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -12,12 +15,16 @@ import 'l10n/app_localizations.dart';
 import 'models/app_language.dart';
 import 'models/profile.dart';
 import 'screens/home_shell.dart';
+import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
 import 'theme/stillset_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(_fontLicenses);
   runApp(StillsetApp(
+    // Health Connect opens the app on its privacy policy (see MainActivity).
+    showPrivacyOnly: PlatformDispatcher.instance.defaultRouteName == privacyRoute,
     profileStore: ProfileStore(SharedPreferencesAsync()),
     loadState: () async => AppState.load(
       catalog: await ExerciseCatalog.load(rootBundle),
@@ -27,10 +34,23 @@ void main() {
   ));
 }
 
+/// The route MainActivity starts on when Health Connect asks for the policy.
+const privacyRoute = '/privacy';
+
+/// The bundled fonts' licences, next to the packages' ones in Crediti.
+Stream<LicenseEntry> _fontLicenses() async* {
+  for (final (name, file) in [('Inter', 'OFL-Inter.txt'), ('Space Grotesk', 'OFL-SpaceGrotesk.txt')]) {
+    yield LicenseEntryWithLineBreaks([name], await rootBundle.loadString('assets/fonts/$file'));
+  }
+}
+
 class StillsetApp extends StatefulWidget {
-  const StillsetApp({super.key, required this.profileStore, required this.loadState});
+  const StillsetApp({super.key, required this.profileStore, required this.loadState, this.showPrivacyOnly = false});
 
   final ProfileStore profileStore;
+
+  /// Opened from Health Connect: shows only the privacy policy.
+  final bool showPrivacyOnly;
 
   /// Loads the catalog and the saved routines; replaced in tests.
   final Future<AppState> Function() loadState;
@@ -68,7 +88,9 @@ class _StillsetAppState extends State<StillsetApp> {
         final language = _language ?? (loaded ? snapshot.requireData.$3 : AppLanguage.system);
 
         final Widget home;
-        if (snapshot.hasError) {
+        if (widget.showPrivacyOnly) {
+          home = const PrivacyScreen();
+        } else if (snapshot.hasError) {
           home = Scaffold(
             body: Center(
               child: Padding(
