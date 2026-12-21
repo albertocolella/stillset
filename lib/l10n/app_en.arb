@@ -269,6 +269,8 @@
   "exactAlarmBody": "With the app in the background, Stillset tells you when a set or a rest starts. To do it on the dot, Android asks you to allow “Alarms & reminders”.",
   "exactAlarmAllow": "Allow",
   "notNow": "Not now",
+  "lessTime": "15 seconds less",
+  "moreTime": "15 seconds more",
   "muscleAbdominals": "Abs",
   "muscleAbductors": "Abductors",
   "muscleAdductors": "Adductors",

@@ -279,6 +279,23 @@ class WorkoutEngine {
     if (step?.isRest ?? false) _extra += extra;
   }
 
+  /// Makes the current timed set longer or shorter. It never goes under
+  /// [minTimed], nor under the time already done, so a step never ends
+  /// because of a tap.
+  void changeTime(Duration delta, DateTime now) {
+    final s = step;
+    if (s == null || s.kind != StepKind.work || !s.isTimed) return;
+    final length = stepLength()!;
+    final done = length - remaining(now)!;
+    var next = length + delta;
+    final floor = done + const Duration(seconds: 1);
+    if (next < minTimed) next = minTimed;
+    if (next < floor) next = floor;
+    _extra += next - length;
+  }
+
+  static const minTimed = Duration(seconds: 5);
+
   /// +/− on the reps of the current set.
   void changeReps(int delta) {
     final s = step;

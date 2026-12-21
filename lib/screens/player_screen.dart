@@ -136,6 +136,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     super.dispose();
   }
 
+  /// What the time buttons add or take away.
+  static const _timeStep = Duration(seconds: 15);
+
   static const _askedExactKey = 'asked_exact_alarms';
 
   /// Sets up background alerts and, once, offers to allow exact ones, so a
@@ -460,16 +463,25 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     onTap: _openDetail,
                   ),
                 const SizedBox(height: 8),
+                // Anchored to the controls, so a two-line exercise name does
+                // not push the ring down.
                 Expanded(
-                  child: Center(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 300),
                       child: _ring(step, now, paused, e),
                     ),
                   ),
                 ),
-                if (isRepWork || (step.kind == StepKind.work && _engine.currentSet.weightKg != null))
-                  Center(child: _weightControl()),
+                // Always the same height, so the ring stays in the same place
+                // in every step.
+                SizedBox(
+                  height: 58,
+                  child: isRepWork || (step.kind == StepKind.work && _engine.currentSet.weightKg != null)
+                      ? Center(child: _weightControl())
+                      : null,
+                ),
                 const SizedBox(height: 8),
                 Text(
                   _hint(step, paused),
@@ -601,6 +613,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final length = _engine.stepLength()!;
     final left = _engine.remaining(now)!;
     final progress = 1 - left.inMilliseconds / length.inMilliseconds;
+    final timedWork = step.kind == StepKind.work;
     final big = step.kind == StepKind.ready ? '${(left.inMilliseconds / 1000).ceil()}' : _countdown(left);
     return ProgressRing(
       progress: progress,
@@ -611,10 +624,31 @@ class _PlayerScreenState extends State<PlayerScreen> {
           Text(label, style: labelStyle),
           const SizedBox(height: 2),
           FittedBox(
-            child: Text(
-              big,
-              key: const Key('player.time'),
-              style: StillsetFonts.heading(72, weight: FontWeight.w600),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (timedWork)
+                  _SmallRound(
+                    icon: Icons.remove_rounded,
+                    tooltip: l.lessTime,
+                    onTap: () => _act((now) => _engine.changeTime(-_timeStep, now)),
+                  ),
+                SizedBox(
+                  width: timedWork ? 160 : null,
+                  child: Text(
+                    big,
+                    key: const Key('player.time'),
+                    textAlign: TextAlign.center,
+                    style: StillsetFonts.heading(72, weight: FontWeight.w600),
+                  ),
+                ),
+                if (timedWork)
+                  _SmallRound(
+                    icon: Icons.add_rounded,
+                    tooltip: l.moreTime,
+                    onTap: () => _act((now) => _engine.changeTime(_timeStep, now)),
+                  ),
+              ],
             ),
           ),
           if (step.kind != StepKind.ready)
