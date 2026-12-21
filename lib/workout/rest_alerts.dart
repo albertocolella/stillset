@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
@@ -6,14 +7,23 @@ import 'package:timezone/timezone.dart' as tz;
 import '../l10n/app_localizations.dart';
 import 'workout_engine.dart';
 
-/// Tells the person a rest is over while the app is in the background.
-/// Alerts are scheduled in advance when the app leaves the screen and
-/// cancelled when it comes back, where the screen itself gives the signal.
+/// Tells the person the workout moved on while the app is in the
+/// background: a set starts, a rest starts, or the workout ends. Alerts are
+/// scheduled in advance when the app leaves the screen and cancelled when it
+/// comes back, where the screen itself gives the signal.
 abstract class RestAlerts {
   Future<void> prepare();
   /// Texts come from [l10n], the app's current language.
   Future<void> schedule(List<UpcomingAlert> alerts, AppLocalizations l10n);
   Future<void> cancelAll();
+
+  /// Whether alerts can come at the exact second. Android 14 and later ask
+  /// the person to allow "Alarms & reminders" first; without it they may
+  /// come late.
+  Future<bool> canAlertOnTime();
+
+  /// Opens the system page where the person allows exact alerts.
+  Future<void> askToAlertOnTime();
 
   /// Shows or updates the notification that stays while a workout runs in
   /// the background. Texts are already translated.
@@ -31,6 +41,25 @@ class OngoingWorkout {
   final DateTime? countUpFrom;
 }
 
+/// The title and body of a background alert, in the app's language.
+(String, String) alertTexts(UpcomingAlert a, AppLocalizations l) {
+  switch (a.kind) {
+    case AlertKind.work:
+      final set = a.setNumber != null && a.setCount != null && a.setCount! > 1
+          ? l.setOfLong(a.setNumber!, a.setCount!)
+          : null;
+      return (a.exerciseName, set == null ? l.alertWorkBody : '$set · ${l.alertWorkBody.toLowerCase()}');
+    case AlertKind.rest:
+      final next = a.setNumber == null ? a.exerciseName : l.nextSetOf(a.exerciseName, a.setNumber!);
+      final length = a.restLength == null ? '' : ' ${_clock(a.restLength!)}';
+      return ('${l.rest}$length', l.ongoingThen(next));
+    case AlertKind.finished:
+      return (l.alertFinishedTitle, l.alertFinishedBody);
+  }
+}
+
+String _clock(Duration d) => '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+
 /// Does nothing; used in tests.
 class SilentRestAlerts implements RestAlerts {
   const SilentRestAlerts();
@@ -43,6 +72,12 @@ class SilentRestAlerts implements RestAlerts {
 
   @override
   Future<void> cancelAll() async {}
+
+  @override
+  Future<bool> canAlertOnTime() async => true;
+
+  @override
+  Future<void> askToAlertOnTime() async {}
 
   @override
   Future<void> showOngoing(OngoingWorkout workout, AppLocalizations l10n) async {}
@@ -64,7 +99,7 @@ class LocalRestAlerts implements RestAlerts {
       tzdata.initializeTimeZones();
       await _plugin.initialize(
         settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+          android: AndroidInitializationSettings('@drawable/ic_stat_stillset'),
           iOS: DarwinInitializationSettings(),
         ),
       );
@@ -82,6 +117,8 @@ class LocalRestAlerts implements RestAlerts {
   @override
   Future<void> schedule(List<UpcomingAlert> alerts, AppLocalizations l10n) async {
     if (!_ready) return;
+    // The person may have allowed exact alerts since the app started.
+    await canAlertOnTime();
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'rest_end',
@@ -90,17 +127,17 @@ class LocalRestAlerts implements RestAlerts {
         importance: Importance.high,
         priority: Priority.high,
         category: AndroidNotificationCategory.alarm,
+        color: const Color(0xFFB5F23D),
       ),
       iOS: const DarwinNotificationDetails(),
     );
     var id = 100;
     for (final a in alerts.take(20)) {
+      final (title, body) = alertTexts(a, l10n);
       await _plugin.zonedSchedule(
         id: id++,
-        title: l10n.restOverTitle,
-        body: l10n.restOverBody(
-          a.setNumber == null ? a.exerciseName : l10n.nextSetOf(a.exerciseName, a.setNumber!),
-        ),
+        title: title,
+        body: body,
         scheduledDate: tz.TZDateTime.from(a.at.toUtc(), tz.UTC),
         notificationDetails: details,
         androidScheduleMode:
@@ -112,6 +149,27 @@ class LocalRestAlerts implements RestAlerts {
   @override
   Future<void> cancelAll() async {
     if (_ready) await _plugin.cancelAll();
+  }
+
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+
+  @override
+  Future<bool> canAlertOnTime() async {
+    if (!_ready) return true;
+    try {
+      _exact = await _android?.canScheduleExactNotifications() ?? true;
+    } catch (_) {}
+    return _exact;
+  }
+
+  @override
+  Future<void> askToAlertOnTime() async {
+    try {
+      await _android?.requestExactAlarmsPermission();
+    } catch (e) {
+      debugPrint('Exact alarm settings unavailable: $e');
+    }
   }
 
   static const _ongoingId = 1;

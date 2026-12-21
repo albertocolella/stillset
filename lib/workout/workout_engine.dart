@@ -46,17 +46,45 @@ class WorkoutStep {
   bool get isRest => kind == StepKind.restSet || kind == StepKind.restExercise;
 }
 
-/// A rest that will end at [at] while nobody touches the phone, and what comes
-/// after it. Used to schedule the "recupero finito" notifications.
+/// What starts when a timed step ends.
+enum AlertKind {
+  /// A set, timed or with reps.
+  work,
+
+  /// A rest between sets or between exercises.
+  rest,
+
+  /// The last step ended: the workout is over.
+  finished,
+}
+
+/// A step change that will happen at [at] while nobody touches the phone.
+/// Used to schedule the notifications shown while the app is in the
+/// background.
 class UpcomingAlert {
-  const UpcomingAlert({required this.at, required this.exerciseName, this.setNumber});
+  const UpcomingAlert({
+    required this.at,
+    required this.kind,
+    this.exerciseName = '',
+    this.setNumber,
+    this.setCount,
+    this.restLength,
+  });
 
   final DateTime at;
+  final AlertKind kind;
+
+  /// For [AlertKind.work], the exercise; for [AlertKind.rest], the exercise
+  /// that comes after the rest.
   final String exerciseName;
 
-  /// The set that follows a rest between sets; null after a rest between
-  /// exercises.
+  /// For work, the set that starts; for a rest between sets, the set after
+  /// it. Counted from 1. Null after a rest between exercises.
   final int? setNumber;
+  final int? setCount;
+
+  /// For [AlertKind.rest], how long it lasts.
+  final Duration? restLength;
 }
 
 /// Runs a workout session: one routine, or several linked ones.
@@ -293,9 +321,10 @@ class WorkoutEngine {
     );
   }
 
-  /// Rest ends that will happen from [now] if the phone is left alone: the
-  /// timeline runs by itself until the next rep set.
-  List<UpcomingAlert> upcomingRestEnds(DateTime now) {
+  /// Every step change that will happen from [now] if the phone is left
+  /// alone: the timeline runs by itself until the next rep set, which waits
+  /// for "Fatto".
+  List<UpcomingAlert> upcomingAlerts(DateTime now) {
     if (isFinished || isPaused) return const [];
     final alerts = <UpcomingAlert>[];
     var at = now.add(remaining(now) ?? Duration.zero);
@@ -303,12 +332,31 @@ class WorkoutEngine {
       final s = steps[i];
       if (!s.isTimed) break;
       if (i > _index) at = at.add(s.duration!);
-      if (s.isRest) {
-        final e = exercises[s.exerciseIndex].exercise;
+      if (i + 1 >= steps.length) {
+        alerts.add(UpcomingAlert(at: at, kind: AlertKind.finished));
+        break;
+      }
+      final next = steps[i + 1];
+      // A "Pronto" countdown is announced when it starts; its end, a few
+      // seconds later, would only repeat it.
+      if (s.kind == StepKind.ready && i > _index) continue;
+      final e = exercises[next.exerciseIndex].exercise;
+      if (next.isRest) {
         alerts.add(UpcomingAlert(
           at: at,
+          kind: AlertKind.rest,
           exerciseName: e.name,
-          setNumber: s.kind == StepKind.restSet ? s.setIndex + 1 : null,
+          setNumber: next.kind == StepKind.restSet ? next.setIndex + 1 : null,
+          setCount: e.sets.length,
+          restLength: next.duration,
+        ));
+      } else {
+        alerts.add(UpcomingAlert(
+          at: at,
+          kind: AlertKind.work,
+          exerciseName: e.name,
+          setNumber: next.setIndex + 1,
+          setCount: e.sets.length,
         ));
       }
     }

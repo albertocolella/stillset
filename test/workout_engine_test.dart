@@ -108,11 +108,32 @@ void main() {
     expect(e.remaining(at(12)), const Duration(seconds: 45));
   });
 
-  test('rest-end alerts cover the timed run up to the next rep set', () {
+  test('background alerts cover every step change up to the next rep set', () {
     final e = WorkoutEngine(routines: [routine], now: t0);
-    final alerts = e.upcomingRestEnds(at(0));
-    expect(alerts.map((a) => a.at), [at(80), at(185)]);
-    expect(alerts.map((a) => (a.exerciseName, a.setNumber)), [('Plank', 2), ('Squat', null)]);
+    final alerts = e.upcomingAlerts(at(0));
+    expect(alerts.map((a) => (a.at, a.kind, a.exerciseName, a.setNumber)), [
+      (at(5), AlertKind.work, 'Plank', 1),
+      (at(50), AlertKind.rest, 'Plank', 2),
+      (at(80), AlertKind.work, 'Plank', 2),
+      (at(125), AlertKind.rest, 'Squat', null),
+      (at(185), AlertKind.work, 'Squat', 1),
+    ]);
+    expect(alerts[1].restLength, const Duration(seconds: 30));
+    expect(e.upcomingAlerts(at(0)).length, 5, reason: 'the second "Pronto" is not announced twice');
+  });
+
+  test('a session that ends on a timed set announces the end', () {
+    final timedOnly = Routine(id: 't', name: 'T', exercises: [routine.exercises.first]);
+    final e = WorkoutEngine(routines: [timedOnly], now: t0);
+    final alerts = e.upcomingAlerts(at(0));
+    expect(alerts.last.kind, AlertKind.finished);
+    expect(alerts.last.at, at(125));
+  });
+
+  test('nothing is announced while paused', () {
+    final e = WorkoutEngine(routines: [routine], now: t0);
+    e.pause(at(2));
+    expect(e.upcomingAlerts(at(3)), isEmpty);
   });
 
   test('progress fills per exercise as sets are done', () {

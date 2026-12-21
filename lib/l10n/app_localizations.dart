@@ -1118,13 +1118,13 @@ abstract class AppLocalizations {
   /// No description provided for @restChannel.
   ///
   /// In it, this message translates to:
-  /// **'Fine recupero'**
+  /// **'Avvisi dell\'allenamento'**
   String get restChannel;
 
   /// No description provided for @restChannelDescription.
   ///
   /// In it, this message translates to:
-  /// **'Avvisa quando il recupero è finito'**
+  /// **'Con l\'app in background, avvisa quando inizia una serie o un recupero'**
   String get restChannelDescription;
 
   /// No description provided for @restOverTitle.
@@ -1671,6 +1671,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Calorie stimate'**
   String get caloriesEstimated;
+
+  /// No description provided for @alertWorkBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca a te'**
+  String get alertWorkBody;
+
+  /// No description provided for @alertFinishedTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Allenamento finito'**
+  String get alertFinishedTitle;
+
+  /// No description provided for @alertFinishedBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Stillset per salvarlo'**
+  String get alertFinishedBody;
+
+  /// No description provided for @exactAlarmTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvisi puntuali'**
+  String get exactAlarmTitle;
+
+  /// No description provided for @exactAlarmBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Con l\'app in background Stillset ti avvisa quando inizia una serie o un recupero. Per farlo al secondo giusto, Android chiede di consentire «Sveglie e promemoria».'**
+  String get exactAlarmBody;
+
+  /// No description provided for @exactAlarmAllow.
+  ///
+  /// In it, this message translates to:
+  /// **'Consenti'**
+  String get exactAlarmAllow;
+
+  /// No description provided for @notNow.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ora'**
+  String get notNow;
 
   /// No description provided for @muscleAbdominals.
   ///

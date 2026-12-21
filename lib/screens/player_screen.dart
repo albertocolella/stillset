@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/app_state.dart';
@@ -111,7 +112,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     super.initState();
     _timer = Timer.periodic(const Duration(milliseconds: 200), (_) => _tick());
     _lifecycle = AppLifecycleListener(onHide: _onHide, onShow: _onShow);
-    unawaited(widget.alerts.prepare());
+    unawaited(_prepareAlerts());
     WidgetsBinding.instance.addPostFrameCallback((_) => _save());
   }
 
@@ -135,6 +136,40 @@ class _PlayerScreenState extends State<PlayerScreen> {
     super.dispose();
   }
 
+  static const _askedExactKey = 'asked_exact_alarms';
+
+  /// Sets up background alerts and, once, offers to allow exact ones, so a
+  /// set or rest that starts with the app in the background is announced on
+  /// time.
+  Future<void> _prepareAlerts() async {
+    await widget.alerts.prepare();
+    if (await widget.alerts.canAlertOnTime()) return;
+    try {
+      final store = SharedPreferencesAsync();
+      if (await store.getBool(_askedExactKey) ?? false) return;
+      await store.setBool(_askedExactKey, true);
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    final wasPaused = _engine.isPaused;
+    if (!wasPaused) _act(_engine.pause);
+    final allow = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.exactAlarmTitle),
+        content: Text(l.exactAlarmBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.notNow)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l.exactAlarmAllow)),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (!wasPaused && _engine.isPaused) _act(_engine.resume);
+    if (allow ?? false) await widget.alerts.askToAlertOnTime();
+  }
+
   WorkoutPrefs get _prefs => AppScope.of(context).workoutPrefs;
 
   /// Keeps a copy of the session on disk so it can be resumed if the app is
@@ -149,7 +184,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _onHide() {
     _hidden = true;
     _save();
-    unawaited(widget.alerts.schedule(_engine.upcomingRestEnds(_now), l));
+    unawaited(widget.alerts.schedule(_engine.upcomingAlerts(_now), l));
     _showOngoing();
   }
 
