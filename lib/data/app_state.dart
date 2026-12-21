@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 
+import '../import/import_plan.dart';
+import '../import/other_apps.dart';
 import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../models/week_plan.dart';
@@ -114,6 +116,30 @@ class AppState extends ChangeNotifier {
     );
     await _update(_data.copyWith(customExercises: [...customExercises, exercise]));
     return exercise;
+  }
+
+  /// Works out what importing [data] would add, without saving anything.
+  ImportPlan planImport(ImportedData data) => ImportPlan.build(
+        data,
+        known: allExercises.all,
+        history: sessions,
+        routines: routines,
+        weekPlan: weekPlan,
+        newId: newId,
+      );
+
+  /// Saves everything [plan] adds in one go.
+  Future<void> applyImport(ImportPlan plan) {
+    var week = weekPlan;
+    for (final e in plan.weekdays.entries) {
+      week = week.setWeekday(e.key, e.value);
+    }
+    return _update(_data.copyWith(
+      customExercises: [...customExercises, ...plan.newExercises],
+      sessions: [...sessions, ...plan.sessions]..sort((a, b) => a.startedAt.compareTo(b.startedAt)),
+      routines: [...routines, ...plan.routines],
+      weekPlan: week,
+    ));
   }
 
   Future<void> _update(StoredData data) async {

@@ -677,6 +677,120 @@ abstract class AppLocalizations {
   /// **'recupero {time}'**
   String restBetweenSetsShort(String time);
 
+  /// No description provided for @sectionData.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati'**
+  String get sectionData;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Importa da un\'altra app'**
+  String get importTitle;
+
+  /// No description provided for @importTileHint.
+  ///
+  /// In it, this message translates to:
+  /// **'GymMane, Strong, Hevy, FitNotes o CSV'**
+  String get importTileHint;
+
+  /// No description provided for @importIntro.
+  ///
+  /// In it, this message translates to:
+  /// **'Porta qui storico e routine. Esporta i dati dall\'altra app, poi scegli il file.'**
+  String get importIntro;
+
+  /// No description provided for @importFormats.
+  ///
+  /// In it, this message translates to:
+  /// **'Va bene il backup di GymMane (.zip o .json), il CSV di GymMane, Strong, Hevy o FitNotes, oppure un CSV con data, esercizio, ripetizioni e peso.'**
+  String get importFormats;
+
+  /// No description provided for @chooseFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il file'**
+  String get chooseFile;
+
+  /// No description provided for @importReading.
+  ///
+  /// In it, this message translates to:
+  /// **'Leggo il file…'**
+  String get importReading;
+
+  /// No description provided for @importFrom.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati di {app}'**
+  String importFrom(String app);
+
+  /// No description provided for @importWorkouts.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 allenamento} other{{count} allenamenti}}'**
+  String importWorkouts(int count);
+
+  /// No description provided for @importRange.
+  ///
+  /// In it, this message translates to:
+  /// **'dal {from} al {to}'**
+  String importRange(String from, String to);
+
+  /// No description provided for @importNewExercises.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 esercizio nuovo tra i tuoi} other{{count} esercizi nuovi tra i tuoi}}'**
+  String importNewExercises(int count);
+
+  /// No description provided for @importRoutines.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 routine} other{{count} routine}}'**
+  String importRoutines(int count);
+
+  /// No description provided for @importWeekdays.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 giorno della settimana assegnato} other{{count} giorni della settimana assegnati}}'**
+  String importWeekdays(int count);
+
+  /// No description provided for @importSkipped.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 allenamento c\'è già e lo salto} other{{count} allenamenti ci sono già e li salto}}'**
+  String importSkipped(int count);
+
+  /// No description provided for @importNothing.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente di nuovo da importare in questo file.'**
+  String get importNothing;
+
+  /// No description provided for @importButton.
+  ///
+  /// In it, this message translates to:
+  /// **'Importa'**
+  String get importButton;
+
+  /// No description provided for @importDone.
+  ///
+  /// In it, this message translates to:
+  /// **'Importazione fatta'**
+  String get importDone;
+
+  /// No description provided for @importError.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riconosco questo file. Controlla che sia uno dei formati qui sopra.'**
+  String get importError;
+
+  /// No description provided for @chooseAnother.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli un altro file'**
+  String get chooseAnother;
+
   /// No description provided for @sameAsRoutine.
   ///
   /// In it, this message translates to:
