@@ -294,5 +294,7 @@
   "groupChest": "Chest",
   "groupBack": "Back",
   "groupShoulders": "Shoulders",
-  "groupArms": "Arms"
+  "groupArms": "Arms",
+  "lockScreen": "Lock the screen",
+  "holdToUnlock": "Hold to unlock"
 }

@@ -1106,4 +1106,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get groupArms => 'Arms';
+
+  @override
+  String get lockScreen => 'Lock the screen';
+
+  @override
+  String get holdToUnlock => 'Hold to unlock';
 }

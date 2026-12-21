@@ -76,7 +76,7 @@ void main() {
     await open(tester);
     expect(find.text('PRONTO'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('player.kcal')), matching: find.text('0')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('player.kcal')), matching: find.text('0 kcal')), findsOneWidget);
 
     await wait(tester, 5);
     expect(find.text('RIPETIZIONI'), findsOneWidget);
@@ -172,5 +172,37 @@ void main() {
     await tester.tap(find.byKey(const Key('player.main')));
     await wait(tester, 50);
     expect(find.text('obiettivo 10'), findsOneWidget);
+  });
+
+  testWidgets('the lock blocks touches except the main button, and a long hold unlocks', (tester) async {
+    await open(tester);
+    await wait(tester, 5);
+    await tester.tap(find.byKey(const Key('player.lock')));
+    await tester.pump();
+    expect(find.text('Tieni premuto per sbloccare'), findsOneWidget);
+
+    // The +/- buttons are ignored while locked.
+    await tester.tap(find.byTooltip('Meno ripetizioni').first, warnIfMissed: false);
+    await tester.pump();
+    expect(find.text('9'), findsNothing);
+
+    // A short touch does not unlock.
+    await tester.tap(find.byKey(const Key('player.unlock')));
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(find.byKey(const Key('player.unlock')), findsOneWidget);
+
+    // The main button still works.
+    await tester.tap(find.byKey(const Key('player.done')).last);
+    await tester.pump();
+    expect(find.text('RECUPERO'), findsOneWidget);
+
+    // Holding for 0.7 s unlocks.
+    final hold = await tester.startGesture(tester.getCenter(find.byKey(const Key('player.unlock'))));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await hold.up();
+    await tester.pump();
+    expect(find.byKey(const Key('player.unlock')), findsNothing);
   });
 }

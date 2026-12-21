@@ -1109,4 +1109,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get groupArms => 'Braccia';
+
+  @override
+  String get lockScreen => 'Blocca lo schermo';
+
+  @override
+  String get holdToUnlock => 'Tieni premuto per sbloccare';
 }

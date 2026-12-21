@@ -1869,6 +1869,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Braccia'**
   String get groupArms;
+
+  /// No description provided for @lockScreen.
+  ///
+  /// In it, this message translates to:
+  /// **'Blocca lo schermo'**
+  String get lockScreen;
+
+  /// No description provided for @holdToUnlock.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni premuto per sbloccare'**
+  String get holdToUnlock;
 }
 
 class _AppLocalizationsDelegate
