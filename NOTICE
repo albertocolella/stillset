@@ -1,0 +1,15 @@
+Stillset
+Copyright 2026 Alberto Colella
+
+This product includes third-party material under these licences:
+
+- Inter (assets/fonts/Inter.ttf), SIL Open Font License 1.1,
+  see assets/fonts/OFL-Inter.txt.
+- Space Grotesk (assets/fonts/SpaceGrotesk.ttf), SIL Open Font License 1.1,
+  see assets/fonts/OFL-SpaceGrotesk.txt.
+- Exercise names, muscles and equipment (assets/data/exercises.json), derived
+  from free-exercise-db (https://github.com/yuhonas/free-exercise-db),
+  released into the public domain under The Unlicense. Its images are not
+  included.
+- OpenSet JSON schemas and example (spec/openset/), MIT License,
+  Copyright (c) 2026 OpenSet Contributors, see spec/openset/LICENSE.
