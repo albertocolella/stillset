@@ -13,6 +13,49 @@ class DayPlan {
 
   bool get isRest => routineIds.isEmpty;
 
+  /// The same plan without [routineId], keeping links between the routines
+  /// that remain.
+  DayPlan without(String routineId) {
+    final ids = <String>[];
+    final links = <int>{};
+    for (var i = 0; i < routineIds.length; i++) {
+      if (routineIds[i] == routineId) continue;
+      if (linkedToNext.contains(i) && i + 1 < routineIds.length && routineIds[i + 1] != routineId) {
+        links.add(ids.length);
+      }
+      ids.add(routineIds[i]);
+    }
+    return DayPlan(routineIds: ids, linkedToNext: links);
+  }
+
+  Map<String, Object?> toJson() => {
+        'routines': routineIds,
+        if (linkedToNext.isNotEmpty) 'linked': (linkedToNext.toList()..sort()),
+      };
+
+  factory DayPlan.fromJson(Map<String, Object?> json) => DayPlan(
+        routineIds: [for (final id in json['routines'] as List) id as String],
+        linkedToNext: {for (final i in json['linked'] as List? ?? const []) i as int},
+      );
+
+  @override
+  bool operator ==(Object other) =>
+      other is DayPlan &&
+      _listEquals(other.routineIds, routineIds) &&
+      other.linkedToNext.length == linkedToNext.length &&
+      other.linkedToNext.containsAll(linkedToNext);
+
+  @override
+  int get hashCode => Object.hash(Object.hashAll(routineIds), Object.hashAllUnordered(linkedToNext));
+
+  static bool _listEquals(List<String> a, List<String> b) {
+    if (a.length != b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] != b[i]) return false;
+    }
+    return true;
+  }
+
   /// The day's sessions: consecutive routines joined by a link form one.
   List<List<String>> get sessions {
     final result = <List<String>>[];
@@ -58,6 +101,37 @@ class WeekPlan {
   /// Only on [date] ("Solo questa settimana").
   WeekPlan setDate(DateTime date, DayPlan plan) =>
       WeekPlan(weekdays: _weekdays, overrides: {..._overrides, _day(date): plan});
+
+  /// Whether [date] follows a one-off change instead of the weekly schedule.
+  bool hasOverride(DateTime date) => _overrides.containsKey(_day(date));
+
+  /// The weekly schedule for [weekday], ignoring one-off changes.
+  DayPlan forWeekday(int weekday) => _weekdays[weekday] ?? DayPlan.rest;
+
+  /// Takes [routineId] out of every day, e.g. after the routine is deleted.
+  WeekPlan without(String routineId) => WeekPlan(
+        weekdays: {for (final e in _weekdays.entries) e.key: e.value.without(routineId)},
+        overrides: {for (final e in _overrides.entries) e.key: e.value.without(routineId)},
+      );
+
+  Map<String, Object?> toJson() => {
+        'weekdays': {for (final e in _weekdays.entries) '${e.key}': e.value.toJson()},
+        'dates': {for (final e in _overrides.entries) _iso(e.key): e.value.toJson()},
+      };
+
+  factory WeekPlan.fromJson(Map<String, Object?> json) => WeekPlan(
+        weekdays: {
+          for (final e in (json['weekdays'] as Map? ?? const {}).entries)
+            int.parse(e.key as String): DayPlan.fromJson((e.value as Map).cast<String, Object?>()),
+        },
+        overrides: {
+          for (final e in (json['dates'] as Map? ?? const {}).entries)
+            DateTime.parse(e.key as String): DayPlan.fromJson((e.value as Map).cast<String, Object?>()),
+        },
+      );
+
+  static String _iso(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   /// Drops the one-off change for [date], going back to the weekly schedule.
   WeekPlan clearDate(DateTime date) =>

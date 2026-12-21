@@ -1,0 +1,126 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:stillset/data/app_state.dart';
+import 'package:stillset/data/exercise_catalog.dart';
+import 'package:stillset/data/local_store.dart';
+import 'package:stillset/models/exercise.dart';
+import 'package:stillset/models/profile.dart';
+import 'package:stillset/models/routine.dart';
+import 'package:stillset/screens/routines_screen.dart';
+import 'package:stillset/screens/week_screen.dart';
+import 'package:stillset/theme/stillset_theme.dart';
+
+/// Keeps data in memory so widget tests need no files.
+class MemoryStore extends LocalStore {
+  MemoryStore() : super(Directory('unused'));
+
+  StoredData? saved;
+
+  @override
+  Future<StoredData> load() async => saved ?? StoredData();
+
+  @override
+  Future<void> save(StoredData data) async => saved = data;
+}
+
+void main() {
+  final catalog = ExerciseCatalog(const [
+    Exercise(id: 'Goblet_Squat', name: 'Goblet Squat', primaryMuscles: [Muscle.quadriceps], equipment: 'kettlebells'),
+    Exercise(id: 'Plank', name: 'Plank', primaryMuscles: [Muscle.abdominals], equipment: 'body only'),
+    Exercise(id: 'Pushups', name: 'Pushups', primaryMuscles: [Muscle.chest], equipment: 'body only'),
+  ]);
+
+  setUp(() {
+    final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = const Size(1080, 2400);
+    view.devicePixelRatio = 3;
+  });
+
+  Widget app(AppState state, Widget child) => AppScope(
+        state: state,
+        child: MaterialApp(theme: buildStillsetTheme(), home: Scaffold(body: child)),
+      );
+
+  testWidgets('create a routine with two exercises and change one', (tester) async {
+    final store = MemoryStore();
+    final state = AppState(catalog: catalog, store: store);
+    await tester.pumpWidget(app(state, const RoutinesScreen(units: UnitSystem.metric)));
+
+    await tester.tap(find.text('Nuova routine'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('routine.name')), 'Gambe e core');
+
+    await tester.tap(find.byKey(const Key('routine.addExercise')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('picker.search')), 'squat');
+    await tester.pump();
+    expect(find.text('Pushups'), findsNothing);
+    await tester.tap(find.text('Goblet Squat'));
+    await tester.enterText(find.byKey(const Key('picker.search')), '');
+    await tester.pump();
+    await tester.tap(find.text('Plank'));
+    await tester.pump();
+    await tester.tap(find.text('Aggiungi 2 esercizi'));
+    await tester.pumpAndSettle();
+
+    // Squat starts as 3 × 10 reps, plank as 3 × 30 s.
+    expect(find.text('3 × 10 · rip.'), findsOneWidget);
+    expect(find.text('3 × 30 s · tempo'), findsOneWidget);
+
+    // Add a fourth squat set and a weight on the first one.
+    await tester.tap(find.text('Goblet Squat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('config.addSet')));
+    await tester.pump();
+    await tester.tap(find.descendant(
+      of: find.byKey(const Key('config.weight.0')),
+      matching: find.byTooltip('Più'),
+    ));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('config.done')));
+    await tester.pumpAndSettle();
+    expect(find.text('4 × 10 · 2,5 kg · rip.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('routine.save')));
+    await tester.pumpAndSettle();
+
+    final saved = store.saved!.routines.single;
+    expect(saved.name, 'Gambe e core');
+    expect(saved.exercises.map((e) => e.exerciseId), ['Goblet_Squat', 'Plank']);
+    expect(saved.exercises.first.sets, hasLength(4));
+    expect(saved.exercises.first.sets.first.weightKg, 2.5);
+    expect(saved.exercises.last.kind, ExerciseKind.time);
+    expect(find.text('Gambe e core'), findsOneWidget, reason: 'listed in the Routine tab');
+  });
+
+  testWidgets('assign a routine to this Friday only', (tester) async {
+    final store = MemoryStore();
+    final state = AppState(catalog: catalog, store: store);
+    await state.saveRoutine(Routine(
+      id: 'full',
+      name: 'Full body',
+      exercises: [RoutineExercise.fromExercise(catalog.all.first)],
+    ));
+    // Monday 21 December 2026.
+    await tester.pumpWidget(app(state, WeekScreen(units: UnitSystem.metric, today: DateTime(2026, 12, 21))));
+    expect(find.text('Riposo'), findsWidgets);
+
+    await tester.ensureVisible(find.byKey(const Key('week.day.5')));
+    await tester.tap(find.byKey(const Key('week.day.5')));
+    await tester.pumpAndSettle();
+    expect(find.text('Venerdì 25 dicembre'), findsOneWidget);
+    await tester.tap(find.text('Full body'));
+    await tester.tap(find.text('Solo questa settimana'));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('assign.save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Full body'), findsOneWidget);
+    expect(find.text('solo questa settimana'), findsOneWidget);
+    expect(state.weekPlan.forDate(DateTime(2026, 12, 25)).routineIds, hasLength(1));
+    expect(state.weekPlan.forDate(DateTime(2027, 1, 1)).isRest, isTrue);
+  });
+}
+

@@ -1,0 +1,195 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../data/app_state.dart';
+import '../models/profile.dart';
+import '../models/routine.dart';
+import '../theme/stillset_theme.dart';
+import '../widgets/common.dart';
+import '../widgets/format.dart';
+import 'assign_day_screen.dart';
+
+/// The Settimana tab: today's workout at the top, then the seven days of this
+/// week. Tapping a day changes what it holds.
+class WeekScreen extends StatelessWidget {
+  const WeekScreen({super.key, required this.units, this.today});
+
+  final UnitSystem units;
+
+  /// Fixed in tests; the real date otherwise.
+  final DateTime? today;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final now = today ?? DateTime.now();
+    final day = DateTime(now.year, now.month, now.day);
+    final monday = day.subtract(Duration(days: day.weekday - 1));
+    final sessions = [
+      for (final s in state.weekPlan.forDate(day).sessions)
+        [for (final id in s) ?state.routineById(id)],
+    ].where((s) => s.isNotEmpty).toList();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+      children: [
+        Text('Settimana', style: StillsetFonts.heading(32)),
+        const SizedBox(height: 4),
+        Text(Fmt.date(day).toUpperCase(), style: StillsetFonts.label()),
+        const SizedBox(height: 18),
+        _TodayCard(sessions: sessions),
+        const SizedBox(height: 26),
+        Row(
+          children: [
+            const SectionLabel('Questa settimana'),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Text('tocca per cambiare',
+                  textAlign: TextAlign.right,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        for (var i = 0; i < 7; i++)
+          _DayRow(
+            date: monday.add(Duration(days: i)),
+            isToday: i == day.weekday - 1,
+            units: units,
+          ),
+      ],
+    );
+  }
+}
+
+class _TodayCard extends StatelessWidget {
+  const _TodayCard({required this.sessions});
+
+  /// Today's sessions, each one or more linked routines.
+  final List<List<Routine>> sessions;
+
+  @override
+  Widget build(BuildContext context) {
+    if (sessions.isEmpty) {
+      return SurfaceCard(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('OGGI', style: StillsetFonts.label()),
+            const SizedBox(height: 8),
+            Text('Riposo', style: StillsetFonts.heading(28)),
+            const SizedBox(height: 6),
+            const Text('Niente in programma. Tocca un giorno qui sotto per assegnare una routine.',
+                style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+          ],
+        ),
+      );
+    }
+    final first = sessions.first;
+    final exercises = first.fold<int>(0, (n, r) => n + r.exercises.length);
+    final duration = first.fold<Duration>(Duration.zero, (d, r) => d + r.estimatedDuration);
+    return SurfaceCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('OGGI', style: StillsetFonts.label()),
+              const Spacer(),
+              if (sessions.length > 1)
+                Text('1 di ${sessions.length}', style: StillsetFonts.label(color: StillsetColors.textTertiary)),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(first.map((r) => r.name).join(' + '), style: StillsetFonts.heading(28)),
+          const SizedBox(height: 6),
+          Text('${Fmt.exercises(exercises)} · ${Fmt.minutes(duration)}',
+              style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+          const SizedBox(height: 18),
+          GradientButton(
+            label: 'Inizia',
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('L\'allenamento guidato arriva nella prossima versione.')),
+            ),
+          ),
+          if (sessions.length > 1) ...[
+            const SizedBox(height: 12),
+            for (final next in sessions.skip(1))
+              Text(
+                'Poi: ${next.map((r) => r.name).join(' + ')} · '
+                '${Fmt.exercises(next.fold<int>(0, (n, r) => n + r.exercises.length))}',
+                style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _DayRow extends StatelessWidget {
+  const _DayRow({required this.date, required this.isToday, required this.units});
+
+  final DateTime date;
+  final bool isToday;
+  final UnitSystem units;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final plan = state.weekPlan.forDate(date);
+    final sessions = [
+      for (final s in plan.sessions) [for (final id in s) ?state.routineById(id)?.name].join(' + '),
+    ].where((s) => s.isNotEmpty).toList();
+    final rest = sessions.isEmpty;
+    final oneOff = state.weekPlan.hasOverride(date);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: SurfaceCard(
+        key: Key('week.day.${date.weekday}'),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        borderColor: isToday ? StillsetColors.work : null,
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => AssignDayScreen(date: date, units: units),
+        )),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 44,
+              child: Column(
+                children: [
+                  Text(Fmt.weekdaysShort[date.weekday - 1],
+                      style: StillsetFonts.label(color: isToday ? StillsetColors.work : null)),
+                  Text('${date.day}', style: StillsetFonts.heading(20)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    rest ? 'Riposo' : sessions.join(' · '),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: rest ? FontWeight.w400 : FontWeight.w600,
+                      color: rest ? StillsetColors.textTertiary : StillsetColors.textPrimary,
+                    ),
+                  ),
+                  if (oneOff)
+                    const Text('solo questa settimana',
+                        style: TextStyle(fontSize: 12, color: StillsetColors.rest)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+          ],
+        ),
+      ),
+    );
+  }
+}
