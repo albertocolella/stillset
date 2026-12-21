@@ -91,18 +91,27 @@ class LocalRestAlerts implements RestAlerts {
   bool _exact = false;
 
 
+  Future<void> _init(String icon) => _plugin.initialize(
+        settings: InitializationSettings(
+          android: AndroidInitializationSettings(icon),
+          iOS: const DarwinInitializationSettings(),
+        ),
+      );
+
   /// Sets up the plugin and asks for the notification permission once.
   @override
   Future<void> prepare() async {
     if (_ready) return;
     try {
       tzdata.initializeTimeZones();
-      await _plugin.initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings('@drawable/ic_stat_stillset'),
-          iOS: DarwinInitializationSettings(),
-        ),
-      );
+      try {
+        await _init('@drawable/ic_stat_stillset');
+      } catch (e) {
+        // A missing icon makes every notification fail; the app icon is
+        // always there.
+        debugPrint('Notification icon unavailable, using the app icon: $e');
+        await _init('@mipmap/ic_launcher');
+      }
       final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
       await android?.requestNotificationsPermission();
       _exact = await android?.canScheduleExactNotifications() ?? true;
