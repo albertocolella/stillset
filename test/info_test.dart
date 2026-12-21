@@ -1,0 +1,69 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:stillset/data/app_state.dart';
+import 'package:stillset/data/exercise_catalog.dart';
+import 'package:stillset/l10n/app_localizations.dart';
+import 'package:stillset/models/app_language.dart';
+import 'package:stillset/models/profile.dart';
+import 'package:stillset/screens/info_screens.dart';
+import 'package:stillset/screens/profile_screen.dart';
+import 'package:stillset/theme/stillset_theme.dart';
+
+import 'routine_flow_test.dart' show MemoryStore;
+import 'test_locale.dart';
+
+void main() {
+  test('the public privacy pages say what the app says', () {
+    for (final (arb, doc) in [('app_it.arb', 'privacy-it.md'), ('app_en.arb', 'privacy.md')]) {
+      final texts = (jsonDecode(File('lib/l10n/$arb').readAsStringSync()) as Map).cast<String, Object?>();
+      final page = File('docs/$doc').readAsStringSync();
+      for (final e in texts.entries) {
+        if (e.key.startsWith('privacy') && e.key != 'privacyTileHint' && e.value is String) {
+          expect(page, contains(e.value as String), reason: '${e.key} differs in docs/$doc');
+        }
+      }
+    }
+  });
+
+  testWidgets('Profilo opens the privacy policy and the credits', (tester) async {
+    final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = const Size(1080, 2340);
+    view.devicePixelRatio = 3;
+    await tester.pumpWidget(AppScope(
+      state: AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+      child: MaterialApp(
+        locale: testLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: Scaffold(
+          body: ProfileScreen(
+            profile: const Profile(name: 'Alberto', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 76),
+            onProfileChanged: (_) {},
+            language: AppLanguage.italian,
+            onLanguageChanged: (_) {},
+          ),
+        ),
+      ),
+    ));
+    await tester.scrollUntilVisible(find.byKey(const Key('profile.credits')), 200);
+    await tester.tap(find.byKey(const Key('profile.privacy')));
+    await tester.pumpAndSettle();
+    expect(find.byType(PrivacyScreen), findsOneWidget);
+    expect(find.text('In breve'), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('profile.credits')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('free-exercise-db'), findsOneWidget);
+    await tester.scrollUntilVisible(find.byKey(const Key('credits.licenses')), 200,
+        scrollable: find.byType(Scrollable).last);
+    await tester.tap(find.byKey(const Key('credits.licenses')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LicensePage), findsOneWidget);
+  });
+}
