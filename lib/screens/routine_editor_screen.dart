@@ -105,8 +105,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   Future<void> _addExercises() async {
     final picked = await Navigator.of(context)
         .push<List<Exercise>>(MaterialPageRoute(builder: (_) => const ExercisePickerScreen()));
-    if (picked == null || picked.isEmpty) return;
-    _change(_draft.copyWith(exercises: [..._draft.exercises, for (final e in picked) RoutineExercise.fromExercise(e)]));
+    if (picked == null || picked.isEmpty || !mounted) return;
+    final language = Localizations.localeOf(context).languageCode;
+    _change(_draft.copyWith(exercises: [
+      ..._draft.exercises,
+      for (final e in picked) RoutineExercise.fromExercise(e, languageCode: language),
+    ]));
   }
 
   Future<void> _configure(int index) async {
@@ -316,7 +320,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(e.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                          Text(context.exerciseName(e.exerciseId, e.name),
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                           const SizedBox(height: 4),
                           Text(
                             [

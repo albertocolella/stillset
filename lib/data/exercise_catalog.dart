@@ -24,10 +24,11 @@ class ExerciseCatalog {
     ]);
   }
 
-  /// Exercises whose name contains every word of [query] (case and accents
-  /// ignored), optionally limited to a muscle [group]. Names that start with
-  /// the query come first, then alphabetical order.
-  List<Exercise> search(String query, {MuscleGroup? group}) {
+  /// Exercises whose name, in English or Italian, contains every word of
+  /// [query] (case and accents ignored), optionally limited to a muscle
+  /// [group]. Names in [languageCode] that start with the query come first,
+  /// then alphabetical order.
+  List<Exercise> search(String query, {MuscleGroup? group, String languageCode = 'en'}) {
     final words = _normalize(query).split(' ').where((w) => w.isNotEmpty).toList();
     final q = words.join(' ');
     final hits = _exercises.where((e) {
@@ -35,17 +36,23 @@ class ExerciseCatalog {
         return false;
       }
       final name = _normalize(e.name);
-      return words.every(name.contains);
+      if (words.every(name.contains)) return true;
+      final it = e.nameIt;
+      return it != null && words.every(_normalize(it).contains);
     }).toList();
 
+    String shown(Exercise e) => _normalize(e.nameFor(languageCode));
     hits.sort((a, b) {
-      final aStarts = _normalize(a.name).startsWith(q);
-      final bStarts = _normalize(b.name).startsWith(q);
+      final aStarts = shown(a).startsWith(q);
+      final bStarts = shown(b).startsWith(q);
       if (aStarts != bStarts) return aStarts ? -1 : 1;
-      return a.name.toLowerCase().compareTo(b.name.toLowerCase());
+      return shown(a).compareTo(shown(b));
     });
     return hits;
   }
+
+  Exercise? byId(String id) => (_byId ??= {for (final e in _exercises) e.id: e})[id];
+  Map<String, Exercise>? _byId;
 
   static String _normalize(String s) {
     const from = 'àáâäèéêëìíîïòóôöùúûüç';

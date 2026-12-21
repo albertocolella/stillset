@@ -88,11 +88,14 @@ class AppState extends ChangeNotifier {
       _allExercises ??= ExerciseCatalog([...customExercises, ...catalog.all]);
   ExerciseCatalog? _allExercises;
 
-  Exercise? exerciseById(String id) {
-    for (final e in allExercises.all) {
-      if (e.id == id) return e;
-    }
-    return null;
+  Exercise? exerciseById(String id) => allExercises.byId(id);
+
+  /// The name to show for a saved exercise: a catalog name follows the app's
+  /// language; a name the person typed or changed stays as it is.
+  String exerciseName(String exerciseId, String stored, String languageCode) {
+    final e = allExercises.byId(exerciseId);
+    if (e == null || (stored != e.name && stored != e.nameIt)) return stored;
+    return e.nameFor(languageCode);
   }
 
   Routine? routineById(String id) {
@@ -201,4 +204,13 @@ class AppScope extends InheritedNotifier<AppState> {
 
   static AppState of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
+
+  static AppState? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()?.notifier;
+}
+
+extension ExerciseNames on BuildContext {
+  /// See [AppState.exerciseName].
+  String exerciseName(String exerciseId, String stored) =>
+      AppScope.maybeOf(this)?.exerciseName(exerciseId, stored, Localizations.localeOf(this).languageCode) ?? stored;
 }

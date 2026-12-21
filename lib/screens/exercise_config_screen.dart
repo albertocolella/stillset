@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_state.dart';
 import '../models/exercise.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
@@ -115,7 +116,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          Text(_e.name, style: StillsetFonts.heading(24)),
+          Text(context.exerciseName(_e.exerciseId, _e.name), style: StillsetFonts.heading(24)),
           const SizedBox(height: 16),
           SegmentedChoice<ExerciseKind>(
             options: {ExerciseKind.reps: l.reps, ExerciseKind.time: l.timed},

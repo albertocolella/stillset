@@ -7,6 +7,7 @@ class Exercise {
   const Exercise({
     required this.id,
     required this.name,
+    this.nameIt,
     required this.primaryMuscles,
     this.secondaryMuscles = const [],
     this.equipment,
@@ -18,6 +19,9 @@ class Exercise {
   /// with `custom_`.
   final String id;
   final String name;
+
+  /// The Italian name of a catalog exercise; custom ones have only [name].
+  final String? nameIt;
   final List<Muscle> primaryMuscles;
   final List<Muscle> secondaryMuscles;
   final String? equipment;
@@ -27,11 +31,15 @@ class Exercise {
   factory Exercise.fromCatalogJson(Map<String, Object?> json) => Exercise(
         id: json['id'] as String,
         name: json['name'] as String,
+        nameIt: json['name_it'] as String?,
         category: json['category'] as String?,
         equipment: json['equipment'] as String?,
         primaryMuscles: _muscles(json['primary']),
         secondaryMuscles: _muscles(json['secondary']),
       );
+
+  /// The name to show in [languageCode] ("it", "en").
+  String nameFor(String languageCode) => languageCode == 'it' ? nameIt ?? name : name;
 
   /// Stretches and holds start as timed sets, everything else as reps.
   ExerciseKind get defaultKind {
@@ -44,6 +52,7 @@ class Exercise {
   Map<String, Object?> toJson() => {
         'id': id,
         'name': name,
+        if (nameIt != null) 'name_it': nameIt,
         if (category != null) 'category': category,
         if (equipment != null) 'equipment': equipment,
         'primary': [for (final m in primaryMuscles) m.catalogName],

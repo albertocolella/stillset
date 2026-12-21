@@ -71,11 +71,12 @@ class RoutineExercise {
         ExerciseKind.time => List.filled(3, const PlannedSet.timed(Duration(seconds: 30))),
       };
 
-  factory RoutineExercise.fromExercise(Exercise exercise) {
+  /// A new entry for [exercise], named in [languageCode].
+  factory RoutineExercise.fromExercise(Exercise exercise, {String languageCode = 'en'}) {
     final kind = exercise.defaultKind;
     return RoutineExercise(
       exerciseId: exercise.id,
-      name: exercise.name,
+      name: exercise.nameFor(languageCode),
       kind: kind,
       sets: defaultSets(kind),
     );

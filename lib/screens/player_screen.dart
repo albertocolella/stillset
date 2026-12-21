@@ -172,17 +172,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final String body;
     switch (step.kind) {
       case StepKind.ready:
-        title = e.name;
+        title = _name(e);
         body = l.ready;
       case StepKind.work:
-        title = e.name;
+        title = _name(e);
         body = l.setOfLong(step.setIndex + 1, e.sets.length);
       case StepKind.restSet:
         title = l.rest;
-        body = l.ongoingThen(l.nextSetOf(e.name, step.setIndex + 1));
+        body = l.ongoingThen(l.nextSetOf(_name(e), step.setIndex + 1));
       case StepKind.restExercise:
         title = l.rest;
-        body = l.ongoingThen(e.name);
+        body = l.ongoingThen(_name(e));
     }
     unawaited(widget.alerts.showOngoing(
       OngoingWorkout(
@@ -346,6 +346,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (mounted && !wasPaused) _act(_engine.resume);
   }
 
+  String _name(RoutineExercise e) => context.exerciseName(e.exerciseId, e.name);
+
   String _exerciseCounter() => l.exerciseOf((_engine.step?.exerciseIndex ?? 0) + 1, _engine.exercises.length);
 
   /// Remaining time rounded up, so a 45 s set starts at 0:45.
@@ -452,13 +454,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
     switch (step.kind) {
       case StepKind.restExercise:
         title = l.breathe;
-        subtitle = l.exerciseCompleted(_engine.exercises[step.exerciseIndex - 1].exercise.name);
+        subtitle = l.exerciseCompleted(_name(_engine.exercises[step.exerciseIndex - 1].exercise));
       case StepKind.restSet:
         title = l.rest;
-        subtitle = l.setDone(e.name, step.setIndex);
+        subtitle = l.setDone(_name(e), step.setIndex);
       case StepKind.ready:
       case StepKind.work:
-        title = e.name;
+        title = _name(e);
         subtitle = _lastTime(e) ?? '${_muscle(e)}${fmt.sets(e, widget.units)}';
     }
     return [
@@ -628,7 +630,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
         String auto(String text) => step.isTimed ? l.automatically(text) : text;
         final e = _engine.exercises[step.exerciseIndex].exercise;
         if (step.setIndex < e.sets.length - 1) return auto(l.thenSet(step.setIndex + 2));
-        final after = _engine.exercises[next.exerciseIndex].exercise.name;
+        final after = _name(_engine.exercises[next.exerciseIndex].exercise);
         return auto(l.thenExercise(after));
     }
   }
@@ -798,7 +800,10 @@ class _NextCard extends StatelessWidget {
               children: [
                 Text(l.next.toUpperCase(), style: StillsetFonts.label()),
                 const SizedBox(height: 4),
-                Text(exercise.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+                Text(
+                  context.exerciseName(exercise.exerciseId, exercise.name),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   setLabel ?? fmt.sets(exercise, units),
