@@ -153,6 +153,29 @@ class AppState extends ChangeNotifier {
 
   Future<void> dismissBackupReminder(DateTime now) => _update(_data.copyWith(lastBackupReminder: now));
 
+  /// The best set ever done of an exercise: the longest for timed sets; the
+  /// heaviest (then the most reps) when a weight was used; otherwise the
+  /// most reps.
+  PerformedSet? personalBest(String exerciseId) {
+    PerformedSet? best;
+    for (final s in sessions) {
+      for (final p in s.sets) {
+        if (p.exerciseId != exerciseId) continue;
+        if (best == null || _better(p, best)) best = p;
+      }
+    }
+    return best;
+  }
+
+  static bool _better(PerformedSet a, PerformedSet b) {
+    if (a.duration != null || b.duration != null) {
+      return (a.duration ?? Duration.zero) > (b.duration ?? Duration.zero);
+    }
+    final wa = a.weightKg ?? 0, wb = b.weightKg ?? 0;
+    if (wa != wb) return wa > wb;
+    return (a.reps ?? 0) > (b.reps ?? 0);
+  }
+
   Future<void> saveSession(SessionLog log) async {
     await _update(_data.copyWith(sessions: [...sessions, log]));
     _sendToHealth([log]);

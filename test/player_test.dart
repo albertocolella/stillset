@@ -104,6 +104,13 @@ void main() {
     await wait(tester, 65);
     expect(find.text('LAVORO'), findsOneWidget);
     expect(find.text('0:45'), findsWidgets);
+    await tester.tap(find.byTooltip('15 secondi in più'));
+    await tester.pump();
+    expect(find.text('1:00'), findsOneWidget);
+    await tester.tap(find.byTooltip('15 secondi in meno'));
+    await tester.pump();
+    expect(find.byKey(const Key('player.time')), findsOneWidget);
+    expect(find.text('0:45'), findsWidgets);
     await wait(tester, 45);
     await tester.pumpAndSettle();
 

@@ -130,6 +130,19 @@ void main() {
     expect(alerts.last.at, at(125));
   });
 
+  test('the time of a timed set can change, but never ends it at once', () {
+    final e = WorkoutEngine(routines: [routine], now: t0);
+    e.tick(at(10)); // 5 s into the 45 s plank
+    e.changeTime(const Duration(seconds: 15), at(10));
+    expect(e.stepLength(), const Duration(seconds: 60));
+    e.changeTime(const Duration(seconds: -60), at(10));
+    expect(e.stepLength(), const Duration(seconds: 6), reason: '5 s done + 1 s');
+    e.tick(at(40));
+    expect(e.step!.kind, StepKind.restSet);
+    e.changeTime(const Duration(seconds: 15), at(40));
+    expect(e.stepLength(), const Duration(seconds: 30), reason: 'rests use their own +15 s');
+  });
+
   test('nothing is announced while paused', () {
     final e = WorkoutEngine(routines: [routine], now: t0);
     e.pause(at(2));
