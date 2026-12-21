@@ -1474,6 +1474,198 @@ abstract class AppLocalizations {
   /// **'Senza il permesso non posso inviare gli allenamenti.'**
   String get healthDenied;
 
+  /// No description provided for @sectionInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'Info'**
+  String get sectionInfo;
+
+  /// No description provided for @privacyTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Informativa sulla privacy'**
+  String get privacyTitle;
+
+  /// No description provided for @privacyTileHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa fa Stillset con i tuoi dati'**
+  String get privacyTileHint;
+
+  /// No description provided for @creditsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Crediti'**
+  String get creditsTitle;
+
+  /// No description provided for @creditsTileHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Dati, caratteri e licenze open source'**
+  String get creditsTileHint;
+
+  /// No description provided for @privacyUpdated.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiornata il 21 dicembre 2026'**
+  String get privacyUpdated;
+
+  /// No description provided for @privacyShortTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'In breve'**
+  String get privacyShortTitle;
+
+  /// No description provided for @privacyShortBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Stillset funziona senza account e senza internet. I tuoi dati restano sul telefono: non li raccogliamo, non li vendiamo e non li condividiamo con nessuno.'**
+  String get privacyShortBody;
+
+  /// No description provided for @privacyDeviceTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa resta sul telefono'**
+  String get privacyDeviceTitle;
+
+  /// No description provided for @privacyDeviceBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te e lo storico degli allenamenti. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android.'**
+  String get privacyDeviceBody;
+
+  /// No description provided for @privacyHealthTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Health Connect'**
+  String get privacyHealthTitle;
+
+  /// No description provided for @privacyHealthBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo se lo attivi in Profilo, Stillset scrive in Health Connect ogni allenamento finito: il tipo (allenamento con i pesi), il nome della routine, l\'ora di inizio e di fine. Stillset non legge nessun dato da Health Connect. I dati non sono usati per pubblicità né condivisi con altri. Puoi spegnere l\'invio in Profilo in qualsiasi momento e togliere il permesso dalle impostazioni di Health Connect.'**
+  String get privacyHealthBody;
+
+  /// No description provided for @privacyImportTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Import da altre app'**
+  String get privacyImportTitle;
+
+  /// No description provided for @privacyImportBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il file che scegli viene letto solo sul telefono e non viene inviato da nessuna parte.'**
+  String get privacyImportBody;
+
+  /// No description provided for @privacyNotificationsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Notifiche'**
+  String get privacyNotificationsTitle;
+
+  /// No description provided for @privacyNotificationsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Le notifiche di fine recupero e quella durante l\'allenamento sono create dal telefono stesso e non passano da nessun server.'**
+  String get privacyNotificationsBody;
+
+  /// No description provided for @privacyNoTrackingTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Niente pubblicità né tracciamento'**
+  String get privacyNoTrackingTitle;
+
+  /// No description provided for @privacyNoTrackingBody.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'app non contiene pubblicità, strumenti di analisi o tracciamento, e non si collega a internet.'**
+  String get privacyNoTrackingBody;
+
+  /// No description provided for @privacyDeleteTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancellare i dati'**
+  String get privacyDeleteTitle;
+
+  /// No description provided for @privacyDeleteBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni allenamento si può cancellare dallo Storico. Disinstallando l\'app, o cancellandone i dati dalle impostazioni di Android, viene eliminato tutto.'**
+  String get privacyDeleteBody;
+
+  /// No description provided for @privacyContactTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Contatti'**
+  String get privacyContactTitle;
+
+  /// No description provided for @privacyContactBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Per qualsiasi domanda scrivi all\'indirizzo indicato nella pagina di Stillset sul Play Store.'**
+  String get privacyContactBody;
+
+  /// No description provided for @creditsExercisesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizi'**
+  String get creditsExercisesTitle;
+
+  /// No description provided for @creditsExercisesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi italiani sono di Stillset.'**
+  String get creditsExercisesBody;
+
+  /// No description provided for @creditsFormatTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Formato dei dati'**
+  String get creditsFormatTitle;
+
+  /// No description provided for @creditsFormatBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il formato degli allenamenti si basa su OpenSet di Diby (licenza MIT).'**
+  String get creditsFormatBody;
+
+  /// No description provided for @creditsFontsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Caratteri'**
+  String get creditsFontsTitle;
+
+  /// No description provided for @creditsFontsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Inter (The Inter Project Authors) e Space Grotesk (The Space Grotesk Project Authors), con licenza SIL Open Font License 1.1.'**
+  String get creditsFontsBody;
+
+  /// No description provided for @creditsAppTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Stillset'**
+  String get creditsAppTitle;
+
+  /// No description provided for @creditsAppBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Stillset è open source, con licenza Apache 2.0.'**
+  String get creditsAppBody;
+
+  /// No description provided for @openSourceLicenses.
+  ///
+  /// In it, this message translates to:
+  /// **'Licenze open source'**
+  String get openSourceLicenses;
+
+  /// No description provided for @importNoRoutinesGymMane.
+  ///
+  /// In it, this message translates to:
+  /// **'Questo file ha solo lo storico. Per avere anche le routine usa il backup di GymMane: Impostazioni → Esporta backup (ZIP).'**
+  String get importNoRoutinesGymMane;
+
   /// No description provided for @muscleAbdominals.
   ///
   /// In it, this message translates to:
