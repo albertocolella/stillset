@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../import/import_plan.dart';
 import '../import/other_apps.dart';
+import '../models/profile.dart';
 import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../models/week_plan.dart';
@@ -122,6 +123,35 @@ class AppState extends ChangeNotifier {
     }
     return null;
   }
+
+  /// Everything saved, for "Esporta i dati".
+  StoredData get storedData => _data;
+
+  /// Replaces routines, plan, own exercises and history with [data], from a
+  /// backup file. The Health Connect switch and the export dates stay as
+  /// they are on this phone.
+  Future<void> restore(StoredData data) => _update(data.copyWith(
+        healthConnect: _data.healthConnect,
+        lastExport: _data.lastExport,
+        lastBackupReminder: _data.lastBackupReminder,
+      ));
+
+  /// The person's profile, set by the app; goes into exported files.
+  Profile? profile;
+
+  Future<void> markExported(DateTime now) => _update(_data.copyWith(lastExport: now));
+
+  static const backupReminderEvery = Duration(days: 30);
+
+  /// Whether to remind the person to export: there are a few workouts, and
+  /// neither an export nor the reminder happened in the last month.
+  bool backupReminderDue(DateTime now) {
+    if (sessions.length < 3) return false;
+    bool recent(DateTime? t) => t != null && now.difference(t) < backupReminderEvery;
+    return !recent(_data.lastExport) && !recent(_data.lastBackupReminder);
+  }
+
+  Future<void> dismissBackupReminder(DateTime now) => _update(_data.copyWith(lastBackupReminder: now));
 
   Future<void> saveSession(SessionLog log) async {
     await _update(_data.copyWith(sessions: [...sessions, log]));

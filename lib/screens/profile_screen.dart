@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+
 import '../data/app_state.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
+import '../widgets/backup_actions.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
 import 'import_screen.dart';
@@ -114,6 +116,8 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 10),
+        _BackupCards(profile: profile, onProfileChanged: onProfileChanged),
         if (AppScope.of(context).health.supported) ...[
           const SizedBox(height: 10),
           const _HealthConnectCard(),
@@ -381,4 +385,75 @@ class _LinkTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// "Esporta i dati" and "Ripristina da un file": a JSON copy of everything,
+/// free and by hand. Automatic backups are in Stillset Pro.
+class _BackupCards extends StatelessWidget {
+  const _BackupCards({required this.profile, required this.onProfileChanged});
+
+  final Profile profile;
+  final ValueChanged<Profile> onProfileChanged;
+
+  Future<void> _export(BuildContext context) => BackupActions.export(context);
+
+  Future<void> _restore(BuildContext context) async {
+    final p = await BackupActions.restore(context);
+    if (p != null) onProfileChanged(p);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Column(
+      children: [
+        _ActionTile(
+          key: const Key('profile.export'),
+          icon: Icons.upload_file_rounded,
+          title: l.exportTitle,
+          hint: l.exportHint,
+          onTap: () => _export(context),
+        ),
+        const SizedBox(height: 10),
+        _ActionTile(
+          key: const Key('profile.restore'),
+          icon: Icons.restore_rounded,
+          title: l.restoreTitle,
+          hint: l.restoreHint,
+          onTap: () => _restore(context),
+        ),
+      ],
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({super.key, required this.icon, required this.title, required this.hint, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SurfaceCard(
+        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+        onTap: onTap,
+        child: Row(
+          children: [
+            Icon(icon, color: StillsetColors.textSecondary),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontSize: 15)),
+                  const SizedBox(height: 2),
+                  Text(hint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
 }
