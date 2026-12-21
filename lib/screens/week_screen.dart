@@ -7,6 +7,7 @@ import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
 import 'assign_day_screen.dart';
+import 'player_screen.dart';
 
 /// The Settimana tab: today's workout at the top, then the seven days of this
 /// week. Tapping a day changes what it holds.
@@ -28,6 +29,16 @@ class WeekScreen extends StatelessWidget {
       for (final s in state.weekPlan.forDate(day).sessions)
         [for (final id in s) ?state.routineById(id)],
     ].where((s) => s.isNotEmpty).toList();
+    // Sessions already done today, matched by their routines.
+    final doneToday = [
+      for (final log in state.sessions)
+        if (DateUtils.isSameDay(log.startedAt, day)) log.routineIds.toSet(),
+    ];
+    var nextIndex = 0;
+    while (nextIndex < sessions.length &&
+        doneToday.any((ids) => sessions[nextIndex].every((r) => ids.contains(r.id)))) {
+      nextIndex++;
+    }
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
@@ -36,7 +47,18 @@ class WeekScreen extends StatelessWidget {
         const SizedBox(height: 4),
         Text(Fmt.date(day).toUpperCase(), style: StillsetFonts.label()),
         const SizedBox(height: 18),
-        _TodayCard(sessions: sessions),
+        _TodayCard(
+          sessions: sessions,
+          nextIndex: nextIndex,
+          onStart: (session) {
+            // Warm-ups marked "in testa a ogni allenamento" open the first
+            // workout of the day.
+            final warmUps = doneToday.isEmpty
+                ? [for (final w in state.prependedWarmUps) if (!session.contains(w)) w]
+                : const <Routine>[];
+            startWorkout(context, routines: [...warmUps, ...session], units: units);
+          },
+        ),
         const SizedBox(height: 26),
         Row(
           children: [
@@ -63,10 +85,14 @@ class WeekScreen extends StatelessWidget {
 }
 
 class _TodayCard extends StatelessWidget {
-  const _TodayCard({required this.sessions});
+  const _TodayCard({required this.sessions, required this.nextIndex, required this.onStart});
 
   /// Today's sessions, each one or more linked routines.
   final List<List<Routine>> sessions;
+
+  /// The first session not done yet today; equal to the length when all are.
+  final int nextIndex;
+  final void Function(List<Routine> session) onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -86,7 +112,23 @@ class _TodayCard extends StatelessWidget {
         ),
       );
     }
-    final first = sessions.first;
+    if (nextIndex >= sessions.length) {
+      return SurfaceCard(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('OGGI', style: StillsetFonts.label()),
+            const SizedBox(height: 8),
+            Text('Tutto fatto', style: StillsetFonts.heading(28, color: StillsetColors.work)),
+            const SizedBox(height: 6),
+            Text(sessions.map((s) => s.map((r) => r.name).join(' + ')).join(' · '),
+                style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+          ],
+        ),
+      );
+    }
+    final first = sessions[nextIndex];
     final exercises = first.fold<int>(0, (n, r) => n + r.exercises.length);
     final duration = first.fold<Duration>(Duration.zero, (d, r) => d + r.estimatedDuration);
     return SurfaceCard(
@@ -99,7 +141,7 @@ class _TodayCard extends StatelessWidget {
               Text('OGGI', style: StillsetFonts.label()),
               const Spacer(),
               if (sessions.length > 1)
-                Text('1 di ${sessions.length}', style: StillsetFonts.label(color: StillsetColors.textTertiary)),
+                Text('${nextIndex + 1} di ${sessions.length}', style: StillsetFonts.label(color: StillsetColors.textTertiary)),
             ],
           ),
           const SizedBox(height: 8),
@@ -108,15 +150,10 @@ class _TodayCard extends StatelessWidget {
           Text('${Fmt.exercises(exercises)} · ${Fmt.minutes(duration)}',
               style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
           const SizedBox(height: 18),
-          GradientButton(
-            label: 'Inizia',
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('L\'allenamento guidato arriva nella prossima versione.')),
-            ),
-          ),
-          if (sessions.length > 1) ...[
+          GradientButton(key: const Key('week.start'), label: 'Inizia', onPressed: () => onStart(first)),
+          if (nextIndex < sessions.length - 1) ...[
             const SizedBox(height: 12),
-            for (final next in sessions.skip(1))
+            for (final next in sessions.skip(nextIndex + 1))
               Text(
                 'Poi: ${next.map((r) => r.name).join(' + ')} · '
                 '${Fmt.exercises(next.fold<int>(0, (n, r) => n + r.exercises.length))}',

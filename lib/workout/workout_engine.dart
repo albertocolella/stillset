@@ -1,0 +1,333 @@
+import '../models/exercise.dart';
+import '../models/routine.dart';
+import 'session_log.dart';
+
+enum StepKind {
+  /// The soft "Pronto" countdown before an exercise.
+  ready,
+
+  /// A set: timed sets end by themselves, rep sets end on "Fatto".
+  work,
+
+  /// Rest between two sets of the same exercise.
+  restSet,
+
+  /// Rest between two exercises.
+  restExercise,
+}
+
+/// One exercise of the session, with the routine it comes from.
+class SessionExercise {
+  const SessionExercise({required this.routine, required this.exercise});
+
+  final Routine routine;
+  final RoutineExercise exercise;
+}
+
+/// One step of the timeline the workout walks through.
+class WorkoutStep {
+  const WorkoutStep({
+    required this.kind,
+    required this.exerciseIndex,
+    this.setIndex = 0,
+    this.duration,
+  });
+
+  final StepKind kind;
+
+  /// For rests between exercises, the exercise that comes next.
+  final int exerciseIndex;
+  final int setIndex;
+
+  /// Null for rep sets, which have no time limit.
+  final Duration? duration;
+
+  bool get isTimed => duration != null;
+  bool get isRest => kind == StepKind.restSet || kind == StepKind.restExercise;
+}
+
+/// A rest that will end at [at] while nobody touches the phone, and what comes
+/// after it. Used to schedule the "recupero finito" notifications.
+class UpcomingAlert {
+  const UpcomingAlert({required this.at, required this.next});
+
+  final DateTime at;
+  final String next;
+}
+
+/// Runs a workout session: one routine, or several linked ones.
+///
+/// Every method takes the current time, so the state is computed from the
+/// clock rather than from ticks: after the phone sleeps, [tick] catches up on
+/// every timed step that ended meanwhile.
+class WorkoutEngine {
+  WorkoutEngine({required List<Routine> routines, required DateTime now})
+      : routines = List.unmodifiable(routines),
+        startedAt = now,
+        _stepStartedAt = now {
+    for (final r in routines) {
+      for (final e in r.exercises) {
+        exercises.add(SessionExercise(routine: r, exercise: e));
+      }
+    }
+    _actualSets = [
+      for (final e in exercises) [...e.exercise.sets],
+    ];
+    _buildSteps();
+  }
+
+  final List<Routine> routines;
+  final DateTime startedAt;
+  final List<SessionExercise> exercises = [];
+  final List<WorkoutStep> steps = [];
+
+  /// The values that will be logged for each set: the plan, changed by the
+  /// +/− controls during the workout.
+  late final List<List<PlannedSet>> _actualSets;
+  final Map<(int, int), PerformedSet> _done = {};
+
+  int _index = 0;
+  DateTime _stepStartedAt;
+  DateTime? _pausedAt;
+  Duration _extra = Duration.zero;
+  Duration _pausedTotal = Duration.zero;
+  DateTime? _endedAt;
+
+  String get title => routines.map((r) => r.name).join(' + ');
+
+  void _buildSteps() {
+    for (var k = 0; k < exercises.length; k++) {
+      final routine = exercises[k].routine;
+      final e = exercises[k].exercise;
+      if (routine.readyCountdown > Duration.zero) {
+        steps.add(WorkoutStep(kind: StepKind.ready, exerciseIndex: k, duration: routine.readyCountdown));
+      }
+      for (var j = 0; j < e.sets.length; j++) {
+        steps.add(WorkoutStep(kind: StepKind.work, exerciseIndex: k, setIndex: j, duration: e.sets[j].duration));
+        if (j < e.sets.length - 1 && e.restBetweenSets > Duration.zero) {
+          steps.add(WorkoutStep(
+            kind: StepKind.restSet,
+            exerciseIndex: k,
+            setIndex: j + 1,
+            duration: e.restBetweenSets,
+          ));
+        }
+      }
+      if (k < exercises.length - 1 && routine.restBetweenExercises > Duration.zero) {
+        steps.add(WorkoutStep(
+          kind: StepKind.restExercise,
+          exerciseIndex: k + 1,
+          duration: routine.restBetweenExercises,
+        ));
+      }
+    }
+  }
+
+  // ---- State ----
+
+  bool get isFinished => _index >= steps.length;
+  bool get isPaused => _pausedAt != null;
+  int get stepIndex => _index;
+  WorkoutStep? get step => isFinished ? null : steps[_index];
+
+  SessionExercise get currentExercise =>
+      exercises[(step?.exerciseIndex ?? exercises.length - 1).clamp(0, exercises.length - 1)];
+
+  /// The set being done, or about to be done after a rest or the countdown.
+  int get currentSetIndex => step?.setIndex ?? 0;
+
+  PlannedSet get currentSet => _actualSets[step?.exerciseIndex ?? 0][currentSetIndex];
+
+  /// Time spent in the current step, pauses excluded.
+  Duration elapsedInStep(DateTime now) => (_pausedAt ?? now).difference(_stepStartedAt);
+
+  /// Full length of the current timed step, including added rest.
+  Duration? stepLength() => step?.duration == null ? null : step!.duration! + _extra;
+
+  Duration? remaining(DateTime now) {
+    final length = stepLength();
+    if (length == null) return null;
+    final left = length - elapsedInStep(now);
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  /// Workout time so far, pauses excluded.
+  Duration activeTime(DateTime now) =>
+      (_endedAt ?? _pausedAt ?? now).difference(startedAt) - _pausedTotal;
+
+  /// How far each exercise is, from 0 to 1, for the bars at the top.
+  List<double> exerciseProgress(DateTime now) {
+    final result = <double>[];
+    for (var k = 0; k < exercises.length; k++) {
+      final total = exercises[k].exercise.sets.length;
+      var done = 0.0;
+      for (var j = 0; j < total; j++) {
+        if (_done.containsKey((k, j))) done += 1;
+      }
+      final s = step;
+      if (s != null && s.kind == StepKind.work && s.exerciseIndex == k && s.isTimed) {
+        done += (elapsedInStep(now).inMilliseconds / s.duration!.inMilliseconds).clamp(0.0, 1.0);
+      }
+      result.add(total == 0 ? 0 : (done / total).clamp(0.0, 1.0));
+    }
+    return result;
+  }
+
+  List<PerformedSet> get performedSets {
+    final keys = _done.keys.toList()
+      ..sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+    return [for (final k in keys) _done[k]!];
+  }
+
+  // ---- Actions ----
+
+  /// Moves past every timed step that has run out. Returns whether the step
+  /// changed, so the screen can give a soft signal.
+  bool tick(DateTime now) {
+    var changed = false;
+    while (!isFinished && !isPaused) {
+      final length = stepLength();
+      if (length == null) break;
+      final endsAt = _stepStartedAt.add(length);
+      if (now.isBefore(endsAt)) break;
+      if (step!.kind == StepKind.work) _record(step!, length);
+      _advance(endsAt);
+      changed = true;
+    }
+    return changed;
+  }
+
+  /// "Fatto" on a rep set, or skip the rest of a timed set counting what was
+  /// done so far.
+  void done(DateTime now) {
+    final s = step;
+    if (s == null || s.kind != StepKind.work) return;
+    _record(s, s.isTimed ? elapsedInStep(now) : null);
+    _advance(now);
+  }
+
+  /// Skip to the next step. A skipped set is not logged.
+  void next(DateTime now) {
+    if (!isFinished) _advance(now);
+  }
+
+  /// Back to the start of the current set, or to the previous set if this one
+  /// has just begun.
+  void previous(DateTime now) {
+    if (isFinished) return;
+    var target = _index;
+    final s = step!;
+    final atStart = elapsedInStep(now) < const Duration(seconds: 3);
+    if (s.kind != StepKind.work || atStart) {
+      target = _index - 1;
+      while (target > 0 && steps[target].kind != StepKind.work) {
+        target--;
+      }
+      if (target < 0) target = 0;
+    }
+    final t = steps[target];
+    if (t.kind == StepKind.work) _done.remove((t.exerciseIndex, t.setIndex));
+    _jump(target, now);
+  }
+
+  void pause(DateTime now) => _pausedAt ??= now;
+
+  void resume(DateTime now) {
+    final p = _pausedAt;
+    if (p == null) return;
+    final paused = now.difference(p);
+    _stepStartedAt = _stepStartedAt.add(paused);
+    _pausedTotal += paused;
+    _pausedAt = null;
+  }
+
+  /// "+15 s" on a rest.
+  void addRest(Duration extra) {
+    if (step?.isRest ?? false) _extra += extra;
+  }
+
+  /// +/− on the reps of the current set.
+  void changeReps(int delta) {
+    final s = step;
+    if (s == null) return;
+    final k = s.exerciseIndex;
+    final j = currentSetIndex;
+    final set = _actualSets[k][j];
+    if (set.reps == null) return;
+    _actualSets[k][j] = PlannedSet.reps((set.reps! + delta).clamp(1, 999), weightKg: set.weightKg);
+  }
+
+  /// +/− on the weight: changes this set and the remaining sets of the same
+  /// exercise that had the same weight planned.
+  void setWeight(double? kg) {
+    final s = step;
+    if (s == null) return;
+    final k = s.exerciseIndex;
+    final from = currentSetIndex;
+    final old = _actualSets[k][from].weightKg;
+    for (var j = from; j < _actualSets[k].length; j++) {
+      if (j == from || _actualSets[k][j].weightKg == old) {
+        _actualSets[k][j] = _actualSets[k][j].withWeight(kg);
+      }
+    }
+  }
+
+  /// Ends the workout and returns what was done.
+  SessionLog finish(DateTime now, {required String id}) {
+    if (isPaused) resume(now);
+    _endedAt = now;
+    return SessionLog(
+      id: id,
+      routineIds: [for (final r in routines) r.id],
+      title: title,
+      startedAt: startedAt,
+      endedAt: now,
+      activeTime: activeTime(now),
+      sets: performedSets,
+      plannedExercises: exercises.length,
+    );
+  }
+
+  /// Rest ends that will happen from [now] if the phone is left alone: the
+  /// timeline runs by itself until the next rep set.
+  List<UpcomingAlert> upcomingRestEnds(DateTime now) {
+    if (isFinished || isPaused) return const [];
+    final alerts = <UpcomingAlert>[];
+    var at = now.add(remaining(now) ?? Duration.zero);
+    for (var i = _index; i < steps.length; i++) {
+      final s = steps[i];
+      if (!s.isTimed) break;
+      if (i > _index) at = at.add(s.duration!);
+      if (s.isRest) {
+        final e = exercises[s.exerciseIndex].exercise;
+        final what = s.kind == StepKind.restSet ? '${e.name} · serie ${s.setIndex + 1}' : e.name;
+        alerts.add(UpcomingAlert(at: at, next: what));
+      }
+    }
+    return alerts;
+  }
+
+  // ---- Internals ----
+
+  void _record(WorkoutStep s, Duration? timed) {
+    final e = exercises[s.exerciseIndex].exercise;
+    final set = _actualSets[s.exerciseIndex][s.setIndex];
+    _done[(s.exerciseIndex, s.setIndex)] = PerformedSet(
+      exerciseId: e.exerciseId,
+      name: e.name,
+      setIndex: s.setIndex,
+      reps: e.kind == ExerciseKind.reps ? set.reps : null,
+      duration: e.kind == ExerciseKind.time ? timed : null,
+      weightKg: set.weightKg,
+    );
+  }
+
+  void _advance(DateTime at) => _jump(_index + 1, at);
+
+  void _jump(int index, DateTime at) {
+    _index = index;
+    _extra = Duration.zero;
+    _stepStartedAt = at;
+    if (_pausedAt != null) _pausedAt = at;
+  }
+}
