@@ -62,7 +62,7 @@ class _BarsPainter extends CustomPainter {
   bool shouldRepaint(_BarsPainter old) => old.progress.toString() != progress.toString();
 }
 
-/// The big ring: tick marks outside, a dark track, and a gradient arc that
+/// The big ring: a dark track, and a gradient arc that
 /// grows with [progress]. Its centre holds [child].
 class ProgressRing extends StatelessWidget {
   const ProgressRing({super.key, required this.progress, required this.colors, required this.child});
@@ -96,19 +96,9 @@ class _RingPainter extends CustomPainter {
     final c = size.center(Offset.zero);
     final outer = size.shortestSide / 2;
 
-    // Tick marks.
-    final tick = Paint()
-      ..color = StillsetColors.border
-      ..strokeWidth = 1.2
-      ..strokeCap = StrokeCap.round;
-    for (var i = 0; i < 60; i++) {
-      final a = i / 60 * 2 * math.pi;
-      final d = Offset(math.cos(a), math.sin(a));
-      canvas.drawLine(c + d * (outer - 2), c + d * (outer - 8), tick);
-    }
-
     final stroke = outer * 0.075;
-    final r = outer - 16 - stroke / 2;
+    // Room around the arc for its glow.
+    final r = outer - 12 - stroke / 2;
     final rect = Rect.fromCircle(center: c, radius: r);
 
     // Inner disc and track.

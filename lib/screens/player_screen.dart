@@ -14,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../widgets/format.dart';
 import '../widgets/workout_visuals.dart';
 import '../workout/beeper.dart';
+import '../workout/calories.dart';
 import '../workout/rest_alerts.dart';
 import '../workout/session_log.dart';
 import '../workout/workout_engine.dart';
@@ -346,6 +347,19 @@ class _PlayerScreenState extends State<PlayerScreen> {
     if (mounted && !wasPaused) _act(_engine.resume);
   }
 
+  /// The average MET of the session's exercises; it does not change while
+  /// the session runs.
+  late final double _met = Calories.sessionMet([
+    for (final se in _engine.exercises) AppScope.of(context).exerciseById(se.exercise.exerciseId),
+  ]);
+
+  /// Estimated calories so far, from the active time and the body weight.
+  int _kcal(DateTime now) => Calories.estimate(
+        active: _engine.activeTime(now),
+        weightKg: AppScope.of(context).bodyWeightKg ?? Calories.defaultWeightKg,
+        met: _met,
+      ).round();
+
   String _name(RoutineExercise e) => context.exerciseName(e.exerciseId, e.name);
 
   String _exerciseCounter() => l.exerciseOf((_engine.step?.exerciseIndex ?? 0) + 1, _engine.exercises.length);
@@ -379,7 +393,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _TopBar(clock: Fmt.clock(_engine.activeTime(now)), title: _engine.title, onStop: _askStop),
+                _TopBar(
+                  clock: Fmt.clock(_engine.activeTime(now)),
+                  title: _engine.title,
+                  kcal: _kcal(now),
+                  onStop: _askStop,
+                ),
                 const SizedBox(height: 14),
                 ExerciseBars(progress: _engine.exerciseProgress(now)),
                 const SizedBox(height: 10),
@@ -637,10 +656,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
 }
 
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.clock, required this.title, required this.onStop});
+  const _TopBar({required this.clock, required this.title, required this.kcal, required this.onStop});
 
   final String clock;
   final String title;
+  final int kcal;
   final VoidCallback onStop;
 
   @override
@@ -663,6 +683,23 @@ class _TopBar extends StatelessWidget {
                 fixedSize: const Size(44, 44),
               ),
               icon: const Icon(Icons.stop_rounded, size: 20),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Tooltip(
+              message: l.caloriesEstimated,
+              child: Row(
+                key: const Key('player.kcal'),
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.local_fire_department_rounded, size: 16, color: StillsetColors.textTertiary),
+                  const SizedBox(width: 3),
+                  Text('$kcal', style: StillsetFonts.heading(15)),
+                  const SizedBox(width: 2),
+                  const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
+                ],
+              ),
             ),
           ),
           Padding(

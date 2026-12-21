@@ -102,6 +102,10 @@ class AppState extends ChangeNotifier {
 
   WorkoutPrefs get workoutPrefs => _data.workoutPrefs;
 
+  /// The profile's body weight, for calorie estimates. Set by the app when
+  /// the profile loads or changes; kept here so every screen can reach it.
+  double? bodyWeightKg;
+
   Future<void> saveWorkoutPrefs(WorkoutPrefs prefs) => _update(_data.copyWith(workoutPrefs: prefs));
 
   List<Routine> get routines => _data.routines;
