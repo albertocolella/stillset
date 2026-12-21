@@ -709,6 +709,14 @@
   "notNow": "Non ora",
   "lessTime": "15 secondi in meno",
   "moreTime": "15 secondi in più",
+  "personalBest": "Record: {value}",
+  "@personalBest": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "muscleAbdominals": "Addominali",
   "muscleAbductors": "Abduttori",
   "muscleAdductors": "Adduttori",

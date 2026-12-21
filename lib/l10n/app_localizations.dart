@@ -1726,6 +1726,12 @@ abstract class AppLocalizations {
   /// **'15 secondi in più'**
   String get moreTime;
 
+  /// No description provided for @personalBest.
+  ///
+  /// In it, this message translates to:
+  /// **'Record: {value}'**
+  String personalBest(String value);
+
   /// No description provided for @muscleAbdominals.
   ///
   /// In it, this message translates to:

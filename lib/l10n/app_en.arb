@@ -271,6 +271,7 @@
   "notNow": "Not now",
   "lessTime": "15 seconds less",
   "moreTime": "15 seconds more",
+  "personalBest": "Best: {value}",
   "muscleAbdominals": "Abs",
   "muscleAbductors": "Abductors",
   "muscleAdductors": "Adductors",

@@ -514,6 +514,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   List<Widget> _heading(WorkoutStep step, RoutineExercise e) {
     final String title;
     final String subtitle;
+    String? record;
     switch (step.kind) {
       case StepKind.restExercise:
         title = l.breathe;
@@ -525,11 +526,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
       case StepKind.work:
         title = _name(e);
         subtitle = _lastTime(e) ?? '${_muscle(e)}${fmt.sets(e, widget.units)}';
+        record = _record(e);
     }
+    const subtitleStyle = TextStyle(fontSize: 14, color: StillsetColors.textSecondary);
     return [
-      Text(title, style: StillsetFonts.heading(30), maxLines: 2, overflow: TextOverflow.ellipsis),
+      _Title(title),
       const SizedBox(height: 4),
-      Text(subtitle, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+      Row(
+        children: [
+          Expanded(child: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: subtitleStyle)),
+          if (record != null) ...[
+            const SizedBox(width: 12),
+            Text(record, key: const Key('player.record'), style: subtitleStyle),
+          ],
+        ],
+      ),
     ];
   }
 
@@ -547,6 +558,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final amount = first.reps != null ? '${first.reps}' : Fmt.duration(first.duration ?? Duration.zero);
     if (first.weightKg == null) return l.lastTime('${last.length}', amount);
     return l.lastTimeWeight('${last.length}', amount, fmt.weight(first.weightKg!, widget.units));
+  }
+
+  /// "Record: 25 kg × 8" from every workout so far.
+  String? _record(RoutineExercise e) {
+    final best = AppScope.of(context).personalBest(e.exerciseId);
+    if (best == null) return null;
+    final String value;
+    if (best.duration != null) {
+      value = Fmt.duration(best.duration!);
+    } else if (best.weightKg != null) {
+      value = '${fmt.weight(best.weightKg!, widget.units)} × ${best.reps ?? 0}';
+    } else {
+      value = '${best.reps ?? 0}';
+    }
+    return l.personalBest(value);
   }
 
   Widget _ring(WorkoutStep step, DateTime now, bool paused, RoutineExercise e) {
@@ -913,6 +939,57 @@ class _NextCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// The exercise name, always two lines high so what follows never moves.
+/// Long names get a smaller font, down to [_minSize], to fit in two lines;
+/// short ones sit on the lower line.
+class _Title extends StatelessWidget {
+  const _Title(this.text);
+
+  final String text;
+
+  static const _maxSize = 30.0;
+  static const _minSize = 20.0;
+  static const _lines = 2;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, constraints) {
+          final scaler = MediaQuery.textScalerOf(context);
+          var size = _maxSize;
+          while (size > _minSize && _overflows(StillsetFonts.heading(size), constraints.maxWidth, scaler)) {
+            size -= 1;
+          }
+          final box = StillsetFonts.heading(_maxSize);
+          final height = scaler.scale(_maxSize) * (box.height ?? 1.2) * _lines;
+          return SizedBox(
+            height: height,
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: Text(
+                text,
+                key: const Key('player.title'),
+                maxLines: _lines,
+                overflow: TextOverflow.ellipsis,
+                style: StillsetFonts.heading(size),
+              ),
+            ),
+          );
+        },
+      );
+
+  bool _overflows(TextStyle style, double width, TextScaler scaler) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      maxLines: _lines,
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    )..layout(maxWidth: width);
+    final over = painter.didExceedMaxLines;
+    painter.dispose();
+    return over;
   }
 }
 

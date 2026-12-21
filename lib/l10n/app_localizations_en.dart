@@ -1034,6 +1034,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreTime => '15 seconds more';
 
   @override
+  String personalBest(String value) {
+    return 'Best: $value';
+  }
+
+  @override
   String get muscleAbdominals => 'Abs';
 
   @override
