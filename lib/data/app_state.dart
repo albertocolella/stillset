@@ -1,0 +1,115 @@
+import 'dart:math';
+
+import 'package:flutter/widgets.dart';
+
+import '../models/exercise.dart';
+import '../models/routine.dart';
+import '../models/week_plan.dart';
+import 'exercise_catalog.dart';
+import 'local_store.dart';
+
+/// The routines, weekly plan and custom exercises, kept in memory and saved
+/// to the [LocalStore] after every change.
+class AppState extends ChangeNotifier {
+  AppState({required this.catalog, required this.store, StoredData? data})
+      : _data = data ?? StoredData();
+
+  final ExerciseCatalog catalog;
+  final LocalStore store;
+  StoredData _data;
+
+  static Future<AppState> load({required ExerciseCatalog catalog, required LocalStore store}) async =>
+      AppState(catalog: catalog, store: store, data: await store.load());
+
+  List<Routine> get routines => _data.routines;
+  WeekPlan get weekPlan => _data.weekPlan;
+  List<Exercise> get customExercises => _data.customExercises;
+
+  /// Built-in and custom exercises together, for the picker.
+  ExerciseCatalog get allExercises =>
+      _allExercises ??= ExerciseCatalog([...customExercises, ...catalog.all]);
+  ExerciseCatalog? _allExercises;
+
+  Exercise? exerciseById(String id) {
+    for (final e in allExercises.all) {
+      if (e.id == id) return e;
+    }
+    return null;
+  }
+
+  Routine? routineById(String id) {
+    for (final r in routines) {
+      if (r.id == id) return r;
+    }
+    return null;
+  }
+
+  static final _random = Random();
+
+  /// A new unique id with a readable prefix.
+  static String newId(String prefix) =>
+      '${prefix}_${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${_random.nextInt(1 << 20).toRadixString(36)}';
+
+  Future<void> saveRoutine(Routine routine) {
+    final list = [...routines];
+    final i = list.indexWhere((r) => r.id == routine.id);
+    if (i >= 0) {
+      list[i] = routine;
+    } else {
+      list.add(routine);
+    }
+    return _update(StoredData(routines: list, weekPlan: weekPlan, customExercises: customExercises));
+  }
+
+  /// Deletes the routine and takes it out of every day it was assigned to.
+  Future<void> deleteRoutine(String id) => _update(StoredData(
+        routines: [for (final r in routines) if (r.id != id) r],
+        weekPlan: weekPlan.without(id),
+        customExercises: customExercises,
+      ));
+
+  /// Sets what [date] holds: every week on that weekday, or only on that date.
+  /// Choosing every week also drops any one-off change for [date].
+  Future<void> assignDay(DateTime date, DayPlan plan, {required bool everyWeek}) {
+    final updated = everyWeek
+        ? weekPlan.clearDate(date).setWeekday(date.weekday, plan)
+        : weekPlan.setDate(date, plan);
+    return _update(StoredData(routines: routines, weekPlan: updated, customExercises: customExercises));
+  }
+
+  Future<Exercise> addCustomExercise({
+    required String name,
+    required Muscle muscle,
+    String? equipment,
+  }) async {
+    final exercise = Exercise(
+      id: newId('custom'),
+      name: name.trim(),
+      primaryMuscles: [muscle],
+      equipment: equipment,
+      custom: true,
+    );
+    await _update(StoredData(
+      routines: routines,
+      weekPlan: weekPlan,
+      customExercises: [...customExercises, exercise],
+    ));
+    return exercise;
+  }
+
+  Future<void> _update(StoredData data) async {
+    _data = data;
+    _allExercises = null;
+    notifyListeners();
+    await store.save(data);
+  }
+}
+
+/// Gives the screens below it the [AppState] and rebuilds them on change.
+class AppScope extends InheritedNotifier<AppState> {
+  const AppScope({super.key, required AppState state, required super.child})
+      : super(notifier: state);
+
+  static AppState of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
+}

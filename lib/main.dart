@@ -1,6 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'data/app_state.dart';
+import 'data/exercise_catalog.dart';
+import 'data/local_store.dart';
 import 'data/profile_store.dart';
 import 'models/profile.dart';
 import 'screens/home_shell.dart';
@@ -9,37 +14,32 @@ import 'theme/stillset_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(StillsetApp(profileStore: ProfileStore(SharedPreferencesAsync())));
+  runApp(StillsetApp(
+    profileStore: ProfileStore(SharedPreferencesAsync()),
+    loadState: () async => AppState.load(
+      catalog: await ExerciseCatalog.load(rootBundle),
+      store: LocalStore(await getApplicationSupportDirectory()),
+    ),
+  ));
 }
 
-class StillsetApp extends StatelessWidget {
-  const StillsetApp({super.key, required this.profileStore});
+class StillsetApp extends StatefulWidget {
+  const StillsetApp({super.key, required this.profileStore, required this.loadState});
 
   final ProfileStore profileStore;
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Stillset',
-      debugShowCheckedModeBanner: false,
-      theme: buildStillsetTheme(),
-      home: _Root(profileStore: profileStore),
-    );
-  }
-}
-
-/// Shows the first-launch questions until a profile exists, then the tabs.
-class _Root extends StatefulWidget {
-  const _Root({required this.profileStore});
-
-  final ProfileStore profileStore;
+  /// Loads the catalog and the saved routines; replaced in tests.
+  final Future<AppState> Function() loadState;
 
   @override
-  State<_Root> createState() => _RootState();
+  State<StillsetApp> createState() => _StillsetAppState();
 }
 
-class _RootState extends State<_Root> {
-  late final Future<Profile?> _loading = widget.profileStore.load();
+/// Loads the profile and the saved data, then shows the first-launch
+/// questions until a profile exists, and the tabs after that.
+class _StillsetAppState extends State<StillsetApp> {
+  late final Future<(Profile?, AppState)> _loading =
+      (widget.profileStore.load(), widget.loadState()).wait;
   Profile? _profile;
 
   Future<void> _completeOnboarding(Profile profile) async {
@@ -49,17 +49,41 @@ class _RootState extends State<_Root> {
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Profile?>(
+    return FutureBuilder<(Profile?, AppState)>(
       future: _loading,
       builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Scaffold();
+        final loaded = snapshot.connectionState == ConnectionState.done && !snapshot.hasError;
+        final state = loaded ? snapshot.requireData.$2 : null;
+        final profile = _profile ?? (loaded ? snapshot.requireData.$1 : null);
+
+        final Widget home;
+        if (snapshot.hasError) {
+          home = Scaffold(
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('Non riesco a leggere i dati salvati.\n${snapshot.error}',
+                    textAlign: TextAlign.center),
+              ),
+            ),
+          );
+        } else if (!loaded) {
+          home = const Scaffold();
+        } else if (profile == null) {
+          home = OnboardingScreen(onDone: _completeOnboarding);
+        } else {
+          home = HomeShell(profile: profile);
         }
-        final profile = _profile ?? snapshot.data;
-        if (profile == null) {
-          return OnboardingScreen(onDone: _completeOnboarding);
-        }
-        return HomeShell(profile: profile);
+
+        return MaterialApp(
+          title: 'Stillset',
+          debugShowCheckedModeBanner: false,
+          theme: buildStillsetTheme(),
+          // Above the navigator, so every pushed screen can reach the data.
+          builder: (context, child) =>
+              state == null ? child! : AppScope(state: state, child: child!),
+          home: home,
+        );
       },
     );
   }

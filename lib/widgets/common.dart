@@ -129,3 +129,105 @@ class SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) =>
       Text(text.toUpperCase(), style: StillsetFonts.label());
 }
+
+/// "− value +" control for reps, seconds, kilos and rests.
+class ValueStepper extends StatelessWidget {
+  const ValueStepper({
+    super.key,
+    required this.value,
+    required this.onMinus,
+    required this.onPlus,
+    this.width = 64,
+    this.semanticLabel,
+  });
+
+  final String value;
+  final VoidCallback? onMinus;
+  final VoidCallback? onPlus;
+  final double width;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _RoundIconButton(icon: Icons.remove_rounded, onPressed: onMinus, tooltip: 'Meno'),
+        SizedBox(
+          width: width,
+          child: Text(
+            value,
+            textAlign: TextAlign.center,
+            semanticsLabel: semanticLabel == null ? null : '$semanticLabel $value',
+            style: StillsetFonts.heading(20),
+          ),
+        ),
+        _RoundIconButton(icon: Icons.add_rounded, onPressed: onPlus, tooltip: 'Più'),
+      ],
+    );
+  }
+}
+
+class _RoundIconButton extends StatelessWidget {
+  const _RoundIconButton({required this.icon, required this.onPressed, required this.tooltip});
+
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      style: IconButton.styleFrom(
+        backgroundColor: StillsetColors.surfaceRaised,
+        disabledBackgroundColor: StillsetColors.surface,
+        fixedSize: const Size(40, 40),
+        minimumSize: const Size(40, 40),
+      ),
+      icon: Icon(icon, size: 20),
+    );
+  }
+}
+
+/// A rounded dark card used for list rows and blocks.
+class SurfaceCard extends StatelessWidget {
+  const SurfaceCard({super.key, required this.child, this.onTap, this.padding, this.borderColor});
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final EdgeInsetsGeometry? padding;
+  final Color? borderColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: StillsetColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: borderColor ?? StillsetColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(padding: padding ?? const EdgeInsets.all(16), child: child),
+      ),
+    );
+  }
+}
+
+/// The primary button pinned at the bottom of a screen, above the system bar.
+class BottomAction extends StatelessWidget {
+  const BottomAction({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(padding: const EdgeInsets.fromLTRB(20, 8, 20, 16), child: child),
+    );
+  }
+}

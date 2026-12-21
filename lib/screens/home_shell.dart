@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
+import 'routines_screen.dart';
+import 'week_screen.dart';
 
-/// The four tabs: Settimana, Routine, Storico, Profilo. Only the frame exists
-/// for now; each tab is filled in by its own development phase.
+/// The four tabs: Settimana, Routine, Storico, Profilo. Storico and Profilo
+/// are filled in by later development phases.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.profile});
 
@@ -20,11 +22,8 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      const _Placeholder(
-        title: 'Oggi',
-        message: 'Nessuna routine per oggi.\nCreane una dalla scheda Routine e assegnala a un giorno.',
-      ),
-      const _Placeholder(title: 'Routine', message: 'Qui troverai le tue routine.'),
+      WeekScreen(units: widget.profile.units),
+      RoutinesScreen(units: widget.profile.units),
       const _Placeholder(title: 'Storico', message: 'Qui troverai i tuoi allenamenti.'),
       _ProfileSummary(profile: widget.profile),
     ];

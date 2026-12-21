@@ -33,6 +33,44 @@ class Exercise {
         secondaryMuscles: _muscles(json['secondary']),
       );
 
+  /// Stretches and holds start as timed sets, everything else as reps.
+  ExerciseKind get defaultKind {
+    if (category == 'stretching') return ExerciseKind.time;
+    final n = name.toLowerCase();
+    const timed = ['plank', 'hold', 'wall sit', 'hang', 'stretch'];
+    return timed.any(n.contains) ? ExerciseKind.time : ExerciseKind.reps;
+  }
+
+  /// A short description under the name: main muscle and equipment.
+  String get subtitle => [
+        if (primaryMuscles.isNotEmpty) primaryMuscles.first.label,
+        ?equipment,
+      ].join(' · ');
+
+  Map<String, Object?> toJson() => {
+        'id': id,
+        'name': name,
+        if (category != null) 'category': category,
+        if (equipment != null) 'equipment': equipment,
+        'primary': [for (final m in primaryMuscles) m.catalogName],
+        'secondary': [for (final m in secondaryMuscles) m.catalogName],
+        if (custom) 'custom': true,
+      };
+
+  factory Exercise.fromJson(Map<String, Object?> json) {
+    final e = Exercise.fromCatalogJson(json);
+    if (json['custom'] != true) return e;
+    return Exercise(
+      id: e.id,
+      name: e.name,
+      category: e.category,
+      equipment: e.equipment,
+      primaryMuscles: e.primaryMuscles,
+      secondaryMuscles: e.secondaryMuscles,
+      custom: true,
+    );
+  }
+
   static List<Muscle> _muscles(Object? raw) => [
         for (final m in (raw as List? ?? const [])) ?Muscle.fromCatalog(m as String),
       ];
