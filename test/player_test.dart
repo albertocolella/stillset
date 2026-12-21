@@ -11,6 +11,7 @@ import 'package:stillset/theme/stillset_theme.dart';
 
 import 'test_locale.dart';
 import 'package:stillset/workout/rest_alerts.dart';
+import 'package:stillset/workout/workout_engine.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
 
@@ -116,9 +117,12 @@ void main() {
 
   testWidgets('pause holds the timer; stop can discard the session', (tester) async {
     await open(tester);
+    final store = state.store as MemoryStore;
+    expect(store.activeWorkout, isNotNull, reason: 'the session is saved as soon as it starts');
     await tester.tap(find.byKey(const Key('player.main')));
     await tester.pump();
     expect(find.text('IN PAUSA'), findsOneWidget);
+    expect(store.activeWorkout!['paused_at'], isNotNull);
     await wait(tester, 30);
     expect(find.text('5'), findsOneWidget);
 
@@ -129,5 +133,36 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.sessions, isEmpty);
     expect(find.byType(PlayerScreen), findsNothing);
+    expect(store.activeWorkout, isNull, reason: 'a discarded session is not offered again');
+  });
+
+  testWidgets('a session saved when the app closed opens paused where it was', (tester) async {
+    final saved = WorkoutEngine(routines: [routine], now: now);
+    saved.tick(now.add(const Duration(seconds: 5)));
+    saved.done(now.add(const Duration(seconds: 30)));
+    final json = saved.toJson(now.add(const Duration(seconds: 40)));
+    now = now.add(const Duration(hours: 2));
+
+    await tester.pumpWidget(AppScope(
+      state: state,
+      child: MaterialApp(
+        locale: testLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: PlayerScreen(
+          routines: const [],
+          restored: WorkoutEngine.fromJson(json),
+          units: UnitSystem.metric,
+          alerts: const SilentRestAlerts(),
+          clock: () => now,
+        ),
+      ),
+    ));
+    expect(find.text('IN PAUSA'), findsOneWidget);
+    expect(find.text('0:50'), findsOneWidget, reason: '10 s of the 60 s rest had passed');
+    await tester.tap(find.byKey(const Key('player.main')));
+    await wait(tester, 50);
+    expect(find.text('obiettivo 10'), findsOneWidget);
   });
 }

@@ -1324,6 +1324,108 @@ abstract class AppLocalizations {
   /// **'Apri il riepilogo della settimana'**
   String get openWeekRecap;
 
+  /// No description provided for @ongoingChannel.
+  ///
+  /// In it, this message translates to:
+  /// **'Allenamento in corso'**
+  String get ongoingChannel;
+
+  /// No description provided for @ongoingChannelDescription.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostra esercizio e timer mentre l\'app è in background'**
+  String get ongoingChannelDescription;
+
+  /// No description provided for @ongoingThen.
+  ///
+  /// In it, this message translates to:
+  /// **'Poi: {next}'**
+  String ongoingThen(String next);
+
+  /// No description provided for @resumeTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Allenamento interrotto'**
+  String get resumeTitle;
+
+  /// No description provided for @resumeBody.
+  ///
+  /// In it, this message translates to:
+  /// **'{title} era ancora in corso quando l\'app si è chiusa. Vuoi riprenderlo da lì?'**
+  String resumeBody(String title);
+
+  /// No description provided for @resumeContinue.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi'**
+  String get resumeContinue;
+
+  /// No description provided for @resumeSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Allenamento salvato'**
+  String get resumeSaved;
+
+  /// No description provided for @sectionWorkout.
+  ///
+  /// In it, this message translates to:
+  /// **'Allenamento'**
+  String get sectionWorkout;
+
+  /// No description provided for @prefSound.
+  ///
+  /// In it, this message translates to:
+  /// **'Suoni'**
+  String get prefSound;
+
+  /// No description provided for @prefSoundHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Bip negli ultimi 3 secondi e a fine timer'**
+  String get prefSoundHint;
+
+  /// No description provided for @prefVibration.
+  ///
+  /// In it, this message translates to:
+  /// **'Vibrazione'**
+  String get prefVibration;
+
+  /// No description provided for @prefVibrationHint.
+  ///
+  /// In it, this message translates to:
+  /// **'A ogni cambio di fase'**
+  String get prefVibrationHint;
+
+  /// No description provided for @prefKeepScreenOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Schermo sempre acceso'**
+  String get prefKeepScreenOn;
+
+  /// No description provided for @prefKeepScreenOnHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Durante l\'allenamento'**
+  String get prefKeepScreenOnHint;
+
+  /// No description provided for @duplicateRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'Duplica routine'**
+  String get duplicateRoutine;
+
+  /// No description provided for @copyName.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} (copia)'**
+  String copyName(String name);
+
+  /// No description provided for @routineDuplicated.
+  ///
+  /// In it, this message translates to:
+  /// **'Routine duplicata'**
+  String get routineDuplicated;
+
   /// No description provided for @muscleAbdominals.
   ///
   /// In it, this message translates to:

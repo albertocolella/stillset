@@ -14,6 +14,21 @@ abstract class RestAlerts {
   /// Texts come from [l10n], the app's current language.
   Future<void> schedule(List<UpcomingAlert> alerts, AppLocalizations l10n);
   Future<void> cancelAll();
+
+  /// Shows or updates the notification that stays while a workout runs in
+  /// the background. Texts are already translated.
+  Future<void> showOngoing(OngoingWorkout workout, AppLocalizations l10n);
+}
+
+/// What the ongoing notification shows: the current step, and a timer that
+/// counts down to [countdownTo] or up from [countUpFrom].
+class OngoingWorkout {
+  const OngoingWorkout({required this.title, required this.body, this.countdownTo, this.countUpFrom});
+
+  final String title;
+  final String body;
+  final DateTime? countdownTo;
+  final DateTime? countUpFrom;
 }
 
 /// Does nothing; used in tests.
@@ -28,6 +43,9 @@ class SilentRestAlerts implements RestAlerts {
 
   @override
   Future<void> cancelAll() async {}
+
+  @override
+  Future<void> showOngoing(OngoingWorkout workout, AppLocalizations l10n) async {}
 }
 
 class LocalRestAlerts implements RestAlerts {
@@ -94,5 +112,41 @@ class LocalRestAlerts implements RestAlerts {
   @override
   Future<void> cancelAll() async {
     if (_ready) await _plugin.cancelAll();
+  }
+
+  static const _ongoingId = 1;
+
+  @override
+  Future<void> showOngoing(OngoingWorkout workout, AppLocalizations l10n) async {
+    if (!_ready) return;
+    final when = workout.countdownTo ?? workout.countUpFrom;
+    try {
+      await _plugin.show(
+        id: _ongoingId,
+        title: workout.title,
+        body: workout.body,
+        notificationDetails: NotificationDetails(
+          android: AndroidNotificationDetails(
+            'workout_ongoing',
+            l10n.ongoingChannel,
+            channelDescription: l10n.ongoingChannelDescription,
+            importance: Importance.low,
+            priority: Priority.low,
+            category: AndroidNotificationCategory.workout,
+            ongoing: true,
+            autoCancel: false,
+            onlyAlertOnce: true,
+            silent: true,
+            showWhen: when != null,
+            when: when?.millisecondsSinceEpoch,
+            usesChronometer: when != null,
+            chronometerCountDown: workout.countdownTo != null,
+          ),
+          iOS: const DarwinNotificationDetails(presentSound: false),
+        ),
+      );
+    } catch (e) {
+      debugPrint('Ongoing notification failed: $e');
+    }
   }
 }

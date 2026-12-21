@@ -6,7 +6,10 @@ import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/models/app_language.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/screens/home_shell.dart';
+import 'package:stillset/models/exercise.dart';
+import 'package:stillset/models/routine.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+import 'package:stillset/workout/workout_engine.dart';
 
 import 'history_stats_test.dart' show session;
 import 'routine_flow_test.dart' show MemoryStore;
@@ -79,5 +82,41 @@ void main() {
     await tester.tap(find.text('Ven 18'));
     await tester.pumpAndSettle();
     expect(find.text('× 10 · 22,5 kg'), findsNWidgets(3));
+  });
+
+  testWidgets('a workout left running is offered on launch, and can be saved as it was', (tester) async {
+    final engine = WorkoutEngine(
+      routines: [
+        Routine(id: 'push', name: 'Spinta', exercises: [
+          RoutineExercise(
+            exerciseId: 'Pushups',
+            name: 'Pushups',
+            kind: ExerciseKind.reps,
+            sets: const [PlannedSet.reps(10), PlannedSet.reps(10)],
+          ),
+        ]),
+      ],
+      now: DateTime(2026, 12, 21, 7),
+    );
+    engine.tick(DateTime(2026, 12, 21, 7, 0, 5));
+    engine.done(DateTime(2026, 12, 21, 7, 1));
+    state.pendingWorkout = engine.toJson(DateTime(2026, 12, 21, 7, 2));
+    await state.markRecapShown(DateTime(2026, 12, 14));
+    final before = state.sessions.length;
+
+    await open(tester, DateTime(2026, 12, 21, 9));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('resume.dialog')), findsOneWidget);
+    expect(find.textContaining('Spinta era ancora in corso'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('resume.save')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('resume.dialog')), findsNothing);
+    expect(state.sessions, hasLength(before + 1));
+    final log = state.sessions.last;
+    expect(log.sets.single.reps, 10);
+    expect(log.endedAt, DateTime(2026, 12, 21, 7, 2), reason: 'it ends where it stopped, not at launch');
+    expect(state.pendingWorkout, isNull);
+    expect((state.store as MemoryStore).activeWorkout, isNull);
   });
 }

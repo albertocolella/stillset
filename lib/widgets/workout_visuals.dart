@@ -124,24 +124,18 @@ class _RingPainter extends CustomPainter {
     if (progress <= 0) return;
 
     final sweep = progress * 2 * math.pi;
-    // The gradient spans the arc only, so it always runs from the first colour
-    // to the last; the small lead keeps the round start cap in the first one.
-    const lead = 0.25;
-    // A full ring has no start or end, so its gradient goes out and back to
-    // avoid a seam at the top.
-    final full = progress >= 0.999;
-    final shader = (full
-            ? SweepGradient(
-                colors: [...colors, ...colors.reversed.skip(1)],
-                transform: const GradientRotation(-math.pi / 2),
-              )
-            : SweepGradient(
-                startAngle: 0,
-                endAngle: sweep + lead,
-                colors: colors,
-                transform: const GradientRotation(-math.pi / 2 - lead),
-              ))
-        .createShader(rect);
+    // The gradient spans the arc only and goes out and back, so both ends of
+    // the arc share the first colour: when the arc closes into a full ring
+    // its two ends meet without a seam. A small lead on each side keeps the
+    // round caps inside the gradient; it shrinks to nothing as the ring fills,
+    // so the shading never jumps.
+    final lead = math.min(0.25, (2 * math.pi - sweep) / 2);
+    final shader = SweepGradient(
+      startAngle: 0,
+      endAngle: math.max(sweep + 2 * lead, 0.001),
+      colors: [...colors, ...colors.reversed.skip(1)],
+      transform: GradientRotation(-math.pi / 2 - lead),
+    ).createShader(rect);
 
     // Soft glow under the arc.
     canvas.drawArc(

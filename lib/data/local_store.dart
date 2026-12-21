@@ -4,6 +4,7 @@ import 'dart:io';
 import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../models/week_plan.dart';
+import '../models/workout_prefs.dart';
 import '../workout/session_log.dart';
 
 /// Everything the person builds: routines, the weekly plan and their own
@@ -15,6 +16,7 @@ class StoredData {
     this.customExercises = const [],
     this.sessions = const [],
     this.lastRecapWeek,
+    this.workoutPrefs = const WorkoutPrefs(),
   }) : weekPlan = weekPlan ?? WeekPlan();
 
   final List<Routine> routines;
@@ -27,12 +29,15 @@ class StoredData {
   /// The Monday of the last week whose recap was shown.
   final DateTime? lastRecapWeek;
 
+  final WorkoutPrefs workoutPrefs;
+
   StoredData copyWith({
     List<Routine>? routines,
     WeekPlan? weekPlan,
     List<Exercise>? customExercises,
     List<SessionLog>? sessions,
     DateTime? lastRecapWeek,
+    WorkoutPrefs? workoutPrefs,
   }) =>
       StoredData(
         routines: routines ?? this.routines,
@@ -40,6 +45,7 @@ class StoredData {
         customExercises: customExercises ?? this.customExercises,
         sessions: sessions ?? this.sessions,
         lastRecapWeek: lastRecapWeek ?? this.lastRecapWeek,
+        workoutPrefs: workoutPrefs ?? this.workoutPrefs,
       );
 
   static const formatVersion = 1;
@@ -50,6 +56,7 @@ class StoredData {
         'week_plan': weekPlan.toJson(),
         'custom_exercises': [for (final e in customExercises) e.toJson()],
         'sessions': [for (final s in sessions) s.toJson()],
+        'workout_prefs': workoutPrefs.toJson(),
         if (lastRecapWeek != null)
           'last_recap_week':
               '${lastRecapWeek!.year}-${lastRecapWeek!.month.toString().padLeft(2, '0')}-${lastRecapWeek!.day.toString().padLeft(2, '0')}',
@@ -72,6 +79,9 @@ class StoredData {
             SessionLog.fromJson((s as Map).cast<String, Object?>()),
         ],
         lastRecapWeek: json['last_recap_week'] == null ? null : DateTime.parse(json['last_recap_week'] as String),
+        workoutPrefs: json['workout_prefs'] == null
+            ? const WorkoutPrefs()
+            : WorkoutPrefs.fromJson((json['workout_prefs'] as Map).cast<String, Object?>()),
       );
 }
 
@@ -97,5 +107,32 @@ class LocalStore {
     final tmp = File('${_file.path}.tmp');
     await tmp.writeAsString(jsonEncode(data.toJson()), flush: true);
     await tmp.rename(_file.path);
+  }
+
+  File get _activeFile => File('${directory.path}/active_workout.json');
+
+  /// The workout that was running when the app was last closed, if any.
+  Future<Map<String, Object?>?> loadActiveWorkout() async {
+    try {
+      final file = _activeFile;
+      if (!await file.exists()) return null;
+      return (jsonDecode(await file.readAsString()) as Map).cast<String, Object?>();
+    } catch (_) {
+      // A broken snapshot only loses the chance to resume.
+      return null;
+    }
+  }
+
+  /// Saves the running workout; null removes it once the workout ends.
+  Future<void> saveActiveWorkout(Map<String, Object?>? json) async {
+    final file = _activeFile;
+    if (json == null) {
+      if (await file.exists()) await file.delete();
+      return;
+    }
+    await directory.create(recursive: true);
+    final tmp = File('${file.path}.tmp');
+    await tmp.writeAsString(jsonEncode(json), flush: true);
+    await tmp.rename(file.path);
   }
 }

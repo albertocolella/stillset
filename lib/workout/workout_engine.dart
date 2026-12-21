@@ -315,6 +315,64 @@ class WorkoutEngine {
     return alerts;
   }
 
+  // ---- Saving and restoring ----
+
+  /// Everything needed to rebuild this session after the app is closed.
+  Map<String, Object?> toJson(DateTime now) => {
+        'version': 1,
+        'saved_at': now.toUtc().toIso8601String(),
+        'routines': [for (final r in routines) r.toJson()],
+        'started_at': startedAt.toUtc().toIso8601String(),
+        'index': _index,
+        'step_started_at': _stepStartedAt.toUtc().toIso8601String(),
+        if (_pausedAt != null) 'paused_at': _pausedAt!.toUtc().toIso8601String(),
+        'extra_ms': _extra.inMilliseconds,
+        'paused_total_ms': _pausedTotal.inMilliseconds,
+        'actual_sets': [
+          for (final sets in _actualSets) [for (final s in sets) s.toJson()],
+        ],
+        'done': [
+          for (final e in _done.entries) {'exercise': e.key.$1, 'set': e.key.$2, ...e.value.toJson()},
+        ],
+      };
+
+  /// When [toJson] was written: the moment the session stopped if the app was
+  /// closed by the system.
+  static DateTime savedAt(Map<String, Object?> json) => DateTime.parse(json['saved_at'] as String).toLocal();
+
+  static String titleOf(Map<String, Object?> json) => [
+        for (final r in json['routines'] as List) (r as Map)['name'] as String,
+      ].join(' + ');
+
+  /// Rebuilds a session saved with [toJson]. One that was running is paused
+  /// at the moment it was saved, so nothing moves on while the app was gone.
+  factory WorkoutEngine.fromJson(Map<String, Object?> json) {
+    DateTime time(String key) => DateTime.parse(json[key] as String).toLocal();
+    final engine = WorkoutEngine(
+      routines: [
+        for (final r in json['routines'] as List) Routine.fromJson((r as Map).cast<String, Object?>()),
+      ],
+      now: time('started_at'),
+    );
+    final actual = json['actual_sets'] as List;
+    for (var k = 0; k < engine._actualSets.length && k < actual.length; k++) {
+      final sets = actual[k] as List;
+      for (var j = 0; j < engine._actualSets[k].length && j < sets.length; j++) {
+        engine._actualSets[k][j] = PlannedSet.fromJson((sets[j] as Map).cast<String, Object?>());
+      }
+    }
+    for (final d in json['done'] as List) {
+      final m = (d as Map).cast<String, Object?>();
+      engine._done[(m['exercise'] as int, m['set'] as int)] = PerformedSet.fromJson(m);
+    }
+    engine._index = (json['index'] as int).clamp(0, engine.steps.length);
+    engine._stepStartedAt = time('step_started_at');
+    engine._extra = Duration(milliseconds: json['extra_ms'] as int? ?? 0);
+    engine._pausedTotal = Duration(milliseconds: json['paused_total_ms'] as int? ?? 0);
+    engine._pausedAt = json['paused_at'] == null ? time('saved_at') : time('paused_at');
+    return engine;
+  }
+
   // ---- Internals ----
 
   void _record(WorkoutStep s, Duration? timed) {

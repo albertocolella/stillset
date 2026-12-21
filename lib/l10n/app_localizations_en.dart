@@ -798,6 +798,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openWeekRecap => 'Open the week recap';
 
   @override
+  String get ongoingChannel => 'Workout in progress';
+
+  @override
+  String get ongoingChannelDescription =>
+      'Shows the exercise and timer while the app is in the background';
+
+  @override
+  String ongoingThen(String next) {
+    return 'Next: $next';
+  }
+
+  @override
+  String get resumeTitle => 'Workout interrupted';
+
+  @override
+  String resumeBody(String title) {
+    return '$title was still running when the app closed. Pick up where you left off?';
+  }
+
+  @override
+  String get resumeContinue => 'Resume';
+
+  @override
+  String get resumeSaved => 'Workout saved';
+
+  @override
+  String get sectionWorkout => 'Workout';
+
+  @override
+  String get prefSound => 'Sounds';
+
+  @override
+  String get prefSoundHint =>
+      'Beeps in the last 3 seconds and when a timer ends';
+
+  @override
+  String get prefVibration => 'Vibration';
+
+  @override
+  String get prefVibrationHint => 'At every change of step';
+
+  @override
+  String get prefKeepScreenOn => 'Keep screen on';
+
+  @override
+  String get prefKeepScreenOnHint => 'During a workout';
+
+  @override
+  String get duplicateRoutine => 'Duplicate routine';
+
+  @override
+  String copyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get routineDuplicated => 'Routine duplicated';
+
+  @override
   String get muscleAbdominals => 'Abs';
 
   @override

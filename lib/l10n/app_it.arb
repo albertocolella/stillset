@@ -614,6 +614,44 @@
     }
   },
   "openWeekRecap": "Apri il riepilogo della settimana",
+  "ongoingChannel": "Allenamento in corso",
+  "ongoingChannelDescription": "Mostra esercizio e timer mentre l'app è in background",
+  "ongoingThen": "Poi: {next}",
+  "@ongoingThen": {
+    "placeholders": {
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeTitle": "Allenamento interrotto",
+  "resumeBody": "{title} era ancora in corso quando l'app si è chiusa. Vuoi riprenderlo da lì?",
+  "@resumeBody": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "resumeContinue": "Riprendi",
+  "resumeSaved": "Allenamento salvato",
+  "sectionWorkout": "Allenamento",
+  "prefSound": "Suoni",
+  "prefSoundHint": "Bip negli ultimi 3 secondi e a fine timer",
+  "prefVibration": "Vibrazione",
+  "prefVibrationHint": "A ogni cambio di fase",
+  "prefKeepScreenOn": "Schermo sempre acceso",
+  "prefKeepScreenOnHint": "Durante l'allenamento",
+  "duplicateRoutine": "Duplica routine",
+  "copyName": "{name} (copia)",
+  "@copyName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routineDuplicated": "Routine duplicata",
   "muscleAbdominals": "Addominali",
   "muscleAbductors": "Abduttori",
   "muscleAdductors": "Adduttori",

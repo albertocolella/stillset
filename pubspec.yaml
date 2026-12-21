@@ -45,6 +45,7 @@ dependencies:
   intl: ^0.20.3
   file_picker: ^13.6.3
   archive: ^4.7.1
+  audioplayers: ^6.8.1
 
 dev_dependencies:
   flutter_test:
@@ -72,6 +73,7 @@ flutter:
 
   assets:
     - assets/data/exercises.json
+    - assets/sounds/
 
   fonts:
     - family: Inter

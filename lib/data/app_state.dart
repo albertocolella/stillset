@@ -7,6 +7,7 @@ import '../import/other_apps.dart';
 import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../models/week_plan.dart';
+import '../models/workout_prefs.dart';
 import '../workout/session_log.dart';
 import 'exercise_catalog.dart';
 import 'local_store.dart';
@@ -14,15 +15,46 @@ import 'local_store.dart';
 /// The routines, weekly plan and custom exercises, kept in memory and saved
 /// to the [LocalStore] after every change.
 class AppState extends ChangeNotifier {
-  AppState({required this.catalog, required this.store, StoredData? data})
+  AppState({required this.catalog, required this.store, StoredData? data, this.pendingWorkout})
       : _data = data ?? StoredData();
 
   final ExerciseCatalog catalog;
   final LocalStore store;
   StoredData _data;
 
-  static Future<AppState> load({required ExerciseCatalog catalog, required LocalStore store}) async =>
-      AppState(catalog: catalog, store: store, data: await store.load());
+  static Future<AppState> load({required ExerciseCatalog catalog, required LocalStore store}) async => AppState(
+        catalog: catalog,
+        store: store,
+        data: await store.load(),
+        pendingWorkout: await store.loadActiveWorkout(),
+      );
+
+  /// A workout that was still running when the app was closed, saved with
+  /// WorkoutEngine.toJson: offered for resuming on the next launch.
+  Map<String, Object?>? pendingWorkout;
+
+  /// Saves the running workout so it survives the app being closed; null
+  /// once it ends.
+  Future<void> saveActiveWorkout(Map<String, Object?>? json) {
+    pendingWorkout = null;
+    // One write at a time, in order, so a late save can never bring back a
+    // workout that has just ended.
+    final previous = _activeWrite;
+    return _activeWrite = () async {
+      if (previous != null) await previous;
+      try {
+        await store.saveActiveWorkout(json);
+      } catch (e) {
+        debugPrint('Could not save the running workout: $e');
+      }
+    }();
+  }
+
+  Future<void>? _activeWrite;
+
+  WorkoutPrefs get workoutPrefs => _data.workoutPrefs;
+
+  Future<void> saveWorkoutPrefs(WorkoutPrefs prefs) => _update(_data.copyWith(workoutPrefs: prefs));
 
   List<Routine> get routines => _data.routines;
   WeekPlan get weekPlan => _data.weekPlan;
@@ -85,6 +117,18 @@ class AppState extends ChangeNotifier {
       list.add(routine);
     }
     return _update(_data.copyWith(routines: list));
+  }
+
+  /// Adds a copy of [routine] named [name] right after it. A copied warm-up
+  /// is not added before every workout, so it never runs twice.
+  Future<Routine> duplicateRoutine(Routine routine, {required String name}) async {
+    final copy = Routine.fromJson({...routine.toJson(), 'id': newId('routine'), 'name': name})
+        .copyWith(prependToEveryWorkout: false);
+    final list = [...routines];
+    final i = list.indexWhere((r) => r.id == routine.id);
+    list.insert(i < 0 ? list.length : i + 1, copy);
+    await _update(_data.copyWith(routines: list));
+    return copy;
   }
 
   /// Deletes the routine and takes it out of every day it was assigned to.

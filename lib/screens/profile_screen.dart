@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_state.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
@@ -8,7 +9,7 @@ import '../widgets/format.dart';
 import 'import_screen.dart';
 
 /// The Profilo tab: who the person is and the app's settings. More settings
-/// (sounds, backup, Health Connect) join as their features land.
+/// (backup, Health Connect) join as their features land.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
@@ -77,6 +78,10 @@ class ProfileScreen extends StatelessWidget {
           onChanged: (u) => onProfileChanged(profile.copyWith(units: u)),
         ),
         const SizedBox(height: 28),
+        SectionLabel(l.sectionWorkout),
+        const SizedBox(height: 10),
+        _WorkoutPrefsCard(),
+        const SizedBox(height: 28),
         SectionLabel(l.sectionApp),
         const SizedBox(height: 10),
         Text(l.language, style: const TextStyle(fontSize: 15)),
@@ -120,6 +125,78 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Sounds, vibration and screen during a workout.
+class _WorkoutPrefsCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final state = AppScope.of(context);
+    final prefs = state.workoutPrefs;
+    return SurfaceCard(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        children: [
+          _SwitchRow(
+            key: const Key('prefs.sound'),
+            title: l.prefSound,
+            hint: l.prefSoundHint,
+            value: prefs.sound,
+            onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(sound: v)),
+          ),
+          _SwitchRow(
+            key: const Key('prefs.vibration'),
+            title: l.prefVibration,
+            hint: l.prefVibrationHint,
+            value: prefs.vibration,
+            onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(vibration: v)),
+          ),
+          _SwitchRow(
+            key: const Key('prefs.screen'),
+            title: l.prefKeepScreenOn,
+            hint: l.prefKeepScreenOnHint,
+            value: prefs.keepScreenOn,
+            onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(keepScreenOn: v)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({super.key, required this.title, required this.hint, required this.value, required this.onChanged});
+
+  final String title;
+  final String hint;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => onChanged(!value),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontSize: 15)),
+                  const SizedBox(height: 2),
+                  Text(hint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                ],
+              ),
+            ),
+            Switch(value: value, onChanged: onChanged),
+          ],
+        ),
+      ),
     );
   }
 }

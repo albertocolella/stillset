@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
@@ -46,6 +48,22 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final routine = _draft.copyWith(name: _name.text.trim());
     await AppScope.of(context).saveRoutine(routine);
     if (mounted) Navigator.of(context).pop(routine);
+  }
+
+  /// Saves a copy of the routine as it is stored and opens it, so it can be
+  /// changed right away. Unsaved edits stay here and are asked about first.
+  Future<void> _duplicate() async {
+    if (_dirty && !await _confirmDiscard()) return;
+    if (!mounted) return;
+    final state = AppScope.of(context);
+    final original = state.routineById(_draft.id) ?? _draft;
+    final copy = await state.duplicateRoutine(original, name: context.l10n.copyName(original.name));
+    if (!mounted) return;
+    setState(() => _dirty = false);
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.routineDuplicated)));
+    unawaited(Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+      builder: (_) => RoutineEditorScreen(routine: copy, units: widget.units),
+    )));
   }
 
   Future<void> _delete() async {
@@ -140,8 +158,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
             if (!_isNew)
               PopupMenuButton<String>(
                 tooltip: l.moreOptions,
-                onSelected: (_) => _delete(),
-                itemBuilder: (_) => [PopupMenuItem(value: 'delete', child: Text(l.deleteRoutine))],
+                key: const Key('routine.menu'),
+                onSelected: (v) => v == 'duplicate' ? _duplicate() : _delete(),
+                itemBuilder: (_) => [
+                  PopupMenuItem(key: const Key('routine.duplicate'), value: 'duplicate', child: Text(l.duplicateRoutine)),
+                  PopupMenuItem(value: 'delete', child: Text(l.deleteRoutine)),
+                ],
               ),
             TextButton(
               key: const Key('routine.save'),

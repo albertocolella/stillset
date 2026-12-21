@@ -4,8 +4,11 @@ import '../data/app_state.dart';
 import '../history/history_stats.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
+import '../theme/stillset_theme.dart';
 import '../widgets/format.dart';
+import '../workout/workout_engine.dart';
 import 'history_screen.dart';
+import 'player_screen.dart';
 import 'profile_screen.dart';
 import 'routines_screen.dart';
 import 'week_recap_screen.dart';
@@ -41,7 +44,75 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowRecap());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (await _maybeResume()) return;
+      await _maybeShowRecap();
+    });
+  }
+
+  /// A workout still running when the app was closed: resume it, save it as
+  /// it was, or throw it away. True when the person went back to it.
+  Future<bool> _maybeResume() async {
+    if (!mounted) return false;
+    final state = AppScope.of(context);
+    final json = state.pendingWorkout;
+    if (json == null) return false;
+    final WorkoutEngine engine;
+    try {
+      engine = WorkoutEngine.fromJson(json);
+    } catch (_) {
+      await state.saveActiveWorkout(null);
+      return false;
+    }
+    if (!mounted) return false;
+    final l = context.l10n;
+    final choice = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        key: const Key('resume.dialog'),
+        backgroundColor: StillsetColors.surface,
+        title: Text(l.resumeTitle),
+        content: Text(l.resumeBody(engine.title)),
+        actionsOverflowDirection: VerticalDirection.up,
+        actions: [
+          TextButton(
+            key: const Key('resume.discard'),
+            onPressed: () => Navigator.pop(context, 'discard'),
+            style: TextButton.styleFrom(foregroundColor: StillsetColors.danger),
+            child: Text(l.discardSession),
+          ),
+          TextButton(
+            key: const Key('resume.save'),
+            onPressed: () => Navigator.pop(context, 'save'),
+            child: Text(l.saveAndEnd),
+          ),
+          FilledButton(
+            key: const Key('resume.continue'),
+            onPressed: () => Navigator.pop(context, 'resume'),
+            child: Text(l.resumeContinue),
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return false;
+    switch (choice) {
+      case 'resume':
+        state.pendingWorkout = null;
+        await resumeWorkout(context, engine: engine, units: widget.profile.units);
+        return true;
+      case 'save':
+        // Ends where it stopped, not now: the time away is not workout time.
+        final log = engine.finish(WorkoutEngine.savedAt(json), id: AppState.newId('session'));
+        await state.saveActiveWorkout(null);
+        if (log.sets.isNotEmpty) await state.saveSession(log);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.resumeSaved)));
+        }
+      default:
+        await state.saveActiveWorkout(null);
+    }
+    return false;
   }
 
   /// Once a week, the first time the app opens, the recap of the week just

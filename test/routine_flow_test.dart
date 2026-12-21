@@ -26,6 +26,14 @@ class MemoryStore extends LocalStore {
 
   @override
   Future<void> save(StoredData data) async => saved = data;
+
+  Map<String, Object?>? activeWorkout;
+
+  @override
+  Future<Map<String, Object?>?> loadActiveWorkout() async => activeWorkout;
+
+  @override
+  Future<void> saveActiveWorkout(Map<String, Object?>? json) async => activeWorkout = json;
 }
 
 void main() {
