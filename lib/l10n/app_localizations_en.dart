@@ -241,13 +241,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get off => 'Off';
 
   @override
-  String get warmUpRoutine => 'Warm-up routine';
+  String get warmUpRoutine => 'Use as warm-up';
 
   @override
-  String get prependWarmUp => 'Add before every workout';
-
-  @override
-  String get prependWarmUpHint => 'Runs before the first routine of each day';
+  String get prependWarmUpHint =>
+      'Starts by itself before the first workout of the day';
 
   @override
   String exercisesHeader(int count) {
