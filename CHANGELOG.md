@@ -11,6 +11,7 @@ that section into the GitHub release notes.
 - Rounds: run a routine more than once ("Giri"), or add one more round from the summary.
 - Set types: warm-up, to failure and drop set. Warm-ups count neither in records nor in sets; drop sets follow with no rest.
 - Vibration goes through the app's own Android code with the media vibration setting, so silent mode and the alarm vibration setting don't mute it.
+- With Pro, a PRO badge next to the Settimana title.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
 
 ## 0.9.0
