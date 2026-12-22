@@ -788,5 +788,16 @@
   "proOnce": "Pagamento unico, niente abbonamento",
   "proRestore": "Hai già Pro? Controlla di nuovo",
   "proActive": "Pro attivo",
-  "proTileHint": "Backup automatico, Drive e statistiche"
+  "proTileHint": "Backup automatico, Drive e statistiche",
+  "appVersion": "Versione {version} ({build})",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  }
 }

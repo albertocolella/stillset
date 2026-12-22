@@ -63,10 +63,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="test-${{ github.run_number }}"
-          cp build/app/outputs/flutter-apk/app-release.apk "stillset-$tag.apk"
-          gh release create "$tag" "stillset-$tag.apk" \
+          version=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          tag="v$version-test.${{ github.run_number }}"
+          cp build/app/outputs/flutter-apk/app-release.apk "stillset-$version-test.${{ github.run_number }}.apk"
+          gh release create "$tag" "stillset-$version-test.${{ github.run_number }}.apk" \
             --prerelease \
             --target "${{ github.sha }}" \
-            --title "Test build ${{ github.run_number }}" \
+            --title "Stillset $version, test ${{ github.run_number }}" \
             --notes "Test APK from ${{ github.ref_name }} at ${{ github.sha }}."

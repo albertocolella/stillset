@@ -2061,6 +2061,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Backup automatico, Drive e statistiche'**
   String get proTileHint;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In it, this message translates to:
+  /// **'Versione {version} ({build})'**
+  String appVersion(String version, String build);
 }
 
 class _AppLocalizationsDelegate

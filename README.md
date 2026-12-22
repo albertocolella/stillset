@@ -41,6 +41,25 @@ flutter test
 flutter run
 ```
 
+## Versions
+
+The version lives in `pubspec.yaml` as `MAJOR.MINOR.PATCH`:
+
+- **MAJOR** changes rarely (1 is the Play Store release);
+- **MINOR** changes with breaking changes or important features;
+- **PATCH** changes with small features and fixes.
+
+The build number after `+` is set by CI from the workflow run, so every APK
+has its own. Profile → Info shows both.
+
+- Every merge into `main` publishes a test pre-release tagged
+  `vX.Y.Z-test.N` (`apk.yml`).
+- To publish a release: bump `version` in `pubspec.yaml`, move the
+  "Unreleased" notes in [CHANGELOG.md](CHANGELOG.md) under the new version,
+  merge, then push a tag `vX.Y.Z` on main. `release.yml` checks the tag
+  against `pubspec.yaml`, runs the tests and publishes the APK with the
+  changelog section as notes.
+
 ## Licence
 
 The code is licensed under the [Apache License 2.0](LICENSE). Bundled fonts

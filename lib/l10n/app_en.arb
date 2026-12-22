@@ -326,5 +326,6 @@
   "proOnce": "One-time payment, no subscription",
   "proRestore": "Already have Pro? Check again",
   "proActive": "Pro active",
-  "proTileHint": "Automatic backup, Drive and statistics"
+  "proTileHint": "Automatic backup, Drive and statistics",
+  "appVersion": "Version {version} ({build})"
 }

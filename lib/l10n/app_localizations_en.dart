@@ -1224,4 +1224,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proTileHint => 'Automatic backup, Drive and statistics';
+
+  @override
+  String appVersion(String version, String build) {
+    return 'Version $version ($build)';
+  }
 }
