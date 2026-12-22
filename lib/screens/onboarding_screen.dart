@@ -90,10 +90,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     style: const TextStyle(fontSize: 17),
                   ),
                   const SizedBox(height: 18),
-                  SectionLabel(l.exerciseImages),
+                  SectionLabel(l.gender),
                   const SizedBox(height: 8),
                   SegmentedChoice<Sex>(
                     options: {Sex.male: l.male, Sex.female: l.female},
+                    selected: _sex,
+                    onChanged: (v) => setState(() => _sex = v),
+                  ),
+                  const SizedBox(height: 8),
+                  // The third choice is too long to share the row.
+                  SegmentedChoice<Sex>(
+                    key: const Key('onboarding.nonBinary'),
+                    options: {Sex.nonBinary: l.nonBinary},
                     selected: _sex,
                     onChanged: (v) => setState(() => _sex = v),
                   ),

@@ -173,6 +173,12 @@ abstract class AppLocalizations {
   /// **'Donna'**
   String get female;
 
+  /// No description provided for @nonBinary.
+  ///
+  /// In it, this message translates to:
+  /// **'Non binario / preferisco non dirlo'**
+  String get nonBinary;
+
   /// No description provided for @unitsMetric.
   ///
   /// In it, this message translates to:
@@ -251,11 +257,11 @@ abstract class AppLocalizations {
   /// **'Nome'**
   String get name;
 
-  /// No description provided for @exerciseImages.
+  /// No description provided for @gender.
   ///
   /// In it, this message translates to:
-  /// **'Immagini degli esercizi'**
-  String get exerciseImages;
+  /// **'Genere'**
+  String get gender;
 
   /// No description provided for @units.
   ///

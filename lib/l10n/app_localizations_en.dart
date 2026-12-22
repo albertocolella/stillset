@@ -49,6 +49,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get female => 'Female';
 
   @override
+  String get nonBinary => 'Non-binary / prefer not to say';
+
+  @override
   String get unitsMetric => 'kg · cm';
 
   @override
@@ -112,7 +115,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get name => 'Name';
 
   @override
-  String get exerciseImages => 'Exercise images';
+  String get gender => 'Gender';
 
   @override
   String get units => 'Units';

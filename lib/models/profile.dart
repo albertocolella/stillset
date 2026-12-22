@@ -1,5 +1,6 @@
 /// Which set of exercise images to show, and the basis for calorie estimates.
-enum Sex { male, female }
+/// Picks the exercise images: male ones for [male] and [nonBinary].
+enum Sex { male, female, nonBinary }
 
 enum UnitSystem {
   /// kg and cm.

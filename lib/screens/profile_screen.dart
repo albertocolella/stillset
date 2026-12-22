@@ -39,7 +39,12 @@ class ProfileScreen extends StatelessWidget {
     final height = metric
         ? '${profile.heightCm.round()} cm'
         : '${Units.cmToInch(profile.heightCm).round()} in';
-    final sex = profile.sex == Sex.male ? l.male : l.female;
+    final sex = switch (profile.sex) {
+      Sex.male => l.male,
+      Sex.female => l.female,
+      // Not repeated in the summary: the person chose not to say.
+      Sex.nonBinary => null,
+    };
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
@@ -66,7 +71,7 @@ class ProfileScreen extends StatelessWidget {
                   Text(profile.name, style: StillsetFonts.heading(22)),
                   const SizedBox(height: 2),
                   Text(
-                    '$sex · $height · ${fmt.weight(profile.weightKg, profile.units)}',
+                    [?sex, height, fmt.weight(profile.weightKg, profile.units)].join(' · '),
                     style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
                   ),
                 ],
