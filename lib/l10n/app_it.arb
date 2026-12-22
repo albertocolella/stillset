@@ -95,7 +95,7 @@
   "noRoutine": "nessuna routine",
   "sessions": "Sessioni",
   "linkedHint": "Le routine collegate partono una dopo l'altra come un unico allenamento.",
-  "linkToNext": "Collega alla successiva",
+  "linkToNext": "Collega al successivo",
   "appliesTo": "Vale per",
   "thisWeekOnly": "Solo questa settimana",
   "routinesTitle": "Routine",
@@ -809,5 +809,50 @@
   "reminderTitle": "È ora di allenarti",
   "reminderChannel": "Promemoria allenamento",
   "reminderChannelDescription": "Una notifica all'ora scelta nei giorni con una routine",
-  "reminderChangeTime": "Cambia orario"
+  "reminderChangeTime": "Cambia orario",
+  "supersetOf": "Superserie · {index} di {total}",
+  "@supersetOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "roundOf": "Giro {index} di {total}",
+  "@roundOf": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "roundN": "Giro {index}",
+  "@roundN": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "thenNoRest": "Poi: {name} · senza recupero",
+  "@thenNoRest": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rounds": "Giri",
+  "superset": "Superserie",
+  "supersetHint": "senza recupero tra gli esercizi",
+  "linkToNextHint": "Superserie: si alternano serie per serie, senza recupero",
+  "anotherRoundTitle": "Un altro giro?",
+  "anotherRoundHint": "Ripeti la routine da capo: le serie si aggiungono a questo allenamento.",
+  "anotherRound": "Fai un altro giro"
 }

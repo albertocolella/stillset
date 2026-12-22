@@ -337,5 +337,16 @@
   "reminderTitle": "Time to train",
   "reminderChannel": "Workout reminder",
   "reminderChannelDescription": "A notification at the chosen time on days with a routine",
-  "reminderChangeTime": "Change time"
+  "reminderChangeTime": "Change time",
+  "supersetOf": "Superset · {index} of {total}",
+  "roundOf": "Round {index} of {total}",
+  "roundN": "Round {index}",
+  "thenNoRest": "Then: {name} · no rest",
+  "rounds": "Rounds",
+  "superset": "Superset",
+  "supersetHint": "no rest between the exercises",
+  "linkToNextHint": "Superset: they alternate set by set, with no rest",
+  "anotherRoundTitle": "One more round?",
+  "anotherRoundHint": "Run the routine again: the sets are added to this workout.",
+  "anotherRound": "Do another round"
 }

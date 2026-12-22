@@ -134,6 +134,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
           exercise: _draft.exercises[index],
           units: widget.units,
           routineRest: _draft.restBetweenSets,
+          hasNext: index < _draft.exercises.length - 1,
         ),
       ),
     );
@@ -191,6 +192,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final exercises = _draft.exercises;
+    final groups = _draft.groups;
     return PopScope(
       canPop: !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
@@ -317,7 +319,21 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(child: SizedBox()),
+                  Expanded(
+                    child: _SettingBlock(
+                      label: l.rounds,
+                      child: ValueStepper(
+                        key: const Key('routine.rounds'),
+                        value: '${_draft.rounds}',
+                        semanticLabel: l.rounds,
+                        width: 56,
+                        onMinus: _draft.rounds <= 1 ? null : () => _change(_draft.copyWith(rounds: _draft.rounds - 1)),
+                        onPlus: _draft.rounds >= Routine.maxRounds
+                            ? null
+                            : () => _change(_draft.copyWith(rounds: _draft.rounds + 1)),
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -353,68 +369,116 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
           itemCount: exercises.length,
           itemBuilder: (context, i) {
             final e = exercises[i];
+            final (first, last) = groups[i];
+            final inSuperset = last > first;
+            Widget card = SurfaceCard(
+              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+              onTap: () => _configure(i),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.exerciseName(e.exerciseId, e.name),
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          [
+                            fmt.sets(e, widget.units),
+                            e.kind == ExerciseKind.reps ? l.kindRepsShort : l.kindTimeShort,
+                            if (e.sets.length > 1 && e.restBetweenSets != null)
+                              l.restBetweenSetsShort(Fmt.duration(e.restBetweenSets!)),
+                          ].join(' · '),
+                          style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                  ),
+                  ReorderableDragStartListener(
+                    index: i,
+                    child: const Padding(
+                      padding: EdgeInsets.all(8),
+                      child: Icon(Icons.drag_indicator_rounded, color: StillsetColors.textTertiary),
+                    ),
+                  ),
+                ],
+              ),
+            );
+            // A superset: a lime bar beside its exercises, its name above.
+            if (inSuperset) {
+              card = IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      width: 4,
+                      margin: const EdgeInsets.only(right: 8),
+                      decoration: BoxDecoration(color: StillsetColors.work, borderRadius: BorderRadius.circular(2)),
+                    ),
+                    Expanded(child: card),
+                  ],
+                ),
+              );
+            }
+            final swipeable = Dismissible(
+              key: ValueKey('swipe-${_rowIds[i]}'),
+              confirmDismiss: (direction) async {
+                if (direction == DismissDirection.startToEnd) {
+                  _duplicateExercise(i);
+                  return false;
+                }
+                return true;
+              },
+              onDismissed: (_) => _removeExercise(i),
+              background: SwipeBackground(
+                alignment: Alignment.centerLeft,
+                color: StillsetColors.work,
+                icon: Icons.copy_rounded,
+                label: l.duplicate,
+              ),
+              secondaryBackground: SwipeBackground(
+                alignment: Alignment.centerRight,
+                color: StillsetColors.danger,
+                icon: Icons.delete_outline_rounded,
+                label: l.delete,
+              ),
+              child: card,
+            );
             return Padding(
               key: ValueKey('row-${_rowIds[i]}'),
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Dismissible(
-                key: ValueKey('swipe-${_rowIds[i]}'),
-                confirmDismiss: (direction) async {
-                  if (direction == DismissDirection.startToEnd) {
-                    _duplicateExercise(i);
-                    return false;
-                  }
-                  return true;
-                },
-                onDismissed: (_) => _removeExercise(i),
-                background: SwipeBackground(
-                  alignment: Alignment.centerLeft,
-                  color: StillsetColors.work,
-                  icon: Icons.copy_rounded,
-                  label: l.duplicate,
-                ),
-                secondaryBackground: SwipeBackground(
-                  alignment: Alignment.centerRight,
-                  color: StillsetColors.danger,
-                  icon: Icons.delete_outline_rounded,
-                  label: l.delete,
-                ),
-                child: SurfaceCard(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-                  onTap: () => _configure(i),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.exerciseName(e.exerciseId, e.name),
-                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              [
-                                fmt.sets(e, widget.units),
-                                e.kind == ExerciseKind.reps ? l.kindRepsShort : l.kindTimeShort,
-                                if (e.sets.length > 1 && e.restBetweenSets != null)
-                                  l.restBetweenSetsShort(Fmt.duration(e.restBetweenSets!)),
-                              ].join(' · '),
-                              style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
-                            ),
-                          ],
+              padding: EdgeInsets.only(bottom: inSuperset && i < last ? 6 : 10),
+              child: !inSuperset || i != first
+                  ? swipeable
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.link_rounded, size: 16, color: StillsetColors.work),
+                              const SizedBox(width: 6),
+                              Text(
+                                l.superset.toUpperCase(),
+                                style: StillsetFonts.label().copyWith(color: StillsetColors.work),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  l.supersetHint,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      ReorderableDragStartListener(
-                        index: i,
-                        child: const Padding(
-                          padding: EdgeInsets.all(8),
-                          child: Icon(Icons.drag_indicator_rounded, color: StillsetColors.textTertiary),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+                        swipeable,
+                      ],
+                    ),
             );
           },
           footer: OutlinedButton.icon(

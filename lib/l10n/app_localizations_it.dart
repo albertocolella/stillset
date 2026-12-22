@@ -173,7 +173,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Le routine collegate partono una dopo l\'altra come un unico allenamento.';
 
   @override
-  String get linkToNext => 'Collega alla successiva';
+  String get linkToNext => 'Collega al successivo';
 
   @override
   String get appliesTo => 'Vale per';
@@ -1265,4 +1265,47 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get reminderChangeTime => 'Cambia orario';
+
+  @override
+  String supersetOf(int index, int total) {
+    return 'Superserie · $index di $total';
+  }
+
+  @override
+  String roundOf(int index, int total) {
+    return 'Giro $index di $total';
+  }
+
+  @override
+  String roundN(int index) {
+    return 'Giro $index';
+  }
+
+  @override
+  String thenNoRest(String name) {
+    return 'Poi: $name · senza recupero';
+  }
+
+  @override
+  String get rounds => 'Giri';
+
+  @override
+  String get superset => 'Superserie';
+
+  @override
+  String get supersetHint => 'senza recupero tra gli esercizi';
+
+  @override
+  String get linkToNextHint =>
+      'Superserie: si alternano serie per serie, senza recupero';
+
+  @override
+  String get anotherRoundTitle => 'Un altro giro?';
+
+  @override
+  String get anotherRoundHint =>
+      'Ripeti la routine da capo: le serie si aggiungono a questo allenamento.';
+
+  @override
+  String get anotherRound => 'Fai un altro giro';
 }

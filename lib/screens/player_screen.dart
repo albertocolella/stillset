@@ -72,6 +72,8 @@ class PlayerScreen extends StatefulWidget {
     this.beeper = const SilentBeeper(),
     this.restored,
     this.clock = DateTime.now,
+    this.earlier,
+    this.roundOffset = 0,
   });
 
   final List<Routine> routines;
@@ -85,12 +87,19 @@ class PlayerScreen extends StatefulWidget {
   /// Replaced in tests.
   final DateTime Function() clock;
 
+  /// For an extra round asked for at the end: the workout saved so far, and
+  /// the rounds it had.
+  final SessionLog? earlier;
+  final int roundOffset;
+
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
 }
 
 class _PlayerScreenState extends State<PlayerScreen> {
-  late final WorkoutEngine _engine = widget.restored ?? WorkoutEngine(routines: widget.routines, now: widget.clock());
+  late final WorkoutEngine _engine =
+      widget.restored ??
+      WorkoutEngine(routines: widget.routines, now: widget.clock(), earlier: widget.earlier, roundOffset: widget.roundOffset);
   Timer? _timer;
   late final AppLifecycleListener _lifecycle;
   int? _lastBeepSecond;
@@ -364,9 +373,36 @@ class _PlayerScreenState extends State<PlayerScreen> {
       return;
     }
     final log = _engine.finish(now, id: AppState.newId('session'));
-    if (log.sets.isNotEmpty) await state.saveSession(log);
+    final earlier = _engine.earlier?.id;
+    if (log.sets.isNotEmpty) await state.saveSession(log, replaces: earlier);
     if (!mounted) return;
-    await navigator.pushReplacement(MaterialPageRoute<void>(builder: (_) => WorkoutSummaryScreen(log: log)));
+    // Another round runs the routines once more (the warm-up that opens the
+    // day stays out) and adds its sets to this workout.
+    final again = [
+      for (final r in _engine.routines)
+        if (!(r.isWarmUp && r.prependToEveryWorkout)) r.copyWith(rounds: 1),
+    ];
+    final routines = again.isEmpty ? [for (final r in _engine.routines) r.copyWith(rounds: 1)] : again;
+    final rounds = _engine.roundOffset + _engine.routines.map((r) => r.rounds).reduce((a, b) => a > b ? a : b);
+    final widget = this.widget;
+    await navigator.pushReplacement(MaterialPageRoute<void>(
+      builder: (context) => WorkoutSummaryScreen(
+        log: log,
+        onAnotherRound: log.sets.isEmpty
+            ? null
+            : () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+                  builder: (_) => PlayerScreen(
+                    routines: routines,
+                    units: widget.units,
+                    alerts: widget.alerts,
+                    beeper: widget.beeper,
+                    clock: widget.clock,
+                    earlier: log,
+                    roundOffset: rounds,
+                  ),
+                )),
+      ),
+    ));
   }
 
   Future<void> _askStop() async {
@@ -387,7 +423,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
               Text(l.endWorkoutTitle, style: StillsetFonts.heading(22)),
               const SizedBox(height: 6),
               Text(
-                l.endWorkoutBody('$done', _engine.exercises.length, Fmt.clock(_engine.activeTime(now))),
+                l.endWorkoutBody('$done', _engine.exerciseCount, Fmt.clock(_engine.activeTime(now))),
                 style: const TextStyle(color: StillsetColors.textSecondary),
               ),
               const SizedBox(height: 20),
@@ -457,7 +493,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   String _name(RoutineExercise e) => context.exerciseName(e.exerciseId, e.name);
 
-  String _exerciseCounter() => l.exerciseOf((_engine.step?.exerciseIndex ?? 0) + 1, _engine.exercises.length);
+  String _exerciseCounter() =>
+      l.exerciseOf(_engine.exercises[_engine.step?.exerciseIndex ?? 0].number, _engine.exerciseCount);
 
   /// Remaining time rounded up, so a 45 s set starts at 0:45.
   static String _countdown(Duration d) {
@@ -773,10 +810,14 @@ class _PlayerScreenState extends State<PlayerScreen> {
       case StepKind.work:
         if (next == null) return l.lastSet;
         String auto(String text) => step.isTimed ? l.automatically(text) : text;
-        final e = _engine.exercises[step.exerciseIndex].exercise;
-        if (step.setIndex < e.sets.length - 1) return auto(l.thenSet(step.setIndex + 2));
         final after = _name(_engine.exercises[next.exerciseIndex].exercise);
-        return auto(l.thenExercise(after));
+        // In a superset the next set is another exercise's, with no rest.
+        if (next.kind == StepKind.work && next.exerciseIndex != step.exerciseIndex) {
+          return auto(l.thenNoRest(after));
+        }
+        final w = _engine.steps.skip(i + 1).firstWhere((s) => s.kind == StepKind.work, orElse: () => next);
+        if (w.exerciseIndex == step.exerciseIndex) return auto(l.thenSet(w.setIndex + 1));
+        return auto(l.thenExercise(_name(_engine.exercises[w.exerciseIndex].exercise)));
     }
   }
 }
@@ -974,16 +1015,29 @@ class _CounterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final n = engine.exercises.length;
-    final e = engine.exercises[step.exerciseIndex].exercise;
-    final left = (step.kind == StepKind.restExercise ? l.rest : l.exerciseOf(step.exerciseIndex + 1, n)).toUpperCase();
-    final right = step.kind == StepKind.restExercise
-        ? l.nextOf(step.exerciseIndex + 1, n).toUpperCase()
-        : l.setOf(step.setIndex + 1, e.sets.length).toUpperCase();
+    final n = engine.exerciseCount;
+    final se = engine.exercises[step.exerciseIndex];
+    final e = se.exercise;
+    final superset = se.inSuperset && step.kind != StepKind.restExercise;
+    final left = switch (step.kind) {
+      StepKind.restExercise => l.rest,
+      _ when superset => l.supersetOf(step.exerciseIndex - se.groupStart + 1, se.groupEnd - se.groupStart + 1),
+      _ => l.exerciseOf(se.number, n),
+    }.toUpperCase();
+    var right = step.kind == StepKind.restExercise ? l.nextOf(se.number, n) : l.setOf(step.setIndex + 1, e.sets.length);
+    if (engine.hasRounds) {
+      final (round, rounds) = engine.roundOf(step.exerciseIndex);
+      right = '${rounds == null ? l.roundN(round) : l.roundOf(round, rounds)} · $right';
+    }
+    right = right.toUpperCase();
     return Row(
       children: [
         Expanded(
-          child: Text(left, overflow: TextOverflow.ellipsis, style: StillsetFonts.label()),
+          child: Text(
+            left,
+            overflow: TextOverflow.ellipsis,
+            style: superset ? StillsetFonts.label().copyWith(color: StillsetColors.work) : StillsetFonts.label(),
+          ),
         ),
         const SizedBox(width: 12),
         Flexible(child: Text(right, overflow: TextOverflow.ellipsis, style: StillsetFonts.label())),
@@ -1323,9 +1377,12 @@ class _Controls extends StatelessWidget {
 
 /// Shown when the workout ends: time, exercises and sets done.
 class WorkoutSummaryScreen extends StatelessWidget {
-  const WorkoutSummaryScreen({super.key, required this.log});
+  const WorkoutSummaryScreen({super.key, required this.log, this.onAnotherRound});
 
   final SessionLog log;
+
+  /// Starts one more round of the same routines; null hides the offer.
+  final VoidCallback? onAnotherRound;
 
   @override
   Widget build(BuildContext context) {
@@ -1358,14 +1415,38 @@ class WorkoutSummaryScreen extends StatelessWidget {
                 ),
               ],
               const Spacer(),
+              if (onAnotherRound case final again?) ...[
+                Text(l.anotherRoundTitle, style: StillsetFonts.heading(24)),
+                const SizedBox(height: 4),
+                Text(l.anotherRoundHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    key: const Key('summary.anotherRound'),
+                    onPressed: again,
+                    icon: const Icon(Icons.replay_rounded),
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                    label: Text(l.anotherRound),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               SizedBox(
                 width: double.infinity,
-                child: FilledButton(
-                  key: const Key('summary.close'),
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                  child: Text(l.close),
-                ),
+                child: onAnotherRound == null
+                    ? FilledButton(
+                        key: const Key('summary.close'),
+                        onPressed: () => Navigator.of(context).pop(),
+                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                        child: Text(l.close),
+                      )
+                    : OutlinedButton(
+                        key: const Key('summary.close'),
+                        onPressed: () => Navigator.of(context).pop(),
+                        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                        child: Text(l.close),
+                      ),
               ),
             ],
           ),

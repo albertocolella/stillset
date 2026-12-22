@@ -7,6 +7,9 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Supersets: link an exercise to the next one; their sets alternate with no rest.
+- Rounds: run a routine more than once ("Giri"), or add one more round from the summary.
+
 ## 0.9.0
 
 First numbered version, before the Play Store release (planned as 1.0.0).

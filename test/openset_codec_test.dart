@@ -87,6 +87,24 @@ void main() {
     expect((plankSets.first as Map)['dimensions'], ['duration']);
   });
 
+  test('a superset becomes a SUPERSET series, rounds stay in the extension, and both come back', () {
+    final base = _legsAndCore();
+    final routine = base.copyWith(
+      rounds: 3,
+      exercises: [base.exercises.first.copyWith(linkedToNext: true), ...base.exercises.skip(1)],
+    );
+    final doc = jsonDecode(jsonEncode(OpenSetCodec.encodeRoutine(routine))) as Map<String, Object?>;
+    final result = schema.validate(doc);
+    expect(result.isValid, isTrue, reason: result.errors.join('\n'));
+    final series = ((doc['blocks'] as List).single as Map)['series'] as List;
+    expect((series.single as Map)['execution_mode'], 'SUPERSET');
+    expect(((series.single as Map)['exercises'] as List).length, 2);
+
+    final decoded = OpenSetCodec.decodeRoutine(doc);
+    expect(decoded.rounds, 3);
+    expect(decoded.exercises.map((e) => e.linkedToNext), [true, false]);
+  });
+
   test('a routine survives an encode and decode round trip', () {
     final original = _legsAndCore();
     final decoded = OpenSetCodec.decodeRoutine(

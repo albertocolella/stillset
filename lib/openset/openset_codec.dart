@@ -32,6 +32,7 @@ abstract final class OpenSetCodec {
           'ready_countdown_s': routine.readyCountdown.inSeconds,
           'warm_up': routine.isWarmUp,
           'prepend_to_every_workout': routine.prependToEveryWorkout,
+          if (routine.rounds != 1) 'rounds': routine.rounds,
           'exercise_names': {
             for (final e in routine.exercises) e.exerciseId: e.name,
           },
@@ -40,13 +41,14 @@ abstract final class OpenSetCodec {
           {
             'name': routine.name,
             'series': [
-              for (final (i, exercise) in routine.exercises.indexed)
+              for (final (first, last) in routine.groups.toSet())
                 {
-                  'execution_mode': 'SEQUENTIAL',
-                  if (i < routine.exercises.length - 1)
+                  'execution_mode': first == last ? 'SEQUENTIAL' : 'SUPERSET',
+                  if (last < routine.exercises.length - 1)
                     'rest_after': _seconds(routine.restBetweenExercises),
                   'exercises': [
-                    _encodeExercise(exercise, routine.restFor(exercise)),
+                    for (final exercise in routine.exercises.sublist(first, last + 1))
+                      _encodeExercise(exercise, routine.restFor(exercise)),
                   ],
                 },
             ],
@@ -98,12 +100,15 @@ abstract final class OpenSetCodec {
     final exercises = <RoutineExercise>[];
     Duration? restBetweenExercises;
     for (final s in series) {
-      if (s['execution_mode'] != 'SEQUENTIAL') {
-        throw FormatException('Unsupported execution mode ${s['execution_mode']}');
+      final mode = s['execution_mode'];
+      if (mode != 'SEQUENTIAL' && mode != 'SUPERSET') {
+        throw FormatException('Unsupported execution mode $mode');
       }
-      restBetweenExercises ??= _readSeconds(s['rest_after']);
-      for (final e in (s['exercises'] as List).cast<Map<String, Object?>>()) {
-        exercises.add(_decodeExercise(e, names));
+      if (s['rest_after'] != null) restBetweenExercises ??= _readSeconds(s['rest_after']);
+      final list = (s['exercises'] as List).cast<Map<String, Object?>>();
+      for (final (i, e) in list.indexed) {
+        final exercise = _decodeExercise(e, names);
+        exercises.add(mode == 'SUPERSET' && i < list.length - 1 ? exercise.copyWith(linkedToNext: true) : exercise);
       }
     }
 
@@ -128,6 +133,7 @@ abstract final class OpenSetCodec {
           _readExtSeconds(ext['ready_countdown_s']) ?? const Duration(seconds: 5),
       isWarmUp: ext['warm_up'] as bool? ?? false,
       prependToEveryWorkout: ext['prepend_to_every_workout'] as bool? ?? false,
+      rounds: ((ext['rounds'] as num?)?.round() ?? 1).clamp(1, Routine.maxRounds),
     );
   }
 

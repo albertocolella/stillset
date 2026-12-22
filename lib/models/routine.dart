@@ -50,6 +50,7 @@ class RoutineExercise {
     required List<PlannedSet> sets,
     this.restBetweenSets,
     this.note,
+    this.linkedToNext = false,
   })  : assert(sets.isNotEmpty, 'An exercise needs at least one set'),
         assert(sets.every((s) => s.kind == kind),
             'Every set must match the exercise kind'),
@@ -64,6 +65,10 @@ class RoutineExercise {
   /// [Routine.restBetweenSets].
   final Duration? restBetweenSets;
   final String? note;
+
+  /// In a superset with the exercise that follows it in the routine: their
+  /// sets alternate with no rest in between.
+  final bool linkedToNext;
 
   /// Default sets for a newly added exercise: 3 × 10 reps or 3 × 30 s.
   static List<PlannedSet> defaultSets(ExerciseKind kind) => switch (kind) {
@@ -87,6 +92,7 @@ class RoutineExercise {
     List<PlannedSet>? sets,
     Duration? Function()? restBetweenSets,
     String? Function()? note,
+    bool? linkedToNext,
   }) =>
       RoutineExercise(
         exerciseId: exerciseId,
@@ -96,6 +102,7 @@ class RoutineExercise {
         restBetweenSets:
             restBetweenSets != null ? restBetweenSets() : this.restBetweenSets,
         note: note != null ? note() : this.note,
+        linkedToNext: linkedToNext ?? this.linkedToNext,
       );
 
   Map<String, Object?> toJson() => {
@@ -106,6 +113,7 @@ class RoutineExercise {
         if (restBetweenSets != null)
           'rest_between_sets_s': restBetweenSets!.inSeconds,
         if (note != null) 'note': note,
+        if (linkedToNext) 'superset_with_next': true,
       };
 
   factory RoutineExercise.fromJson(Map<String, Object?> json) => RoutineExercise(
@@ -120,6 +128,7 @@ class RoutineExercise {
           _ => null,
         },
         note: json['note'] as String?,
+        linkedToNext: json['superset_with_next'] as bool? ?? false,
       );
 }
 
@@ -133,6 +142,7 @@ class Routine {
     this.readyCountdown = const Duration(seconds: 5),
     this.isWarmUp = false,
     this.prependToEveryWorkout = false,
+    this.rounds = 1,
   }) : exercises = List.unmodifiable(exercises);
 
   final String id;
@@ -156,21 +166,57 @@ class Routine {
   final bool isWarmUp;
   final bool prependToEveryWorkout;
 
+  /// How many times the whole routine runs in a row.
+  final int rounds;
+  static const maxRounds = 10;
+
+  /// The supersets: for each exercise, the first and last index of its group.
+  /// An exercise on its own is a group of one.
+  List<(int, int)> get groups {
+    final result = <(int, int)>[];
+    var start = 0;
+    for (var i = 0; i < exercises.length; i++) {
+      final last = i == exercises.length - 1 || !exercises[i].linkedToNext;
+      if (last) {
+        for (var k = start; k <= i; k++) {
+          result.add((start, i));
+        }
+        start = i + 1;
+      }
+    }
+    return result;
+  }
+
   /// Rough length: work, rests and the ready countdowns. Rep sets count as
   /// 3 s per rep.
   Duration get estimatedDuration {
+    final one = _oneRound;
+    return one * rounds + restBetweenExercises * (rounds - 1);
+  }
+
+  Duration get _oneRound {
     var seconds = 0;
-    for (var i = 0; i < exercises.length; i++) {
-      final e = exercises[i];
+    final starts = groups.map((g) => g.$1).toSet().toList();
+    for (final (n, first) in starts.indexed) {
+      final last = groups[first].$2;
+      final members = exercises.sublist(first, last + 1);
       seconds += readyCountdown.inSeconds;
-      for (final s in e.sets) {
-        seconds += s.duration?.inSeconds ?? (s.reps ?? 0) * 3;
+      var rounds = 0;
+      for (final e in members) {
+        for (final s in e.sets) {
+          seconds += s.duration?.inSeconds ?? (s.reps ?? 0) * 3;
+        }
+        if (e.sets.length > rounds) rounds = e.sets.length;
       }
-      seconds += restFor(e).inSeconds * (e.sets.length - 1);
-      if (i < exercises.length - 1) seconds += restBetweenExercises.inSeconds;
+      seconds += restFor(members.first).inSeconds * (rounds - 1);
+      if (n < starts.length - 1) seconds += restBetweenExercises.inSeconds;
     }
     return Duration(seconds: seconds);
   }
+
+  /// The rest a superset (or a single exercise) starting at [first] takes
+  /// between its rounds of sets.
+  Duration groupRest(int first) => restFor(exercises[first]);
 
   Routine copyWith({
     String? name,
@@ -180,6 +226,7 @@ class Routine {
     Duration? readyCountdown,
     bool? isWarmUp,
     bool? prependToEveryWorkout,
+    int? rounds,
   }) =>
       Routine(
         id: id,
@@ -190,6 +237,7 @@ class Routine {
         readyCountdown: readyCountdown ?? this.readyCountdown,
         isWarmUp: isWarmUp ?? this.isWarmUp,
         prependToEveryWorkout: prependToEveryWorkout ?? this.prependToEveryWorkout,
+        rounds: rounds ?? this.rounds,
       );
 
   Map<String, Object?> toJson() => {
@@ -201,6 +249,7 @@ class Routine {
         'ready_countdown_s': readyCountdown.inSeconds,
         'warm_up': isWarmUp,
         'prepend_to_every_workout': prependToEveryWorkout,
+        if (rounds != 1) 'rounds': rounds,
       };
 
   factory Routine.fromJson(Map<String, Object?> json) {
@@ -231,6 +280,7 @@ class Routine {
       readyCountdown: Duration(seconds: json['ready_countdown_s'] as int),
       isWarmUp: json['warm_up'] as bool? ?? false,
       prependToEveryWorkout: json['prepend_to_every_workout'] as bool? ?? false,
+      rounds: (json['rounds'] as int? ?? 1).clamp(1, maxRounds),
     );
   }
 }
