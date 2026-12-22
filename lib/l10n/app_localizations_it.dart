@@ -1308,4 +1308,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get anotherRound => 'Fai un altro giro';
+
+  @override
+  String get tryIt => 'Prova';
 }

@@ -2193,6 +2193,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Fai un altro giro'**
   String get anotherRound;
+
+  /// No description provided for @tryIt.
+  ///
+  /// In it, this message translates to:
+  /// **'Prova'**
+  String get tryIt;
 }
 
 class _AppLocalizationsDelegate

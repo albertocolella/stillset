@@ -348,5 +348,6 @@
   "linkToNextHint": "Superset: they alternate set by set, with no rest",
   "anotherRoundTitle": "One more round?",
   "anotherRoundHint": "Run the routine again: the sets are added to this workout.",
-  "anotherRound": "Do another round"
+  "anotherRound": "Do another round",
+  "tryIt": "Try"
 }

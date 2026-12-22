@@ -8,6 +8,7 @@ import '../models/profile.dart';
 import '../pro/pro.dart';
 import '../pro/pro_screen.dart';
 import '../theme/stillset_theme.dart';
+import '../workout/beeper.dart';
 import '../widgets/backup_actions.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
@@ -265,6 +266,10 @@ class _HealthConnectCardState extends State<_HealthConnectCard> {
 
 /// Sounds, vibration and screen during a workout.
 class _WorkoutPrefsCard extends StatelessWidget {
+  /// Plays the same beep and buzz as the workout, so the phone's settings
+  /// can be checked from here.
+  static final _tryBeeper = AudioBeeper();
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -280,6 +285,7 @@ class _WorkoutPrefsCard extends StatelessWidget {
             hint: l.prefSoundHint,
             value: prefs.sound,
             onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(sound: v)),
+            onTry: () => _tryBeeper.end(),
           ),
           _SwitchRow(
             key: const Key('prefs.vibration'),
@@ -287,6 +293,7 @@ class _WorkoutPrefsCard extends StatelessWidget {
             hint: l.prefVibrationHint,
             value: prefs.vibration,
             onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(vibration: v)),
+            onTry: () => _tryBeeper.buzzLong(),
           ),
           _SwitchRow(
             key: const Key('prefs.screen'),
@@ -302,7 +309,17 @@ class _WorkoutPrefsCard extends StatelessWidget {
 }
 
 class _SwitchRow extends StatelessWidget {
-  const _SwitchRow({super.key, required this.title, required this.hint, required this.value, required this.onChanged});
+  const _SwitchRow({
+    super.key,
+    required this.title,
+    required this.hint,
+    required this.value,
+    required this.onChanged,
+    this.onTry,
+  });
+
+  /// "Prova": gives the signal once.
+  final VoidCallback? onTry;
 
   final String title;
   final String hint;
@@ -329,6 +346,12 @@ class _SwitchRow extends StatelessWidget {
                 ],
               ),
             ),
+            if (onTry case final tryIt?)
+              TextButton(
+                key: Key('${(key as ValueKey<String>).value}.try'),
+                onPressed: tryIt,
+                child: Text(context.l10n.tryIt),
+              ),
             Switch(value: value, onChanged: onChanged),
           ],
         ),
