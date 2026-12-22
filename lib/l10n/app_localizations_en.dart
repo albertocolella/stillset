@@ -1304,4 +1304,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get anotherRound => 'Do another round';
+
+  @override
+  String get tryIt => 'Try';
 }

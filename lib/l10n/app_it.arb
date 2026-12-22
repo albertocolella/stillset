@@ -854,5 +854,6 @@
   "linkToNextHint": "Superserie: si alternano serie per serie, senza recupero",
   "anotherRoundTitle": "Un altro giro?",
   "anotherRoundHint": "Ripeti la routine da capo: le serie si aggiungono a questo allenamento.",
-  "anotherRound": "Fai un altro giro"
+  "anotherRound": "Fai un altro giro",
+  "tryIt": "Prova"
 }
