@@ -1233,4 +1233,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String appVersion(String version, String build) {
     return 'Versione $version ($build)';
   }
+
+  @override
+  String get testProOn => 'Pro di prova attiva (solo build di test)';
+
+  @override
+  String get testProOff => 'Pro di prova disattivata';
 }

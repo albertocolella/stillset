@@ -327,5 +327,7 @@
   "proRestore": "Already have Pro? Check again",
   "proActive": "Pro active",
   "proTileHint": "Automatic backup, Drive and statistics",
-  "appVersion": "Version {version} ({build})"
+  "appVersion": "Version {version} ({build})",
+  "testProOn": "Test Pro on (test builds only)",
+  "testProOff": "Test Pro off"
 }
