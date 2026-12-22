@@ -1151,12 +1151,6 @@ abstract class AppLocalizations {
   /// **'Profilo e impostazioni'**
   String get profileTitle;
 
-  /// No description provided for @sectionProfile.
-  ///
-  /// In it, this message translates to:
-  /// **'Profilo'**
-  String get sectionProfile;
-
   /// No description provided for @sectionApp.
   ///
   /// In it, this message translates to:
