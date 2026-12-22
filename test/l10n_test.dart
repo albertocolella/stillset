@@ -81,7 +81,9 @@ void main() {
     expect(find.text('Profile and settings'), findsOneWidget);
     expect(find.textContaining('76.5 kg'), findsOneWidget);
 
-    await tester.tap(find.text('lb · in'));
+    await tester.tap(find.byKey(const Key('profile.units')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('units.imperial')));
     await tester.pumpAndSettle();
     expect(find.textContaining('168.7 lb'), findsOneWidget);
   });
