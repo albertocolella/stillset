@@ -12,6 +12,8 @@ that section into the GitHub release notes.
 - Set types: warm-up, to failure and drop set. Warm-ups count neither in records nor in sets; drop sets follow with no rest.
 - Vibration goes through the app's own Android code with the media vibration setting, so silent mode and the alarm vibration setting don't mute it.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
+- A build can plug in extra features (`ProFeatures`), with rows in Profilo → Dati.
+- Privacy policy: the Google Drive backup of Stillset Pro.
 
 ## 0.9.0
 

@@ -1,0 +1,94 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:stillset/data/app_state.dart';
+import 'package:stillset/data/exercise_catalog.dart';
+import 'package:stillset/data/profile_store.dart';
+import 'package:stillset/main.dart';
+import 'package:stillset/models/profile.dart';
+import 'package:stillset/models/routine.dart';
+import 'package:stillset/pro/pro_features.dart';
+
+import 'pro_test.dart' show FakePro;
+import 'routine_flow_test.dart' show MemoryStore;
+
+class FakeFeatures implements ProFeatures {
+  AppDataAccess? data;
+
+  @override
+  void start(AppDataAccess data) => this.data = data;
+
+  @override
+  List<Widget> dataTiles(BuildContext context) => [
+        TextButton(onPressed: () => data!.openPro(context), child: const Text('extra row')),
+      ];
+}
+
+const profile = Profile(name: 'Alberto', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 76);
+
+void main() {
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = const Size(1080, 6000);
+    view.devicePixelRatio = 3;
+  });
+
+  Future<(FakeFeatures, FakePro, AppState)> pumpApp(WidgetTester tester, {Profile? saved = profile}) async {
+    final store = ProfileStore(SharedPreferencesAsync());
+    if (saved != null) await store.save(saved);
+    final state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore());
+    final features = FakeFeatures();
+    final pro = FakePro();
+    await tester.pumpWidget(StillsetApp(
+      profileStore: store,
+      loadState: () async => state,
+      pro: pro,
+      features: features,
+    ));
+    await tester.pumpAndSettle();
+    return (features, pro, state);
+  }
+
+  testWidgets('plugged-in features get a row in Profilo and can open Pro', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byIcon(Icons.person_outline_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('extra row'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pro.buy')), findsOneWidget);
+  });
+
+  testWidgets('features hear about data, profile and Pro, and can export and restore', (tester) async {
+    final (features, pro, state) = await pumpApp(tester);
+    final data = features.data!;
+    var heard = 0;
+    data.addListener(() => heard++);
+    expect(data.hasProfile, isTrue);
+    expect(data.proUnlocked, isFalse);
+
+    await pro.buy();
+    expect(data.proUnlocked, isTrue);
+    expect(heard, 1);
+
+    await state.saveRoutine(Routine(id: 'a', name: 'Gambe', exercises: const []));
+    expect(heard, 2);
+    expect(data.routineCount, 1);
+    final copy = data.export(DateTime(2026, 12, 22));
+
+    await state.deleteRoutine('a');
+    expect(data.routineCount, 0);
+    await data.restore(data.read(copy));
+    await tester.pumpAndSettle();
+    expect(state.routines.single.name, 'Gambe');
+    expect(state.profile!.name, 'Alberto');
+    expect(() => data.read(copy.sublist(1)), throwsFormatException);
+  });
+
+  testWidgets('on first launch there is no profile until the questions are answered', (tester) async {
+    final (features, _, _) = await pumpApp(tester, saved: null);
+    expect(features.data!.hasProfile, isFalse);
+  });
+}

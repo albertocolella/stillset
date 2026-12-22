@@ -18,6 +18,7 @@ class PrivacyScreen extends StatelessWidget {
         (l.privacyShortTitle, l.privacyShortBody),
         (l.privacyDeviceTitle, l.privacyDeviceBody),
         (l.privacyHealthTitle, l.privacyHealthBody),
+        (l.privacyDriveTitle, l.privacyDriveBody),
         (l.privacyImportTitle, l.privacyImportBody),
         (l.privacyNotificationsTitle, l.privacyNotificationsBody),
         (l.privacyNoTrackingTitle, l.privacyNoTrackingBody),

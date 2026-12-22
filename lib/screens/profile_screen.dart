@@ -6,6 +6,7 @@ import '../data/app_state.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../pro/pro.dart';
+import '../pro/pro_features.dart';
 import '../pro/pro_screen.dart';
 import '../theme/stillset_theme.dart';
 import '../workout/beeper.dart';
@@ -142,6 +143,10 @@ class ProfileScreen extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
+        for (final tile in ProFeaturesScope.maybeOf(context)?.dataTiles(context) ?? const <Widget>[]) ...[
+          tile,
+          const SizedBox(height: 10),
+        ],
         _BackupCards(profile: profile, onProfileChanged: onProfileChanged),
         if (AppScope.of(context).health.supported) ...[
           const SizedBox(height: 10),

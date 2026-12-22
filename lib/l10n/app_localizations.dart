@@ -1501,7 +1501,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyUpdated.
   ///
   /// In it, this message translates to:
-  /// **'Aggiornata il 21 dicembre 2026'**
+  /// **'Aggiornata il 22 dicembre 2026'**
   String get privacyUpdated;
 
   /// No description provided for @privacyShortTitle.
@@ -1513,7 +1513,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyShortBody.
   ///
   /// In it, this message translates to:
-  /// **'Stillset funziona senza account e senza internet. I tuoi dati restano sul telefono: non li raccogliamo, non li vendiamo e non li condividiamo con nessuno.'**
+  /// **'Stillset funziona senza account e senza internet. I tuoi dati restano sul telefono: non li raccogliamo, non li vendiamo e non li condividiamo con nessuno. Con Stillset Pro puoi scegliere di salvarne una copia sul tuo Google Drive.'**
   String get privacyShortBody;
 
   /// No description provided for @privacyDeviceTitle.
@@ -1539,6 +1539,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Solo se lo attivi in Profilo, Stillset scrive in Health Connect ogni allenamento finito: il tipo (allenamento con i pesi), il nome della routine, l\'ora di inizio e di fine. Stillset non legge nessun dato da Health Connect. I dati non sono usati per pubblicità né condivisi con altri. Puoi spegnere l\'invio in Profilo in qualsiasi momento e togliere il permesso dalle impostazioni di Health Connect.'**
   String get privacyHealthBody;
+
+  /// No description provided for @privacyDriveTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup su Google Drive'**
+  String get privacyDriveTitle;
+
+  /// No description provided for @privacyDriveBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo con Stillset Pro e solo se colleghi il tuo account, l\'app salva una copia dei dati elencati sopra in una cartella nascosta del tuo Google Drive, e la legge quando chiedi di ripristinarla. Google comunica all\'app l\'indirizzo email dell\'account scelto, che resta sul telefono per mostrarti quale stai usando. Stillset non può vedere gli altri file del tuo Drive e noi non abbiamo accesso alle copie: passano direttamente dal telefono a Google. Puoi scollegare l\'account e cancellare le copie quando vuoi.'**
+  String get privacyDriveBody;
 
   /// No description provided for @privacyImportTitle.
   ///
@@ -1573,7 +1585,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyNoTrackingBody.
   ///
   /// In it, this message translates to:
-  /// **'L\'app non contiene pubblicità, strumenti di analisi o tracciamento, e non si collega a internet.'**
+  /// **'L\'app non contiene pubblicità, strumenti di analisi o tracciamento. Si collega a internet solo per l\'acquisto di Stillset Pro, gestito dal Play Store, e per il backup su Google Drive, se lo colleghi.'**
   String get privacyNoTrackingBody;
 
   /// No description provided for @privacyDeleteTitle.
@@ -1585,7 +1597,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeleteBody.
   ///
   /// In it, this message translates to:
-  /// **'Ogni allenamento si può cancellare dallo Storico. Disinstallando l\'app, o cancellandone i dati dalle impostazioni di Android, viene eliminato tutto.'**
+  /// **'Ogni allenamento si può cancellare dallo Storico. Disinstallando l\'app, o cancellandone i dati dalle impostazioni di Android, viene eliminato tutto ciò che è sul telefono. Le copie su Google Drive si cancellano dalla schermata del backup nell\'app o dalle impostazioni di Google Drive.'**
   String get privacyDeleteBody;
 
   /// No description provided for @privacyContactTitle.
