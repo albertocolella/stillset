@@ -2067,6 +2067,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Versione {version} ({build})'**
   String appVersion(String version, String build);
+
+  /// No description provided for @duplicate.
+  ///
+  /// In it, this message translates to:
+  /// **'Duplica'**
+  String get duplicate;
+
+  /// No description provided for @exerciseRemoved.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizio tolto'**
+  String get exerciseRemoved;
+
+  /// No description provided for @undo.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get undo;
 }
 
 class _AppLocalizationsDelegate

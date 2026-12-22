@@ -799,5 +799,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "duplicate": "Duplica",
+  "exerciseRemoved": "Esercizio tolto",
+  "undo": "Annulla"
 }

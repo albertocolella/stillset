@@ -150,13 +150,13 @@ class _Swipeable extends StatelessWidget {
       key: ValueKey('routine-${routine.id}'),
       confirmDismiss: (direction) => _confirm(context, direction),
       onDismissed: (_) => AppScope.of(context).deleteRoutine(routine.id),
-      background: _SwipeBackground(
+      background: SwipeBackground(
         alignment: Alignment.centerLeft,
         color: StillsetColors.work,
         icon: Icons.copy_rounded,
         label: l.duplicateRoutine,
       ),
-      secondaryBackground: _SwipeBackground(
+      secondaryBackground: SwipeBackground(
         alignment: Alignment.centerRight,
         color: StillsetColors.danger,
         icon: Icons.delete_outline_rounded,
@@ -167,35 +167,3 @@ class _Swipeable extends StatelessWidget {
   }
 }
 
-class _SwipeBackground extends StatelessWidget {
-  const _SwipeBackground({required this.alignment, required this.color, required this.icon, required this.label});
-
-  final Alignment alignment;
-  final Color color;
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    final left = alignment == Alignment.centerLeft;
-    return Container(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      alignment: alignment,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (!left) Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
-          if (!left) const SizedBox(width: 8),
-          Icon(icon, color: color),
-          if (left) const SizedBox(width: 8),
-          if (left) Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
-        ],
-      ),
-    );
-  }
-}

@@ -1233,4 +1233,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String appVersion(String version, String build) {
     return 'Versione $version ($build)';
   }
+
+  @override
+  String get duplicate => 'Duplica';
+
+  @override
+  String get exerciseRemoved => 'Esercizio tolto';
+
+  @override
+  String get undo => 'Annulla';
 }
