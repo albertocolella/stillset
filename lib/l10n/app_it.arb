@@ -800,6 +800,9 @@
       }
     }
   },
+  "duplicate": "Duplica",
+  "exerciseRemoved": "Esercizio tolto",
+  "undo": "Annulla",
   "testProOn": "Pro di prova attiva (solo build di test)",
   "testProOff": "Pro di prova disattivata"
 }

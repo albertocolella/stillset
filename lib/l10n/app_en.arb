@@ -328,6 +328,9 @@
   "proActive": "Pro active",
   "proTileHint": "Automatic backup, Drive and statistics",
   "appVersion": "Version {version} ({build})",
+  "duplicate": "Duplicate",
+  "exerciseRemoved": "Exercise removed",
+  "undo": "Undo",
   "testProOn": "Test Pro on (test builds only)",
   "testProOff": "Test Pro off"
 }

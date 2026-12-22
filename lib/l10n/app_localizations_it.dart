@@ -1235,6 +1235,15 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get duplicate => 'Duplica';
+
+  @override
+  String get exerciseRemoved => 'Esercizio tolto';
+
+  @override
+  String get undo => 'Annulla';
+
+  @override
   String get testProOn => 'Pro di prova attiva (solo build di test)';
 
   @override
