@@ -2067,6 +2067,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Versione {version} ({build})'**
   String appVersion(String version, String build);
+
+  /// No description provided for @testProOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Pro di prova attiva (solo build di test)'**
+  String get testProOn;
+
+  /// No description provided for @testProOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Pro di prova disattivata'**
+  String get testProOff;
 }
 
 class _AppLocalizationsDelegate

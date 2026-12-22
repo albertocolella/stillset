@@ -28,7 +28,7 @@ void runStillset({Pro? pro}) {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(_fontLicenses);
   runApp(StillsetApp(
-    pro: pro ?? NoPro(),
+    pro: pro != null && TestUnlockPro.enabled ? TestUnlockPro(pro) : pro ?? NoPro(),
     // Health Connect opens the app on its privacy policy (see MainActivity).
     showPrivacyOnly: PlatformDispatcher.instance.defaultRouteName == privacyRoute,
     profileStore: ProfileStore(SharedPreferencesAsync()),

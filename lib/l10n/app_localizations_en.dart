@@ -1229,4 +1229,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String appVersion(String version, String build) {
     return 'Version $version ($build)';
   }
+
+  @override
+  String get testProOn => 'Test Pro on (test builds only)';
+
+  @override
+  String get testProOff => 'Test Pro off';
 }
