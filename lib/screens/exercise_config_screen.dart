@@ -62,8 +62,8 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
         sets: [
           for (final s in _e.sets)
             kind == ExerciseKind.reps
-                ? PlannedSet.reps(10, weightKg: s.weightKg)
-                : PlannedSet.timed(const Duration(seconds: 30), weightKg: s.weightKg),
+                ? PlannedSet.reps(10, weightKg: s.weightKg, type: s.type)
+                : PlannedSet.timed(const Duration(seconds: 30), weightKg: s.weightKg, type: s.type),
         ],
       ),
     );
@@ -84,10 +84,10 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
   void _amount(int i, int delta) {
     final s = _e.sets[i];
     if (s.reps != null) {
-      _setAt(i, PlannedSet.reps((s.reps! + delta).clamp(1, 999), weightKg: s.weightKg));
+      _setAt(i, PlannedSet.reps((s.reps! + delta).clamp(1, 999), weightKg: s.weightKg, type: s.type));
     } else {
       final secs = (s.duration!.inSeconds + delta * 5).clamp(5, 3600);
-      _setAt(i, PlannedSet.timed(Duration(seconds: secs), weightKg: s.weightKg));
+      _setAt(i, PlannedSet.timed(Duration(seconds: secs), weightKg: s.weightKg, type: s.type));
     }
   }
 
@@ -98,6 +98,18 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
     // Round to the step so lb steps don't drift.
     final steps = (next / _weightStepKg).round();
     _setAt(i, s.withWeight(steps <= 0 ? null : steps * _weightStepKg));
+  }
+
+  /// Normal sets are numbered among themselves: R, 1, 2, C, D.
+  int _normalNumber(int i) => [for (final s in _e.sets.take(i + 1)) if (s.type == SetType.normal) s].length;
+
+  Future<void> _pickType(int i) async {
+    final type = await showModalBottomSheet<SetType>(
+      context: context,
+      backgroundColor: StillsetColors.surface,
+      builder: (context) => SetTypeSheet(setNumber: i + 1, selected: _e.sets[i].type),
+    );
+    if (type != null) _setAt(i, _e.sets[i].withType(type));
   }
 
   void _done() {
@@ -158,7 +170,13 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                   children: [
                     SizedBox(
                       width: 28,
-                      child: Text('${i + 1}', style: const TextStyle(color: StillsetColors.textSecondary)),
+                      child: SetTypeBadge(
+                        key: Key('config.type.$i'),
+                        type: _e.sets[i].type,
+                        number: _normalNumber(i),
+                        semanticLabel: l.setTypeOfSet(i + 1),
+                        onTap: () => _pickType(i),
+                      ),
                     ),
                     Expanded(
                       child: Center(
@@ -194,11 +212,13 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                 ),
               ),
             ),
-          if (_e.sets.length > 1)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(l.swipeToRemoveSet, style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              [l.tapSetNumberHint, if (_e.sets.length > 1) l.swipeToRemoveSet].join(' · '),
+              style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
             ),
+          ),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             key: const Key('config.addSet'),
@@ -276,6 +296,120 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
             label: Text(l.removeFromRoutine),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The set's number, or a coloured letter for warm-up, failure and drop
+/// sets. Tapping it changes the type.
+class SetTypeBadge extends StatelessWidget {
+  const SetTypeBadge({super.key, required this.type, required this.number, this.onTap, this.semanticLabel});
+
+  final SetType type;
+
+  /// Shown for a normal set.
+  final int number;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+
+  static Color colorOf(SetType type) => switch (type) {
+        SetType.normal => StillsetColors.textSecondary,
+        SetType.warmUp => StillsetColors.pause,
+        SetType.failure => StillsetColors.danger,
+        SetType.drop => StillsetColors.rest,
+      };
+
+  static String letterOf(BuildContext context, SetType type, int number) {
+    final l = context.l10n;
+    return switch (type) {
+      SetType.normal => '$number',
+      SetType.warmUp => l.setTypeWarmUpShort,
+      SetType.failure => l.setTypeFailureShort,
+      SetType.drop => l.setTypeDropShort,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = colorOf(type);
+    final normal = type == SetType.normal;
+    return Semantics(
+      button: onTap != null,
+      label: semanticLabel,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          width: 24,
+          height: 24,
+          alignment: Alignment.center,
+          decoration: normal
+              ? null
+              : BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(6)),
+          child: Text(
+            letterOf(context, type, number),
+            style: TextStyle(color: color, fontWeight: normal ? FontWeight.w400 : FontWeight.w700),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The four set types, each with what it means; pops the one tapped.
+class SetTypeSheet extends StatelessWidget {
+  const SetTypeSheet({super.key, required this.setNumber, required this.selected});
+
+  final int setNumber;
+  final SetType selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final options = {
+      SetType.normal: (l.setTypeNormal, l.setTypeNormalHint),
+      SetType.warmUp: (l.setTypeWarmUp, l.setTypeWarmUpHint),
+      SetType.failure: (l.setTypeFailure, l.setTypeFailureHint),
+      SetType.drop: (l.setTypeDrop, l.setTypeDropHint),
+    };
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(4, 20, 4, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SectionLabel(l.setN(setNumber)),
+            ),
+            const SizedBox(height: 8),
+            for (final MapEntry(key: type, value: (title, hint)) in options.entries)
+              ListTile(
+                key: Key('setType.${type.name}'),
+                leading: Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: type == SetType.normal
+                        ? StillsetColors.surfaceRaised
+                        : SetTypeBadge.colorOf(type).withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    SetTypeBadge.letterOf(context, type, 1),
+                    style: TextStyle(fontSize: 16, color: SetTypeBadge.colorOf(type), fontWeight: FontWeight.w700),
+                  ),
+                ),
+                title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                subtitle: Text(hint, style: const TextStyle(color: StillsetColors.textSecondary)),
+                trailing: type == selected ? const Icon(Icons.check_rounded, color: StillsetColors.work) : null,
+                onTap: () => Navigator.of(context).pop(type),
+              ),
+          ],
+        ),
       ),
     );
   }

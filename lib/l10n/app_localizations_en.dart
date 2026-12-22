@@ -1326,4 +1326,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String andMore(int count) {
     return 'and $count more';
   }
+
+  @override
+  String get setTypeNormal => 'Normal';
+
+  @override
+  String get setTypeWarmUp => 'Warm-up';
+
+  @override
+  String get setTypeFailure => 'To failure';
+
+  @override
+  String get setTypeDrop => 'Drop set';
+
+  @override
+  String get setTypeNormalHint => 'Counts in records and history';
+
+  @override
+  String get setTypeWarmUpHint => 'Counts neither in records nor in sets';
+
+  @override
+  String get setTypeFailureHint => 'Until you can\'t finish another rep';
+
+  @override
+  String get setTypeDropHint =>
+      'Right after the previous one, lighter, with no rest';
+
+  @override
+  String get setTypeWarmUpShort => 'W';
+
+  @override
+  String get setTypeFailureShort => 'F';
+
+  @override
+  String get setTypeDropShort => 'D';
+
+  @override
+  String get tapSetNumberHint => 'Tap the number to change the set type';
+
+  @override
+  String setN(int n) {
+    return 'Set $n';
+  }
+
+  @override
+  String setTypeOfSet(int n) {
+    return 'Type of set $n';
+  }
 }

@@ -87,6 +87,21 @@ void main() {
     expect((plankSets.first as Map)['dimensions'], ['duration']);
   });
 
+  test('set types travel on each set and come back', () {
+    final base = _legsAndCore();
+    final squat = base.exercises.first;
+    final routine = base.copyWith(exercises: [
+      squat.copyWith(sets: [squat.sets.first.withType(SetType.warmUp), squat.sets.last.withType(SetType.drop)]),
+      ...base.exercises.skip(1),
+    ]);
+    final doc = jsonDecode(jsonEncode(OpenSetCodec.encodeRoutine(routine))) as Map<String, Object?>;
+    final result = schema.validate(doc);
+    expect(result.isValid, isTrue, reason: result.errors.join('\n'));
+    final decoded = OpenSetCodec.decodeRoutine(doc);
+    expect(decoded.exercises.first.sets.map((s) => s.type), [SetType.warmUp, SetType.drop]);
+    expect(decoded.exercises.last.sets.map((s) => s.type), everyElement(SetType.normal));
+  });
+
   test('a superset becomes a SUPERSET series, rounds stay in the extension, and both come back', () {
     final base = _legsAndCore();
     final routine = base.copyWith(
