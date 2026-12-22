@@ -403,6 +403,15 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                       ],
                     ),
                   ),
+                  // Links this exercise to the next one: tap to make or
+                  // split a superset.
+                  if (i < exercises.length - 1)
+                    _LinkButton(
+                      key: Key('routine.link.$i'),
+                      linked: e.linkedToNext,
+                      label: l.linkToNext,
+                      onTap: () => _toggleLink(i),
+                    ),
                   ReorderableDragStartListener(
                     index: i,
                     child: const Padding(
@@ -453,10 +462,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               ),
               child: card,
             );
-            final hasNext = i < exercises.length - 1;
             return Padding(
               key: ValueKey('row-${_rowIds[i]}'),
-              padding: EdgeInsets.only(bottom: hasNext ? 0 : 10),
+              padding: EdgeInsets.only(bottom: inSuperset && i < last ? 6 : 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -483,17 +491,6 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                       ),
                     ),
                   swipeable,
-                  // Between two exercises: tap the chain to make them a
-                  // superset, or to split them again.
-                  if (hasNext)
-                    Center(
-                      child: _LinkButton(
-                        key: Key('routine.link.$i'),
-                        linked: e.linkedToNext,
-                        label: l.linkToNext,
-                        onTap: () => _toggleLink(i),
-                      ),
-                    ),
                 ],
               ),
             );
@@ -537,8 +534,8 @@ class _SettingBlock extends StatelessWidget {
 }
 
 
-/// The chain between two exercises of the list: lime when they make a
-/// superset.
+/// The chain on an exercise of the list: lime when it makes a superset
+/// with the next one.
 class _LinkButton extends StatelessWidget {
   const _LinkButton({super.key, required this.linked, required this.label, required this.onTap});
 
@@ -548,16 +545,15 @@ class _LinkButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 36,
+        height: 40,
         child: IconButton(
           tooltip: label,
           isSelected: linked,
           onPressed: onTap,
           padding: EdgeInsets.zero,
-          constraints: const BoxConstraints.tightFor(width: 36, height: 28),
+          constraints: const BoxConstraints.tightFor(width: 40, height: 40),
           style: IconButton.styleFrom(
             backgroundColor: linked ? StillsetColors.work.withValues(alpha: 0.15) : Colors.transparent,
-            side: BorderSide(color: linked ? StillsetColors.work : StillsetColors.border),
           ),
           icon: Icon(
             linked ? Icons.link_rounded : Icons.link_off_rounded,
