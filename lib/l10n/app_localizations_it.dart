@@ -1177,6 +1177,59 @@ class AppLocalizationsIt extends AppLocalizations {
   String get holdToUnlock => 'Tieni premuto per sbloccare';
 
   @override
+  String get proIntro =>
+      'Un acquisto unico, per sempre. Il resto dell\'app resta gratis e completo.';
+
+  @override
+  String get proThanks =>
+      'Grazie! Pro è attivo sul tuo account e ti segue su ogni telefono.';
+
+  @override
+  String get proAutoBackupTitle => 'Backup automatico';
+
+  @override
+  String get proAutoBackupHint =>
+      'Android salva i tuoi dati e li rimette al loro posto su un nuovo telefono.';
+
+  @override
+  String get proDriveTitle => 'Backup su Google Drive';
+
+  @override
+  String get proDriveHint =>
+      'Una copia in una cartella nascosta del tuo Drive, che solo Stillset può leggere.';
+
+  @override
+  String get proStatsTitle => 'Statistiche avanzate';
+
+  @override
+  String get proStatsHint =>
+      'Grafici dei progressi per esercizio e per settimana.';
+
+  @override
+  String get proFreeNote =>
+      'Routine, allenamenti, storico, importazione ed esportazione manuale restano gratis.';
+
+  @override
+  String proBuy(String price) {
+    return 'Sblocca Pro · $price';
+  }
+
+  @override
+  String get proBuyNoPrice => 'Sblocca Pro';
+
+  @override
+  String get proOnce => 'Pagamento unico, niente abbonamento';
+
+  @override
+  String get proRestore => 'Hai già Pro? Controlla di nuovo';
+
+  @override
+  String get proActive => 'Pro attivo';
+
+  @override
+  String get proTileHint => 'Backup automatico, Drive e statistiche';
+
+  @override
   String appVersion(String version, String build) {
     return 'Versione $version ($build)';
   }

@@ -1174,6 +1174,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get holdToUnlock => 'Hold to unlock';
 
   @override
+  String get proIntro =>
+      'One purchase, forever. The rest of the app stays free and complete.';
+
+  @override
+  String get proThanks =>
+      'Thank you! Pro is active on your account and follows you to every phone.';
+
+  @override
+  String get proAutoBackupTitle => 'Automatic backup';
+
+  @override
+  String get proAutoBackupHint =>
+      'Android saves your data and puts it back on a new phone.';
+
+  @override
+  String get proDriveTitle => 'Google Drive backup';
+
+  @override
+  String get proDriveHint =>
+      'A copy in a hidden folder of your Drive that only Stillset can read.';
+
+  @override
+  String get proStatsTitle => 'Advanced statistics';
+
+  @override
+  String get proStatsHint => 'Progress charts per exercise and per week.';
+
+  @override
+  String get proFreeNote =>
+      'Routines, workouts, history, import and manual export stay free.';
+
+  @override
+  String proBuy(String price) {
+    return 'Unlock Pro · $price';
+  }
+
+  @override
+  String get proBuyNoPrice => 'Unlock Pro';
+
+  @override
+  String get proOnce => 'One-time payment, no subscription';
+
+  @override
+  String get proRestore => 'Already have Pro? Check again';
+
+  @override
+  String get proActive => 'Pro active';
+
+  @override
+  String get proTileHint => 'Automatic backup, Drive and statistics';
+
+  @override
   String appVersion(String version, String build) {
     return 'Version $version ($build)';
   }

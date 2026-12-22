@@ -12,8 +12,17 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      PRO_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - name: Check out Stillset Pro
+        if: env.PRO_TOKEN != ''
+        uses: actions/checkout@v4
+        with:
+          repository: albertocolella/stillset-pro
+          token: ${{ secrets.STILLSET_PRO_TOKEN }}
+          path: .pro
       - name: Check the tag against pubspec.yaml
         run: |
           version=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
@@ -31,6 +40,12 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test
+      - name: Add Stillset Pro
+        if: env.PRO_TOKEN != ''
+        run: |
+          flutter pub add 'stillset_pro:{"path":".pro"}'
+          cp .pro/entry/main_pro.dart lib/main_pro.dart
+          echo "TARGET=lib/main_pro.dart" >> "$GITHUB_ENV"
       - name: Restore signing key
         env:
           KEYSTORE_B64: ${{ secrets.STILLSET_KEYSTORE }}
@@ -38,7 +53,7 @@ jobs:
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stillset.jks"
           echo "STILLSET_KEYSTORE_PATH=$RUNNER_TEMP/stillset.jks" >> "$GITHUB_ENV"
-      - run: flutter build apk --release --build-number=${{ github.run_number }}
+      - run: flutter build apk --release --build-number=${{ github.run_number }} -t ${TARGET:-lib/main.dart}
         env:
           STILLSET_KEYSTORE_PASSWORD: ${{ secrets.STILLSET_KEYSTORE_PASSWORD }}
       - name: Publish the release

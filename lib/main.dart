@@ -14,15 +14,21 @@ import 'data/profile_store.dart';
 import 'l10n/app_localizations.dart';
 import 'models/app_language.dart';
 import 'models/profile.dart';
+import 'pro/pro.dart';
 import 'screens/home_shell.dart';
 import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
 import 'theme/stillset_theme.dart';
 
-void main() {
+void main() => runStillset();
+
+/// Starts the app. The Play Store build passes its store-backed [pro];
+/// a build from this repository alone has no Pro.
+void runStillset({Pro? pro}) {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(_fontLicenses);
   runApp(StillsetApp(
+    pro: pro ?? NoPro(),
     // Health Connect opens the app on its privacy policy (see MainActivity).
     showPrivacyOnly: PlatformDispatcher.instance.defaultRouteName == privacyRoute,
     profileStore: ProfileStore(SharedPreferencesAsync()),
@@ -45,9 +51,18 @@ Stream<LicenseEntry> _fontLicenses() async* {
 }
 
 class StillsetApp extends StatefulWidget {
-  const StillsetApp({super.key, required this.profileStore, required this.loadState, this.showPrivacyOnly = false});
+  const StillsetApp({
+    super.key,
+    required this.profileStore,
+    required this.loadState,
+    this.showPrivacyOnly = false,
+    this.pro,
+  });
 
   final ProfileStore profileStore;
+
+  /// Stillset Pro; null means a build without it.
+  final Pro? pro;
 
   /// Opened from Health Connect: shows only the privacy policy.
   final bool showPrivacyOnly;
@@ -66,6 +81,7 @@ class _StillsetAppState extends State<StillsetApp> {
       (widget.profileStore.load(), widget.loadState(), widget.profileStore.loadLanguage()).wait;
   Profile? _profile;
   AppLanguage? _language;
+  late final Pro _pro = widget.pro ?? NoPro();
 
   Future<void> _saveProfile(Profile profile) async {
     setState(() => _profile = profile);
@@ -123,8 +139,10 @@ class _StillsetAppState extends State<StillsetApp> {
           locale: language.locale,
           localeResolutionCallback: (locale, _) => AppLanguage.resolve(locale),
           // Above the navigator, so every pushed screen can reach the data.
-          builder: (context, child) =>
-              state == null ? child! : AppScope(state: state, child: child!),
+          builder: (context, child) => ProScope(
+            pro: _pro,
+            child: state == null ? child! : AppScope(state: state, child: child!),
+          ),
           home: home,
         );
       },

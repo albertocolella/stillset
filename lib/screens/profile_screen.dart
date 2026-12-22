@@ -5,6 +5,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../data/app_state.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
+import '../pro/pro.dart';
+import '../pro/pro_screen.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/backup_actions.dart';
 import '../widgets/common.dart';
@@ -71,6 +73,10 @@ class ProfileScreen extends StatelessWidget {
             ),
           ],
         ),
+        if (ProScope.of(context).available) ...[
+          const SizedBox(height: 20),
+          const ProTile(),
+        ],
         const SizedBox(height: 28),
         SectionLabel(l.sectionProfile),
         const SizedBox(height: 10),
