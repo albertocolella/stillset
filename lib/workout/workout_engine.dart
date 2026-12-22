@@ -18,10 +18,30 @@ enum StepKind {
 
 /// One exercise of the session, with the routine it comes from.
 class SessionExercise {
-  const SessionExercise({required this.routine, required this.exercise});
+  const SessionExercise({
+    required this.routine,
+    required this.exercise,
+    this.number = 1,
+    this.round = 0,
+    this.groupStart = 0,
+    this.groupEnd = 0,
+  });
 
   final Routine routine;
   final RoutineExercise exercise;
+
+  /// Its place in the session, counted from 1, the same in every round.
+  final int number;
+
+  /// Which round of its routine, from 0.
+  final int round;
+
+  /// The first and last session index of its superset; equal for an
+  /// exercise on its own.
+  final int groupStart;
+  final int groupEnd;
+
+  bool get inSuperset => groupEnd > groupStart;
 }
 
 /// One step of the timeline the workout walks through.
@@ -93,15 +113,30 @@ class UpcomingAlert {
 /// clock rather than from ticks: after the phone sleeps, [tick] catches up on
 /// every timed step that ended meanwhile.
 class WorkoutEngine {
-  WorkoutEngine({required List<Routine> routines, required DateTime now})
+  WorkoutEngine({required List<Routine> routines, required DateTime now, this.earlier, this.roundOffset = 0})
       : routines = List.unmodifiable(routines),
-        startedAt = now,
+        startedAt = earlier?.startedAt ?? now,
+        _resumedAt = now,
         _stepStartedAt = now {
+    var number = 0;
     for (final r in routines) {
-      for (final e in r.exercises) {
-        exercises.add(SessionExercise(routine: r, exercise: e));
+      final groups = r.groups;
+      for (var round = 0; round < r.rounds; round++) {
+        final base = exercises.length;
+        for (final (i, e) in r.exercises.indexed) {
+          exercises.add(SessionExercise(
+            routine: r,
+            exercise: e,
+            number: number + i + 1,
+            round: round,
+            groupStart: base + groups[i].$1,
+            groupEnd: base + groups[i].$2,
+          ));
+        }
       }
+      number += r.exercises.length;
     }
+    exerciseCount = number;
     _actualSets = [
       for (final e in exercises) [...e.exercise.sets],
     ];
@@ -110,6 +145,29 @@ class WorkoutEngine {
 
   final List<Routine> routines;
   final DateTime startedAt;
+
+  /// When this engine began: later than [startedAt] for an extra round.
+  final DateTime _resumedAt;
+
+  /// The part of the workout already saved, when this engine runs an extra
+  /// round asked for at the end. [finish] merges the two.
+  final SessionLog? earlier;
+
+  /// Rounds done before this engine started (for an extra round).
+  final int roundOffset;
+
+  /// How many different exercises the session has, rounds not counted.
+  late final int exerciseCount;
+
+  /// The round [k] belongs to, counted from 1 across extra rounds, and how
+  /// many rounds are planned (null for an extra round).
+  (int, int?) roundOf(int k) {
+    final se = exercises[k];
+    return (roundOffset + se.round + 1, roundOffset > 0 ? null : se.routine.rounds);
+  }
+
+  /// Whether any routine runs more than once.
+  bool get hasRounds => roundOffset > 0 || routines.any((r) => r.rounds > 1);
   final List<SessionExercise> exercises = [];
   final List<WorkoutStep> steps = [];
 
@@ -128,31 +186,42 @@ class WorkoutEngine {
   String get title => routines.map((r) => r.name).join(' + ');
 
   void _buildSteps() {
-    for (var k = 0; k < exercises.length; k++) {
-      final routine = exercises[k].routine;
-      final e = exercises[k].exercise;
+    var k = 0;
+    while (k < exercises.length) {
+      final first = k;
+      final last = exercises[k].groupEnd;
+      final routine = exercises[first].routine;
       if (routine.readyCountdown > Duration.zero) {
-        steps.add(WorkoutStep(kind: StepKind.ready, exerciseIndex: k, duration: routine.readyCountdown));
+        steps.add(WorkoutStep(kind: StepKind.ready, exerciseIndex: first, duration: routine.readyCountdown));
       }
-      for (var j = 0; j < e.sets.length; j++) {
-        steps.add(WorkoutStep(kind: StepKind.work, exerciseIndex: k, setIndex: j, duration: e.sets[j].duration));
-        final rest = routine.restFor(e);
-        if (j < e.sets.length - 1 && rest > Duration.zero) {
-          steps.add(WorkoutStep(
-            kind: StepKind.restSet,
-            exerciseIndex: k,
-            setIndex: j + 1,
-            duration: rest,
-          ));
+      var rounds = 0;
+      for (var i = first; i <= last; i++) {
+        final n = exercises[i].exercise.sets.length;
+        if (n > rounds) rounds = n;
+      }
+      // A superset alternates its exercises set by set, with the rest only
+      // after the last one; an exercise on its own is a superset of one.
+      final rest = routine.restFor(exercises[first].exercise);
+      for (var j = 0; j < rounds; j++) {
+        for (var i = first; i <= last; i++) {
+          final e = exercises[i].exercise;
+          if (j < e.sets.length) {
+            steps.add(WorkoutStep(kind: StepKind.work, exerciseIndex: i, setIndex: j, duration: e.sets[j].duration));
+          }
+        }
+        if (j < rounds - 1 && rest > Duration.zero) {
+          final next = [for (var i = first; i <= last; i++) if (exercises[i].exercise.sets.length > j + 1) i].first;
+          steps.add(WorkoutStep(kind: StepKind.restSet, exerciseIndex: next, setIndex: j + 1, duration: rest));
         }
       }
-      if (k < exercises.length - 1 && routine.restBetweenExercises > Duration.zero) {
+      if (last < exercises.length - 1 && routine.restBetweenExercises > Duration.zero) {
         steps.add(WorkoutStep(
           kind: StepKind.restExercise,
-          exerciseIndex: k + 1,
+          exerciseIndex: last + 1,
           duration: routine.restBetweenExercises,
         ));
       }
+      k = last + 1;
     }
   }
 
@@ -186,7 +255,7 @@ class WorkoutEngine {
 
   /// Workout time so far, pauses excluded.
   Duration activeTime(DateTime now) =>
-      (_endedAt ?? _pausedAt ?? now).difference(startedAt) - _pausedTotal;
+      (_endedAt ?? _pausedAt ?? now).difference(_resumedAt) - _pausedTotal;
 
   /// How far each exercise is, from 0 to 1, for the bars at the top.
   List<double> exerciseProgress(DateTime now) {
@@ -326,15 +395,44 @@ class WorkoutEngine {
   SessionLog finish(DateTime now, {required String id}) {
     if (isPaused) resume(now);
     _endedAt = now;
+    final before = earlier;
+    if (before == null) {
+      return SessionLog(
+        id: id,
+        routineIds: [for (final r in routines) r.id],
+        title: title,
+        startedAt: startedAt,
+        endedAt: now,
+        activeTime: activeTime(now),
+        sets: performedSets,
+        plannedExercises: exerciseCount,
+      );
+    }
+    // An extra round: its sets follow the ones already saved.
+    final counts = <String, int>{};
+    for (final s in before.sets) {
+      counts[s.exerciseId] = (counts[s.exerciseId] ?? 0) + 1;
+    }
+    final added = [
+      for (final s in performedSets)
+        PerformedSet(
+          exerciseId: s.exerciseId,
+          name: s.name,
+          setIndex: s.setIndex + (counts[s.exerciseId] ?? 0),
+          reps: s.reps,
+          duration: s.duration,
+          weightKg: s.weightKg,
+        ),
+    ];
     return SessionLog(
       id: id,
-      routineIds: [for (final r in routines) r.id],
-      title: title,
-      startedAt: startedAt,
+      routineIds: before.routineIds,
+      title: before.title,
+      startedAt: before.startedAt,
       endedAt: now,
-      activeTime: activeTime(now),
-      sets: performedSets,
-      plannedExercises: exercises.length,
+      activeTime: before.activeTime + activeTime(now),
+      sets: [...before.sets, ...added],
+      plannedExercises: before.plannedExercises,
     );
   }
 
@@ -387,7 +485,9 @@ class WorkoutEngine {
         'version': 1,
         'saved_at': now.toUtc().toIso8601String(),
         'routines': [for (final r in routines) r.toJson()],
-        'started_at': startedAt.toUtc().toIso8601String(),
+        'started_at': _resumedAt.toUtc().toIso8601String(),
+        if (earlier != null) 'earlier': earlier!.toJson(),
+        if (roundOffset > 0) 'round_offset': roundOffset,
         'index': _index,
         'step_started_at': _stepStartedAt.toUtc().toIso8601String(),
         if (_pausedAt != null) 'paused_at': _pausedAt!.toUtc().toIso8601String(),
@@ -418,6 +518,11 @@ class WorkoutEngine {
         for (final r in json['routines'] as List) Routine.fromJson((r as Map).cast<String, Object?>()),
       ],
       now: time('started_at'),
+      earlier: switch (json['earlier']) {
+        final Map<Object?, Object?> m => SessionLog.fromJson(m.cast<String, Object?>()),
+        _ => null,
+      },
+      roundOffset: json['round_offset'] as int? ?? 0,
     );
     final actual = json['actual_sets'] as List;
     for (var k = 0; k < engine._actualSets.length && k < actual.length; k++) {
@@ -446,7 +551,8 @@ class WorkoutEngine {
     _done[(s.exerciseIndex, s.setIndex)] = PerformedSet(
       exerciseId: e.exerciseId,
       name: e.name,
-      setIndex: s.setIndex,
+      // Later rounds go on counting: sets 4-6 in the second of three rounds.
+      setIndex: s.setIndex + exercises[s.exerciseIndex].round * e.sets.length,
       reps: e.kind == ExerciseKind.reps ? set.reps : null,
       duration: e.kind == ExerciseKind.time ? timed : null,
       weightKg: set.weightKg,

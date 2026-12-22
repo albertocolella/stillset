@@ -362,7 +362,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkToNext.
   ///
   /// In it, this message translates to:
-  /// **'Collega alla successiva'**
+  /// **'Collega al successivo'**
   String get linkToNext;
 
   /// No description provided for @appliesTo.
@@ -2079,6 +2079,72 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Pro di prova disattivata'**
   String get testProOff;
+
+  /// No description provided for @supersetOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Superserie · {index} di {total}'**
+  String supersetOf(int index, int total);
+
+  /// No description provided for @roundOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Giro {index} di {total}'**
+  String roundOf(int index, int total);
+
+  /// No description provided for @roundN.
+  ///
+  /// In it, this message translates to:
+  /// **'Giro {index}'**
+  String roundN(int index);
+
+  /// No description provided for @thenNoRest.
+  ///
+  /// In it, this message translates to:
+  /// **'Poi: {name} · senza recupero'**
+  String thenNoRest(String name);
+
+  /// No description provided for @rounds.
+  ///
+  /// In it, this message translates to:
+  /// **'Giri'**
+  String get rounds;
+
+  /// No description provided for @superset.
+  ///
+  /// In it, this message translates to:
+  /// **'Superserie'**
+  String get superset;
+
+  /// No description provided for @supersetHint.
+  ///
+  /// In it, this message translates to:
+  /// **'senza recupero tra gli esercizi'**
+  String get supersetHint;
+
+  /// No description provided for @linkToNextHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Superserie: si alternano serie per serie, senza recupero'**
+  String get linkToNextHint;
+
+  /// No description provided for @anotherRoundTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro giro?'**
+  String get anotherRoundTitle;
+
+  /// No description provided for @anotherRoundHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Ripeti la routine da capo: le serie si aggiungono a questo allenamento.'**
+  String get anotherRoundHint;
+
+  /// No description provided for @anotherRound.
+  ///
+  /// In it, this message translates to:
+  /// **'Fai un altro giro'**
+  String get anotherRound;
 }
 
 class _AppLocalizationsDelegate

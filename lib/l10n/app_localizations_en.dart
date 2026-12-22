@@ -1235,4 +1235,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testProOff => 'Test Pro off';
+
+  @override
+  String supersetOf(int index, int total) {
+    return 'Superset · $index of $total';
+  }
+
+  @override
+  String roundOf(int index, int total) {
+    return 'Round $index of $total';
+  }
+
+  @override
+  String roundN(int index) {
+    return 'Round $index';
+  }
+
+  @override
+  String thenNoRest(String name) {
+    return 'Then: $name · no rest';
+  }
+
+  @override
+  String get rounds => 'Rounds';
+
+  @override
+  String get superset => 'Superset';
+
+  @override
+  String get supersetHint => 'no rest between the exercises';
+
+  @override
+  String get linkToNextHint =>
+      'Superset: they alternate set by set, with no rest';
+
+  @override
+  String get anotherRoundTitle => 'One more round?';
+
+  @override
+  String get anotherRoundHint =>
+      'Run the routine again: the sets are added to this workout.';
+
+  @override
+  String get anotherRound => 'Do another round';
 }

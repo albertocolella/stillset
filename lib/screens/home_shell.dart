@@ -105,7 +105,7 @@ class _HomeShellState extends State<HomeShell> {
         // Ends where it stopped, not now: the time away is not workout time.
         final log = engine.finish(WorkoutEngine.savedAt(json), id: AppState.newId('session'));
         await state.saveActiveWorkout(null);
-        if (log.sets.isNotEmpty) await state.saveSession(log);
+        if (log.sets.isNotEmpty) await state.saveSession(log, replaces: engine.earlier?.id);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.resumeSaved)));
         }

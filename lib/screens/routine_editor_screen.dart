@@ -120,6 +120,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
           exercise: _draft.exercises[index],
           units: widget.units,
           routineRest: _draft.restBetweenSets,
+          hasNext: index < _draft.exercises.length - 1,
         ),
       ),
     );
@@ -145,6 +146,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final exercises = _draft.exercises;
+    final groups = _draft.groups;
     return PopScope(
       canPop: !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
@@ -267,7 +269,21 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(child: SizedBox()),
+                  Expanded(
+                    child: _SettingBlock(
+                      label: l.rounds,
+                      child: ValueStepper(
+                        key: const Key('routine.rounds'),
+                        value: '${_draft.rounds}',
+                        semanticLabel: l.rounds,
+                        width: 56,
+                        onMinus: _draft.rounds <= 1 ? null : () => _change(_draft.copyWith(rounds: _draft.rounds - 1)),
+                        onPlus: _draft.rounds >= Routine.maxRounds
+                            ? null
+                            : () => _change(_draft.copyWith(rounds: _draft.rounds + 1)),
+                      ),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -308,10 +324,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
           itemCount: exercises.length,
           itemBuilder: (context, i) {
             final e = exercises[i];
-            return Padding(
-              key: ValueKey('${e.exerciseId}#$i'),
-              padding: const EdgeInsets.only(bottom: 10),
-              child: SurfaceCard(
+            final (first, last) = groups[i];
+            Widget card = SurfaceCard(
                 padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
                 onTap: () => _configure(i),
                 child: Row(
@@ -344,6 +358,54 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                     ),
                   ],
                 ),
+              );
+            if (last == first) {
+              return Padding(key: ValueKey('${e.exerciseId}#$i'), padding: const EdgeInsets.only(bottom: 10), child: card);
+            }
+            // A superset: a lime bar beside its exercises, its name above.
+            return Padding(
+              key: ValueKey('${e.exerciseId}#$i'),
+              padding: EdgeInsets.only(bottom: i == last ? 10 : 6),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (i == first)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.link_rounded, size: 16, color: StillsetColors.work),
+                          const SizedBox(width: 6),
+                          Text(l.superset.toUpperCase(),
+                              style: StillsetFonts.label().copyWith(color: StillsetColors.work)),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l.supersetHint,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Container(
+                          width: 4,
+                          margin: const EdgeInsets.only(right: 8),
+                          decoration: BoxDecoration(
+                            color: StillsetColors.work,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        Expanded(child: card),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             );
           },

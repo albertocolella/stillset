@@ -20,13 +20,22 @@ class ExerciseEdit {
 /// Sets of one exercise in a routine: reps or time, weight per set, rest
 /// between sets and a note. "Fatto" hands the result back.
 class ExerciseConfigScreen extends StatefulWidget {
-  const ExerciseConfigScreen({super.key, required this.exercise, required this.units, required this.routineRest});
+  const ExerciseConfigScreen({
+    super.key,
+    required this.exercise,
+    required this.units,
+    required this.routineRest,
+    this.hasNext = false,
+  });
 
   final RoutineExercise exercise;
   final UnitSystem units;
 
   /// The routine's rest between sets, used while the exercise has none of its own.
   final Duration routineRest;
+
+  /// Whether another exercise follows, so the two can make a superset.
+  final bool hasNext;
 
   @override
   State<ExerciseConfigScreen> createState() => _ExerciseConfigScreenState();
@@ -237,6 +246,18 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
               ],
             ),
           ),
+          if (widget.hasNext) ...[
+            const SizedBox(height: 8),
+            SwitchListTile(
+              key: const Key('config.linkNext'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              secondary: const Icon(Icons.link_rounded),
+              title: Text(l.linkToNext),
+              subtitle: Text(l.linkToNextHint),
+              value: _e.linkedToNext,
+              onChanged: (v) => setState(() => _e = _e.copyWith(linkedToNext: v)),
+            ),
+          ],
           const SizedBox(height: 20),
           SectionLabel(l.notes),
           const SizedBox(height: 8),

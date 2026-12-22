@@ -176,8 +176,15 @@ class AppState extends ChangeNotifier {
     return (a.reps ?? 0) > (b.reps ?? 0);
   }
 
-  Future<void> saveSession(SessionLog log) async {
-    await _update(_data.copyWith(sessions: [...sessions, log]));
+  /// Saves a finished workout. [replaces] names an earlier save of the same
+  /// workout, when an extra round was added to it.
+  Future<void> saveSession(SessionLog log, {String? replaces}) async {
+    if (replaces != null && healthConnect) unawaited(health.deleteSession(replaces));
+    await _update(_data.copyWith(sessions: [
+      for (final s in sessions)
+        if (s.id != replaces) s,
+      log,
+    ]));
     _sendToHealth([log]);
   }
 
