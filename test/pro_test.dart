@@ -7,6 +7,7 @@ import 'package:stillset/models/app_language.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/pro/pro.dart';
 import 'package:stillset/screens/profile_screen.dart';
+import 'package:stillset/screens/week_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -115,5 +116,27 @@ void main() {
     await tester.longPress(find.byKey(const Key('profile.version')));
     await tester.pump();
     expect(pro.unlocked, isFalse);
+  });
+
+  testWidgets('Settimana shows the PRO badge once Pro is unlocked', (tester) async {
+    final pro = FakePro();
+    await tester.pumpWidget(ProScope(
+      pro: pro,
+      child: AppScope(
+        state: AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+        child: MaterialApp(
+          locale: testLocale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildStillsetTheme(),
+          home: Scaffold(body: WeekScreen(units: UnitSystem.metric, today: DateTime(2026, 12, 21))),
+        ),
+      ),
+    ));
+    final badge = find.byKey(const Key('week.proBadge'));
+    expect(badge, findsNothing);
+    await pro.buy();
+    await tester.pump();
+    expect(badge, findsOneWidget);
   });
 }
