@@ -30,6 +30,11 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   late final _name = TextEditingController(text: _draft.name);
   bool _dirty = false;
 
+  /// A stable key for each exercise row, so swiping one away doesn't
+  /// confuse it with a copy of the same exercise next to it.
+  late final List<int> _rowIds = [for (var i = 0; i < _draft.exercises.length; i++) i];
+  late int _nextRowId = _rowIds.length;
+
   bool get _isNew => widget.routine == null;
   bool get _canSave => _name.text.trim().isNotEmpty && _draft.exercises.isNotEmpty;
 
@@ -61,9 +66,13 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     if (!mounted) return;
     setState(() => _dirty = false);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.routineDuplicated)));
-    unawaited(Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-      builder: (_) => RoutineEditorScreen(routine: copy, units: widget.units),
-    )));
+    unawaited(
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => RoutineEditorScreen(routine: copy, units: widget.units),
+        ),
+      ),
+    );
   }
 
   Future<void> _delete() async {
@@ -107,10 +116,15 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
         .push<List<Exercise>>(MaterialPageRoute(builder: (_) => const ExercisePickerScreen()));
     if (picked == null || picked.isEmpty || !mounted) return;
     final language = Localizations.localeOf(context).languageCode;
-    _change(_draft.copyWith(exercises: [
-      ..._draft.exercises,
-      for (final e in picked) RoutineExercise.fromExercise(e, languageCode: language),
-    ]));
+    _rowIds.addAll([for (var i = 0; i < picked.length; i++) _nextRowId++]);
+    _change(
+      _draft.copyWith(
+        exercises: [
+          ..._draft.exercises,
+          for (final e in picked) RoutineExercise.fromExercise(e, languageCode: language),
+        ],
+      ),
+    );
   }
 
   Future<void> _configure(int index) async {
@@ -127,6 +141,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final list = [..._draft.exercises];
     if (result.removed) {
       list.removeAt(index);
+      _rowIds.removeAt(index);
     } else {
       list[index] = result.exercise!;
     }
@@ -137,7 +152,38 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final list = [..._draft.exercises];
     final item = list.removeAt(from);
     list.insert(to, item);
+    _rowIds.insert(to, _rowIds.removeAt(from));
     _change(_draft.copyWith(exercises: list));
+  }
+
+  /// Swipe right: a copy goes right below.
+  void _duplicateExercise(int index) {
+    final list = [..._draft.exercises]..insert(index + 1, _draft.exercises[index]);
+    _rowIds.insert(index + 1, _nextRowId++);
+    _change(_draft.copyWith(exercises: list));
+  }
+
+  /// Swipe left: out of the draft at once, with "Annulla" in case. Nothing
+  /// is lost until the routine is saved.
+  void _removeExercise(int index) {
+    final removed = _draft.exercises[index];
+    final rowId = _rowIds.removeAt(index);
+    _change(_draft.copyWith(exercises: [..._draft.exercises]..removeAt(index)));
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(context.l10n.exerciseRemoved),
+        action: SnackBarAction(
+          label: context.l10n.undo,
+          onPressed: () {
+            if (!mounted) return;
+            final at = index.clamp(0, _draft.exercises.length);
+            _rowIds.insert(at, rowId);
+            _change(_draft.copyWith(exercises: [..._draft.exercises]..insert(at, removed)));
+          },
+        ),
+      ),
+    );
   }
 
   @override
@@ -165,7 +211,11 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 key: const Key('routine.menu'),
                 onSelected: (v) => v == 'duplicate' ? _duplicate() : _delete(),
                 itemBuilder: (_) => [
-                  PopupMenuItem(key: const Key('routine.duplicate'), value: 'duplicate', child: Text(l.duplicateRoutine)),
+                  PopupMenuItem(
+                    key: const Key('routine.duplicate'),
+                    value: 'duplicate',
+                    child: Text(l.duplicateRoutine),
+                  ),
                   PopupMenuItem(value: 'delete', child: Text(l.deleteRoutine)),
                 ],
               ),
@@ -271,21 +321,16 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 ],
               ),
               const SizedBox(height: 8),
+              // One switch: a warm-up always starts before the day's first
+              // workout, so it needn't be added to every day by hand.
               SwitchListTile(
+                key: const Key('routine.warmUp'),
                 contentPadding: EdgeInsets.zero,
                 title: Text(l.warmUpRoutine),
-                value: _draft.isWarmUp,
-                onChanged: (v) =>
-                    _change(_draft.copyWith(isWarmUp: v, prependToEveryWorkout: v && _draft.prependToEveryWorkout)),
+                subtitle: Text(l.prependWarmUpHint),
+                value: _draft.isWarmUp && _draft.prependToEveryWorkout,
+                onChanged: (v) => _change(_draft.copyWith(isWarmUp: v, prependToEveryWorkout: v)),
               ),
-              if (_draft.isWarmUp)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.prependWarmUp),
-                  subtitle: Text(l.prependWarmUpHint),
-                  value: _draft.prependToEveryWorkout,
-                  onChanged: (v) => _change(_draft.copyWith(prependToEveryWorkout: v)),
-                ),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -309,40 +354,65 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
           itemBuilder: (context, i) {
             final e = exercises[i];
             return Padding(
-              key: ValueKey('${e.exerciseId}#$i'),
+              key: ValueKey('row-${_rowIds[i]}'),
               padding: const EdgeInsets.only(bottom: 10),
-              child: SurfaceCard(
-                padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
-                onTap: () => _configure(i),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(context.exerciseName(e.exerciseId, e.name),
-                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 4),
-                          Text(
-                            [
-                              fmt.sets(e, widget.units),
-                              e.kind == ExerciseKind.reps ? l.kindRepsShort : l.kindTimeShort,
-                              if (e.sets.length > 1 && e.restBetweenSets != null)
-                                l.restBetweenSetsShort(Fmt.duration(e.restBetweenSets!)),
-                            ].join(' · '),
-                            style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
-                          ),
-                        ],
+              child: Dismissible(
+                key: ValueKey('swipe-${_rowIds[i]}'),
+                confirmDismiss: (direction) async {
+                  if (direction == DismissDirection.startToEnd) {
+                    _duplicateExercise(i);
+                    return false;
+                  }
+                  return true;
+                },
+                onDismissed: (_) => _removeExercise(i),
+                background: SwipeBackground(
+                  alignment: Alignment.centerLeft,
+                  color: StillsetColors.work,
+                  icon: Icons.copy_rounded,
+                  label: l.duplicate,
+                ),
+                secondaryBackground: SwipeBackground(
+                  alignment: Alignment.centerRight,
+                  color: StillsetColors.danger,
+                  icon: Icons.delete_outline_rounded,
+                  label: l.delete,
+                ),
+                child: SurfaceCard(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+                  onTap: () => _configure(i),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              context.exerciseName(e.exerciseId, e.name),
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              [
+                                fmt.sets(e, widget.units),
+                                e.kind == ExerciseKind.reps ? l.kindRepsShort : l.kindTimeShort,
+                                if (e.sets.length > 1 && e.restBetweenSets != null)
+                                  l.restBetweenSetsShort(Fmt.duration(e.restBetweenSets!)),
+                              ].join(' · '),
+                              style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    ReorderableDragStartListener(
-                      index: i,
-                      child: const Padding(
-                        padding: EdgeInsets.all(8),
-                        child: Icon(Icons.drag_indicator_rounded, color: StillsetColors.textTertiary),
+                      ReorderableDragStartListener(
+                        index: i,
+                        child: const Padding(
+                          padding: EdgeInsets.all(8),
+                          child: Icon(Icons.drag_indicator_rounded, color: StillsetColors.textTertiary),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );

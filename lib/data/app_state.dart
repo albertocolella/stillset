@@ -221,8 +221,16 @@ class AppState extends ChangeNotifier {
   static String newId(String prefix) =>
       '${prefix}_${DateTime.now().microsecondsSinceEpoch.toRadixString(36)}${_random.nextInt(1 << 20).toRadixString(36)}';
 
+  /// Saves [routine]. Only one routine starts before every workout: making
+  /// this one the warm-up stops the previous one from doing so.
   Future<void> saveRoutine(Routine routine) {
-    final list = [...routines];
+    final list = [
+      for (final r in routines)
+        if (routine.prependToEveryWorkout && r.id != routine.id && r.prependToEveryWorkout)
+          r.copyWith(prependToEveryWorkout: false)
+        else
+          r,
+    ];
     final i = list.indexWhere((r) => r.id == routine.id);
     if (i >= 0) {
       list[i] = routine;
