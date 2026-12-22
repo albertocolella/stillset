@@ -13,6 +13,7 @@
   "newRoutine": "New routine",
   "male": "Male",
   "female": "Female",
+  "nonBinary": "Non-binary / prefer not to say",
   "unitsMetric": "kg · cm",
   "unitsImperial": "lb · in",
   "exerciseCount": "{count, plural, =1{1 exercise} other{{count} exercises}}",

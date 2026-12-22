@@ -173,6 +173,12 @@ abstract class AppLocalizations {
   /// **'Donna'**
   String get female;
 
+  /// No description provided for @nonBinary.
+  ///
+  /// In it, this message translates to:
+  /// **'Non binario / preferisco non dirlo'**
+  String get nonBinary;
+
   /// No description provided for @unitsMetric.
   ///
   /// In it, this message translates to:

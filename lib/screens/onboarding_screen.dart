@@ -97,6 +97,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     selected: _sex,
                     onChanged: (v) => setState(() => _sex = v),
                   ),
+                  const SizedBox(height: 8),
+                  // The third choice is too long to share the row.
+                  SegmentedChoice<Sex>(
+                    key: const Key('onboarding.nonBinary'),
+                    options: {Sex.nonBinary: l.nonBinary},
+                    selected: _sex,
+                    onChanged: (v) => setState(() => _sex = v),
+                  ),
                   const SizedBox(height: 18),
                   SectionLabel(l.units),
                   const SizedBox(height: 8),

@@ -8,8 +8,11 @@ import 'package:stillset/theme/stillset_theme.dart';
 import 'test_locale.dart';
 
 void main() {
-  Future<Profile?> fill(WidgetTester tester, {bool imperial = false}) async {
+  Future<Profile?> fill(WidgetTester tester, {bool imperial = false, String sex = 'Donna'}) async {
     Profile? result;
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
         locale: testLocale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -25,7 +28,7 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('onboarding.name')), 'Alberto');
     if (imperial) await tester.tap(find.text('lb · in'));
-    await tester.tap(find.text('Donna'));
+    await tester.tap(find.text(sex));
     await tester.enterText(find.byKey(const Key('onboarding.height')), imperial ? '70' : '178');
     await tester.enterText(find.byKey(const Key('onboarding.weight')), imperial ? '165' : '76,5');
     await tester.pump();
@@ -53,5 +56,11 @@ void main() {
     expect(profile!.units, UnitSystem.imperial);
     expect(profile.heightCm, closeTo(177.8, 0.01));
     expect(profile.weightKg, closeTo(74.84, 0.01));
+  });
+
+  testWidgets('the third choice is saved too', (tester) async {
+    final profile = await fill(tester, sex: 'Non binario / preferisco non dirlo');
+    expect(profile!.sex, Sex.nonBinary);
+    expect(Profile.fromJson(profile.toJson()).sex, Sex.nonBinary);
   });
 }
