@@ -278,6 +278,22 @@ class _WorkoutPrefsCard extends StatelessWidget {
   /// can be checked from here.
   static final _tryBeeper = AudioBeeper();
 
+  /// Test builds only: one buzz for each kind of vibration Android has, a
+  /// second apart, to find out which ones the phone's settings let through.
+  static Future<void> _tryUsages(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    const usages = ['media', 'alarm', 'ring', 'touch', 'notification'];
+    final answers = <String>[];
+    for (final (i, u) in usages.indexed) {
+      if (i > 0) await Future<void>.delayed(const Duration(milliseconds: 1200));
+      answers.add('${i + 1} $u: ${await AudioBeeper.vibrate(500, usage: u)}');
+    }
+    messenger.showSnackBar(SnackBar(
+      duration: const Duration(seconds: 20),
+      content: Text('Quali delle 5 vibrazioni hai sentito?\n${answers.join('\n')}'),
+    ));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -301,7 +317,7 @@ class _WorkoutPrefsCard extends StatelessWidget {
             hint: l.prefVibrationHint,
             value: prefs.vibration,
             onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(vibration: v)),
-            onTry: () => _tryBeeper.buzzLong(),
+            onTry: () => TestUnlockPro.enabled ? _tryUsages(context) : _tryBeeper.buzzLong(),
           ),
           _SwitchRow(
             key: const Key('prefs.screen'),
