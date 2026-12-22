@@ -766,5 +766,16 @@
   "groupShoulders": "Spalle",
   "groupArms": "Braccia",
   "lockScreen": "Blocca lo schermo",
-  "holdToUnlock": "Tieni premuto per sbloccare"
+  "holdToUnlock": "Tieni premuto per sbloccare",
+  "appVersion": "Versione {version} ({build})",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  }
 }

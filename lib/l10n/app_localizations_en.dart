@@ -1172,4 +1172,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get holdToUnlock => 'Hold to unlock';
+
+  @override
+  String appVersion(String version, String build) {
+    return 'Version $version ($build)';
+  }
 }

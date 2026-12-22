@@ -311,5 +311,6 @@
   "groupShoulders": "Shoulders",
   "groupArms": "Arms",
   "lockScreen": "Lock the screen",
-  "holdToUnlock": "Hold to unlock"
+  "holdToUnlock": "Hold to unlock",
+  "appVersion": "Version {version} ({build})"
 }
