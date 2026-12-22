@@ -488,19 +488,13 @@ abstract class AppLocalizations {
   /// No description provided for @warmUpRoutine.
   ///
   /// In it, this message translates to:
-  /// **'Routine di riscaldamento'**
+  /// **'Usa questa routine come riscaldamento per tutti i giorni'**
   String get warmUpRoutine;
-
-  /// No description provided for @prependWarmUp.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi in testa a ogni allenamento'**
-  String get prependWarmUp;
 
   /// No description provided for @prependWarmUpHint.
   ///
   /// In it, this message translates to:
-  /// **'Parte prima della prima routine di ogni giorno'**
+  /// **'Parte da sola prima del primo allenamento del giorno'**
   String get prependWarmUpHint;
 
   /// No description provided for @exercisesHeader.

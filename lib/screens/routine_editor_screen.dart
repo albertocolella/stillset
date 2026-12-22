@@ -321,21 +321,16 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 ],
               ),
               const SizedBox(height: 8),
+              // One switch: a warm-up always starts before the day's first
+              // workout, so it needn't be added to every day by hand.
               SwitchListTile(
+                key: const Key('routine.warmUp'),
                 contentPadding: EdgeInsets.zero,
                 title: Text(l.warmUpRoutine),
-                value: _draft.isWarmUp,
-                onChanged: (v) =>
-                    _change(_draft.copyWith(isWarmUp: v, prependToEveryWorkout: v && _draft.prependToEveryWorkout)),
+                subtitle: Text(l.prependWarmUpHint),
+                value: _draft.isWarmUp && _draft.prependToEveryWorkout,
+                onChanged: (v) => _change(_draft.copyWith(isWarmUp: v, prependToEveryWorkout: v)),
               ),
-              if (_draft.isWarmUp)
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.prependWarmUp),
-                  subtitle: Text(l.prependWarmUpHint),
-                  value: _draft.prependToEveryWorkout,
-                  onChanged: (v) => _change(_draft.copyWith(prependToEveryWorkout: v)),
-                ),
               const SizedBox(height: 12),
               Row(
                 children: [
