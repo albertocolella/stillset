@@ -12,6 +12,7 @@ that section into the GitHub release notes.
 - Set types: warm-up, to failure and drop set. Warm-ups count neither in records nor in sets; drop sets follow with no rest.
 - Vibration goes through the app's own Android code with the media vibration setting, so silent mode and the alarm vibration setting don't mute it.
 - With Pro, a PRO badge next to the Settimana title.
+- Body weight: a card in Profile with the latest weight, its change and the last 90 days; "Registra peso" logs one weight per day and updates the profile weight.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
 
 ## 0.9.0

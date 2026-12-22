@@ -900,5 +900,79 @@
         "type": "int"
       }
     }
-  }
+  },
+  "ok": "OK",
+  "date": "Data",
+  "lastNDays": "ultimi {n} giorni",
+  "@lastNDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bodyWeight": "Peso corporeo",
+  "weightChange": "{change} in {days} giorni",
+  "@weightChange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "logWeight": "Registra peso",
+  "logWeightHint": "Registra il peso per vedere come cambia nel tempo.",
+  "todayDate": "Oggi, {date}",
+  "@todayDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lastWeighIn": "{unit} · ultima volta {weight} il {date}",
+  "@lastWeighIn": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      },
+      "weight": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "tapToType": "{unit} · tocca il numero per scriverlo",
+  "@tapToType": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "otherMeasures": "Altre misure",
+  "otherMeasuresHint": "Foto dei progressi, vita, grasso corporeo, braccia, gambe e altre misure, con i grafici.",
+  "progressPhotos": "Foto dei progressi",
+  "waist": "Vita",
+  "bodyFat": "Grasso corporeo",
+  "chest": "Petto",
+  "biceps": "Bicipiti",
+  "thighs": "Cosce",
+  "measureIn": "{measure} ({unit})",
+  "@measureIn": {
+    "placeholders": {
+      "measure": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverPro": "Scopri Pro"
 }
