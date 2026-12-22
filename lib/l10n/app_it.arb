@@ -130,7 +130,7 @@
   "readyBeforeEach": "Preparazione",
   "readyBeforeEachLong": "Preparazione prima di ogni esercizio",
   "off": "No",
-  "warmUpRoutine": "Usala come riscaldamento",
+  "warmUpRoutine": "Usa questa routine come riscaldamento per tutti i giorni",
   "prependWarmUpHint": "Parte da sola prima del primo allenamento del giorno",
   "exercisesHeader": "Esercizi · {count}",
   "@exercisesHeader": {

@@ -488,7 +488,7 @@ abstract class AppLocalizations {
   /// No description provided for @warmUpRoutine.
   ///
   /// In it, this message translates to:
-  /// **'Usala come riscaldamento'**
+  /// **'Usa questa routine come riscaldamento per tutti i giorni'**
   String get warmUpRoutine;
 
   /// No description provided for @prependWarmUpHint.

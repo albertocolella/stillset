@@ -28,7 +28,7 @@ void main() {
         home: RoutineEditorScreen(routine: routine, units: UnitSystem.metric),
       ),
     ));
-    expect(find.text('Usala come riscaldamento'), findsOneWidget);
+    expect(find.text('Usa questa routine come riscaldamento per tutti i giorni'), findsOneWidget);
     await tester.tap(find.byKey(const Key('routine.warmUp')));
     await tester.pump();
     await tester.tap(find.byKey(const Key('routine.save')));

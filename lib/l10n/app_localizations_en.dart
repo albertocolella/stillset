@@ -241,7 +241,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get off => 'Off';
 
   @override
-  String get warmUpRoutine => 'Use as warm-up';
+  String get warmUpRoutine => 'Use this routine as the warm-up for every day';
 
   @override
   String get prependWarmUpHint =>
