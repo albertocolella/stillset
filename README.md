@@ -53,7 +53,7 @@ The version lives in `pubspec.yaml` as `MAJOR.MINOR.PATCH`:
 - **MINOR** changes with breaking changes or important features;
 - **PATCH** changes with small features and fixes.
 
-The build number after `+` is set by CI from the workflow run, so every APK
+The build number after `+` is set by CI (workflow run plus 1000), so every APK
 has its own. Profile → Info shows both.
 
 - Every merge into `main` builds a test APK, `vX.Y.Z-test.N` (`apk.yml`). It
