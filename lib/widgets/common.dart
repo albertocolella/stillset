@@ -232,3 +232,37 @@ class BottomAction extends StatelessWidget {
     );
   }
 }
+
+/// The tinted strip behind a swiped card: lime to duplicate, red to delete.
+class SwipeBackground extends StatelessWidget {
+  const SwipeBackground({super.key, required this.alignment, required this.color, required this.icon, required this.label});
+
+  final Alignment alignment;
+  final Color color;
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final left = alignment == Alignment.centerLeft;
+    return Container(
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.14),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      alignment: alignment,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!left) Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+          if (!left) const SizedBox(width: 8),
+          Icon(icon, color: color),
+          if (left) const SizedBox(width: 8),
+          if (left) Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+}

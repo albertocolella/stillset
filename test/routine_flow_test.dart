@@ -8,6 +8,7 @@ import 'package:stillset/data/local_store.dart';
 import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
+import 'package:stillset/screens/routine_editor_screen.dart';
 import 'package:stillset/screens/routines_screen.dart';
 import 'package:stillset/screens/week_screen.dart';
 import 'package:stillset/l10n/app_localizations.dart';
@@ -135,6 +136,39 @@ void main() {
     await tester.tap(find.byKey(const Key('routines.confirmDelete')));
     await tester.pumpAndSettle();
     expect(state.routines.map((r) => r.name), ['Full body']);
+  });
+
+  testWidgets('in the editor, swipe right duplicates an exercise and swipe left removes it with undo', (tester) async {
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    final routine = Routine(
+      id: 'r',
+      name: 'Core',
+      exercises: [RoutineExercise.fromExercise(catalog.all[1]), RoutineExercise.fromExercise(catalog.all[2])],
+    );
+    await state.saveRoutine(routine);
+    await tester.pumpWidget(app(state, RoutineEditorScreen(routine: routine, units: UnitSystem.metric)));
+
+    await tester.drag(find.text('Plank'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Plank'), findsNWidgets(2));
+
+    // Remove the first of the two Planks, then undo.
+    await tester.drag(find.text('Plank').first, const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Plank'), findsOneWidget);
+    expect(find.text('Esercizio tolto'), findsOneWidget);
+    await tester.tap(find.text('Annulla'));
+    await tester.pumpAndSettle();
+    expect(find.text('Plank'), findsNWidgets(2));
+
+    // The warm-up switch pushes the last exercise below the screen.
+    await tester.scrollUntilVisible(find.text('Pushups'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Pushups'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('routine.save')));
+    await tester.pumpAndSettle();
+    expect(state.routines.single.exercises.map((e) => e.exerciseId), ['Plank', 'Plank']);
   });
 
   testWidgets('assign a routine to this Friday only', (tester) async {

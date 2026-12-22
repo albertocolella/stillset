@@ -241,13 +241,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get off => 'Off';
 
   @override
-  String get warmUpRoutine => 'Warm-up routine';
+  String get warmUpRoutine => 'Use this routine as the warm-up for every day';
 
   @override
-  String get prependWarmUp => 'Add before every workout';
-
-  @override
-  String get prependWarmUpHint => 'Runs before the first routine of each day';
+  String get prependWarmUpHint =>
+      'Starts by itself before the first workout of the day';
 
   @override
   String exercisesHeader(int count) {
@@ -1229,6 +1227,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String appVersion(String version, String build) {
     return 'Version $version ($build)';
   }
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String get exerciseRemoved => 'Exercise removed';
+
+  @override
+  String get undo => 'Undo';
 
   @override
   String get testProOn => 'Test Pro on (test builds only)';

@@ -130,9 +130,8 @@
   "readyBeforeEach": "Preparazione",
   "readyBeforeEachLong": "Preparazione prima di ogni esercizio",
   "off": "No",
-  "warmUpRoutine": "Routine di riscaldamento",
-  "prependWarmUp": "Aggiungi in testa a ogni allenamento",
-  "prependWarmUpHint": "Parte prima della prima routine di ogni giorno",
+  "warmUpRoutine": "Usa questa routine come riscaldamento per tutti i giorni",
+  "prependWarmUpHint": "Parte da sola prima del primo allenamento del giorno",
   "exercisesHeader": "Esercizi · {count}",
   "@exercisesHeader": {
     "placeholders": {
@@ -800,6 +799,9 @@
       }
     }
   },
+  "duplicate": "Duplica",
+  "exerciseRemoved": "Esercizio tolto",
+  "undo": "Annulla",
   "testProOn": "Pro di prova attiva (solo build di test)",
   "testProOff": "Pro di prova disattivata",
   "supersetOf": "Superserie · {index} di {total}",

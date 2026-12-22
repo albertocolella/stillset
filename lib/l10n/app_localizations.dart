@@ -488,19 +488,13 @@ abstract class AppLocalizations {
   /// No description provided for @warmUpRoutine.
   ///
   /// In it, this message translates to:
-  /// **'Routine di riscaldamento'**
+  /// **'Usa questa routine come riscaldamento per tutti i giorni'**
   String get warmUpRoutine;
-
-  /// No description provided for @prependWarmUp.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi in testa a ogni allenamento'**
-  String get prependWarmUp;
 
   /// No description provided for @prependWarmUpHint.
   ///
   /// In it, this message translates to:
-  /// **'Parte prima della prima routine di ogni giorno'**
+  /// **'Parte da sola prima del primo allenamento del giorno'**
   String get prependWarmUpHint;
 
   /// No description provided for @exercisesHeader.
@@ -2067,6 +2061,24 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Versione {version} ({build})'**
   String appVersion(String version, String build);
+
+  /// No description provided for @duplicate.
+  ///
+  /// In it, this message translates to:
+  /// **'Duplica'**
+  String get duplicate;
+
+  /// No description provided for @exerciseRemoved.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizio tolto'**
+  String get exerciseRemoved;
+
+  /// No description provided for @undo.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla'**
+  String get undo;
 
   /// No description provided for @testProOn.
   ///
