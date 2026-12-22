@@ -2433,6 +2433,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Scopri Pro'**
   String get discoverPro;
+
+  /// No description provided for @phoneVibrationOff.
+  ///
+  /// In it, this message translates to:
+  /// **'La vibrazione è spenta nelle impostazioni del telefono: nessuna app può vibrare. Attiva \"Usa vibrazione e feedback aptico\".'**
+  String get phoneVibrationOff;
+
+  /// No description provided for @openPhoneSettings.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri impostazioni'**
+  String get openPhoneSettings;
 }
 
 class _AppLocalizationsDelegate

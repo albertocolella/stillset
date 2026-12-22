@@ -1,6 +1,8 @@
 package app.stillset.stillset
 
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import android.media.AudioAttributes
 import android.os.Build
 import android.os.VibrationAttributes
@@ -29,9 +31,35 @@ class MainActivity : FlutterFragmentActivity() {
                     "vibrate" -> result.success(
                         vibrate(call.argument<Int>("ms") ?: 300, call.argument<String>("usage") ?: "media"),
                     )
+                    "vibrationEnabled" -> result.success(vibrationEnabled())
+                    "openVibrationSettings" -> {
+                        openVibrationSettings()
+                        result.success(null)
+                    }
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    // The phone's main "Usa vibrazione e feedback aptico" switch (Android
+    // 13+): when off, no app can vibrate. Null when the phone doesn't say.
+    private fun vibrationEnabled(): Boolean? = try {
+        if (vibrator()?.hasVibrator() != true) {
+            null
+        } else {
+            Settings.System.getInt(contentResolver, "vibrate_on", 1) != 0
+        }
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun openVibrationSettings() {
+        val intent = Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            startActivity(intent)
+        } catch (e: Exception) {
+            startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
     }
 
     private fun vibrator(): Vibrator? =
