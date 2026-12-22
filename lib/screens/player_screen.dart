@@ -11,6 +11,7 @@ import '../models/routine.dart';
 import '../models/workout_prefs.dart';
 import '../theme/stillset_theme.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/confetti.dart';
 import '../widgets/format.dart';
 import '../widgets/workout_visuals.dart';
 import '../workout/beeper.dart';
@@ -374,6 +375,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
     }
     final log = _engine.finish(now, id: AppState.newId('session'));
     final earlier = _engine.earlier?.id;
+    final records = state.newRecords(log, excluding: earlier);
     if (log.sets.isNotEmpty) await state.saveSession(log, replaces: earlier);
     if (!mounted) return;
     // Another round runs the routines once more (the warm-up that opens the
@@ -388,6 +390,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
     await navigator.pushReplacement(MaterialPageRoute<void>(
       builder: (context) => WorkoutSummaryScreen(
         log: log,
+        records: records,
+        units: widget.units,
         onAnotherRound: log.sets.isEmpty
             ? null
             : () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
@@ -1377,9 +1381,20 @@ class _Controls extends StatelessWidget {
 
 /// Shown when the workout ends: time, exercises and sets done.
 class WorkoutSummaryScreen extends StatelessWidget {
-  const WorkoutSummaryScreen({super.key, required this.log, this.onAnotherRound});
+  const WorkoutSummaryScreen({
+    super.key,
+    required this.log,
+    this.onAnotherRound,
+    this.records = const [],
+    this.units = UnitSystem.metric,
+  });
 
   final SessionLog log;
+
+  /// Sets that beat the exercise's best so far (see [AppState.newRecords]).
+  final List<PerformedSet> records;
+
+  final UnitSystem units;
 
   /// Starts one more round of the same routines; null hides the offer.
   final VoidCallback? onAnotherRound;
@@ -1389,68 +1404,144 @@ class WorkoutSummaryScreen extends StatelessWidget {
     final l = context.l10n;
     final d = log.activeTime;
     final minutes = '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
+    // Confetti only for a workout done to the end, and never when the phone
+    // asks for fewer animations. A new record makes a bigger burst.
+    final complete = log.sets.isNotEmpty && log.completedExercises >= log.plannedExercises;
+    final confetti = complete && !MediaQuery.disableAnimationsOf(context);
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 48, 20, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l.summaryTitle, style: StillsetFonts.heading(44)),
-              const SizedBox(height: 6),
-              Text(log.title, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
-              const SizedBox(height: 32),
-              Row(
+      body: Stack(
+        children: [
+          if (confetti)
+            Positioned.fill(
+              child: ConfettiBurst(key: const Key('summary.confetti'), pieces: records.isEmpty ? 50 : 130),
+            ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 48, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _Stat(value: minutes, label: l.statTime),
-                  _Stat(value: '${log.completedExercises}/${log.plannedExercises}', label: l.statExercises),
-                  _Stat(value: '${log.sets.length}', label: l.statSets),
+                  Text(l.summaryTitle, style: StillsetFonts.heading(44)),
+                  const SizedBox(height: 6),
+                  Text(log.title, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
+                  const SizedBox(height: 32),
+                  Row(
+                    children: [
+                      _Stat(value: minutes, label: l.statTime),
+                      _Stat(value: '${log.completedExercises}/${log.plannedExercises}', label: l.statExercises),
+                      _Stat(value: '${log.sets.length}', label: l.statSets),
+                    ],
+                  ),
+                  if (log.sets.isEmpty) ...[
+                    const SizedBox(height: 24),
+                    Text(
+                      l.nothingSaved,
+                      style: const TextStyle(color: StillsetColors.textSecondary),
+                    ),
+                  ],
+                  if (records.isNotEmpty) ...[
+                    const SizedBox(height: 28),
+                    _RecordsCard(records: records, units: units),
+                  ],
+                  const Spacer(),
+                  if (onAnotherRound case final again?) ...[
+                    Text(l.anotherRoundTitle, style: StillsetFonts.heading(24)),
+                    const SizedBox(height: 4),
+                    Text(l.anotherRoundHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        key: const Key('summary.anotherRound'),
+                        onPressed: again,
+                        icon: const Icon(Icons.replay_rounded),
+                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                        label: Text(l.anotherRound),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: onAnotherRound == null
+                        ? FilledButton(
+                            key: const Key('summary.close'),
+                            onPressed: () => Navigator.of(context).pop(),
+                            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                            child: Text(l.close),
+                          )
+                        : OutlinedButton(
+                            key: const Key('summary.close'),
+                            onPressed: () => Navigator.of(context).pop(),
+                            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                            child: Text(l.close),
+                          ),
+                  ),
                 ],
               ),
-              if (log.sets.isEmpty) ...[
-                const SizedBox(height: 24),
-                Text(
-                  l.nothingSaved,
-                  style: const TextStyle(color: StillsetColors.textSecondary),
-                ),
-              ],
-              const Spacer(),
-              if (onAnotherRound case final again?) ...[
-                Text(l.anotherRoundTitle, style: StillsetFonts.heading(24)),
-                const SizedBox(height: 4),
-                Text(l.anotherRoundHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    key: const Key('summary.anotherRound'),
-                    onPressed: again,
-                    icon: const Icon(Icons.replay_rounded),
-                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                    label: Text(l.anotherRound),
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ],
-              SizedBox(
-                width: double.infinity,
-                child: onAnotherRound == null
-                    ? FilledButton(
-                        key: const Key('summary.close'),
-                        onPressed: () => Navigator.of(context).pop(),
-                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                        child: Text(l.close),
-                      )
-                    : OutlinedButton(
-                        key: const Key('summary.close'),
-                        onPressed: () => Navigator.of(context).pop(),
-                        style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                        child: Text(l.close),
-                      ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Nuovo record" with one line per exercise: "Panca piana · 62,5 kg × 8".
+class _RecordsCard extends StatelessWidget {
+  const _RecordsCard({required this.records, required this.units});
+
+  final List<PerformedSet> records;
+  final UnitSystem units;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
+    String value(PerformedSet s) {
+      if (s.duration != null) return Fmt.duration(s.duration!);
+      if (s.weightKg != null) return '${fmt.weight(s.weightKg!, units)} × ${s.reps ?? 0}';
+      return '${s.reps ?? 0}';
+    }
+
+    return Container(
+      key: const Key('summary.records'),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: StillsetColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: StillsetColors.work.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.emoji_events_rounded, color: StillsetColors.work),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.newRecords(records.length),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: StillsetColors.textPrimary),
+                ),
+                for (final s in records.take(3))
+                  Text(
+                    '${s.name} · ${value(s)}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                  ),
+                if (records.length > 3)
+                  Text(
+                    l.andMore(records.length - 3),
+                    style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
