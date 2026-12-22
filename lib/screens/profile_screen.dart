@@ -165,11 +165,22 @@ class _AppVersion extends StatelessWidget {
       future: PackageInfo.fromPlatform(),
       builder: (context, snap) {
         final info = snap.data;
+        final pro = ProScope.of(context);
         return Center(
-          child: Text(
-            info == null ? '' : context.l10n.appVersion(info.version, info.buildNumber),
-            key: const Key('profile.version'),
-            style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+          child: GestureDetector(
+            onLongPress: pro is TestUnlockPro
+                ? () async {
+                    final l = context.l10n;
+                    final messenger = ScaffoldMessenger.of(context);
+                    final on = await pro.toggle();
+                    messenger.showSnackBar(SnackBar(content: Text(on ? l.testProOn : l.testProOff)));
+                  }
+                : null,
+            child: Text(
+              info == null ? '' : context.l10n.appVersion(info.version, info.buildNumber),
+              key: const Key('profile.version'),
+              style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+            ),
           ),
         );
       },

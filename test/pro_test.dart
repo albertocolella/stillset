@@ -8,6 +8,9 @@ import 'package:stillset/models/profile.dart';
 import 'package:stillset/pro/pro.dart';
 import 'package:stillset/screens/profile_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
 import 'test_locale.dart';
@@ -94,5 +97,23 @@ void main() {
     await tester.tap(find.byKey(const Key('pro.buy')));
     await tester.pump();
     expect(find.text('Pro attivo'), findsNothing);
+  });
+
+  testWidgets('in test builds a long press on the version turns a pretend Pro on and off', (tester) async {
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    PackageInfo.setMockInitialValues(
+        appName: 'Stillset', packageName: 'app.stillset', version: '0.9.0', buildNumber: '60', buildSignature: '');
+    final pro = TestUnlockPro(FakePro());
+    await tester.pumpWidget(profileWith(pro));
+    await tester.scrollUntilVisible(find.text('Versione 0.9.0 (60)'), 300);
+    await tester.longPress(find.byKey(const Key('profile.version')));
+    await tester.pumpAndSettle();
+    expect(pro.unlocked, isTrue);
+    expect(find.text('Pro di prova attiva (solo build di test)'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.longPress(find.byKey(const Key('profile.version')));
+    await tester.pump();
+    expect(pro.unlocked, isFalse);
   });
 }

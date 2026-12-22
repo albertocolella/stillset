@@ -1251,4 +1251,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reminderChangeTime => 'Change time';
+
+  @override
+  String get testProOn => 'Test Pro on (test builds only)';
+
+  @override
+  String get testProOff => 'Test Pro off';
 }

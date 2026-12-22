@@ -806,5 +806,7 @@
   "reminderTitle": "È ora di allenarti",
   "reminderChannel": "Promemoria allenamento",
   "reminderChannelDescription": "Una notifica all'ora scelta nei giorni con una routine",
-  "reminderChangeTime": "Cambia orario"
+  "reminderChangeTime": "Cambia orario",
+  "testProOn": "Pro di prova attiva (solo build di test)",
+  "testProOff": "Pro di prova disattivata"
 }

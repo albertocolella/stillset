@@ -334,5 +334,7 @@
   "reminderTitle": "Time to train",
   "reminderChannel": "Workout reminder",
   "reminderChannelDescription": "A notification at the chosen time on days with a routine",
-  "reminderChangeTime": "Change time"
+  "reminderChangeTime": "Change time",
+  "testProOn": "Test Pro on (test builds only)",
+  "testProOff": "Test Pro off"
 }
