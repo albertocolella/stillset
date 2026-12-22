@@ -2218,6 +2218,90 @@ abstract class AppLocalizations {
   /// **'e altri {count}'**
   String andMore(int count);
 
+  /// No description provided for @setTypeNormal.
+  ///
+  /// In it, this message translates to:
+  /// **'Normale'**
+  String get setTypeNormal;
+
+  /// No description provided for @setTypeWarmUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Riscaldamento'**
+  String get setTypeWarmUp;
+
+  /// No description provided for @setTypeFailure.
+  ///
+  /// In it, this message translates to:
+  /// **'A cedimento'**
+  String get setTypeFailure;
+
+  /// No description provided for @setTypeDrop.
+  ///
+  /// In it, this message translates to:
+  /// **'Drop set'**
+  String get setTypeDrop;
+
+  /// No description provided for @setTypeNormalHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Conta nei record e nello storico'**
+  String get setTypeNormalHint;
+
+  /// No description provided for @setTypeWarmUpHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Non conta nei record né nelle serie'**
+  String get setTypeWarmUpHint;
+
+  /// No description provided for @setTypeFailureHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Fino a non riuscire più a chiudere una ripetizione'**
+  String get setTypeFailureHint;
+
+  /// No description provided for @setTypeDropHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Subito dopo la precedente, con meno peso, senza recupero'**
+  String get setTypeDropHint;
+
+  /// No description provided for @setTypeWarmUpShort.
+  ///
+  /// In it, this message translates to:
+  /// **'R'**
+  String get setTypeWarmUpShort;
+
+  /// No description provided for @setTypeFailureShort.
+  ///
+  /// In it, this message translates to:
+  /// **'C'**
+  String get setTypeFailureShort;
+
+  /// No description provided for @setTypeDropShort.
+  ///
+  /// In it, this message translates to:
+  /// **'D'**
+  String get setTypeDropShort;
+
+  /// No description provided for @tapSetNumberHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca il numero per cambiare tipo di serie'**
+  String get tapSetNumberHint;
+
+  /// No description provided for @setN.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie {n}'**
+  String setN(int n);
+
+  /// No description provided for @setTypeOfSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipo della serie {n}'**
+  String setTypeOfSet(int n);
+
   /// No description provided for @ok.
   ///
   /// In it, this message translates to:

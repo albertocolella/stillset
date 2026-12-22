@@ -119,7 +119,7 @@ class AppState extends ChangeNotifier {
   /// "Ultima volta".
   List<PerformedSet>? lastPerformance(String exerciseId) {
     for (final s in sessions.reversed) {
-      final sets = [for (final p in s.sets) if (p.exerciseId == exerciseId) p];
+      final sets = [for (final p in s.sets) if (p.exerciseId == exerciseId && !p.isWarmUp) p];
       if (sets.isNotEmpty) return sets;
     }
     return null;
@@ -176,7 +176,7 @@ class AppState extends ChangeNotifier {
     PerformedSet? best;
     for (final s in sessions) {
       for (final p in s.sets) {
-        if (p.exerciseId != exerciseId) continue;
+        if (p.exerciseId != exerciseId || p.isWarmUp) continue;
         if (best == null || _better(p, best)) best = p;
       }
     }
@@ -189,18 +189,18 @@ class AppState extends ChangeNotifier {
   /// whose sets [log] already holds.
   List<PerformedSet> newRecords(SessionLog log, {String? excluding}) {
     final records = <PerformedSet>[];
-    for (final id in {for (final p in log.sets) p.exerciseId}) {
+    for (final id in {for (final p in log.sets) if (!p.isWarmUp) p.exerciseId}) {
       PerformedSet? before;
       for (final s in sessions) {
         if (s.id == log.id || s.id == excluding) continue;
         for (final p in s.sets) {
-          if (p.exerciseId == id && (before == null || _better(p, before))) before = p;
+          if (p.exerciseId == id && !p.isWarmUp && (before == null || _better(p, before))) before = p;
         }
       }
       if (before == null) continue;
       PerformedSet? now;
       for (final p in log.sets) {
-        if (p.exerciseId == id && (now == null || _better(p, now))) now = p;
+        if (p.exerciseId == id && !p.isWarmUp && (now == null || _better(p, now))) now = p;
       }
       if (_better(now!, before)) records.add(now);
     }
