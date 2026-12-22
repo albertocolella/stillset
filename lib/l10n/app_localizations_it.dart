@@ -1330,4 +1330,52 @@ class AppLocalizationsIt extends AppLocalizations {
   String andMore(int count) {
     return 'e altri $count';
   }
+
+  @override
+  String get setTypeNormal => 'Normale';
+
+  @override
+  String get setTypeWarmUp => 'Riscaldamento';
+
+  @override
+  String get setTypeFailure => 'A cedimento';
+
+  @override
+  String get setTypeDrop => 'Drop set';
+
+  @override
+  String get setTypeNormalHint => 'Conta nei record e nello storico';
+
+  @override
+  String get setTypeWarmUpHint => 'Non conta nei record né nelle serie';
+
+  @override
+  String get setTypeFailureHint =>
+      'Fino a non riuscire più a chiudere una ripetizione';
+
+  @override
+  String get setTypeDropHint =>
+      'Subito dopo la precedente, con meno peso, senza recupero';
+
+  @override
+  String get setTypeWarmUpShort => 'R';
+
+  @override
+  String get setTypeFailureShort => 'C';
+
+  @override
+  String get setTypeDropShort => 'D';
+
+  @override
+  String get tapSetNumberHint => 'Tocca il numero per cambiare tipo di serie';
+
+  @override
+  String setN(int n) {
+    return 'Serie $n';
+  }
+
+  @override
+  String setTypeOfSet(int n) {
+    return 'Tipo della serie $n';
+  }
 }

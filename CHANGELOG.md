@@ -9,6 +9,7 @@ that section into the GitHub release notes.
 
 - Supersets: link an exercise to the next one; their sets alternate with no rest.
 - Rounds: run a routine more than once ("Giri"), or add one more round from the summary.
+- Set types: warm-up, to failure and drop set. Warm-ups count neither in records nor in sets; drop sets follow with no rest.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
 
 ## 0.9.0

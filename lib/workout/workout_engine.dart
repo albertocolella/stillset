@@ -209,8 +209,12 @@ class WorkoutEngine {
             steps.add(WorkoutStep(kind: StepKind.work, exerciseIndex: i, setIndex: j, duration: e.sets[j].duration));
           }
         }
-        if (j < rounds - 1 && rest > Duration.zero) {
-          final next = [for (var i = first; i <= last; i++) if (exercises[i].exercise.sets.length > j + 1) i].first;
+        // A drop set follows the set before it with no rest.
+        final upcoming = [for (var i = first; i <= last; i++) if (exercises[i].exercise.sets.length > j + 1) i];
+        final drop = upcoming.isNotEmpty &&
+            upcoming.every((i) => exercises[i].exercise.sets[j + 1].type == SetType.drop);
+        if (j < rounds - 1 && rest > Duration.zero && !drop) {
+          final next = upcoming.first;
           steps.add(WorkoutStep(kind: StepKind.restSet, exerciseIndex: next, setIndex: j + 1, duration: rest));
         }
       }
@@ -373,7 +377,7 @@ class WorkoutEngine {
     final j = currentSetIndex;
     final set = _actualSets[k][j];
     if (set.reps == null) return;
-    _actualSets[k][j] = PlannedSet.reps((set.reps! + delta).clamp(1, 999), weightKg: set.weightKg);
+    _actualSets[k][j] = PlannedSet.reps((set.reps! + delta).clamp(1, 999), weightKg: set.weightKg, type: set.type);
   }
 
   /// +/− on the weight: changes this set and the remaining sets of the same
@@ -556,6 +560,7 @@ class WorkoutEngine {
       reps: e.kind == ExerciseKind.reps ? set.reps : null,
       duration: e.kind == ExerciseKind.time ? timed : null,
       weightKg: set.weightKg,
+      type: set.type,
     );
   }
 
