@@ -3,6 +3,7 @@
     <!-- Rest-end alerts while the app is in the background. The exact-alarm
          permission is optional: without it the alert may come a little late. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <!-- Health Connect: finished workouts are written as exercise sessions,
          only after the person turns it on in Profilo. -->
