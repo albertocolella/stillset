@@ -9,6 +9,13 @@ android {
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
+    // Release builds skip lint: its parser crashes on a plugin's Java
+    // sources (in_app_purchase_android in the Pro build). `flutter analyze`
+    // and the tests are the checks that matter here.
+    lint {
+        checkReleaseBuilds = false
+    }
+
     compileOptions {
         // Needed by flutter_local_notifications for scheduled notifications.
         isCoreLibraryDesugaringEnabled = true
