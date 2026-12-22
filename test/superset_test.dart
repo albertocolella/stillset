@@ -7,6 +7,7 @@ import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/screens/player_screen.dart';
+import 'package:stillset/screens/routine_editor_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 import 'package:stillset/workout/workout_engine.dart';
@@ -185,5 +186,37 @@ void main() {
     expect(state.sessions.single.sets.length, 4);
     await tester.tap(find.byKey(const Key('summary.close')));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('the chain between two exercises in the editor makes and splits a superset', (tester) async {
+    final state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore());
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final r = Routine(id: 'r', name: 'R', exercises: [_reps('A', 2), _reps('B', 2)]);
+    await state.saveRoutine(r);
+    await tester.pumpWidget(
+      AppScope(
+        state: state,
+        child: MaterialApp(
+          locale: testLocale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildStillsetTheme(),
+          home: RoutineEditorScreen(routine: r, units: UnitSystem.metric),
+        ),
+      ),
+    );
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('routine.link.0')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const Key('routine.link.0')));
+    await tester.pumpAndSettle();
+    expect(find.text('SUPERSERIE'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('routine.save')));
+    await tester.pumpAndSettle();
+    expect(state.routines.single.exercises.map((e) => e.linkedToNext), [true, false]);
   });
 }

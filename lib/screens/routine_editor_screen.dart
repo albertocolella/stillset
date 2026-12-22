@@ -158,6 +158,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   }
 
   /// Swipe right: a copy goes right below.
+  void _toggleLink(int index) {
+    final list = [..._draft.exercises];
+    list[index] = list[index].copyWith(linkedToNext: !list[index].linkedToNext);
+    _change(_draft.copyWith(exercises: list));
+  }
+
   void _duplicateExercise(int index) {
     final list = [..._draft.exercises]..insert(index + 1, _draft.exercises[index]);
     _rowIds.insert(index + 1, _nextRowId++);
@@ -447,38 +453,49 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               ),
               child: card,
             );
+            final hasNext = i < exercises.length - 1;
             return Padding(
               key: ValueKey('row-${_rowIds[i]}'),
-              padding: EdgeInsets.only(bottom: inSuperset && i < last ? 6 : 10),
-              child: !inSuperset || i != first
-                  ? swipeable
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.link_rounded, size: 16, color: StillsetColors.work),
-                              const SizedBox(width: 6),
-                              Text(
-                                l.superset.toUpperCase(),
-                                style: StillsetFonts.label().copyWith(color: StillsetColors.work),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  l.supersetHint,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
-                                ),
-                              ),
-                            ],
+              padding: EdgeInsets.only(bottom: hasNext ? 0 : 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (inSuperset && i == first)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.link_rounded, size: 16, color: StillsetColors.work),
+                          const SizedBox(width: 6),
+                          Text(
+                            l.superset.toUpperCase(),
+                            style: StillsetFonts.label().copyWith(color: StillsetColors.work),
                           ),
-                        ),
-                        swipeable,
-                      ],
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l.supersetHint,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                  swipeable,
+                  // Between two exercises: tap the chain to make them a
+                  // superset, or to split them again.
+                  if (hasNext)
+                    Center(
+                      child: _LinkButton(
+                        key: Key('routine.link.$i'),
+                        linked: e.linkedToNext,
+                        label: l.linkToNext,
+                        onTap: () => _toggleLink(i),
+                      ),
+                    ),
+                ],
+              ),
             );
           },
           footer: OutlinedButton.icon(
@@ -517,4 +534,36 @@ class _SettingBlock extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// The chain between two exercises of the list: lime when they make a
+/// superset.
+class _LinkButton extends StatelessWidget {
+  const _LinkButton({super.key, required this.linked, required this.label, required this.onTap});
+
+  final bool linked;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 36,
+        child: IconButton(
+          tooltip: label,
+          isSelected: linked,
+          onPressed: onTap,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 36, height: 28),
+          style: IconButton.styleFrom(
+            backgroundColor: linked ? StillsetColors.work.withValues(alpha: 0.15) : Colors.transparent,
+            side: BorderSide(color: linked ? StillsetColors.work : StillsetColors.border),
+          ),
+          icon: Icon(
+            linked ? Icons.link_rounded : Icons.link_off_rounded,
+            size: 18,
+            color: linked ? StillsetColors.work : StillsetColors.textTertiary,
+          ),
+        ),
+      );
 }
