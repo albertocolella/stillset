@@ -167,6 +167,30 @@ class AppState extends ChangeNotifier {
     return best;
   }
 
+  /// The sets of [log] that beat the best set ever done of their exercise
+  /// before it, one per exercise. An exercise done for the first time sets
+  /// no record. [excluding] names an earlier save of the same workout,
+  /// whose sets [log] already holds.
+  List<PerformedSet> newRecords(SessionLog log, {String? excluding}) {
+    final records = <PerformedSet>[];
+    for (final id in {for (final p in log.sets) p.exerciseId}) {
+      PerformedSet? before;
+      for (final s in sessions) {
+        if (s.id == log.id || s.id == excluding) continue;
+        for (final p in s.sets) {
+          if (p.exerciseId == id && (before == null || _better(p, before))) before = p;
+        }
+      }
+      if (before == null) continue;
+      PerformedSet? now;
+      for (final p in log.sets) {
+        if (p.exerciseId == id && (now == null || _better(p, now))) now = p;
+      }
+      if (_better(now!, before)) records.add(now);
+    }
+    return records;
+  }
+
   static bool _better(PerformedSet a, PerformedSet b) {
     if (a.duration != null || b.duration != null) {
       return (a.duration ?? Duration.zero) > (b.duration ?? Duration.zero);

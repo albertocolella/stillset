@@ -1314,4 +1314,20 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tryIt => 'Prova';
+
+  @override
+  String newRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nuovi record',
+      one: 'Nuovo record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String andMore(int count) {
+    return 'e altri $count';
+  }
 }

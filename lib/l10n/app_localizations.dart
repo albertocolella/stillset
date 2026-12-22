@@ -2205,6 +2205,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Prova'**
   String get tryIt;
+
+  /// No description provided for @newRecords.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Nuovo record} other{{count} nuovi record}}'**
+  String newRecords(int count);
+
+  /// No description provided for @andMore.
+  ///
+  /// In it, this message translates to:
+  /// **'e altri {count}'**
+  String andMore(int count);
 }
 
 class _AppLocalizationsDelegate

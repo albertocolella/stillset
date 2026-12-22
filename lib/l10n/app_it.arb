@@ -856,5 +856,21 @@
   "anotherRoundTitle": "Un altro giro?",
   "anotherRoundHint": "Ripeti la routine da capo: le serie si aggiungono a questo allenamento.",
   "anotherRound": "Fai un altro giro",
-  "tryIt": "Prova"
+  "tryIt": "Prova",
+  "newRecords": "{count, plural, =1{Nuovo record} other{{count} nuovi record}}",
+  "@newRecords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "andMore": "e altri {count}",
+  "@andMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

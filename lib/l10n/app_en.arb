@@ -350,5 +350,7 @@
   "anotherRoundTitle": "One more round?",
   "anotherRoundHint": "Run the routine again: the sets are added to this workout.",
   "anotherRound": "Do another round",
-  "tryIt": "Try"
+  "tryIt": "Try",
+  "newRecords": "{count, plural, =1{New record} other{{count} new records}}",
+  "andMore": "and {count} more"
 }
