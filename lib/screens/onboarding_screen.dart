@@ -90,7 +90,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     style: const TextStyle(fontSize: 17),
                   ),
                   const SizedBox(height: 18),
-                  SectionLabel(l.exerciseImages),
+                  SectionLabel(l.gender),
                   const SizedBox(height: 8),
                   SegmentedChoice<Sex>(
                     options: {Sex.male: l.male, Sex.female: l.female},

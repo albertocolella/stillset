@@ -115,7 +115,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get name => 'Nome';
 
   @override
-  String get exerciseImages => 'Immagini degli esercizi';
+  String get gender => 'Genere';
 
   @override
   String get units => 'Unità di misura';
