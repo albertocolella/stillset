@@ -28,7 +28,7 @@ class ProScreen extends StatelessWidget {
             children: [
               Text('Stillset', style: StillsetFonts.heading(30)),
               const SizedBox(width: 10),
-              const _ProBadge(),
+              const ProBadge(),
             ],
           ),
           const SizedBox(height: 8),
@@ -104,8 +104,10 @@ class ProScreen extends StatelessWidget {
   }
 }
 
-class _ProBadge extends StatelessWidget {
-  const _ProBadge();
+/// The lime "PRO" label: on the Pro screen, the Profile card and, once
+/// unlocked, the Settimana title.
+class ProBadge extends StatelessWidget {
+  const ProBadge({super.key});
 
   @override
   Widget build(BuildContext context) => Container(
@@ -129,7 +131,7 @@ class ProTile extends StatelessWidget {
       onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProScreen())),
       child: Row(
         children: [
-          const _ProBadge(),
+          const ProBadge(),
           const SizedBox(width: 14),
           Expanded(
             child: Text(

@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_state.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
+import '../pro/pro.dart';
+import '../pro/pro_screen.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/backup_actions.dart';
 import '../widgets/common.dart';
@@ -46,7 +48,12 @@ class WeekScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
       children: [
-        Text(l.weekTitle, style: StillsetFonts.heading(32)),
+        Row(
+          children: [
+            Expanded(child: Text(l.weekTitle, style: StillsetFonts.heading(32))),
+            if (ProScope.of(context).unlocked) const ProBadge(key: Key('week.proBadge')),
+          ],
+        ),
         const SizedBox(height: 4),
         Text(fmt.date(day).toUpperCase(), style: StillsetFonts.label()),
         const SizedBox(height: 18),
