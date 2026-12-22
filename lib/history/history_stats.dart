@@ -88,7 +88,7 @@ class HistoryStats {
     final map = <DateTime, int>{};
     for (final s in sessions) {
       final d = _day(s.startedAt);
-      map[d] = (map[d] ?? 0) + s.sets.length;
+      map[d] = (map[d] ?? 0) + s.workSetCount;
     }
     return map;
   }

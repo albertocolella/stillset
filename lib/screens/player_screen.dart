@@ -1029,6 +1029,15 @@ class _CounterRow extends StatelessWidget {
       _ => l.exerciseOf(se.number, n),
     }.toUpperCase();
     var right = step.kind == StepKind.restExercise ? l.nextOf(se.number, n) : l.setOf(step.setIndex + 1, e.sets.length);
+    if (step.kind != StepKind.restExercise && step.setIndex < e.sets.length) {
+      final type = switch (e.sets[step.setIndex].type) {
+        SetType.normal => null,
+        SetType.warmUp => l.setTypeWarmUp,
+        SetType.failure => l.setTypeFailure,
+        SetType.drop => l.setTypeDrop,
+      };
+      if (type != null) right = '$type · $right';
+    }
     if (engine.hasRounds) {
       final (round, rounds) = engine.roundOf(step.exerciseIndex);
       right = '${rounds == null ? l.roundN(round) : l.roundOf(round, rounds)} · $right';
@@ -1429,7 +1438,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
                     children: [
                       _Stat(value: minutes, label: l.statTime),
                       _Stat(value: '${log.completedExercises}/${log.plannedExercises}', label: l.statExercises),
-                      _Stat(value: '${log.sets.length}', label: l.statSets),
+                      _Stat(value: '${log.workSetCount}', label: l.statSets),
                     ],
                   ),
                   if (log.sets.isEmpty) ...[

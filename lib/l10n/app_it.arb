@@ -872,5 +872,33 @@
         "type": "int"
       }
     }
+  },
+  "setTypeNormal": "Normale",
+  "setTypeWarmUp": "Riscaldamento",
+  "setTypeFailure": "A cedimento",
+  "setTypeDrop": "Drop set",
+  "setTypeNormalHint": "Conta nei record e nello storico",
+  "setTypeWarmUpHint": "Non conta nei record né nelle serie",
+  "setTypeFailureHint": "Fino a non riuscire più a chiudere una ripetizione",
+  "setTypeDropHint": "Subito dopo la precedente, con meno peso, senza recupero",
+  "setTypeWarmUpShort": "R",
+  "setTypeFailureShort": "C",
+  "setTypeDropShort": "D",
+  "tapSetNumberHint": "Tocca il numero per cambiare tipo di serie",
+  "setN": "Serie {n}",
+  "@setN": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "setTypeOfSet": "Tipo della serie {n}",
+  "@setTypeOfSet": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
   }
 }
