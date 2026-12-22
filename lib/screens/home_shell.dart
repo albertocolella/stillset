@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
@@ -6,6 +7,7 @@ import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/format.dart';
+import '../workout/reminders.dart';
 import '../workout/workout_engine.dart';
 import 'history_screen.dart';
 import 'player_screen.dart';
@@ -24,6 +26,7 @@ class HomeShell extends StatefulWidget {
     required this.language,
     required this.onLanguageChanged,
     this.clock = DateTime.now,
+    this.reminders,
   });
 
   final Profile profile;
@@ -34,12 +37,55 @@ class HomeShell extends StatefulWidget {
   /// Replaced in tests.
   final DateTime Function() clock;
 
+  /// "Ricordamelo alle" notifications; null uses the phone's.
+  final WorkoutReminders? reminders;
+
   @override
   State<HomeShell> createState() => _HomeShellState();
 }
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
+  late final WorkoutReminders _reminders = widget.reminders ?? LocalWorkoutReminders();
+  AppState? _state;
+  List<PlannedReminder>? _scheduled;
+  String? _scheduledLanguage;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = AppScope.of(context);
+    if (!identical(state, _state)) {
+      _state?.removeListener(_syncReminders);
+      _state = state..addListener(_syncReminders);
+    }
+    _syncReminders();
+  }
+
+  @override
+  void dispose() {
+    _state?.removeListener(_syncReminders);
+    super.dispose();
+  }
+
+  /// Schedules the next week's reminders again when the plan, the history
+  /// or the language changes.
+  void _syncReminders() {
+    final state = _state;
+    if (state == null || !mounted) return;
+    final l10n = context.l10n;
+    final next = upcomingReminders(
+      plan: state.weekPlan,
+      sessions: state.sessions,
+      routineName: (id) => state.routineById(id)?.name,
+      now: widget.clock(),
+    );
+    final language = l10n.localeName;
+    if (listEquals(next, _scheduled) && language == _scheduledLanguage) return;
+    _scheduled = next;
+    _scheduledLanguage = language;
+    _reminders.sync(next, l10n);
+  }
 
   @override
   void initState() {

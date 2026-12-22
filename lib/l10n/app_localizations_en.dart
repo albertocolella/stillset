@@ -1242,4 +1242,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testProOff => 'Test Pro off';
+
+  @override
+  String get reminderSection => 'Reminder';
+
+  @override
+  String get reminderRemindAt => 'Remind me at';
+
+  @override
+  String get reminderHint => 'Only if you haven\'t trained yet';
+
+  @override
+  String get reminderTitle => 'Time to train';
+
+  @override
+  String get reminderChannel => 'Workout reminder';
+
+  @override
+  String get reminderChannelDescription =>
+      'A notification at the chosen time on days with a routine';
+
+  @override
+  String get reminderChangeTime => 'Change time';
 }

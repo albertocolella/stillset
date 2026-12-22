@@ -1,7 +1,7 @@
 /// What a day holds: routine ids in the order they are done, and which of them
 /// run on into the next one as a single session. An empty list is a rest day.
 class DayPlan {
-  const DayPlan({this.routineIds = const [], this.linkedToNext = const {}});
+  const DayPlan({this.routineIds = const [], this.linkedToNext = const {}, this.reminder});
 
   static const rest = DayPlan();
 
@@ -11,7 +11,15 @@ class DayPlan {
   /// ("Collega alla successiva"). Unlinked routines are separate sessions.
   final Set<int> linkedToNext;
 
+  /// "Ricordamelo alle": minutes after midnight for a reminder that day,
+  /// or null for none. Ignored on rest days.
+  final int? reminder;
+
   bool get isRest => routineIds.isEmpty;
+
+  /// The same plan with the reminder at [minutes], or none when null.
+  DayPlan withReminder(int? minutes) =>
+      DayPlan(routineIds: routineIds, linkedToNext: linkedToNext, reminder: minutes);
 
   /// The same plan without [routineId], keeping links between the routines
   /// that remain.
@@ -25,28 +33,31 @@ class DayPlan {
       }
       ids.add(routineIds[i]);
     }
-    return DayPlan(routineIds: ids, linkedToNext: links);
+    return DayPlan(routineIds: ids, linkedToNext: links, reminder: reminder);
   }
 
   Map<String, Object?> toJson() => {
         'routines': routineIds,
         if (linkedToNext.isNotEmpty) 'linked': (linkedToNext.toList()..sort()),
+        if (reminder != null) 'remind_at': reminder,
       };
 
   factory DayPlan.fromJson(Map<String, Object?> json) => DayPlan(
         routineIds: [for (final id in json['routines'] as List) id as String],
         linkedToNext: {for (final i in json['linked'] as List? ?? const []) i as int},
+        reminder: json['remind_at'] as int?,
       );
 
   @override
   bool operator ==(Object other) =>
       other is DayPlan &&
+      other.reminder == reminder &&
       _listEquals(other.routineIds, routineIds) &&
       other.linkedToNext.length == linkedToNext.length &&
       other.linkedToNext.containsAll(linkedToNext);
 
   @override
-  int get hashCode => Object.hash(Object.hashAll(routineIds), Object.hashAllUnordered(linkedToNext));
+  int get hashCode => Object.hash(Object.hashAll(routineIds), Object.hashAllUnordered(linkedToNext), reminder);
 
   static bool _listEquals(List<String> a, List<String> b) {
     if (a.length != b.length) return false;

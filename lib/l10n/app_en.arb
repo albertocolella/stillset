@@ -331,5 +331,12 @@
   "exerciseRemoved": "Exercise removed",
   "undo": "Undo",
   "testProOn": "Test Pro on (test builds only)",
-  "testProOff": "Test Pro off"
+  "testProOff": "Test Pro off",
+  "reminderSection": "Reminder",
+  "reminderRemindAt": "Remind me at",
+  "reminderHint": "Only if you haven't trained yet",
+  "reminderTitle": "Time to train",
+  "reminderChannel": "Workout reminder",
+  "reminderChannelDescription": "A notification at the chosen time on days with a routine",
+  "reminderChangeTime": "Change time"
 }
