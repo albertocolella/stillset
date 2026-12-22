@@ -1,6 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
-import 'package:vibration/vibration.dart';
+import 'package:flutter/services.dart';
 
 /// The workout's signals: a short beep and buzz for each of the last seconds
 /// of a countdown, a longer one when a timer ends.
@@ -87,22 +87,27 @@ class AudioBeeper implements Beeper {
   @override
   Future<void> end() => _play(_end);
 
-  bool? _canVibrate;
+  static const _vibration = MethodChannel('app.stillset/vibration');
 
-  Future<void> _vibrate(int ms) async {
+  /// Vibrates for [ms] through the app's own Android code. [usage] picks the
+  /// phone setting that applies: "media" (the default, not muted by silent
+  /// mode), "alarm", "ring", "touch" or "notification". Returns what Android
+  /// answered, for the test button.
+  static Future<String> vibrate(int ms, {String usage = 'media'}) async {
     try {
-      _canVibrate ??= await Vibration.hasVibrator();
-      if (_canVibrate!) await Vibration.vibrate(duration: ms);
+      final result = await _vibration.invokeMethod<String>('vibrate', {'ms': ms, 'usage': usage});
+      return result ?? 'no answer';
     } catch (e) {
       debugPrint('Vibration failed: $e');
+      return 'error $e';
     }
   }
 
   @override
-  Future<void> buzzShort() => _vibrate(60);
+  Future<void> buzzShort() => vibrate(80);
 
   @override
-  Future<void> buzzLong() => _vibrate(400);
+  Future<void> buzzLong() => vibrate(400);
 
   @override
   Future<void> dispose() async {
