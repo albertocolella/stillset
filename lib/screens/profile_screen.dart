@@ -78,23 +78,35 @@ class ProfileScreen extends StatelessWidget {
           const ProTile(),
         ],
         const SizedBox(height: 28),
-        SectionLabel(l.sectionProfile),
-        const SizedBox(height: 10),
-        Text(l.units, style: const TextStyle(fontSize: 15)),
-        const SizedBox(height: 8),
-        SegmentedChoice<UnitSystem>(
-          options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
-          selected: profile.units,
-          onChanged: (u) => onProfileChanged(profile.copyWith(units: u)),
-        ),
-        const SizedBox(height: 28),
         SectionLabel(l.sectionWorkout),
         const SizedBox(height: 10),
         _WorkoutPrefsCard(),
         const SizedBox(height: 28),
         SectionLabel(l.sectionApp),
         const SizedBox(height: 10),
-        _LanguageRow(language: language, onChanged: onLanguageChanged),
+        _ChoiceRow<UnitSystem>(
+          key: const Key('profile.units'),
+          keyPrefix: 'units',
+          icon: Icons.straighten_rounded,
+          title: l.units,
+          options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
+          selected: profile.units,
+          onChanged: (u) => onProfileChanged(profile.copyWith(units: u)),
+        ),
+        const SizedBox(height: 10),
+        _ChoiceRow<AppLanguage>(
+          key: const Key('profile.language'),
+          keyPrefix: 'language',
+          icon: Icons.translate_rounded,
+          title: l.language,
+          options: {
+            AppLanguage.system: l.languageSystem,
+            AppLanguage.italian: l.languageItalian,
+            AppLanguage.english: l.languageEnglish,
+          },
+          selected: language,
+          onChanged: onLanguageChanged,
+        ),
         const SizedBox(height: 28),
         SectionLabel(l.sectionData),
         const SizedBox(height: 10),
@@ -325,26 +337,32 @@ class _SwitchRow extends StatelessWidget {
   }
 }
 
-/// "Lingua" with the current choice; tapping it opens the three options.
-class _LanguageRow extends StatelessWidget {
-  const _LanguageRow({required this.language, required this.onChanged});
+/// A setting with a few options, such as "Lingua": shows the current choice,
+/// and tapping it opens the options.
+class _ChoiceRow<T extends Enum> extends StatelessWidget {
+  const _ChoiceRow({
+    super.key,
+    required this.keyPrefix,
+    required this.icon,
+    required this.title,
+    required this.options,
+    required this.selected,
+    required this.onChanged,
+  });
 
-  final AppLanguage language;
-  final ValueChanged<AppLanguage> onChanged;
+  final String keyPrefix;
+  final IconData icon;
+  final String title;
+  final Map<T, String> options;
+  final T selected;
+  final ValueChanged<T> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    final names = {
-      AppLanguage.system: l.languageSystem,
-      AppLanguage.italian: l.languageItalian,
-      AppLanguage.english: l.languageEnglish,
-    };
     return SurfaceCard(
-      key: const Key('profile.language'),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
       onTap: () async {
-        final chosen = await showModalBottomSheet<AppLanguage>(
+        final chosen = await showModalBottomSheet<T>(
           context: context,
           backgroundColor: StillsetColors.surface,
           builder: (context) => SafeArea(
@@ -356,16 +374,14 @@ class _LanguageRow extends StatelessWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-                    child: Text(l.language, style: StillsetFonts.heading(20)),
+                    child: Text(title, style: StillsetFonts.heading(20)),
                   ),
-                  for (final e in names.entries)
+                  for (final e in options.entries)
                     ListTile(
-                      key: Key('language.${e.key.name}'),
+                      key: Key('$keyPrefix.${e.key.name}'),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
                       title: Text(e.value, style: const TextStyle(fontSize: 16)),
-                      trailing: e.key == language
-                          ? const Icon(Icons.check_rounded, color: StillsetColors.work)
-                          : null,
+                      trailing: e.key == selected ? const Icon(Icons.check_rounded, color: StillsetColors.work) : null,
                       onTap: () => Navigator.pop(context, e.key),
                     ),
                 ],
@@ -373,7 +389,7 @@ class _LanguageRow extends StatelessWidget {
             ),
           ),
         );
-        if (chosen != null && chosen != language) onChanged(chosen);
+        if (chosen != null && chosen != selected) onChanged(chosen);
       },
       child: Row(
         children: [
@@ -382,11 +398,11 @@ class _LanguageRow extends StatelessWidget {
             height: 40,
             alignment: Alignment.center,
             decoration: const BoxDecoration(shape: BoxShape.circle, color: StillsetColors.surfaceRaised),
-            child: const Icon(Icons.translate_rounded, size: 20, color: StillsetColors.textPrimary),
+            child: Icon(icon, size: 20, color: StillsetColors.textPrimary),
           ),
           const SizedBox(width: 14),
-          Expanded(child: Text(l.language, style: const TextStyle(fontSize: 16))),
-          Text(names[language]!, style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
+          Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
+          Text(options[selected]!, style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
           const SizedBox(width: 4),
           const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
         ],
@@ -394,7 +410,6 @@ class _LanguageRow extends StatelessWidget {
     );
   }
 }
-
 
 class _LinkTile extends StatelessWidget {
   const _LinkTile({super.key, required this.icon, required this.title, required this.hint, required this.open});

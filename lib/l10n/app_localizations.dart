@@ -1145,12 +1145,6 @@ abstract class AppLocalizations {
   /// **'Profilo e impostazioni'**
   String get profileTitle;
 
-  /// No description provided for @sectionProfile.
-  ///
-  /// In it, this message translates to:
-  /// **'Profilo'**
-  String get sectionProfile;
-
   /// No description provided for @sectionApp.
   ///
   /// In it, this message translates to:
@@ -2091,6 +2085,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Pro di prova disattivata'**
   String get testProOff;
+
+  /// No description provided for @reminderSection.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria'**
+  String get reminderSection;
+
+  /// No description provided for @reminderRemindAt.
+  ///
+  /// In it, this message translates to:
+  /// **'Ricordamelo alle'**
+  String get reminderRemindAt;
+
+  /// No description provided for @reminderHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo se non ti sei ancora allenato'**
+  String get reminderHint;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'È ora di allenarti'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderChannel.
+  ///
+  /// In it, this message translates to:
+  /// **'Promemoria allenamento'**
+  String get reminderChannel;
+
+  /// No description provided for @reminderChannelDescription.
+  ///
+  /// In it, this message translates to:
+  /// **'Una notifica all\'ora scelta nei giorni con una routine'**
+  String get reminderChannelDescription;
+
+  /// No description provided for @reminderChangeTime.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia orario'**
+  String get reminderChangeTime;
 
   /// No description provided for @supersetOf.
   ///
