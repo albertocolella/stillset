@@ -1238,4 +1238,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get undo => 'Undo';
+
+  @override
+  String get testProOn => 'Test Pro on (test builds only)';
+
+  @override
+  String get testProOff => 'Test Pro off';
 }

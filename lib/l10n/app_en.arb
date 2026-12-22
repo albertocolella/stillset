@@ -330,5 +330,7 @@
   "appVersion": "Version {version} ({build})",
   "duplicate": "Duplicate",
   "exerciseRemoved": "Exercise removed",
-  "undo": "Undo"
+  "undo": "Undo",
+  "testProOn": "Test Pro on (test builds only)",
+  "testProOff": "Test Pro off"
 }

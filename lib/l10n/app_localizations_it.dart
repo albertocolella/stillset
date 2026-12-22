@@ -1242,4 +1242,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get undo => 'Annulla';
+
+  @override
+  String get testProOn => 'Pro di prova attiva (solo build di test)';
+
+  @override
+  String get testProOff => 'Pro di prova disattivata';
 }

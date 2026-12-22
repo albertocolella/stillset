@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stillset Pro, a one-time purchase.
 ///
@@ -50,4 +51,48 @@ class ProScope extends InheritedNotifier<Pro> {
       context.dependOnInheritedWidgetOfExactType<ProScope>()?.notifier ?? _none;
 
   static final Pro _none = NoPro();
+}
+
+/// Test builds only (`--dart-define=STILLSET_TEST_BUILD=true`): wraps the
+/// store's [Pro] so a long press on the version in Profile turns a pretend
+/// Pro on and off, to try the Pro features before the store sells them.
+/// Release builds never wrap it.
+class TestUnlockPro extends ChangeNotifier implements Pro {
+  TestUnlockPro(this._inner, {SharedPreferencesAsync? prefs}) : _prefs = prefs ?? SharedPreferencesAsync() {
+    _inner.addListener(notifyListeners);
+    _prefs.getBool(_key).then((v) {
+      if (v ?? false) {
+        _pretend = true;
+        notifyListeners();
+      }
+    });
+  }
+
+  static const enabled = bool.fromEnvironment('STILLSET_TEST_BUILD');
+  static const _key = 'test_pro_unlocked';
+
+  final Pro _inner;
+  final SharedPreferencesAsync _prefs;
+  bool _pretend = false;
+
+  /// Turns the pretend Pro on or off and returns the new state.
+  Future<bool> toggle() async {
+    _pretend = !_pretend;
+    notifyListeners();
+    await _prefs.setBool(_key, _pretend);
+    return _pretend;
+  }
+
+  @override
+  bool get available => _inner.available;
+  @override
+  bool get unlocked => _pretend || _inner.unlocked;
+  @override
+  String? get price => _inner.price;
+  @override
+  bool get busy => _inner.busy;
+  @override
+  Future<void> buy() => _inner.buy();
+  @override
+  Future<void> restore() => _inner.restore();
 }
