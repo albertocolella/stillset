@@ -1,33 +1,57 @@
 import 'exercise.dart';
 
 /// One planned set: a number of reps or a duration, with an optional weight.
+/// What a set is for. Warm-up sets count neither in records nor in the
+/// number of sets done; a drop set follows the one before with no rest.
+enum SetType {
+  normal,
+  warmUp,
+  failure,
+  drop;
+
+  /// The value saved in JSON; null for a normal set, which saves nothing.
+  String? get code => switch (this) {
+        normal => null,
+        warmUp => 'warmup',
+        failure => 'failure',
+        drop => 'drop',
+      };
+
+  static SetType fromCode(Object? code) =>
+      SetType.values.firstWhere((t) => t.code == code, orElse: () => SetType.normal);
+}
+
 class PlannedSet {
-  const PlannedSet({this.reps, this.duration, this.weightKg})
+  const PlannedSet({this.reps, this.duration, this.weightKg, this.type = SetType.normal})
       : assert((reps == null) != (duration == null),
             'A set has either reps or a duration');
 
-  const PlannedSet.reps(int this.reps, {this.weightKg}) : duration = null;
-  const PlannedSet.timed(Duration this.duration, {this.weightKg}) : reps = null;
+  const PlannedSet.reps(int this.reps, {this.weightKg, this.type = SetType.normal}) : duration = null;
+  const PlannedSet.timed(Duration this.duration, {this.weightKg, this.type = SetType.normal}) : reps = null;
 
   final int? reps;
   final Duration? duration;
   final double? weightKg;
+  final SetType type;
 
   ExerciseKind get kind => reps != null ? ExerciseKind.reps : ExerciseKind.time;
 
-  PlannedSet withWeight(double? kg) =>
-      reps != null ? PlannedSet.reps(reps!, weightKg: kg) : PlannedSet.timed(duration!, weightKg: kg);
+  PlannedSet withWeight(double? kg) => PlannedSet(reps: reps, duration: duration, weightKg: kg, type: type);
+
+  PlannedSet withType(SetType t) => PlannedSet(reps: reps, duration: duration, weightKg: weightKg, type: t);
 
   Map<String, Object?> toJson() => {
         if (reps != null) 'reps': reps,
         if (duration != null) 'duration_s': duration!.inSeconds,
         if (weightKg != null) 'weight_kg': weightKg,
+        'type': ?type.code,
       };
 
   factory PlannedSet.fromJson(Map<String, Object?> json) => PlannedSet(
         reps: json['reps'] as int?,
         duration: json['duration_s'] == null ? null : Duration(seconds: json['duration_s'] as int),
         weightKg: (json['weight_kg'] as num?)?.toDouble(),
+        type: SetType.fromCode(json['type']),
       );
 
   @override
@@ -35,10 +59,11 @@ class PlannedSet {
       other is PlannedSet &&
       other.reps == reps &&
       other.duration == duration &&
-      other.weightKg == weightKg;
+      other.weightKg == weightKg &&
+      other.type == type;
 
   @override
-  int get hashCode => Object.hash(reps, duration, weightKg);
+  int get hashCode => Object.hash(reps, duration, weightKg, type);
 }
 
 /// An exercise as configured inside a routine.

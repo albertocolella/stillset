@@ -1,4 +1,5 @@
 import '../models/exercise.dart';
+import '../models/routine.dart';
 
 /// One set as it was actually done.
 class PerformedSet {
@@ -9,6 +10,7 @@ class PerformedSet {
     this.reps,
     this.duration,
     this.weightKg,
+    this.type = SetType.normal,
   });
 
   final String exerciseId;
@@ -17,6 +19,10 @@ class PerformedSet {
   final int? reps;
   final Duration? duration;
   final double? weightKg;
+  final SetType type;
+
+  /// Warm-up sets count neither in records nor in the sets done.
+  bool get isWarmUp => type == SetType.warmUp;
 
   ExerciseKind get kind => reps != null ? ExerciseKind.reps : ExerciseKind.time;
 
@@ -27,6 +33,7 @@ class PerformedSet {
         if (reps != null) 'reps': reps,
         if (duration != null) 'duration_s': duration!.inSeconds,
         if (weightKg != null) 'weight_kg': weightKg,
+        'type': ?type.code,
       };
 
   factory PerformedSet.fromJson(Map<String, Object?> json) => PerformedSet(
@@ -36,6 +43,7 @@ class PerformedSet {
         reps: json['reps'] as int?,
         duration: json['duration_s'] == null ? null : Duration(seconds: json['duration_s'] as int),
         weightKg: (json['weight_kg'] as num?)?.toDouble(),
+        type: SetType.fromCode(json['type']),
       );
 }
 
@@ -66,6 +74,9 @@ class SessionLog {
 
   /// How many exercises the session had, done or not.
   final int plannedExercises;
+
+  /// The sets done, warm-ups left out.
+  int get workSetCount => sets.where((s) => !s.isWarmUp).length;
 
   /// Exercises with at least one set done.
   int get completedExercises => {for (final s in sets) s.exerciseId}.length;

@@ -20,6 +20,9 @@ abstract final class OpenSetCodec {
   static const version = '1.4';
   static const extensionKey = 'app_stillset';
 
+  /// On a set: warmup, failure or drop; left out for a normal set.
+  static const setTypeKey = 'app_stillset_type';
+
   static Map<String, Object?> encodeRoutine(Routine routine) => {
         'openset_version': version,
         'type': 'workout',
@@ -76,6 +79,7 @@ abstract final class OpenSetCodec {
                 'load': {'type': 'fixed', 'value': kg, 'unit': 'kg'},
               if (i < exercise.sets.length - 1)
                 'rest_after': _seconds(rest),
+              setTypeKey: ?set.type.code,
             },
         ],
       };
@@ -148,6 +152,7 @@ abstract final class OpenSetCodec {
           reps: _readFixedInt(s['reps']),
           duration: s['duration'] == null ? null : _readSeconds(s['duration']),
           weightKg: _readLoadKg(s['load']),
+          type: SetType.fromCode(s[setTypeKey]),
         ),
     ];
     final kind = sets.first.kind;
