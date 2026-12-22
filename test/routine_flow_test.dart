@@ -161,6 +161,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Plank'), findsNWidgets(2));
 
+    // The warm-up switch pushes the last exercise below the screen.
+    await tester.scrollUntilVisible(find.text('Pushups'), 200, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.drag(find.text('Pushups'), const Offset(-500, 0));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('routine.save')));
