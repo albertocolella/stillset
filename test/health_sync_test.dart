@@ -110,6 +110,8 @@ void main() {
       ),
     ));
     await tester.scrollUntilVisible(find.byKey(const Key('profile.health')), 200);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.health')));
     await tester.pumpAndSettle();
     expect(find.text('Collegato: 2 allenamenti inviati'), findsOneWidget);

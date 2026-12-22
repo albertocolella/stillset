@@ -683,9 +683,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get profileTitle => 'Profilo e impostazioni';
 
   @override
-  String get sectionProfile => 'Profilo';
-
-  @override
   String get sectionApp => 'App';
 
   @override
