@@ -9,6 +9,7 @@ that section into the GitHub release notes.
 
 - Supersets: link an exercise to the next one; their sets alternate with no rest.
 - Rounds: run a routine more than once ("Giri"), or add one more round from the summary.
+- Body weight: a card in Profile with the latest weight, its change and the last 90 days; "Registra peso" logs one weight per day and updates the profile weight.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
 
 ## 0.9.0

@@ -7,6 +7,7 @@ import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../pro/pro.dart';
 import '../pro/pro_screen.dart';
+import 'body_weight_screen.dart';
 import '../theme/stillset_theme.dart';
 import '../workout/beeper.dart';
 import '../widgets/backup_actions.dart';
@@ -83,6 +84,8 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 20),
           const ProTile(),
         ],
+        const SizedBox(height: 20),
+        WeightCard(profile: profile, onProfileChanged: onProfileChanged),
         const SizedBox(height: 28),
         SectionLabel(l.sectionWorkout),
         const SizedBox(height: 10),

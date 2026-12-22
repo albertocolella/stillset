@@ -1326,4 +1326,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String andMore(int count) {
     return 'and $count more';
   }
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get date => 'Date';
+
+  @override
+  String lastNDays(int n) {
+    return 'last $n days';
+  }
+
+  @override
+  String get bodyWeight => 'Body weight';
+
+  @override
+  String weightChange(String change, int days) {
+    return '$change in $days days';
+  }
+
+  @override
+  String get logWeight => 'Log weight';
+
+  @override
+  String get logWeightHint =>
+      'Log your weight to see how it changes over time.';
+
+  @override
+  String todayDate(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String lastWeighIn(String unit, String weight, String date) {
+    return '$unit · last time $weight on $date';
+  }
+
+  @override
+  String tapToType(String unit) {
+    return '$unit · tap the number to type it';
+  }
+
+  @override
+  String get otherMeasures => 'Other measurements';
+
+  @override
+  String get otherMeasuresHint =>
+      'Progress photos, waist, body fat, arms, legs and more measurements, with charts.';
+
+  @override
+  String get progressPhotos => 'Progress photos';
+
+  @override
+  String get waist => 'Waist';
+
+  @override
+  String get bodyFat => 'Body fat';
+
+  @override
+  String get chest => 'Chest';
+
+  @override
+  String get biceps => 'Biceps';
+
+  @override
+  String get thighs => 'Thighs';
+
+  @override
+  String measureIn(String measure, String unit) {
+    return '$measure ($unit)';
+  }
+
+  @override
+  String get discoverPro => 'Discover Pro';
 }

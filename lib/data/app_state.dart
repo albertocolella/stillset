@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../import/import_plan.dart';
 import '../import/other_apps.dart';
+import '../models/body_weight.dart';
 import '../models/profile.dart';
 import '../models/exercise.dart';
 import '../models/routine.dart';
@@ -138,6 +139,21 @@ class AppState extends ChangeNotifier {
 
   /// The person's profile, set by the app; goes into exported files.
   Profile? profile;
+
+  /// Body weigh-ins, oldest first.
+  List<WeightEntry> get weights => _data.weights;
+
+  /// Saves the weight of [day], replacing one already logged that day.
+  Future<void> logWeight(DateTime day, double kg) {
+    final d = DateTime(day.year, day.month, day.day);
+    return _update(_data.copyWith(
+      weights: [
+        for (final w in _data.weights)
+          if (w.day != d) w,
+        WeightEntry(day: d, kg: kg),
+      ]..sort((a, b) => a.day.compareTo(b.day)),
+    ));
+  }
 
   Future<void> markExported(DateTime now) => _update(_data.copyWith(lastExport: now));
 

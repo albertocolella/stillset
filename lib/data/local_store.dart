@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import '../models/body_weight.dart';
 import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../models/week_plan.dart';
@@ -20,6 +21,7 @@ class StoredData {
     this.healthConnect = false,
     this.lastExport,
     this.lastBackupReminder,
+    this.weights = const [],
   }) : weekPlan = weekPlan ?? WeekPlan();
 
   final List<Routine> routines;
@@ -42,6 +44,9 @@ class StoredData {
   final DateTime? lastExport;
   final DateTime? lastBackupReminder;
 
+  /// Body weigh-ins, oldest first.
+  final List<WeightEntry> weights;
+
   StoredData copyWith({
     List<Routine>? routines,
     WeekPlan? weekPlan,
@@ -52,6 +57,7 @@ class StoredData {
     bool? healthConnect,
     DateTime? lastExport,
     DateTime? lastBackupReminder,
+    List<WeightEntry>? weights,
   }) =>
       StoredData(
         routines: routines ?? this.routines,
@@ -63,6 +69,7 @@ class StoredData {
         healthConnect: healthConnect ?? this.healthConnect,
         lastExport: lastExport ?? this.lastExport,
         lastBackupReminder: lastBackupReminder ?? this.lastBackupReminder,
+        weights: weights ?? this.weights,
       );
 
   static const formatVersion = 1;
@@ -74,6 +81,7 @@ class StoredData {
         'custom_exercises': [for (final e in customExercises) e.toJson()],
         'sessions': [for (final s in sessions) s.toJson()],
         'workout_prefs': workoutPrefs.toJson(),
+        if (weights.isNotEmpty) 'body_weights': [for (final w in weights) w.toJson()],
         if (healthConnect) 'health_connect': true,
         if (lastExport != null) 'last_export': lastExport!.toUtc().toIso8601String(),
         if (lastBackupReminder != null) 'last_backup_reminder': lastBackupReminder!.toUtc().toIso8601String(),
@@ -105,6 +113,10 @@ class StoredData {
         healthConnect: json['health_connect'] == true,
         lastExport: DateTime.tryParse(json['last_export'] as String? ?? '')?.toLocal(),
         lastBackupReminder: DateTime.tryParse(json['last_backup_reminder'] as String? ?? '')?.toLocal(),
+        weights: [
+          for (final w in json['body_weights'] as List? ?? const [])
+            WeightEntry.fromJson((w as Map).cast<String, Object?>()),
+        ]..sort((a, b) => a.day.compareTo(b.day)),
       );
 }
 

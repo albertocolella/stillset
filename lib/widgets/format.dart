@@ -24,6 +24,9 @@ class Fmt {
   String date(DateTime d) =>
       DateFormat(locale.startsWith('it') ? 'EEEE d MMMM' : 'EEEE, MMMM d', locale).format(d);
 
+  /// "22 dicembre" / "December 22".
+  String dayMonth(DateTime d) => DateFormat(locale.startsWith('it') ? 'd MMMM' : 'MMMM d', locale).format(d);
+
   /// "3 gen 2025" / "Jan 3, 2025".
   String shortDate(DateTime d) => DateFormat.yMMMd(locale).format(d).replaceAll('.', '');
 

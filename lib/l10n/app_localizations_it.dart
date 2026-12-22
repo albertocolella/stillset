@@ -1330,4 +1330,78 @@ class AppLocalizationsIt extends AppLocalizations {
   String andMore(int count) {
     return 'e altri $count';
   }
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get date => 'Data';
+
+  @override
+  String lastNDays(int n) {
+    return 'ultimi $n giorni';
+  }
+
+  @override
+  String get bodyWeight => 'Peso corporeo';
+
+  @override
+  String weightChange(String change, int days) {
+    return '$change in $days giorni';
+  }
+
+  @override
+  String get logWeight => 'Registra peso';
+
+  @override
+  String get logWeightHint =>
+      'Registra il peso per vedere come cambia nel tempo.';
+
+  @override
+  String todayDate(String date) {
+    return 'Oggi, $date';
+  }
+
+  @override
+  String lastWeighIn(String unit, String weight, String date) {
+    return '$unit · ultima volta $weight il $date';
+  }
+
+  @override
+  String tapToType(String unit) {
+    return '$unit · tocca il numero per scriverlo';
+  }
+
+  @override
+  String get otherMeasures => 'Altre misure';
+
+  @override
+  String get otherMeasuresHint =>
+      'Foto dei progressi, vita, grasso corporeo, braccia, gambe e altre misure, con i grafici.';
+
+  @override
+  String get progressPhotos => 'Foto dei progressi';
+
+  @override
+  String get waist => 'Vita';
+
+  @override
+  String get bodyFat => 'Grasso corporeo';
+
+  @override
+  String get chest => 'Petto';
+
+  @override
+  String get biceps => 'Bicipiti';
+
+  @override
+  String get thighs => 'Cosce';
+
+  @override
+  String measureIn(String measure, String unit) {
+    return '$measure ($unit)';
+  }
+
+  @override
+  String get discoverPro => 'Scopri Pro';
 }

@@ -2217,6 +2217,126 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'e altri {count}'**
   String andMore(int count);
+
+  /// No description provided for @ok.
+  ///
+  /// In it, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @date.
+  ///
+  /// In it, this message translates to:
+  /// **'Data'**
+  String get date;
+
+  /// No description provided for @lastNDays.
+  ///
+  /// In it, this message translates to:
+  /// **'ultimi {n} giorni'**
+  String lastNDays(int n);
+
+  /// No description provided for @bodyWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso corporeo'**
+  String get bodyWeight;
+
+  /// No description provided for @weightChange.
+  ///
+  /// In it, this message translates to:
+  /// **'{change} in {days} giorni'**
+  String weightChange(String change, int days);
+
+  /// No description provided for @logWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Registra peso'**
+  String get logWeight;
+
+  /// No description provided for @logWeightHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Registra il peso per vedere come cambia nel tempo.'**
+  String get logWeightHint;
+
+  /// No description provided for @todayDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi, {date}'**
+  String todayDate(String date);
+
+  /// No description provided for @lastWeighIn.
+  ///
+  /// In it, this message translates to:
+  /// **'{unit} · ultima volta {weight} il {date}'**
+  String lastWeighIn(String unit, String weight, String date);
+
+  /// No description provided for @tapToType.
+  ///
+  /// In it, this message translates to:
+  /// **'{unit} · tocca il numero per scriverlo'**
+  String tapToType(String unit);
+
+  /// No description provided for @otherMeasures.
+  ///
+  /// In it, this message translates to:
+  /// **'Altre misure'**
+  String get otherMeasures;
+
+  /// No description provided for @otherMeasuresHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto dei progressi, vita, grasso corporeo, braccia, gambe e altre misure, con i grafici.'**
+  String get otherMeasuresHint;
+
+  /// No description provided for @progressPhotos.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto dei progressi'**
+  String get progressPhotos;
+
+  /// No description provided for @waist.
+  ///
+  /// In it, this message translates to:
+  /// **'Vita'**
+  String get waist;
+
+  /// No description provided for @bodyFat.
+  ///
+  /// In it, this message translates to:
+  /// **'Grasso corporeo'**
+  String get bodyFat;
+
+  /// No description provided for @chest.
+  ///
+  /// In it, this message translates to:
+  /// **'Petto'**
+  String get chest;
+
+  /// No description provided for @biceps.
+  ///
+  /// In it, this message translates to:
+  /// **'Bicipiti'**
+  String get biceps;
+
+  /// No description provided for @thighs.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosce'**
+  String get thighs;
+
+  /// No description provided for @measureIn.
+  ///
+  /// In it, this message translates to:
+  /// **'{measure} ({unit})'**
+  String measureIn(String measure, String unit);
+
+  /// No description provided for @discoverPro.
+  ///
+  /// In it, this message translates to:
+  /// **'Scopri Pro'**
+  String get discoverPro;
 }
 
 class _AppLocalizationsDelegate
