@@ -14,6 +14,8 @@ that section into the GitHub release notes.
 - With Pro, a PRO badge next to the Settimana title.
 - Body weight: a card in Profile with the latest weight, its change and the last 90 days; "Registra peso" logs one weight per day and updates the profile weight.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
+- A build can plug in extra features (`ProFeatures`), with rows in Profilo → Dati.
+- Privacy policy: the Google Drive backup of Stillset Pro.
 
 ## 0.9.0
 

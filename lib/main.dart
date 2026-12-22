@@ -15,6 +15,7 @@ import 'l10n/app_localizations.dart';
 import 'models/app_language.dart';
 import 'models/profile.dart';
 import 'pro/pro.dart';
+import 'pro/pro_features.dart';
 import 'screens/home_shell.dart';
 import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
@@ -22,13 +23,15 @@ import 'theme/stillset_theme.dart';
 
 void main() => runStillset();
 
-/// Starts the app. The Play Store build passes its store-backed [pro];
-/// a build from this repository alone has no Pro.
-void runStillset({Pro? pro}) {
+/// Starts the app. The Play Store build passes its store-backed [pro] and
+/// the [features] that come with it; a build from this repository alone has
+/// neither.
+void runStillset({Pro? pro, ProFeatures? features}) {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(_fontLicenses);
   runApp(StillsetApp(
     pro: pro != null && TestUnlockPro.enabled ? TestUnlockPro(pro) : pro ?? NoPro(),
+    features: features,
     // Health Connect opens the app on its privacy policy (see MainActivity).
     showPrivacyOnly: PlatformDispatcher.instance.defaultRouteName == privacyRoute,
     profileStore: ProfileStore(SharedPreferencesAsync()),
@@ -57,12 +60,16 @@ class StillsetApp extends StatefulWidget {
     required this.loadState,
     this.showPrivacyOnly = false,
     this.pro,
+    this.features,
   });
 
   final ProfileStore profileStore;
 
   /// Stillset Pro; null means a build without it.
   final Pro? pro;
+
+  /// Features plugged in by the build, started once the data has loaded.
+  final ProFeatures? features;
 
   /// Opened from Health Connect: shows only the privacy policy.
   final bool showPrivacyOnly;
@@ -82,10 +89,33 @@ class _StillsetAppState extends State<StillsetApp> {
   Profile? _profile;
   AppLanguage? _language;
   late final Pro _pro = widget.pro ?? NoPro();
+  AppDataAccess? _access;
+
+  @override
+  void initState() {
+    super.initState();
+    final features = widget.features;
+    if (features == null || widget.showPrivacyOnly) return;
+    _loading.then((loaded) {
+      if (!mounted) return;
+      final (profile, state, _) = loaded;
+      state.profile ??= profile;
+      features.start(_access = AppDataAccess(state: state, pro: _pro, saveProfile: _saveProfile));
+      // The loading error, if any, is shown by build.
+    }, onError: (_) {});
+  }
+
+  @override
+  void dispose() {
+    _access?.dispose();
+    super.dispose();
+  }
 
   Future<void> _saveProfile(Profile profile) async {
     setState(() => _profile = profile);
+    (await _loading).$2.profile = profile;
     await widget.profileStore.save(profile);
+    _access?.profileChanged();
   }
 
   Future<void> _saveLanguage(AppLanguage language) async {
@@ -141,7 +171,10 @@ class _StillsetAppState extends State<StillsetApp> {
           // Above the navigator, so every pushed screen can reach the data.
           builder: (context, child) => ProScope(
             pro: _pro,
-            child: state == null ? child! : AppScope(state: state, child: child!),
+            child: ProFeaturesScope(
+              features: widget.features,
+              child: state == null ? child! : AppScope(state: state, child: child!),
+            ),
           ),
           home: home,
         );
