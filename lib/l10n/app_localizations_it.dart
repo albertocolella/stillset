@@ -1233,4 +1233,26 @@ class AppLocalizationsIt extends AppLocalizations {
   String appVersion(String version, String build) {
     return 'Versione $version ($build)';
   }
+
+  @override
+  String get reminderSection => 'Promemoria';
+
+  @override
+  String get reminderRemindAt => 'Ricordamelo alle';
+
+  @override
+  String get reminderHint => 'Solo se non ti sei ancora allenato';
+
+  @override
+  String get reminderTitle => 'È ora di allenarti';
+
+  @override
+  String get reminderChannel => 'Promemoria allenamento';
+
+  @override
+  String get reminderChannelDescription =>
+      'Una notifica all\'ora scelta nei giorni con una routine';
+
+  @override
+  String get reminderChangeTime => 'Cambia orario';
 }

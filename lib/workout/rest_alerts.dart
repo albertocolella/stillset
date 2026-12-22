@@ -157,7 +157,12 @@ class LocalRestAlerts implements RestAlerts {
 
   @override
   Future<void> cancelAll() async {
-    if (_ready) await _plugin.cancelAll();
+    // Only this workout's alerts: the daily reminders stay.
+    if (!_ready) return;
+    for (var id = 100; id < 120; id++) {
+      await _plugin.cancel(id: id);
+    }
+    await _plugin.cancel(id: _ongoingId);
   }
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>

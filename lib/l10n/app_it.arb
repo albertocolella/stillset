@@ -799,5 +799,12 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reminderSection": "Promemoria",
+  "reminderRemindAt": "Ricordamelo alle",
+  "reminderHint": "Solo se non ti sei ancora allenato",
+  "reminderTitle": "È ora di allenarti",
+  "reminderChannel": "Promemoria allenamento",
+  "reminderChannelDescription": "Una notifica all'ora scelta nei giorni con una routine",
+  "reminderChangeTime": "Cambia orario"
 }

@@ -327,5 +327,12 @@
   "proRestore": "Already have Pro? Check again",
   "proActive": "Pro active",
   "proTileHint": "Automatic backup, Drive and statistics",
-  "appVersion": "Version {version} ({build})"
+  "appVersion": "Version {version} ({build})",
+  "reminderSection": "Reminder",
+  "reminderRemindAt": "Remind me at",
+  "reminderHint": "Only if you haven't trained yet",
+  "reminderTitle": "Time to train",
+  "reminderChannel": "Workout reminder",
+  "reminderChannelDescription": "A notification at the chosen time on days with a routine",
+  "reminderChangeTime": "Change time"
 }
