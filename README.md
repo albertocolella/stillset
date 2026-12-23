@@ -50,10 +50,10 @@ you connect it. Workouts reach Health Connect only if you turn it on. Read the
 
 Everything you need to train is free, with no time limit. **Stillset Pro** is a
 one-time purchase, no subscription, for automatic backups (in a folder or on
-Google Drive) and body weight over time.
+Google Drive), progress charts and body weight over time.
 
 The app in this repository is open source and works without Pro. The code of
-the Pro backup and of the purchase is closed, in a separate module.
+the Pro backup, of the charts and of the purchase is closed, in a separate module.
 
 ## Build it yourself
 

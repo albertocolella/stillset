@@ -761,17 +761,37 @@ class AppLocalizationsIt extends AppLocalizations {
   String get weeksInARow => 'settimane di fila';
 
   @override
-  String get improvement => 'Miglioramento';
+  String improvements(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Miglioramenti',
+      one: 'Miglioramento',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String improvementText(
-    String name,
-    String weight,
-    String reps,
-    String previous,
-  ) {
-    return '$name: $weight × $reps (prima $previous)';
+  String improvementText(String name, String best, String previous) {
+    return '$name: $best (prima $previous)';
   }
+
+  @override
+  String repCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ripetizioni',
+      one: '1 ripetizione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressTitle => 'Progressi';
+
+  @override
+  String get progressHint => 'Grafici per settimana e per esercizio';
 
   @override
   String get seeNewWeek => 'Vedi la settimana che inizia';

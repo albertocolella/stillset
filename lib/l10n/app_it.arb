@@ -582,17 +582,21 @@
     }
   },
   "weeksInARow": "settimane di fila",
-  "improvement": "Miglioramento",
-  "improvementText": "{name}: {weight} × {reps} (prima {previous})",
+  "improvements": "{count, plural, =1{Miglioramento} other{Miglioramenti}}",
+  "@improvements": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "improvementText": "{name}: {best} (prima {previous})",
   "@improvementText": {
     "placeholders": {
       "name": {
         "type": "String"
       },
-      "weight": {
-        "type": "String"
-      },
-      "reps": {
+      "best": {
         "type": "String"
       },
       "previous": {
@@ -600,6 +604,16 @@
       }
     }
   },
+  "repCount": "{count, plural, =1{1 ripetizione} other{{count} ripetizioni}}",
+  "@repCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressTitle": "Progressi",
+  "progressHint": "Grafici per settimana e per esercizio",
   "seeNewWeek": "Vedi la settimana che inizia",
   "deleteWorkout": "Elimina allenamento",
   "deleteWorkoutTitle": "Eliminare questo allenamento?",

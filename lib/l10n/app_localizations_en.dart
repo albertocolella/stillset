@@ -758,17 +758,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weeksInARow => 'weeks in a row';
 
   @override
-  String get improvement => 'Improvement';
+  String improvements(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Improvements',
+      one: 'Improvement',
+    );
+    return '$_temp0';
+  }
 
   @override
-  String improvementText(
-    String name,
-    String weight,
-    String reps,
-    String previous,
-  ) {
-    return '$name: $weight × $reps (before $previous)';
+  String improvementText(String name, String best, String previous) {
+    return '$name: $best (before $previous)';
   }
+
+  @override
+  String repCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reps',
+      one: '1 rep',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressTitle => 'Progress';
+
+  @override
+  String get progressHint => 'Charts by week and by exercise';
 
   @override
   String get seeNewWeek => 'See the week ahead';

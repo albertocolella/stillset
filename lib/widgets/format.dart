@@ -5,6 +5,7 @@ import '../l10n/app_localizations.dart';
 import '../models/exercise.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
+import '../workout/session_log.dart';
 
 extension L10nContext on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
@@ -63,6 +64,23 @@ class Fmt {
     final amount = first.reps != null ? '${first.reps}' : duration(first.duration!);
     final w = first.weightKg == null ? '' : ' · ${weight(first.weightKg!, units)}';
     return '${l10n.setsSummary('${e.sets.length}', amount)}$w';
+  }
+
+  /// A set as it was done: "24 kg × 10", "16 ripetizioni", "1:15".
+  String performed(PerformedSet s, UnitSystem units) {
+    if (s.duration case final d?) return duration(d);
+    if (s.weightKg case final kg?) return '${weight(kg, units)} × ${s.reps ?? 0}';
+    return l10n.repCount(s.reps ?? 0);
+  }
+
+  /// What [best] beat, without repeating what the two have in common:
+  /// "20 kg", "× 8" at the same weight, "14" for reps alone, "1:10".
+  String beaten(PerformedSet previous, PerformedSet best, UnitSystem units) {
+    if (previous.duration != null || (previous.weightKg == null && best.weightKg != null)) {
+      return performed(previous, units);
+    }
+    if (best.weightKg == null) return '${previous.reps ?? 0}';
+    return previous.weightKg == best.weightKg ? '× ${previous.reps ?? 0}' : weight(previous.weightKg!, units);
   }
 
   /// "6 esercizi" / "6 exercises".

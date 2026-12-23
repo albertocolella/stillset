@@ -177,7 +177,7 @@ class AppState extends ChangeNotifier {
     for (final s in sessions) {
       for (final p in s.sets) {
         if (p.exerciseId != exerciseId || p.isWarmUp) continue;
-        if (best == null || _better(p, best)) best = p;
+        if (best == null || p.beats(best)) best = p;
       }
     }
     return best;
@@ -194,26 +194,17 @@ class AppState extends ChangeNotifier {
       for (final s in sessions) {
         if (s.id == log.id || s.id == excluding) continue;
         for (final p in s.sets) {
-          if (p.exerciseId == id && !p.isWarmUp && (before == null || _better(p, before))) before = p;
+          if (p.exerciseId == id && !p.isWarmUp && (before == null || p.beats(before))) before = p;
         }
       }
       if (before == null) continue;
       PerformedSet? now;
       for (final p in log.sets) {
-        if (p.exerciseId == id && !p.isWarmUp && (now == null || _better(p, now))) now = p;
+        if (p.exerciseId == id && !p.isWarmUp && (now == null || p.beats(now))) now = p;
       }
-      if (_better(now!, before)) records.add(now);
+      if (now!.beats(before)) records.add(now);
     }
     return records;
-  }
-
-  static bool _better(PerformedSet a, PerformedSet b) {
-    if (a.duration != null || b.duration != null) {
-      return (a.duration ?? Duration.zero) > (b.duration ?? Duration.zero);
-    }
-    final wa = a.weightKg ?? 0, wb = b.weightKg ?? 0;
-    if (wa != wb) return wa > wb;
-    return (a.reps ?? 0) > (b.reps ?? 0);
   }
 
   /// Saves a finished workout. [replaces] names an earlier save of the same

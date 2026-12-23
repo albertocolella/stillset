@@ -4,30 +4,28 @@ import '../workout/session_log.dart';
 /// Midnight of the Monday that starts [d]'s week.
 DateTime weekStart(DateTime d) {
   final day = DateTime(d.year, d.month, d.day);
-  return day.subtract(Duration(days: day.weekday - 1));
+  return addDays(day, 1 - day.weekday);
 }
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// Kilos lifted in a session: reps × weight over every set with both.
+/// Midnight [days] after [d]'s day. Adding a Duration instead would be an
+/// hour off when the clocks change in between.
+DateTime addDays(DateTime d, int days) => DateTime(d.year, d.month, d.day + days);
+
+/// Kilos lifted in a session: reps × weight over every set with both,
+/// warm-ups left out.
 double sessionVolumeKg(SessionLog s) =>
-    s.sets.fold(0.0, (v, p) => v + (p.reps ?? 0) * (p.weightKg ?? 0));
+    s.sets.fold(0.0, (v, p) => p.isWarmUp ? v : v + (p.reps ?? 0) * (p.weightKg ?? 0));
 
-/// A heaviest set that beats everything done before the week.
+/// An exercise whose best set of the week beats everything done before it.
 class Improvement {
-  const Improvement({
-    required this.exerciseId,
-    required this.name,
-    required this.weightKg,
-    required this.reps,
-    required this.previousKg,
-  });
+  const Improvement({required this.best, required this.previous});
 
-  final String exerciseId;
-  final String name;
-  final double weightKg;
-  final int reps;
-  final double previousKg;
+  final PerformedSet best;
+
+  /// The best set before the week.
+  final PerformedSet previous;
 }
 
 /// One week of training, as shown on the history card and the Monday recap.
@@ -40,7 +38,7 @@ class WeekSummary {
     required this.volumeKg,
     required this.volumeChange,
     required this.streak,
-    required this.improvement,
+    required this.improvements,
   });
 
   /// The Monday the week starts on.
@@ -60,9 +58,11 @@ class WeekSummary {
 
   /// Weeks in a row, ending with this one, with at least one workout.
   final int streak;
-  final Improvement? improvement;
 
-  DateTime get end => start.add(const Duration(days: 6));
+  /// One per exercise that got better, in the order they were done.
+  final List<Improvement> improvements;
+
+  DateTime get end => addDays(start, 6);
 }
 
 /// Numbers for the Storico tab and the weekly recap, computed from the saved
@@ -76,7 +76,7 @@ class HistoryStats {
   final WeekPlan plan;
 
   List<SessionLog> inWeek(DateTime monday) {
-    final next = monday.add(const Duration(days: 7));
+    final next = addDays(monday, 7);
     return [
       for (final s in sessions)
         if (!s.startedAt.isBefore(monday) && s.startedAt.isBefore(next)) s,
@@ -103,7 +103,7 @@ class HistoryStats {
     var count = 0;
     while (inWeek(week).isNotEmpty) {
       count++;
-      week = week.subtract(const Duration(days: 7));
+      week = addDays(week, -7);
     }
     return count;
   }
@@ -113,7 +113,7 @@ class HistoryStats {
   int currentStreak(DateTime now) {
     final thisWeek = weekStart(now);
     final here = streakAt(thisWeek);
-    return here > 0 ? here : streakAt(thisWeek.subtract(const Duration(days: 7)));
+    return here > 0 ? here : streakAt(addDays(thisWeek, -7));
   }
 
   WeekSummary week(DateTime anyDay) {
@@ -121,10 +121,10 @@ class HistoryStats {
     final done = inWeek(monday).reversed.toList();
     var planned = 0;
     for (var i = 0; i < 7; i++) {
-      planned += plan.forDate(monday.add(Duration(days: i))).sessions.length;
+      planned += plan.forDate(addDays(monday, i)).sessions.length;
     }
     final volume = done.fold(0.0, (v, s) => v + sessionVolumeKg(s));
-    final before = inWeek(monday.subtract(const Duration(days: 7))).fold(0.0, (v, s) => v + sessionVolumeKg(s));
+    final before = inWeek(addDays(monday, -7)).fold(0.0, (v, s) => v + sessionVolumeKg(s));
     return WeekSummary(
       start: monday,
       sessions: done,
@@ -133,35 +133,30 @@ class HistoryStats {
       volumeKg: volume,
       volumeChange: before > 0 ? volume / before - 1 : null,
       streak: streakAt(monday),
-      improvement: _improvement(monday, done),
+      improvements: _improvements(monday),
     );
   }
 
-  /// The exercise whose heaviest set this week beats its previous best by the
-  /// widest margin.
-  Improvement? _improvement(DateTime monday, List<SessionLog> week) {
-    final bestBefore = <String, double>{};
+  /// The exercises whose best set this week beats every set before it. One
+  /// done for the first time, or that went from reps to time, has nothing to
+  /// beat.
+  List<Improvement> _improvements(DateTime monday) {
+    final next = addDays(monday, 7);
+    final before = <String, PerformedSet>{};
+    final now = <String, PerformedSet>{};
     for (final s in sessions) {
-      if (!s.startedAt.isBefore(monday)) break;
+      if (!s.startedAt.isBefore(next)) break;
+      final best = s.startedAt.isBefore(monday) ? before : now;
       for (final p in s.sets) {
-        final w = p.weightKg;
-        if (w != null && w > (bestBefore[p.exerciseId] ?? 0)) bestBefore[p.exerciseId] = w;
+        if (p.isWarmUp) continue;
+        final b = best[p.exerciseId];
+        if (b == null || p.beats(b)) best[p.exerciseId] = p;
       }
     }
-    Improvement? best;
-    var bestGain = 0.0;
-    for (final s in week) {
-      for (final p in s.sets) {
-        final w = p.weightKg;
-        final prev = bestBefore[p.exerciseId];
-        if (w == null || prev == null || w <= prev) continue;
-        final gain = w / prev - 1;
-        if (gain > bestGain) {
-          bestGain = gain;
-          best = Improvement(exerciseId: p.exerciseId, name: p.name, weightKg: w, reps: p.reps ?? 0, previousKg: prev);
-        }
-      }
-    }
-    return best;
+    return [
+      for (final MapEntry(key: id, value: best) in now.entries)
+        if (before[id] case final previous? when previous.kind == best.kind && best.beats(previous))
+          Improvement(best: best, previous: previous),
+    ];
   }
 }

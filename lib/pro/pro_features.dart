@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_state.dart';
 import '../data/backup_file.dart';
 import '../models/profile.dart';
+import '../widgets/format.dart';
+import '../workout/session_log.dart';
 import 'pro.dart';
 import 'pro_screen.dart';
 
@@ -16,6 +18,12 @@ abstract class ProFeatures {
 
   /// Rows added to Profilo → Dati, each a card as wide as the others.
   List<Widget> dataTiles(BuildContext context);
+}
+
+/// A [ProFeatures] that also has the charts behind "Progressi" in the
+/// Storico tab.
+abstract interface class ProCharts {
+  Widget progress(BuildContext context);
 }
 
 /// What the app lets [ProFeatures] do with the person's data. Notifies when
@@ -37,6 +45,26 @@ class AppDataAccess extends ChangeNotifier {
 
   int get routineCount => _state.routines.length;
   int get sessionCount => _state.sessions.length;
+
+  /// Every saved workout.
+  List<SessionLog> get sessions => _state.sessions;
+
+  /// Metric until the profile exists.
+  UnitSystem get units => _state.profile?.units ?? UnitSystem.metric;
+
+  /// The name of an exercise in the app's language, [saved] when it is in
+  /// neither the catalog nor the person's own.
+  String exerciseName(BuildContext context, String id, String saved) => context.exerciseName(id, saved);
+
+  /// "Quadricipiti, glutei", the main muscles first; empty when unknown.
+  String exerciseMuscles(BuildContext context, String id) {
+    final exercise = _state.exerciseById(id);
+    final fmt = Fmt.of(context);
+    return [
+      ...?exercise?.primaryMuscles.map(fmt.muscle),
+      ...?exercise?.secondaryMuscles.map((m) => fmt.muscle(m).toLowerCase()),
+    ].join(', ');
+  }
 
   /// Everything the person built, as "Esporta i dati" writes it.
   Uint8List export(DateTime now) => BackupFile.encode(_state.storedData, profile: _state.profile, now: now);
