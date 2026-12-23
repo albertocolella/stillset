@@ -122,6 +122,18 @@ void main() {
     expect(halos(), 0);
   });
 
+  testWidgets('a tap on the lit name field opens the keyboard at once', (tester) async {
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    await tester.pumpWidget(app(state, FirstRunGuide()..begin()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nuova routine'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('routine.name')));
+    await tester.pumpAndSettle();
+    expect(halo(GuideStep.addExercise), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isTrue, reason: 'the field keeps the focus while its halo goes');
+  });
+
   testWidgets('someone who already has routines gets no guide', (tester) async {
     final state = AppState(catalog: catalog, store: MemoryStore());
     await state.saveRoutine(Routine(id: 'r', name: 'Importata', exercises: const []));
