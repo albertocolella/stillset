@@ -1,0 +1,147 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/stillset_theme.dart';
+
+/// The launch screen: the icon's ring, empty, fills up until it is the icon,
+/// then the app shows through. It stays until [ready], so the app never
+/// appears half loaded.
+///
+/// The ring has the size and place of the one Android draws before the app
+/// starts (android/app/src/main/res/drawable/splash_ring.xml), so the two
+/// join up with no jump.
+class LaunchRing extends StatefulWidget {
+  const LaunchRing({super.key, required this.ready, required this.child});
+
+  final bool ready;
+  final Widget child;
+
+  /// Across the ring, as in splash_ring.xml.
+  static const size = 160.0;
+
+  @override
+  State<LaunchRing> createState() => _LaunchRingState();
+}
+
+class _LaunchRingState extends State<LaunchRing> with TickerProviderStateMixin {
+  late final _fill = AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+  // A short pause on the whole icon, then the fade.
+  late final _out = AnimationController(vsync: this, duration: const Duration(milliseconds: 850));
+  bool _gone = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fill.addStatusListener((_) => _maybeLeave());
+    _out.addStatusListener((status) {
+      if (status == AnimationStatus.completed) setState(() => _gone = true);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+        _fill.value = 1;
+      } else {
+        _fill.forward();
+      }
+    });
+  }
+
+  @override
+  void didUpdateWidget(LaunchRing oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _maybeLeave();
+  }
+
+  /// Once the ring is whole and the app has loaded, the app fades in.
+  void _maybeLeave() {
+    if (!widget.ready || !_fill.isCompleted || _out.isAnimating || _out.isCompleted) return;
+    _out.forward();
+  }
+
+  @override
+  void dispose() {
+    _fill.dispose();
+    _out.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_gone) return widget.child;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.child,
+        // Lets touches through: under it the app is already there.
+        IgnorePointer(
+          child: FadeTransition(
+            opacity: ReverseAnimation(CurvedAnimation(parent: _out, curve: const Interval(0.4, 1))),
+            child: ColoredBox(
+              key: const Key('launch.ring'),
+              color: StillsetColors.background,
+              child: Center(
+                child: AnimatedBuilder(
+                  animation: _fill,
+                  builder: (context, _) => CustomPaint(
+                    size: const Size.square(LaunchRing.size),
+                    painter: IconRingPainter(progress: Curves.easeInOut.transform(_fill.value)),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The ring of the app icon: a dark track and an arc that, whole, leaves a
+/// gap just left of the top. [progress] draws part of the arc.
+class IconRingPainter extends CustomPainter {
+  IconRingPainter({required this.progress, this.gradient = StillsetGradients.work});
+
+  final double progress;
+  final Gradient gradient;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // As in the icon: a stroke of 44 on a radius of 150.
+    final stroke = size.width * 44 / 344;
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    canvas.drawCircle(
+      rect.center,
+      rect.width / 2,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..color = StillsetColors.surfaceRaised,
+    );
+    if (progress <= 0) return;
+    final sweep = 300 * math.pi / 180 * progress.clamp(0.0, 1.0);
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..shader = gradient.createShader(rect);
+    const start = -70 * math.pi / 180;
+    // A soft glow under the arc, as in the icon.
+    canvas.drawArc(
+      rect,
+      start,
+      sweep,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = stroke
+        ..strokeCap = StrokeCap.round
+        ..shader = arc.shader
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, stroke * 0.3),
+    );
+    canvas.drawArc(rect, start, sweep, false, arc);
+  }
+
+  @override
+  bool shouldRepaint(IconRingPainter old) => old.progress != progress || old.gradient != gradient;
+}

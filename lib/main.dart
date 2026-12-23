@@ -21,7 +21,7 @@ import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
 import 'theme/stillset_theme.dart';
 import 'widgets/first_run_guide.dart';
-import 'widgets/wordmark.dart';
+import 'widgets/launch_ring.dart';
 
 void main() => runStillset();
 
@@ -162,7 +162,8 @@ class _StillsetAppState extends State<StillsetApp> {
             ),
           );
         } else if (!loaded) {
-          home = const Scaffold(body: Center(child: StillsetWordmark(size: 32)));
+          // The launch ring covers it until the data is loaded.
+          home = const Scaffold();
         } else if (profile == null) {
           home = OnboardingScreen(onDone: (profile) {
             _guide.begin();
@@ -186,7 +187,9 @@ class _StillsetAppState extends State<StillsetApp> {
           locale: language.locale,
           localeResolutionCallback: (locale, _) => AppLanguage.resolve(locale),
           // Above the navigator, so every pushed screen can reach the data.
-          builder: (context, child) => ProScope(
+          builder: (context, child) => LaunchRing(
+            ready: loaded || snapshot.hasError || widget.showPrivacyOnly,
+            child: ProScope(
             pro: _pro,
             child: ProFeaturesScope(
               features: widget.features,
@@ -195,6 +198,7 @@ class _StillsetAppState extends State<StillsetApp> {
                 child: state == null ? child! : AppScope(state: state, child: child!),
               ),
             ),
+          ),
           ),
           home: home,
         );
