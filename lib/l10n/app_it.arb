@@ -197,6 +197,8 @@
       }
     }
   },
+  "edit": "Modifica",
+  "swipeOwnHint": "Scorri a destra per modificare, a sinistra per eliminare",
   "editExercise": "Modifica esercizio",
   "deleteExercise": "Elimina esercizio",
   "deleteExerciseTitle": "Eliminare l'esercizio?",

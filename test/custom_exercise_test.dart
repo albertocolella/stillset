@@ -127,7 +127,8 @@ void main() {
     expect(e.equipment, ['dumbbell', 'Sandbag']);
     expect(find.text('Aggiungi 1 esercizio'), findsOneWidget);
 
-    await tester.tap(find.byKey(Key('picker.edit.${e.id}')));
+    final row = find.byKey(Key('picker.row.${e.id}'));
+    await tester.drag(row, const Offset(300, 0));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('create.name')), 'Sacco bulgaro');
     await tester.pump();
@@ -135,9 +136,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.customExercises.single.name, 'Sacco bulgaro');
 
-    await tester.tap(find.byKey(Key('picker.edit.${e.id}')));
+    await tester.drag(row, const Offset(-300, 0));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('exercise.delete')));
+    await tester.tap(find.text('Annulla'));
+    await tester.pumpAndSettle();
+    expect(row, findsOneWidget);
+    await tester.drag(row, const Offset(-300, 0));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('exercise.delete.confirm')));
     await tester.pumpAndSettle();

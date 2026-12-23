@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
@@ -109,6 +111,14 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
             ),
           ),
           const SizedBox(height: 8),
+          if (own)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                l.swipeOwnHint,
+                style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+              ),
+            ),
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
@@ -158,17 +168,18 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     );
   }
 
-  /// An exercise as a card, like in the routine; the person's own have a
-  /// pencil, and their photo if there is one.
+  /// An exercise as a card, like in the routine; the person's own show
+  /// their photo, if there is one, and are swiped right to change them and
+  /// left to delete them.
   Widget _row(Exercise e, Fmt fmt) {
     final l = context.l10n;
     final order = _picked.indexWhere((p) => p.id == e.id);
     final picked = order >= 0;
-    return Semantics(
+    final card = Semantics(
       selected: picked,
       child: SurfaceCard(
         key: Key('picker.row.${e.id}'),
-        padding: EdgeInsets.fromLTRB(16, 12, e.custom ? 4 : 16, 12),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         borderColor: picked ? StillsetColors.work : null,
         onTap: () => _toggle(e),
         child: Row(
@@ -198,16 +209,35 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                     )
                   : const Icon(Icons.add_rounded, size: 18, color: StillsetColors.textSecondary),
             ),
-            if (e.custom)
-              IconButton(
-                key: Key('picker.edit.${e.id}'),
-                tooltip: l.editExercise,
-                onPressed: () => _edit(e),
-                icon: const Icon(Icons.edit_outlined, size: 20, color: StillsetColors.textSecondary),
-              ),
           ],
         ),
       ),
+    );
+    if (!e.custom) return card;
+    return Dismissible(
+      key: ValueKey('own-${e.id}'),
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.endToStart) return confirmDeleteExercise(context, e);
+        unawaited(_edit(e));
+        return false;
+      },
+      onDismissed: (_) {
+        setState(() => _picked.removeWhere((p) => p.id == e.id));
+        AppScope.of(context).deleteCustomExercise(e);
+      },
+      background: SwipeBackground(
+        alignment: Alignment.centerLeft,
+        color: StillsetColors.work,
+        icon: Icons.edit_outlined,
+        label: l.edit,
+      ),
+      secondaryBackground: SwipeBackground(
+        alignment: Alignment.centerRight,
+        color: StillsetColors.danger,
+        icon: Icons.delete_outline_rounded,
+        label: l.delete,
+      ),
+      child: card,
     );
   }
 

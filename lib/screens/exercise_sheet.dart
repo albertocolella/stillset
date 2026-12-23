@@ -26,6 +26,33 @@ Future<ExerciseSheetResult?> showExerciseSheet(BuildContext context, {Exercise? 
   );
 }
 
+/// Asks before deleting one of the person's own exercises, naming the
+/// routines that keep it.
+Future<bool> confirmDeleteExercise(BuildContext context, Exercise exercise) async {
+  final l = context.l10n;
+  final routines = AppScope.of(context).routinesWith(exercise.id);
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l.deleteExerciseTitle),
+      content: Text([
+        l.deleteExerciseBody(exercise.name),
+        if (routines.isNotEmpty) l.deleteExerciseInRoutines(routines.map((r) => r.name).join(', ')),
+      ].join('\n\n')),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+        TextButton(
+          key: const Key('exercise.delete.confirm'),
+          onPressed: () => Navigator.pop(context, true),
+          style: TextButton.styleFrom(foregroundColor: StillsetColors.danger),
+          child: Text(l.delete),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
+
 class _ExerciseSheet extends StatefulWidget {
   const _ExerciseSheet({this.exercise, required this.initialName});
 
@@ -100,30 +127,9 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
   }
 
   Future<void> _delete() async {
-    final l = context.l10n;
     final state = AppScope.of(context);
     final exercise = widget.exercise!;
-    final routines = state.routinesWith(exercise.id);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.deleteExerciseTitle),
-        content: Text([
-          l.deleteExerciseBody(exercise.name),
-          if (routines.isNotEmpty) l.deleteExerciseInRoutines(routines.map((r) => r.name).join(', ')),
-        ].join('\n\n')),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
-          TextButton(
-            key: const Key('exercise.delete.confirm'),
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: StillsetColors.danger),
-            child: Text(l.delete),
-          ),
-        ],
-      ),
-    );
-    if (ok != true) return;
+    if (!await confirmDeleteExercise(context, exercise)) return;
     await state.deleteCustomExercise(exercise);
     if (mounted) Navigator.of(context).pop((exercise: exercise, deleted: true));
   }

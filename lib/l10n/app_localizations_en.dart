@@ -354,6 +354,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get edit => 'Edit';
+
+  @override
+  String get swipeOwnHint => 'Swipe right to edit, left to delete';
+
+  @override
   String get editExercise => 'Edit exercise';
 
   @override

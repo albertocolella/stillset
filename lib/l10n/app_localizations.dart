@@ -677,6 +677,18 @@ abstract class AppLocalizations {
   /// **'Aggiungi «{name}»'**
   String addTag(String name);
 
+  /// No description provided for @edit.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get edit;
+
+  /// No description provided for @swipeOwnHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scorri a destra per modificare, a sinistra per eliminare'**
+  String get swipeOwnHint;
+
   /// No description provided for @editExercise.
   ///
   /// In it, this message translates to:
