@@ -17,6 +17,7 @@ that section into the GitHub release notes.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
 - A build can plug in extra features (`ProFeatures`), with rows in Profilo → Dati.
 - Privacy policy: the Google Drive backup of Stillset Pro.
+- Softer sound when a timer ends: a chord that fades out, in tune with the countdown beeps.
 
 ## 0.9.0
 
