@@ -5,6 +5,7 @@ import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
+import '../widgets/wordmark.dart';
 
 /// First launch: name, sex (for exercise images and calories), units, height
 /// and weight. Everything can be changed later from the profile.
@@ -74,6 +75,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
                 children: [
+                  const Align(alignment: Alignment.centerLeft, child: StillsetWordmark(size: 22)),
+                  const SizedBox(height: 28),
                   Text(l.onboardingTitle, style: StillsetFonts.heading(32)),
                   const SizedBox(height: 8),
                   Text(

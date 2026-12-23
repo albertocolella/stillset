@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The name "Stillset" now looks as on the site, "Still" white and "set" lime, with the icon's ring: on the loading screen, the first questions, the Pro screen and at the bottom of Profilo.
 - Fix: "Esercizio tolto · Annulla" in the routine editor no longer stays on screen forever; it goes away after a few seconds and when the editor closes.
 - Minimize a workout: the arrow at the top shrinks it to a bar above the tabs, with the time, one button (pause, skip the rest, resume or Fatto) and a line that fills as the exercise goes on. Tap the bar to open it again.
 - Calories moved from the top bar to a side panel beside the ring, opened with a tap on its tab. The set count is aligned right.

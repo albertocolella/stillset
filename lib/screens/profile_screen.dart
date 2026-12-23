@@ -14,6 +14,7 @@ import '../workout/beeper.dart';
 import '../widgets/backup_actions.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
+import '../widgets/wordmark.dart';
 import 'import_screen.dart';
 import 'info_screens.dart';
 
@@ -202,10 +203,16 @@ class _AppVersion extends StatelessWidget {
                     messenger.showSnackBar(SnackBar(content: Text(on ? l.testProOn : l.testProOff)));
                   }
                 : null,
-            child: Text(
-              info == null ? '' : context.l10n.appVersion(info.version, info.buildNumber),
-              key: const Key('profile.version'),
-              style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+            child: Column(
+              children: [
+                const StillsetWordmark(size: 18),
+                const SizedBox(height: 6),
+                Text(
+                  info == null ? '' : context.l10n.appVersion(info.version, info.buildNumber),
+                  key: const Key('profile.version'),
+                  style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+                ),
+              ],
             ),
           ),
         );
