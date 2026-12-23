@@ -282,7 +282,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get createHint => 'name, muscle and equipment';
+  String get createHint => 'photo, muscle and equipment';
 
   @override
   String get yours => 'yours';
@@ -308,7 +308,92 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipmentOptional => 'Equipment (optional)';
 
   @override
-  String get equipmentHint => 'E.g. dumbbells, band';
+  String get equipmentBodyOnly => 'Bodyweight';
+
+  @override
+  String get equipmentDumbbell => 'Dumbbells';
+
+  @override
+  String get equipmentBarbell => 'Barbell';
+
+  @override
+  String get equipmentKettlebells => 'Kettlebell';
+
+  @override
+  String get equipmentBands => 'Bands';
+
+  @override
+  String get equipmentCable => 'Cables';
+
+  @override
+  String get equipmentMachine => 'Machine';
+
+  @override
+  String get equipmentEzBar => 'EZ bar';
+
+  @override
+  String get equipmentMedicineBall => 'Medicine ball';
+
+  @override
+  String get equipmentExerciseBall => 'Exercise ball';
+
+  @override
+  String get equipmentFoamRoll => 'Foam roller';
+
+  @override
+  String get equipmentTagHint => 'Search or type equipment';
+
+  @override
+  String removeTag(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String addTag(String name) {
+    return 'Add “$name”';
+  }
+
+  @override
+  String get editExercise => 'Edit exercise';
+
+  @override
+  String get deleteExercise => 'Delete exercise';
+
+  @override
+  String get deleteExerciseTitle => 'Delete the exercise?';
+
+  @override
+  String deleteExerciseBody(String name) {
+    return '“$name” leaves the list, with its photo. Your history stays.';
+  }
+
+  @override
+  String deleteExerciseInRoutines(String names) {
+    return 'It stays in the routines that use it: $names. Remove it there if you no longer want it.';
+  }
+
+  @override
+  String get photoOptional => 'Photo (optional)';
+
+  @override
+  String get photoTake => 'Take photo';
+
+  @override
+  String get photoChoose => 'Gallery';
+
+  @override
+  String get photoRemove => 'Remove photo';
+
+  @override
+  String get photoFailed => 'Couldn\'t open the photo';
+
+  @override
+  String photoOf(String name) {
+    return 'Photo of $name';
+  }
+
+  @override
+  String get yourExercises => 'Yours';
 
   @override
   String get createExercise => 'Create exercise';
@@ -941,7 +1026,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'Your profile (name, sex, height, weight, units), routines, weekly plan, the exercises you created, your workout history and your body weight history. They are saved in the app\'s private storage and are not included in Android\'s automatic backup. If you move to a new phone with Android\'s direct transfer, they arrive there without going through us.';
+      'Your profile (name, sex, height, weight, units), routines, weekly plan, the exercises you created with their photos, your workout history and your body weight history. They are saved in the app\'s private storage and are not included in Android\'s automatic backup. If you move to a new phone with Android\'s direct transfer, they arrive there without going through us.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';

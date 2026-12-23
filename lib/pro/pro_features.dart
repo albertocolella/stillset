@@ -67,7 +67,8 @@ class AppDataAccess extends ChangeNotifier {
   }
 
   /// Everything the person built, as "Esporta i dati" writes it.
-  Uint8List export(DateTime now) => BackupFile.encode(_state.storedData, profile: _state.profile, now: now);
+  Uint8List export(DateTime now) =>
+      BackupFile.encode(_state.storedData, profile: _state.profile, photos: _state.readPhotos(), now: now);
 
   /// Reads bytes made by [export]; throws a [FormatException] when they are
   /// something else.
@@ -75,7 +76,7 @@ class AppDataAccess extends ChangeNotifier {
 
   /// Replaces the data and the profile on this phone.
   Future<void> restore(BackupContents contents) async {
-    await _state.restore(contents.data);
+    await _state.restore(contents.data, photos: contents.photos);
     final profile = contents.profile;
     if (profile != null) await _saveProfile(profile);
   }

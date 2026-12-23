@@ -113,6 +113,7 @@ class RoutineExercise {
   }
 
   RoutineExercise copyWith({
+    String? name,
     ExerciseKind? kind,
     List<PlannedSet>? sets,
     Duration? Function()? restBetweenSets,
@@ -121,7 +122,7 @@ class RoutineExercise {
   }) =>
       RoutineExercise(
         exerciseId: exerciseId,
-        name: name,
+        name: name ?? this.name,
         kind: kind ?? this.kind,
         sets: sets ?? this.sets,
         restBetweenSets:

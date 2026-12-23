@@ -52,7 +52,7 @@ void main() {
     final rules = File('android/app/src/main/res/xml/data_extraction_rules.xml').readAsStringSync();
     final [cloud, transfer] = rules.split('<device-transfer>');
     List<String?> paths(String part) => [for (final m in RegExp('<include [^>]*path="([^"]+)"').allMatches(part)) m[1]];
-    expect(paths(transfer), ['stillset.json', 'profile.json', 'backup_key/']);
+    expect(paths(transfer), ['stillset.json', 'profile.json', 'exercise_photos/', 'backup_key/']);
     expect(paths(cloud), ['backup_key/']);
     // Never where Google could read it.
     expect(cloud, contains('<cloud-backup disableIfNoEncryptionCapabilities="true">'));

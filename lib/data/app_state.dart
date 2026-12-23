@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
@@ -131,11 +132,32 @@ class AppState extends ChangeNotifier {
   /// Replaces routines, plan, own exercises and history with [data], from a
   /// backup file. The Health Connect switch and the export dates stay as
   /// they are on this phone.
-  Future<void> restore(StoredData data) => _update(data.copyWith(
-        healthConnect: _data.healthConnect,
-        lastExport: _data.lastExport,
-        lastBackupReminder: _data.lastBackupReminder,
-      ));
+  /// [photos] are the exercise photos that came with it, by file name.
+  Future<void> restore(StoredData data, {Map<String, Uint8List> photos = const {}}) async {
+    final old = {for (final e in customExercises) ?e.photo};
+    for (final MapEntry(key: name, value: bytes) in photos.entries) {
+      await store.savePhoto(name, bytes);
+    }
+    await _update(data.copyWith(
+      healthConnect: _data.healthConnect,
+      lastExport: _data.lastExport,
+      lastBackupReminder: _data.lastBackupReminder,
+    ));
+    for (final name in old.difference({for (final e in customExercises) ?e.photo})) {
+      await store.deletePhoto(name);
+    }
+  }
+
+  /// The photos of the person's own exercises, for the backup file.
+  Map<String, Uint8List> readPhotos() {
+    final photos = <String, Uint8List>{};
+    for (final e in customExercises) {
+      final name = e.photo;
+      final bytes = name == null ? null : store.readPhoto(name);
+      if (bytes != null) photos[name!] = bytes;
+    }
+    return photos;
+  }
 
   /// The person's profile, set by the app; goes into exported files.
   Profile? profile;
@@ -239,9 +261,11 @@ class AppState extends ChangeNotifier {
   Exercise? exerciseById(String id) => allExercises.byId(id);
 
   /// The name to show for a saved exercise: a catalog name follows the app's
-  /// language; a name the person typed or changed stays as it is.
+  /// language, the person's own exercise its current name; a name typed for
+  /// something else stays as it is.
   String exerciseName(String exerciseId, String stored, String languageCode) {
     final e = allExercises.byId(exerciseId);
+    if (e != null && e.custom) return e.name;
     if (e == null || (stored != e.name && stored != e.nameIt)) return stored;
     return e.nameFor(languageCode);
   }
@@ -305,10 +329,18 @@ class AppState extends ChangeNotifier {
     return _update(_data.copyWith(weekPlan: updated));
   }
 
+  /// The equipment typed by hand on the person's own exercises.
+  List<String> get ownEquipment => {
+        for (final e in customExercises)
+          for (final q in e.equipment)
+            if (Equipment.fromCatalog(q) == null) q,
+      }.toList();
+
   Future<Exercise> addCustomExercise({
     required String name,
     required Muscle muscle,
-    String? equipment,
+    List<String> equipment = const [],
+    Uint8List? photo,
   }) async {
     final exercise = Exercise(
       id: newId('custom'),
@@ -316,9 +348,61 @@ class AppState extends ChangeNotifier {
       primaryMuscles: [muscle],
       equipment: equipment,
       custom: true,
+      photo: await _storePhoto(photo),
     );
     await _update(_data.copyWith(customExercises: [...customExercises, exercise]));
     return exercise;
+  }
+
+  /// Changes one of the person's own exercises, by id. Its photo becomes
+  /// [newPhoto] when given; one that [exercise] no longer names is deleted.
+  Future<Exercise> updateCustomExercise(Exercise exercise, {Uint8List? newPhoto}) async {
+    final old = exerciseById(exercise.id);
+    final updated = newPhoto == null ? exercise : exercise.withPhoto(await _storePhoto(newPhoto));
+    await _update(_data.copyWith(
+      customExercises: [for (final e in customExercises) e.id == updated.id ? updated : e],
+    ));
+    if (old?.photo case final photo? when photo != updated.photo) await store.deletePhoto(photo);
+    return updated;
+  }
+
+  /// Takes one of the person's own exercises out of the list. Routines and
+  /// workouts that hold it keep it, with the name it had last.
+  Future<void> deleteCustomExercise(Exercise exercise) async {
+    Map<String, Object?> renamed(Map<String, Object?> json, String idKey) =>
+        json[idKey] == exercise.id ? {...json, 'name': exercise.name} : json;
+    await _update(_data.copyWith(
+      customExercises: [for (final e in customExercises) if (e.id != exercise.id) e],
+      routines: [
+        for (final r in routines)
+          r.copyWith(exercises: [
+            for (final e in r.exercises)
+              e.exerciseId == exercise.id ? e.copyWith(name: exercise.name) : e,
+          ]),
+      ],
+      sessions: [
+        for (final s in sessions)
+          s.sets.any((p) => p.exerciseId == exercise.id)
+              ? SessionLog.fromJson({
+                  ...s.toJson(),
+                  'sets': [for (final p in s.sets) renamed(p.toJson(), 'exercise_id')],
+                })
+              : s,
+      ],
+    ));
+    if (exercise.photo case final photo?) await store.deletePhoto(photo);
+  }
+
+  /// The routines that hold [exerciseId].
+  List<Routine> routinesWith(String exerciseId) =>
+      [for (final r in routines) if (r.exercises.any((e) => e.exerciseId == exerciseId)) r];
+
+  /// A new name for every photo, so a changed one never shows from a cache.
+  Future<String?> _storePhoto(Uint8List? bytes) async {
+    if (bytes == null) return null;
+    final name = '${newId('photo')}.jpg';
+    await store.savePhoto(name, bytes);
+    return name;
   }
 
   /// Works out what importing [data] would add, without saving anything.

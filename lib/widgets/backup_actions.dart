@@ -45,7 +45,7 @@ abstract final class BackupActions {
     final state = AppScope.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final now = clock();
-    final bytes = BackupFile.encode(state.storedData, profile: state.profile, now: now);
+    final bytes = BackupFile.encode(state.storedData, profile: state.profile, photos: state.readPhotos(), now: now);
     try {
       if (!await save(BackupFile.fileName(now), bytes)) return;
     } catch (_) {
@@ -92,7 +92,7 @@ abstract final class BackupActions {
       ),
     );
     if (ok != true) return null;
-    await state.restore(contents.data);
+    await state.restore(contents.data, photos: contents.photos);
     messenger.showSnackBar(SnackBar(content: Text(l.restoreDone)));
     return contents.profile;
   }
