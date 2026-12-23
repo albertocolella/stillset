@@ -115,6 +115,10 @@ void main() {
   });
 
   testWidgets('on first launch there is no profile until the questions are answered', (tester) async {
+    // The questions' halo pulses forever: hold it still so the app can settle.
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     final (features, _, _) = await pumpApp(tester, saved: null);
     expect(features.data!.hasProfile, isFalse);
   });

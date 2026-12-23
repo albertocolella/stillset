@@ -4,11 +4,16 @@ import 'package:material_ui/material_ui.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import '../widgets/wordmark.dart';
 
+/// The questions, in the order their halos light up, then "Inizia".
+enum _Step { name, gender, units, height, weight, start }
+
 /// First launch: name, sex (for exercise images and calories), units, height
-/// and weight. Everything can be changed later from the profile.
+/// and weight. Everything can be changed later from the profile. A pulsing
+/// halo, like the first-run guide's, shows what to fill in next.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onDone});
 
@@ -24,6 +29,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _weight = TextEditingController();
   Sex _sex = Sex.male;
   UnitSystem _units = UnitSystem.metric;
+
+  /// Gender and units start with a choice already made: their halo goes on
+  /// a tap, even on that same choice.
+  bool _sexTapped = false;
+  bool _unitsTapped = false;
 
   @override
   void initState() {
@@ -43,6 +53,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   double? _parse(TextEditingController c) =>
       double.tryParse(c.text.trim().replaceAll(',', '.'));
+
+  bool _filled(TextEditingController c) => (_parse(c) ?? 0) > 0;
+
+  /// The first question still open. Answering a later one also closes the
+  /// two that can be left as they are, gender and units.
+  _Step get _step {
+    final measured = _filled(_height) || _filled(_weight);
+    if (_name.text.trim().isEmpty) return _Step.name;
+    if (!_sexTapped && !_unitsTapped && !measured) return _Step.gender;
+    if (!_unitsTapped && !measured) return _Step.units;
+    if (!_filled(_height)) return _Step.height;
+    if (!_filled(_weight)) return _Step.weight;
+    return _Step.start;
+  }
+
+  void _pickSex(Sex sex) => setState(() {
+        _sex = sex;
+        _sexTapped = true;
+      });
 
   /// The profile typed so far, in metric, or null while something is missing.
   Profile? get _profile {
@@ -67,6 +96,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final l = context.l10n;
     final metric = _units == UnitSystem.metric;
     final profile = _profile;
+    final step = _step;
+    Widget halo(_Step s, Widget child, {double radius = 16}) => PulsingHalo(
+          lit: step == s,
+          radius: radius,
+          haloKey: Key('onboarding.halo.${s.name}'),
+          child: child,
+        );
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -86,35 +122,51 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   const SizedBox(height: 26),
                   SectionLabel(l.name),
                   const SizedBox(height: 8),
-                  TextField(
-                    key: const Key('onboarding.name'),
-                    controller: _name,
-                    textCapitalization: TextCapitalization.words,
-                    style: const TextStyle(fontSize: 17),
+                  halo(
+                    _Step.name,
+                    TextField(
+                      key: const Key('onboarding.name'),
+                      controller: _name,
+                      textCapitalization: TextCapitalization.words,
+                      style: const TextStyle(fontSize: 17),
+                    ),
                   ),
                   const SizedBox(height: 18),
                   SectionLabel(l.gender),
                   const SizedBox(height: 8),
-                  SegmentedChoice<Sex>(
-                    options: {Sex.male: l.male, Sex.female: l.female},
-                    selected: _sex,
-                    onChanged: (v) => setState(() => _sex = v),
-                  ),
-                  const SizedBox(height: 8),
-                  // The third choice is too long to share the row.
-                  SegmentedChoice<Sex>(
-                    key: const Key('onboarding.nonBinary'),
-                    options: {Sex.nonBinary: l.nonBinary},
-                    selected: _sex,
-                    onChanged: (v) => setState(() => _sex = v),
+                  halo(
+                    _Step.gender,
+                    Column(
+                      children: [
+                        SegmentedChoice<Sex>(
+                          options: {Sex.male: l.male, Sex.female: l.female},
+                          selected: _sex,
+                          onChanged: _pickSex,
+                        ),
+                        const SizedBox(height: 8),
+                        // The third choice is too long to share the row.
+                        SegmentedChoice<Sex>(
+                          key: const Key('onboarding.nonBinary'),
+                          options: {Sex.nonBinary: l.nonBinary},
+                          selected: _sex,
+                          onChanged: _pickSex,
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 18),
                   SectionLabel(l.units),
                   const SizedBox(height: 8),
-                  SegmentedChoice<UnitSystem>(
-                    options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
-                    selected: _units,
-                    onChanged: (v) => setState(() => _units = v),
+                  halo(
+                    _Step.units,
+                    SegmentedChoice<UnitSystem>(
+                      options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
+                      selected: _units,
+                      onChanged: (v) => setState(() {
+                        _units = v;
+                        _unitsTapped = true;
+                      }),
+                    ),
                   ),
                   const SizedBox(height: 18),
                   Row(
@@ -125,6 +177,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           label: l.height,
                           suffix: metric ? 'cm' : 'in',
                           controller: _height,
+                          halo: (field) => halo(_Step.height, field),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -134,6 +187,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           label: l.weight,
                           suffix: metric ? 'kg' : 'lb',
                           controller: _weight,
+                          halo: (field) => halo(_Step.weight, field),
                         ),
                       ),
                     ],
@@ -143,9 +197,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              child: GradientButton(
-                label: l.start,
-                onPressed: profile == null ? null : () => widget.onDone(profile),
+              child: halo(
+                _Step.start,
+                GradientButton(
+                  label: l.start,
+                  onPressed: profile == null ? null : () => widget.onDone(profile),
+                ),
+                radius: 30,
               ),
             ),
           ],
@@ -161,12 +219,16 @@ class _NumberField extends StatelessWidget {
     required this.label,
     required this.suffix,
     required this.controller,
+    required this.halo,
   });
 
   final Key fieldKey;
   final String label;
   final String suffix;
   final TextEditingController controller;
+
+  /// Puts the halo around the field alone, not its label.
+  final Widget Function(Widget field) halo;
 
   @override
   Widget build(BuildContext context) {
@@ -175,15 +237,17 @@ class _NumberField extends StatelessWidget {
       children: [
         SectionLabel(label),
         const SizedBox(height: 8),
-        TextField(
-          key: fieldKey,
-          controller: controller,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-          style: StillsetFonts.heading(22),
-          decoration: InputDecoration(
-            suffixText: suffix,
-            suffixStyle: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+        halo(
+          TextField(
+            key: fieldKey,
+            controller: controller,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+            style: StillsetFonts.heading(22),
+            decoration: InputDecoration(
+              suffixText: suffix,
+              suffixStyle: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+            ),
           ),
         ),
       ],

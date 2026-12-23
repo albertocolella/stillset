@@ -7,6 +7,8 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- First questions: the same pulsing halo as the first-run guide lights up what to fill in next, from the name to "Inizia".
+- Fix: in the first-run guide, tapping the routine's name closed the keyboard at once and took a second tap.
 - The weekly recap lists every exercise that got better that week, by weight, reps or time, not only the heaviest one.
 - With Pro, "Progressi" in Storico opens the progress charts, by week and by exercise.
 - Fix: warm-up sets no longer count in the week's volume.

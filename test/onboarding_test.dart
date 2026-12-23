@@ -19,6 +19,11 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         
       theme: buildStillsetTheme(),
+      // Animations off, so the halo holds still and pumpAndSettle can settle.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child!,
+      ),
       home: OnboardingScreen(onDone: (p) => result = p),
     ));
 
@@ -75,5 +80,64 @@ void main() {
     final profile = await fill(tester, sex: 'Non binario / preferisco non dirlo');
     expect(profile!.sex, Sex.nonBinary);
     expect(Profile.fromJson(profile.toJson()).sex, Sex.nonBinary);
+  });
+
+  testWidgets('one halo at a time leads from the name to Inizia', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: buildStillsetTheme(),
+      home: OnboardingScreen(onDone: (_) {}),
+    ));
+
+    // The animation never ends: pump() and not pumpAndSettle().
+    Future<void> lit(String step) async {
+      await tester.pump();
+      final halos = find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('onboarding.halo.'));
+      expect(tester.widgetList(halos).map((w) => (w.key! as ValueKey<String>).value), ['onboarding.halo.$step']);
+    }
+
+    Finder field(String name) => find.byKey(Key('onboarding.$name'));
+    await lit('name');
+    await tester.tap(field('name'));
+    await lit('name');
+    await tester.enterText(field('name'), 'Alberto');
+    await lit('gender');
+    expect(tester.testTextInput.isVisible, isTrue, reason: 'the keyboard stays while the halo moves');
+    await tester.tap(find.text('Uomo'));
+    await lit('units');
+    await tester.tap(find.text('kg · cm'));
+    await lit('height');
+    await tester.enterText(field('height'), '178');
+    await lit('weight');
+    await tester.enterText(field('weight'), '76');
+    await lit('start');
+    await tester.enterText(field('name'), '');
+    await lit('name');
+  });
+
+  testWidgets('gender and units can be left as they are', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: buildStillsetTheme(),
+      home: MediaQuery(
+        data: const MediaQueryData(size: Size(800, 1600), disableAnimations: true),
+        child: OnboardingScreen(onDone: (_) {}),
+      ),
+    ));
+    await tester.enterText(find.byKey(const Key('onboarding.name')), 'Alberto');
+    await tester.pump();
+    final height = find.byKey(const Key('onboarding.height'));
+    await tester.scrollUntilVisible(height, 80, scrollable: find.byType(Scrollable).first);
+    await tester.enterText(height, '178');
+    await tester.pump();
+    expect(find.byKey(const Key('onboarding.halo.weight')), findsOneWidget);
   });
 }

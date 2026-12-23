@@ -91,9 +91,59 @@ class GuideHalo extends StatefulWidget {
   State<GuideHalo> createState() => _GuideHaloState();
 }
 
-class _GuideHaloState extends State<GuideHalo> with SingleTickerProviderStateMixin {
-  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+class _GuideHaloState extends State<GuideHalo> {
   Offset? _down;
+
+  @override
+  Widget build(BuildContext context) {
+    final guide = GuideScope.maybeOf(context);
+    if (guide == null) return widget.child;
+    final on = widget.enabled && guide.step != null;
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (e) => _down = e.position,
+      onPointerUp: (e) {
+        final down = _down;
+        _down = null;
+        // A tap, not the start of a scroll.
+        if (on && down != null && (e.position - down).distance < 18) guide.tap(widget.step);
+      },
+      child: PulsingHalo(
+        lit: on && guide.step == widget.step,
+        radius: widget.radius,
+        haloKey: Key('guide.halo.${widget.step.name}'),
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+/// A slowly pulsing lime halo around [child] while [lit]. It holds still
+/// when the phone's animations are off.
+class PulsingHalo extends StatefulWidget {
+  const PulsingHalo({
+    super.key,
+    required this.lit,
+    required this.child,
+    this.radius = 18,
+    this.haloKey,
+  });
+
+  final bool lit;
+  final Widget child;
+
+  /// The corner radius of [child], so the halo follows its shape.
+  final double radius;
+
+  /// The key of the halo itself, there only while [lit].
+  final Key? haloKey;
+
+  @override
+  State<PulsingHalo> createState() => _PulsingHaloState();
+}
+
+class _PulsingHaloState extends State<PulsingHalo> with SingleTickerProviderStateMixin {
+  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
 
   @override
   void dispose() {
@@ -103,53 +153,39 @@ class _GuideHaloState extends State<GuideHalo> with SingleTickerProviderStateMix
 
   @override
   Widget build(BuildContext context) {
-    final guide = GuideScope.maybeOf(context);
-    if (guide == null || guide.step == null || !widget.enabled) {
-      _pulse.stop();
-      return widget.child;
-    }
-    final lit = guide.step == widget.step;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    if (lit && !still) {
+    if (widget.lit && !still) {
       if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
     } else {
       _pulse.stop();
     }
-    return Listener(
-      behavior: HitTestBehavior.translucent,
-      onPointerDown: (e) => _down = e.position,
-      onPointerUp: (e) {
-        final down = _down;
-        _down = null;
-        // A tap, not the start of a scroll.
-        if (down != null && (e.position - down).distance < 18) guide.tap(widget.step);
-      },
-      child: lit
-          ? Stack(
-              clipBehavior: Clip.none,
-              children: [
-                widget.child,
-                Positioned(
-                  left: -5,
-                  top: -5,
-                  right: -5,
-                  bottom: -5,
-                  child: IgnorePointer(
-                    child: AnimatedBuilder(
-                      animation: _pulse,
-                      builder: (context, _) => CustomPaint(
-                        key: Key('guide.halo.${widget.step.name}'),
-                        painter: _HaloPainter(
-                          radius: widget.radius + 5,
-                          glow: still ? 0.7 : Curves.easeInOut.transform(_pulse.value),
-                        ),
-                      ),
-                    ),
+    // The stack stays when the halo goes: taking it away would rebuild the
+    // child from scratch, and a text field would lose the focus.
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: [
+        widget.child,
+        if (widget.lit)
+          Positioned(
+            left: -5,
+            top: -5,
+            right: -5,
+            bottom: -5,
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _pulse,
+                builder: (context, _) => CustomPaint(
+                  key: widget.haloKey,
+                  painter: _HaloPainter(
+                    radius: widget.radius + 5,
+                    glow: still ? 0.7 : Curves.easeInOut.transform(_pulse.value),
                   ),
                 ),
-              ],
-            )
-          : widget.child,
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
