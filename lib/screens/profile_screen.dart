@@ -594,6 +594,17 @@ class _BackupCards extends StatelessWidget {
           hint: l.restoreHint,
           onTap: () => _restore(context),
         ),
+        // Said here too, not only in the monthly reminder: most people take
+        // for granted that Android backs up every app.
+        if (!ProScope.of(context).unlocked)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+            child: Text(
+              BackupActions.note(context),
+              key: const Key('profile.backupNote'),
+              style: const TextStyle(fontSize: 13, height: 1.4, color: StillsetColors.textSecondary),
+            ),
+          ),
       ],
     );
   }

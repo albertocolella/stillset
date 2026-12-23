@@ -1813,8 +1813,14 @@ abstract class AppLocalizations {
   /// No description provided for @backupReminderBody.
   ///
   /// In it, this message translates to:
-  /// **'Stillset non fa copie da solo. Esporta i dati ogni tanto, così non li perdi se cambi telefono.'**
+  /// **'Il backup di Android non include Stillset. Esporta i dati ogni tanto, così non li perdi se il telefono si rompe.'**
   String get backupReminderBody;
+
+  /// No description provided for @backupReminderPro.
+  ///
+  /// In it, this message translates to:
+  /// **'Con Pro le copie sono automatiche.'**
+  String get backupReminderPro;
 
   /// No description provided for @backupReminderAction.
   ///

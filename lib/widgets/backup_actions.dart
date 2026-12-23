@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_state.dart';
 import '../data/backup_file.dart';
 import '../models/profile.dart';
+import '../pro/pro.dart';
 import 'format.dart';
 
 /// Saves a file with the system dialog; returns false if the person
@@ -30,6 +31,14 @@ abstract final class BackupActions {
   static SaveFile save = _saveWithSystemDialog;
   static PickFile pick = _pickWithSystemDialog;
   static DateTime Function() clock = DateTime.now;
+
+  /// That Android's backup leaves Stillset out and, where Pro can be bought,
+  /// that it makes copies by itself.
+  static String note(BuildContext context) {
+    final l = context.l10n;
+    final pro = ProScope.of(context);
+    return pro.available && !pro.unlocked ? '${l.backupReminderBody} ${l.backupReminderPro}' : l.backupReminderBody;
+  }
 
   static Future<void> export(BuildContext context) async {
     final l = context.l10n;

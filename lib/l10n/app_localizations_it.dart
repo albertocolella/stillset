@@ -1098,7 +1098,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get backupReminderBody =>
-      'Stillset non fa copie da solo. Esporta i dati ogni tanto, così non li perdi se cambi telefono.';
+      'Il backup di Android non include Stillset. Esporta i dati ogni tanto, così non li perdi se il telefono si rompe.';
+
+  @override
+  String get backupReminderPro => 'Con Pro le copie sono automatiche.';
 
   @override
   String get backupReminderAction => 'Esporta';

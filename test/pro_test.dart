@@ -74,6 +74,26 @@ void main() {
     expect(find.byKey(const Key('profile.pro')), findsNothing);
   });
 
+  testWidgets('Profilo says Android backup leaves Stillset out, until Pro is bought', (tester) async {
+    final note = find.byKey(const Key('profile.backupNote'), skipOffstage: false);
+    String text() => tester.widget<Text>(note).data!;
+    Future<void> show(Pro pro) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(profileWith(pro));
+      await tester.scrollUntilVisible(find.byKey(const Key('profile.restore')), 300,
+          scrollable: find.byType(Scrollable).first);
+      await tester.pump();
+    }
+
+    await show(NoPro());
+    expect(text(), startsWith('Il backup di Android non include Stillset.'));
+    expect(text(), isNot(contains('Con Pro')));
+    await show(FakePro());
+    expect(text(), endsWith('Con Pro le copie sono automatiche.'));
+    await show(FakePro(unlocked: true));
+    expect(note, findsNothing);
+  });
+
   testWidgets('Profilo opens Pro, buying unlocks it, and check again asks the store', (tester) async {
     final pro = FakePro();
     await tester.pumpWidget(profileWith(pro));
