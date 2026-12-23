@@ -100,6 +100,8 @@ void main() {
       ),
     ));
     expect(find.text('Metti al sicuro i tuoi dati'), findsOneWidget);
+    expect(find.textContaining('Il backup di Android non include Stillset'), findsOneWidget);
+    expect(find.textContaining('Con Pro'), findsNothing, reason: 'this build has no Pro to buy');
     await tester.tap(find.byKey(const Key('week.backupExport')));
     await tester.pumpAndSettle();
     expect(savedName, 'stillset-2026-12-21.json');

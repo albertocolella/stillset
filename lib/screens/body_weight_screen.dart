@@ -27,10 +27,17 @@ class WeightCard extends StatelessWidget {
 
   Future<void> _log(BuildContext context) async {
     final state = AppScope.of(context);
+    final tracks = ProScope.of(context).unlocked;
     final result = await Navigator.of(context).push<WeightEntry>(MaterialPageRoute(
-      builder: (_) => LogWeightScreen(profile: profile, weights: state.weights, today: today),
+      builder: (_) => LogWeightScreen(
+        profile: profile,
+        weights: tracks ? state.weights : const [],
+        tracks: tracks,
+        today: today,
+      ),
     ));
     if (result == null) return;
+    if (!tracks) return onProfileChanged(profile.copyWith(weightKg: result.kg));
     await state.logWeight(result.day, result.kg);
     // The newest weigh-in is the weight used for calories.
     if (state.weights.last.day == result.day) onProfileChanged(profile.copyWith(weightKg: result.kg));
@@ -41,7 +48,10 @@ class WeightCard extends StatelessWidget {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final units = profile.units;
-    final trend = WeightTrend(AppScope.of(context).weights, today ?? DateTime.now());
+    final pro = ProScope.of(context);
+    // Following the weight over time comes with Pro, in every build.
+    final tracks = pro.unlocked;
+    final trend = WeightTrend(tracks ? AppScope.of(context).weights : const [], today ?? DateTime.now());
     final change = trend.change;
     return SurfaceCard(
       key: const Key('profile.weight'),
@@ -93,7 +103,7 @@ class WeightCard extends StatelessWidget {
             ),
           ] else ...[
             const SizedBox(height: 4),
-            Text(l.logWeightHint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+            Text(tracks ? l.logWeightHint : l.updateWeightHint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
           ],
           const SizedBox(height: 14),
           SizedBox(
@@ -105,10 +115,22 @@ class WeightCard extends StatelessWidget {
                 minimumSize: const Size.fromHeight(46),
                 side: const BorderSide(color: StillsetColors.border),
               ),
-              icon: const Icon(Icons.add_rounded),
-              label: Text(l.logWeight),
+              icon: Icon(tracks ? Icons.add_rounded : Icons.edit_rounded),
+              label: Text(tracks ? l.logWeight : l.updateWeight),
             ),
           ),
+          // Only where Pro can be bought.
+          if (!tracks && pro.available) ...[
+            const SizedBox(height: 4),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton(
+                key: const Key('weight.discoverPro'),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProScreen())),
+                child: Text(l.weightWithPro, style: const TextStyle(color: StillsetColors.textSecondary)),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -156,13 +178,14 @@ class WeightLinePainter extends CustomPainter {
   bool shouldRepaint(WeightLinePainter old) => old.values != values;
 }
 
-/// "Registra peso": the day and the weight, plus the other measurements
-/// that come with Pro. Pops the [WeightEntry] to save.
+/// "Registra peso": the day and the weight. With [tracks] off there is no day
+/// to pick: only the current weight changes. Pops the [WeightEntry] to save.
 class LogWeightScreen extends StatefulWidget {
-  const LogWeightScreen({super.key, required this.profile, required this.weights, this.today});
+  const LogWeightScreen({super.key, required this.profile, required this.weights, this.tracks = true, this.today});
 
   final Profile profile;
   final List<WeightEntry> weights;
+  final bool tracks;
   final DateTime? today;
 
   @override
@@ -227,20 +250,10 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final last = widget.weights.lastOrNull;
-    final pro = ProScope.of(context);
-    final length = _units == UnitSystem.metric ? 'cm' : 'in';
-    final measures = [
-      l.progressPhotos,
-      l.measureIn(l.waist, length),
-      l.measureIn(l.bodyFat, '%'),
-      l.measureIn(l.chest, length),
-      l.measureIn(l.biceps, length),
-      l.measureIn(l.thighs, length),
-    ];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text(l.logWeight, style: StillsetFonts.heading(20)),
+        title: Text(widget.tracks ? l.logWeight : l.updateWeight, style: StillsetFonts.heading(20)),
         actions: [
           TextButton(
             key: const Key('weight.save'),
@@ -252,7 +265,8 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          InkWell(
+          if (widget.tracks)
+            InkWell(
             key: const Key('weight.day'),
             onTap: _pickDay,
             child: Padding(
@@ -300,38 +314,6 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
               style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
             ),
           ),
-          if (pro.available && !pro.unlocked) ...[
-            const SizedBox(height: 32),
-            Row(
-              children: [
-                SectionLabel(l.otherMeasures.toUpperCase()),
-                const SizedBox(width: 8),
-                const _SmallProBadge(),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Text(l.otherMeasuresHint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
-            const SizedBox(height: 8),
-            for (final label in measures)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(label, style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
-                    ),
-                    const Icon(Icons.lock_outline_rounded, size: 20, color: StillsetColors.textTertiary),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              key: const Key('weight.discoverPro'),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProScreen())),
-              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-              child: Text(l.discoverPro),
-            ),
-          ],
         ],
       ),
     );
@@ -352,16 +334,5 @@ class _RoundButton extends StatelessWidget {
           fixedSize: const Size(52, 52),
         ),
         icon: Icon(icon),
-      );
-}
-
-class _SmallProBadge extends StatelessWidget {
-  const _SmallProBadge();
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-        decoration: BoxDecoration(gradient: StillsetGradients.work, borderRadius: BorderRadius.circular(6)),
-        child: Text('PRO', style: StillsetFonts.heading(11, color: StillsetColors.background)),
       );
 }

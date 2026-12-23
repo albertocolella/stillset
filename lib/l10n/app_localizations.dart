@@ -248,7 +248,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody.
   ///
   /// In it, this message translates to:
-  /// **'Servono per le calorie in Health Connect e per mostrarti le immagini giuste. Puoi cambiarle quando vuoi.'**
+  /// **'Il peso serve a stimare le calorie mentre ti alleni. Genere e altezza per ora restano solo nel profilo. Il peso lo aggiorni quando vuoi dal Profilo.'**
   String get onboardingBody;
 
   /// No description provided for @name.
@@ -1501,7 +1501,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyUpdated.
   ///
   /// In it, this message translates to:
-  /// **'Aggiornata il 22 dicembre 2026'**
+  /// **'Aggiornata il 23 dicembre 2026'**
   String get privacyUpdated;
 
   /// No description provided for @privacyShortTitle.
@@ -1525,7 +1525,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeviceBody.
   ///
   /// In it, this message translates to:
-  /// **'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te e lo storico degli allenamenti. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android.'**
+  /// **'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
   String get privacyDeviceBody;
 
   /// No description provided for @privacyHealthTitle.
@@ -1549,7 +1549,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDriveBody.
   ///
   /// In it, this message translates to:
-  /// **'Solo con Stillset Pro e solo se colleghi il tuo account, l\'app salva una copia dei dati elencati sopra in una cartella nascosta del tuo Google Drive, e la legge quando chiedi di ripristinarla. Google comunica all\'app l\'indirizzo email dell\'account scelto, che resta sul telefono per mostrarti quale stai usando. Stillset non può vedere gli altri file del tuo Drive e noi non abbiamo accesso alle copie: passano direttamente dal telefono a Google. Puoi scollegare l\'account e cancellare le copie quando vuoi.'**
+  /// **'Solo con Stillset Pro e solo se colleghi il tuo account, l\'app salva una copia dei dati elencati sopra in una cartella nascosta del tuo Google Drive, e la legge quando chiedi di ripristinarla. Google comunica all\'app l\'indirizzo email dell\'account scelto, che resta sul telefono per mostrarti quale stai usando. Stillset non può vedere gli altri file del tuo Drive e noi non abbiamo accesso alle copie: passano direttamente dal telefono a Google. Le altre app non le vedono, ma Stillset non le cifra: le protegge Google, come gli altri file del tuo Drive. Puoi scollegare l\'account e cancellare le copie quando vuoi.'**
   String get privacyDriveBody;
 
   /// No description provided for @privacyImportTitle.
@@ -1813,8 +1813,14 @@ abstract class AppLocalizations {
   /// No description provided for @backupReminderBody.
   ///
   /// In it, this message translates to:
-  /// **'Stillset non fa copie da solo. Esporta i dati ogni tanto, così non li perdi se cambi telefono.'**
+  /// **'Il backup di Android non include Stillset. Esporta i dati ogni tanto, così non li perdi se il telefono si rompe.'**
   String get backupReminderBody;
+
+  /// No description provided for @backupReminderPro.
+  ///
+  /// In it, this message translates to:
+  /// **'Con Pro le copie sono automatiche.'**
+  String get backupReminderPro;
 
   /// No description provided for @backupReminderAction.
   ///
@@ -2011,7 +2017,7 @@ abstract class AppLocalizations {
   /// No description provided for @proDriveHint.
   ///
   /// In it, this message translates to:
-  /// **'Una copia in una cartella nascosta del tuo Drive, che solo Stillset può leggere.'**
+  /// **'Una copia in una cartella nascosta del tuo Drive, che le altre app non vedono.'**
   String get proDriveHint;
 
   /// No description provided for @proStatsTitle.
@@ -2025,6 +2031,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Grafici dei progressi per esercizio e per settimana.'**
   String get proStatsHint;
+
+  /// No description provided for @proWeightTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Andamento del peso'**
+  String get proWeightTitle;
+
+  /// No description provided for @proWeightHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Registri il peso e vedi come cambia nel tempo.'**
+  String get proWeightHint;
 
   /// No description provided for @proFreeNote.
   ///
@@ -2350,6 +2368,24 @@ abstract class AppLocalizations {
   /// **'Registra peso'**
   String get logWeight;
 
+  /// No description provided for @updateWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna peso'**
+  String get updateWeight;
+
+  /// No description provided for @updateWeightHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve a stimare le calorie mentre ti alleni.'**
+  String get updateWeightHint;
+
+  /// No description provided for @weightWithPro.
+  ///
+  /// In it, this message translates to:
+  /// **'Con Pro vedi come cambia nel tempo'**
+  String get weightWithPro;
+
   /// No description provided for @logWeightHint.
   ///
   /// In it, this message translates to:
@@ -2373,66 +2409,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{unit} · tocca il numero per scriverlo'**
   String tapToType(String unit);
-
-  /// No description provided for @otherMeasures.
-  ///
-  /// In it, this message translates to:
-  /// **'Altre misure'**
-  String get otherMeasures;
-
-  /// No description provided for @otherMeasuresHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Foto dei progressi, vita, grasso corporeo, braccia, gambe e altre misure, con i grafici.'**
-  String get otherMeasuresHint;
-
-  /// No description provided for @progressPhotos.
-  ///
-  /// In it, this message translates to:
-  /// **'Foto dei progressi'**
-  String get progressPhotos;
-
-  /// No description provided for @waist.
-  ///
-  /// In it, this message translates to:
-  /// **'Vita'**
-  String get waist;
-
-  /// No description provided for @bodyFat.
-  ///
-  /// In it, this message translates to:
-  /// **'Grasso corporeo'**
-  String get bodyFat;
-
-  /// No description provided for @chest.
-  ///
-  /// In it, this message translates to:
-  /// **'Petto'**
-  String get chest;
-
-  /// No description provided for @biceps.
-  ///
-  /// In it, this message translates to:
-  /// **'Bicipiti'**
-  String get biceps;
-
-  /// No description provided for @thighs.
-  ///
-  /// In it, this message translates to:
-  /// **'Cosce'**
-  String get thighs;
-
-  /// No description provided for @measureIn.
-  ///
-  /// In it, this message translates to:
-  /// **'{measure} ({unit})'**
-  String measureIn(String measure, String unit);
-
-  /// No description provided for @discoverPro.
-  ///
-  /// In it, this message translates to:
-  /// **'Scopri Pro'**
-  String get discoverPro;
 
   /// No description provided for @phoneVibrationOff.
   ///

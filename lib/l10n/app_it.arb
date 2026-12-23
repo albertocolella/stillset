@@ -56,7 +56,7 @@
   "tabHistory": "Storico",
   "tabProfile": "Profilo",
   "onboardingTitle": "Ciao! Due cose su di te",
-  "onboardingBody": "Servono per le calorie in Health Connect e per mostrarti le immagini giuste. Puoi cambiarle quando vuoi.",
+  "onboardingBody": "Il peso serve a stimare le calorie mentre ti alleni. Genere e altezza per ora restano solo nel profilo. Il peso lo aggiorni quando vuoi dal Profilo.",
   "name": "Nome",
   "gender": "Genere",
   "units": "Unità di misura",
@@ -671,15 +671,15 @@
   "privacyTileHint": "Cosa fa Stillset con i tuoi dati",
   "creditsTitle": "Crediti",
   "creditsTileHint": "Dati, caratteri e licenze open source",
-  "privacyUpdated": "Aggiornata il 22 dicembre 2026",
+  "privacyUpdated": "Aggiornata il 23 dicembre 2026",
   "privacyShortTitle": "In breve",
   "privacyShortBody": "Stillset funziona senza account e senza internet. I tuoi dati restano sul telefono: non li raccogliamo, non li vendiamo e non li condividiamo con nessuno. Con Stillset Pro puoi scegliere di salvarne una copia sul tuo Google Drive.",
   "privacyDeviceTitle": "Cosa resta sul telefono",
-  "privacyDeviceBody": "Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te e lo storico degli allenamenti. Sono salvati nella memoria privata dell'app e non finiscono nel backup automatico di Android.",
+  "privacyDeviceBody": "Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.",
   "privacyHealthTitle": "Health Connect",
   "privacyHealthBody": "Solo se lo attivi in Profilo, Stillset scrive in Health Connect ogni allenamento finito: il tipo (allenamento con i pesi), il nome della routine, l'ora di inizio e di fine. Stillset non legge nessun dato da Health Connect. I dati non sono usati per pubblicità né condivisi con altri. Puoi spegnere l'invio in Profilo in qualsiasi momento e togliere il permesso dalle impostazioni di Health Connect.",
   "privacyDriveTitle": "Backup su Google Drive",
-  "privacyDriveBody": "Solo con Stillset Pro e solo se colleghi il tuo account, l'app salva una copia dei dati elencati sopra in una cartella nascosta del tuo Google Drive, e la legge quando chiedi di ripristinarla. Google comunica all'app l'indirizzo email dell'account scelto, che resta sul telefono per mostrarti quale stai usando. Stillset non può vedere gli altri file del tuo Drive e noi non abbiamo accesso alle copie: passano direttamente dal telefono a Google. Puoi scollegare l'account e cancellare le copie quando vuoi.",
+  "privacyDriveBody": "Solo con Stillset Pro e solo se colleghi il tuo account, l'app salva una copia dei dati elencati sopra in una cartella nascosta del tuo Google Drive, e la legge quando chiedi di ripristinarla. Google comunica all'app l'indirizzo email dell'account scelto, che resta sul telefono per mostrarti quale stai usando. Stillset non può vedere gli altri file del tuo Drive e noi non abbiamo accesso alle copie: passano direttamente dal telefono a Google. Le altre app non le vedono, ma Stillset non le cifra: le protegge Google, come gli altri file del tuo Drive. Puoi scollegare l'account e cancellare le copie quando vuoi.",
   "privacyImportTitle": "Import da altre app",
   "privacyImportBody": "Il file che scegli viene letto solo sul telefono e non viene inviato da nessuna parte.",
   "privacyNotificationsTitle": "Notifiche",
@@ -740,7 +740,8 @@
   "restoreConfirm": "Sostituisci",
   "restoreDone": "Dati ripristinati",
   "backupReminderTitle": "Metti al sicuro i tuoi dati",
-  "backupReminderBody": "Stillset non fa copie da solo. Esporta i dati ogni tanto, così non li perdi se cambi telefono.",
+  "backupReminderBody": "Il backup di Android non include Stillset. Esporta i dati ogni tanto, così non li perdi se il telefono si rompe.",
+  "backupReminderPro": "Con Pro le copie sono automatiche.",
   "backupReminderAction": "Esporta",
   "later": "Più tardi",
   "muscleAbdominals": "Addominali",
@@ -773,9 +774,11 @@
   "proAutoBackupTitle": "Backup automatico",
   "proAutoBackupHint": "Android salva i tuoi dati e li rimette al loro posto su un nuovo telefono.",
   "proDriveTitle": "Backup su Google Drive",
-  "proDriveHint": "Una copia in una cartella nascosta del tuo Drive, che solo Stillset può leggere.",
+  "proDriveHint": "Una copia in una cartella nascosta del tuo Drive, che le altre app non vedono.",
   "proStatsTitle": "Statistiche avanzate",
   "proStatsHint": "Grafici dei progressi per esercizio e per settimana.",
+  "proWeightTitle": "Andamento del peso",
+  "proWeightHint": "Registri il peso e vedi come cambia nel tempo.",
   "proFreeNote": "Routine, allenamenti, storico, importazione ed esportazione manuale restano gratis.",
   "proBuy": "Sblocca Pro · {price}",
   "@proBuy": {
@@ -926,6 +929,9 @@
     }
   },
   "logWeight": "Registra peso",
+  "updateWeight": "Aggiorna peso",
+  "updateWeightHint": "Serve a stimare le calorie mentre ti alleni.",
+  "weightWithPro": "Con Pro vedi come cambia nel tempo",
   "logWeightHint": "Registra il peso per vedere come cambia nel tempo.",
   "todayDate": "Oggi, {date}",
   "@todayDate": {
@@ -957,26 +963,6 @@
       }
     }
   },
-  "otherMeasures": "Altre misure",
-  "otherMeasuresHint": "Foto dei progressi, vita, grasso corporeo, braccia, gambe e altre misure, con i grafici.",
-  "progressPhotos": "Foto dei progressi",
-  "waist": "Vita",
-  "bodyFat": "Grasso corporeo",
-  "chest": "Petto",
-  "biceps": "Bicipiti",
-  "thighs": "Cosce",
-  "measureIn": "{measure} ({unit})",
-  "@measureIn": {
-    "placeholders": {
-      "measure": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "discoverPro": "Scopri Pro",
   "phoneVibrationOff": "La vibrazione è spenta nelle impostazioni del telefono: nessuna app può vibrare. Attiva \"Usa vibrazione e feedback aptico\".",
   "openPhoneSettings": "Apri impostazioni",
   "minimizeWorkout": "Riduci allenamento",

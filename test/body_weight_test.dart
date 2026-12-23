@@ -47,7 +47,7 @@ void main() {
     await state.logWeight(today.subtract(const Duration(days: 7)), 72.4);
     var profile = const Profile(name: 'A', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 72.4);
     await tester.pumpWidget(ProScope(
-      pro: FakePro(),
+      pro: FakePro(unlocked: true),
       child: AppScope(
         state: state,
         child: MaterialApp(
@@ -72,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Oggi, 22 dicembre'), findsOneWidget);
     expect(find.text('kg · ultima volta 72,4 il 15 dicembre'), findsOneWidget);
-    expect(find.text('Scopri Pro'), findsOneWidget, reason: 'other measurements are Pro');
+    expect(find.byKey(const Key('weight.day')), findsOneWidget);
     for (var i = 0; i < 4; i++) {
       await tester.tap(find.byKey(const Key('weight.minus')));
     }
@@ -84,5 +84,67 @@ void main() {
     expect(profile.weightKg, closeTo(72.0, 1e-9));
     expect(find.byKey(const Key('weight.change')), findsOneWidget);
     expect(find.text('−0,4 kg in 7 giorni'), findsOneWidget);
+  });
+
+  testWidgets('without Pro the card updates the current weight and keeps no history', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore());
+    var profile = const Profile(name: 'A', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 72.4);
+    await tester.pumpWidget(ProScope(
+      pro: FakePro(),
+      child: AppScope(
+        state: state,
+        child: MaterialApp(
+          locale: testLocale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildStillsetTheme(),
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) => WeightCard(
+                profile: profile,
+                today: today,
+                onProfileChanged: (p) => setState(() => profile = p),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Aggiorna peso'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('weight.day')), findsNothing);
+    await tester.tap(find.byKey(const Key('weight.plus')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('weight.save')));
+    await tester.pumpAndSettle();
+    expect(profile.weightKg, closeTo(72.5, 1e-9));
+    expect(state.weights, isEmpty);
+    expect(find.text('72,5'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('weight.discoverPro')));
+    await tester.pumpAndSettle();
+    expect(find.text('Andamento del peso'), findsOneWidget);
+  });
+
+  testWidgets('a build that cannot sell Pro only updates the current weight, and does not mention Pro', (tester) async {
+    const profile = Profile(name: 'A', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 72.4);
+    await tester.pumpWidget(ProScope(
+      pro: NoPro(),
+      child: AppScope(
+        state: AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+        child: MaterialApp(
+          locale: testLocale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildStillsetTheme(),
+          home: Scaffold(body: WeightCard(profile: profile, today: today, onProfileChanged: (_) {})),
+        ),
+      ),
+    ));
+    expect(find.text('Aggiorna peso'), findsOneWidget);
+    expect(find.text('Registra peso'), findsNothing);
+    expect(find.byKey(const Key('weight.discoverPro')), findsNothing);
   });
 }

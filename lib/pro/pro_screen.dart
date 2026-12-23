@@ -18,6 +18,7 @@ class ProScreen extends StatelessWidget {
       (Icons.backup_rounded, l.proAutoBackupTitle, l.proAutoBackupHint),
       (Icons.add_to_drive_rounded, l.proDriveTitle, l.proDriveHint),
       (Icons.insights_rounded, l.proStatsTitle, l.proStatsHint),
+      (Icons.monitor_weight_outlined, l.proWeightTitle, l.proWeightHint),
     ];
     return Scaffold(
       appBar: AppBar(),

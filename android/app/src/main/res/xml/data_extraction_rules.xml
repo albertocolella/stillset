@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Backup is a Pro feature: the free app keeps its data out of Android's
-     cloud backup and device-to-device transfer. -->
+<!-- Cloud backup is a Pro feature: nothing goes to Android's cloud backup.
+     Moving to a new phone directly is free for everyone: it takes the
+     person's data and profile. The preferences stay behind, because they hold
+     what belongs to this phone and account (the Pro check, the Drive link). -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" />
@@ -10,10 +12,7 @@
         <exclude domain="external" />
     </cloud-backup>
     <device-transfer>
-        <exclude domain="root" />
-        <exclude domain="file" />
-        <exclude domain="database" />
-        <exclude domain="sharedpref" />
-        <exclude domain="external" />
+        <include domain="file" path="stillset.json" />
+        <include domain="file" path="profile.json" />
     </device-transfer>
 </data-extraction-rules>

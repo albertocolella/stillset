@@ -287,7 +287,7 @@ class _BackupReminder extends StatelessWidget {
           const SizedBox(height: 6),
           Padding(
             padding: const EdgeInsets.only(right: 8),
-            child: Text(l.backupReminderBody,
+            child: Text(BackupActions.note(context),
                 style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
           ),
           Row(
