@@ -126,7 +126,9 @@ class IconRingPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..shader = gradient.createShader(rect);
     const start = -70 * math.pi / 180;
-    // A soft glow under the arc, as in the icon.
+    // A faint, wide glow under the arc, as on the workout ring: a strong
+    // one as wide as the arc blurs its edge.
+    canvas.saveLayer(null, Paint()..color = const Color(0x40000000));
     canvas.drawArc(
       rect,
       start,
@@ -134,11 +136,12 @@ class IconRingPainter extends CustomPainter {
       false,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
+        ..strokeWidth = stroke * 1.6
         ..strokeCap = StrokeCap.round
         ..shader = arc.shader
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, stroke * 0.3),
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
+    canvas.restore();
     canvas.drawArc(rect, start, sweep, false, arc);
   }
 

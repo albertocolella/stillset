@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Launch ring: sharper edge, with a fainter and wider glow like the workout ring's.
 - Launch: only the icon's ring, which fills until it is the icon, then the app fades in. Android's own launch screen shows the same ring, empty.
 - Starting a routine: the screen stays dark while a blue ring fills, the workout fades in, then the ring empties and the first set starts. It takes the place of the first "Pronto"; the ones between exercises stay as they were.
 - The name "Stillset" now looks as on the site, "Still" white and "set" lime, with the icon's ring: on the first questions, the Pro screen and at the bottom of Profilo.
