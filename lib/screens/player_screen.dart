@@ -883,13 +883,20 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
                     tooltip: l.fewerReps,
                     onTap: () => _act((_) => _engine.changeReps(-1)),
                   ),
-                  SizedBox(
+                  // Three digits shrink to stay on one line; the box keeps its
+                  // size, so − and + never move.
+                  Container(
                     width: 110,
-                    child: Text(
-                      '$reps',
-                      key: const Key('player.reps'),
-                      textAlign: TextAlign.center,
-                      style: StillsetFonts.heading(72, weight: FontWeight.w600),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    height: MediaQuery.textScalerOf(context).scale(72) * 1.1,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        '$reps',
+                        key: const Key('player.reps'),
+                        maxLines: 1,
+                        style: StillsetFonts.heading(72, weight: FontWeight.w600),
+                      ),
                     ),
                   ),
                   _SmallRound(
