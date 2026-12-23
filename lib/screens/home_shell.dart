@@ -6,6 +6,7 @@ import '../history/history_stats.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
+import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import '../workout/reminders.dart';
 import '../workout/workout_engine.dart';
@@ -48,6 +49,7 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
   late final WorkoutReminders _reminders = widget.reminders ?? LocalWorkoutReminders();
   AppState? _state;
+  FirstRunGuide? _guide;
   List<PlannedReminder>? _scheduled;
   String? _scheduledLanguage;
 
@@ -57,14 +59,51 @@ class _HomeShellState extends State<HomeShell> {
     final state = AppScope.of(context);
     if (!identical(state, _state)) {
       _state?.removeListener(_syncReminders);
-      _state = state..addListener(_syncReminders);
+      _state = state
+        ..addListener(_syncReminders)
+        ..addListener(_followGuide);
     }
     _syncReminders();
+    final guide = GuideScope.maybeOf(context);
+    if (!identical(guide, _guide)) {
+      _guide?.removeListener(_followGuide);
+      _guide = guide?..addListener(_followGuide);
+      final step = guide?.step;
+      if (guide != null && step != null) {
+        // Reopened halfway, away from the screen it was on: back to the
+        // last place on these tabs.
+        final back = switch (step) {
+          GuideStep.newRoutine || GuideStep.today || GuideStep.start => step,
+          _ when step.index < GuideStep.today.index && state.routines.isEmpty => GuideStep.newRoutine,
+          _ => GuideStep.today,
+        };
+        if (back != step) guide.resume(back);
+        // The guide starts on the Routine tab.
+        if (back == GuideStep.newRoutine) _tab = 1;
+      }
+      _followGuide();
+    }
+  }
+
+  /// Moves to Settimana once the first routine is saved. Someone who already
+  /// has routines (imported, restored) or has trained needs no guide.
+  void _followGuide() {
+    final guide = _guide;
+    final state = _state;
+    if (guide == null || state == null || guide.step == null) return;
+    if (state.sessions.isNotEmpty || guide.step == GuideStep.newRoutine && state.routines.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => guide.finish());
+      return;
+    }
+    if (guide.step == GuideStep.today && _tab != 0 && mounted) setState(() => _tab = 0);
   }
 
   @override
   void dispose() {
-    _state?.removeListener(_syncReminders);
+    _guide?.removeListener(_followGuide);
+    _state
+      ?..removeListener(_syncReminders)
+      ..removeListener(_followGuide);
     super.dispose();
   }
 

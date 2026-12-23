@@ -76,6 +76,9 @@ void main() {
     await open(tester);
     expect(find.text('PRONTO'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
+    expect(find.byKey(const Key('player.kcal')), findsNothing, reason: 'the side panel starts closed');
+    await tester.tap(find.byKey(const Key('player.stats')));
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.descendant(of: find.byKey(const Key('player.kcal')), matching: find.text('0')), findsOneWidget);
 
     await wait(tester, 5);
