@@ -7,6 +7,10 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The weekly recap lists every exercise that got better that week, by weight, reps or time, not only the heaviest one.
+- With Pro, "Progressi" in Storico opens the progress charts, by week and by exercise.
+- Fix: warm-up sets no longer count in the week's volume.
+- Fix: in the Storico calendar, workouts from before the clocks last changed were missing.
 - Launch ring: sharper edge, with a fainter and wider glow like the workout ring's.
 - No grey track under the lime ring: app icon, launch animation and the ring beside the name. Android's own launch screen is now plain black.
 - Launch: only the icon's ring, which fills until it is the icon, then the app fades in. Android's own launch screen shows the same ring, empty.

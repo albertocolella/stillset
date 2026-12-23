@@ -1265,22 +1265,35 @@ abstract class AppLocalizations {
   /// **'settimane di fila'**
   String get weeksInARow;
 
-  /// No description provided for @improvement.
+  /// No description provided for @improvements.
   ///
   /// In it, this message translates to:
-  /// **'Miglioramento'**
-  String get improvement;
+  /// **'{count, plural, =1{Miglioramento} other{Miglioramenti}}'**
+  String improvements(int count);
 
   /// No description provided for @improvementText.
   ///
   /// In it, this message translates to:
-  /// **'{name}: {weight} × {reps} (prima {previous})'**
-  String improvementText(
-    String name,
-    String weight,
-    String reps,
-    String previous,
-  );
+  /// **'{name}: {best} (prima {previous})'**
+  String improvementText(String name, String best, String previous);
+
+  /// No description provided for @repCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 ripetizione} other{{count} ripetizioni}}'**
+  String repCount(int count);
+
+  /// No description provided for @progressTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Progressi'**
+  String get progressTitle;
+
+  /// No description provided for @progressHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Grafici per settimana e per esercizio'**
+  String get progressHint;
 
   /// No description provided for @seeNewWeek.
   ///

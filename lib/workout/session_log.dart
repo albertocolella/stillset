@@ -24,6 +24,17 @@ class PerformedSet {
   /// Warm-up sets count neither in records nor in the sets done.
   bool get isWarmUp => type == SetType.warmUp;
 
+  /// Whether this set is a better one than [other]: longer when timed,
+  /// otherwise heavier, then with more reps.
+  bool beats(PerformedSet other) {
+    if (duration != null || other.duration != null) {
+      return (duration ?? Duration.zero) > (other.duration ?? Duration.zero);
+    }
+    final w = weightKg ?? 0, wOther = other.weightKg ?? 0;
+    if (w != wOther) return w > wOther;
+    return (reps ?? 0) > (other.reps ?? 0);
+  }
+
   ExerciseKind get kind => reps != null ? ExerciseKind.reps : ExerciseKind.time;
 
   Map<String, Object?> toJson() => {

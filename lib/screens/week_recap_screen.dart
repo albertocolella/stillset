@@ -25,7 +25,7 @@ class WeekRecapScreen extends StatelessWidget {
     final done = summary.sessions.length;
     final planned = summary.planned;
     final change = summary.volumeChange;
-    final best = summary.improvement;
+    final better = summary.improvements;
 
     return Scaffold(
       body: SafeArea(
@@ -82,23 +82,24 @@ class WeekRecapScreen extends StatelessWidget {
                         _Stat(value: '${summary.streak}', label: l.weeksInARow),
                       ],
                     ),
-                    if (best != null) ...[
+                    if (better.isNotEmpty) ...[
                       const SizedBox(height: 24),
                       SurfaceCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(l.improvement.toUpperCase(), style: StillsetFonts.label(color: StillsetColors.pause)),
-                            const SizedBox(height: 6),
-                            Text(
-                              l.improvementText(
-                                context.exerciseName(best.exerciseId, best.name),
-                                fmt.weight(best.weightKg, units),
-                                '${best.reps}',
-                                fmt.weight(best.previousKg, units),
+                            Text(l.improvements(better.length).toUpperCase(), style: StillsetFonts.label(color: StillsetColors.pause)),
+                            for (final i in better) ...[
+                              const SizedBox(height: 6),
+                              Text(
+                                l.improvementText(
+                                  context.exerciseName(i.best.exerciseId, i.best.name),
+                                  fmt.performed(i.best, units),
+                                  fmt.beaten(i.previous, i.best, units),
+                                ),
+                                style: const TextStyle(fontSize: 15, height: 1.4),
                               ),
-                              style: const TextStyle(fontSize: 15, height: 1.4),
-                            ),
+                            ],
                           ],
                         ),
                       ),

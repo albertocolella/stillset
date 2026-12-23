@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_state.dart';
 import '../history/history_stats.dart';
 import '../models/profile.dart';
+import '../pro/pro.dart';
+import '../pro/pro_features.dart';
+import '../pro/pro_screen.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
@@ -31,7 +34,7 @@ class HistoryScreen extends StatelessWidget {
     final stats = HistoryStats(state.sessions, plan: state.weekPlan);
     final thisWeek = weekStart(now);
     // The running week once it has a workout, otherwise the one before.
-    final shown = stats.inWeek(thisWeek).isNotEmpty ? thisWeek : thisWeek.subtract(const Duration(days: 7));
+    final shown = stats.inWeek(thisWeek).isNotEmpty ? thisWeek : addDays(thisWeek, -7);
     final summary = stats.week(shown);
     final streak = stats.currentStreak(now);
     final list = stats.sessions.reversed.toList();
@@ -68,6 +71,7 @@ class HistoryScreen extends StatelessWidget {
             ),
           ),
         ),
+        if (list.isNotEmpty) const _ProgressRow(),
         const SizedBox(height: 24),
         SectionLabel(l.sessions),
         const SizedBox(height: 6),
@@ -91,6 +95,56 @@ class HistoryScreen extends StatelessWidget {
   }
 }
 
+/// "Progressi": the charts of a build that has them, or what Pro offers until
+/// it is bought. A build without them shows nothing.
+class _ProgressRow extends StatelessWidget {
+  const _ProgressRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final charts = ProFeaturesScope.maybeOf(context);
+    final pro = ProScope.of(context);
+    if (charts is! ProCharts || !(pro.available || pro.unlocked)) return const SizedBox.shrink();
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: SurfaceCard(
+        key: const Key('history.progress'),
+        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (context) => pro.unlocked ? (charts as ProCharts).progress(context) : const ProScreen(),
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.trending_up_rounded, color: StillsetColors.work),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(l.progressTitle, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                      if (!pro.unlocked) const ProBadge(),
+                    ],
+                  ),
+                  const SizedBox(height: 2),
+                  Text(l.progressHint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _Heatmap extends StatelessWidget {
   const _Heatmap({required this.stats, required this.today, required this.weeks});
 
@@ -104,7 +158,7 @@ class _Heatmap extends StatelessWidget {
   Widget build(BuildContext context) {
     final fmt = Fmt.of(context);
     final perDay = stats.setsPerDay();
-    final first = weekStart(today).subtract(Duration(days: 7 * (weeks - 1)));
+    final first = addDays(weekStart(today), -7 * (weeks - 1));
     final day = DateTime(today.year, today.month, today.day);
 
     return LayoutBuilder(
@@ -123,7 +177,7 @@ class _Heatmap extends StatelessWidget {
                     children: [
                       for (var d = 0; d < 7; d++) ...[
                         if (d > 0) const SizedBox(height: gap),
-                        _cell(first.add(Duration(days: w * 7 + d)), day, perDay, cell),
+                        _cell(addDays(first, w * 7 + d), day, perDay, cell),
                       ],
                     ],
                   ),
@@ -136,11 +190,11 @@ class _Heatmap extends StatelessWidget {
               child: Stack(
                 children: [
                   for (var w = 0; w < weeks; w++)
-                    if (_startsMonth(first.add(Duration(days: w * 7))))
+                    if (_startsMonth(addDays(first, w * 7)))
                       Positioned(
                         left: w * (cell + gap),
                         child: Text(
-                          fmt.monthShort(first.add(Duration(days: w * 7 + 6))),
+                          fmt.monthShort(addDays(first, w * 7 + 6)),
                           style: const TextStyle(fontSize: 11, color: StillsetColors.textTertiary),
                         ),
                       ),
@@ -155,7 +209,7 @@ class _Heatmap extends StatelessWidget {
 
   /// Whether the week starting [monday] holds the 1st of a month.
   static bool _startsMonth(DateTime monday) {
-    final sunday = monday.add(const Duration(days: 6));
+    final sunday = addDays(monday, 6);
     return sunday.month != monday.month || monday.day == 1;
   }
 

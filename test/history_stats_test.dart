@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stillset/history/history_stats.dart';
+import 'package:stillset/models/routine.dart';
 import 'package:stillset/models/week_plan.dart';
 import 'package:stillset/workout/session_log.dart';
 
@@ -47,11 +48,60 @@ void main() {
   });
 
   test('the improvement is the heaviest set that beats the previous best', () {
-    final i = stats.week(DateTime(2026, 12, 16)).improvement!;
-    expect(i.name, 'Squat');
-    expect(i.weightKg, 22.5);
-    expect(i.previousKg, 20);
-    expect(stats.week(DateTime(2026, 12, 8)).improvement, isNull);
+    final i = stats.week(DateTime(2026, 12, 16)).improvements.single;
+    expect(i.best.name, 'Squat');
+    expect(i.best.weightKg, 22.5);
+    expect(i.previous.weightKg, 20);
+    expect(stats.week(DateTime(2026, 12, 8)).improvements, isEmpty, reason: 'the first time beats nothing');
+  });
+
+  test('every exercise that got better counts: weight, reps or time, never a warm-up', () {
+    SessionLog log(DateTime at, List<PerformedSet> sets) => SessionLog(
+          id: '$at',
+          routineIds: const [],
+          title: '',
+          startedAt: at,
+          endedAt: at,
+          activeTime: Duration.zero,
+          plannedExercises: 1,
+          sets: sets,
+        );
+    PerformedSet set(String id, {int? reps, double? kg, int? seconds, SetType type = SetType.normal}) => PerformedSet(
+          exerciseId: id,
+          name: id,
+          setIndex: 0,
+          reps: reps,
+          weightKg: kg,
+          duration: seconds == null ? null : Duration(seconds: seconds),
+          type: type,
+        );
+    final stats = HistoryStats([
+      log(DateTime(2026, 12, 9), [
+        set('Squat', reps: 8, kg: 24),
+        set('Pushups', reps: 14),
+        set('Plank', seconds: 70),
+        set('Row', reps: 10, kg: 20),
+        set('Wall sit', reps: 10),
+      ]),
+      log(DateTime(2026, 12, 16), [
+        set('Squat', reps: 10, kg: 24),
+        set('Pushups', reps: 16),
+        set('Plank', seconds: 75),
+        set('Row', reps: 5, kg: 30, type: SetType.warmUp),
+        set('Row', reps: 10, kg: 20),
+        set('Wall sit', seconds: 30),
+      ]),
+    ], plan: WeekPlan());
+    final week = stats.week(DateTime(2026, 12, 16));
+    expect([for (final i in week.improvements) i.best.exerciseId], ['Squat', 'Pushups', 'Plank']);
+    expect(week.volumeKg, 24 * 10 + 20 * 10, reason: 'the warm-up lifts nothing');
+  });
+
+  test('weeks and days stay at midnight when the clocks change', () {
+    // Meaningful only where the clocks change, such as TZ=Europe/Rome.
+    final first = addDays(weekStart(DateTime(2026, 12, 23)), -7 * 16);
+    expect(first, DateTime(2026, 8, 31));
+    expect(addDays(first, 3), DateTime(2026, 9, 3));
   });
 
   test('the streak counts the running week only once it has a workout', () {

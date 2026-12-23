@@ -11,14 +11,21 @@ import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/pro/pro_features.dart';
 
+import 'history_stats_test.dart' show session;
 import 'pro_test.dart' show FakePro;
 import 'routine_flow_test.dart' show MemoryStore;
 
-class FakeFeatures implements ProFeatures {
+class FakeFeatures implements ProFeatures, ProCharts {
   AppDataAccess? data;
 
   @override
   void start(AppDataAccess data) => this.data = data;
+
+  @override
+  Widget progress(BuildContext context) => Scaffold(
+        body: Text('${data!.sessions.length} · ${data!.units.name} · '
+            '${data!.exerciseName(context, 'Squat', 'Saved name')} · ${data!.exerciseMuscles(context, 'Squat')}'),
+      );
 
   @override
   List<Widget> dataTiles(BuildContext context) => [
@@ -85,6 +92,26 @@ void main() {
     expect(state.routines.single.name, 'Gambe');
     expect(state.profile!.name, 'Alberto');
     expect(() => data.read(copy.sublist(1)), throwsFormatException);
+  });
+
+  testWidgets('Progressi in Storico sells Pro, then opens the charts', (tester) async {
+    final (_, pro, state) = await pumpApp(tester);
+    await tester.tap(find.byIcon(Icons.bar_chart_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('history.progress')), findsNothing, reason: 'nothing to draw yet');
+
+    await state.saveSession(session(DateTime(2026, 12, 8, 18)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('history.progress')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('pro.buy')), findsOneWidget);
+    await pro.buy();
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('history.progress')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 · metric · Saved name · '), findsOneWidget);
   });
 
   testWidgets('on first launch there is no profile until the questions are answered', (tester) async {
