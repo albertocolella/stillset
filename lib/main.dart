@@ -20,6 +20,7 @@ import 'screens/home_shell.dart';
 import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
 import 'theme/stillset_theme.dart';
+import 'widgets/first_run_guide.dart';
 
 void main() => runStillset();
 
@@ -85,7 +86,14 @@ class StillsetApp extends StatefulWidget {
 /// questions until a profile exists, and the tabs after that.
 class _StillsetAppState extends State<StillsetApp> {
   late final Future<(Profile?, AppState, AppLanguage)> _loading =
-      (widget.profileStore.load(), widget.loadState(), widget.profileStore.loadLanguage()).wait;
+      (widget.profileStore.load(), widget.loadState(), widget.profileStore.loadLanguage(), _loadGuide()).wait
+          .then((r) => (r.$1, r.$2, r.$3));
+  late final _guide = FirstRunGuide(onChanged: widget.profileStore.saveGuideStep);
+
+  Future<void> _loadGuide() async {
+    final step = await widget.profileStore.loadGuideStep();
+    if (step != null) _guide.resume(step);
+  }
   Profile? _profile;
   AppLanguage? _language;
   late final Pro _pro = widget.pro ?? NoPro();
@@ -107,6 +115,7 @@ class _StillsetAppState extends State<StillsetApp> {
 
   @override
   void dispose() {
+    _guide.dispose();
     _access?.dispose();
     super.dispose();
   }
@@ -150,7 +159,10 @@ class _StillsetAppState extends State<StillsetApp> {
         } else if (!loaded) {
           home = const Scaffold();
         } else if (profile == null) {
-          home = OnboardingScreen(onDone: _saveProfile);
+          home = OnboardingScreen(onDone: (profile) {
+            _guide.begin();
+            _saveProfile(profile);
+          });
         } else {
           home = HomeShell(
             profile: profile,
@@ -173,7 +185,10 @@ class _StillsetAppState extends State<StillsetApp> {
             pro: _pro,
             child: ProFeaturesScope(
               features: widget.features,
-              child: state == null ? child! : AppScope(state: state, child: child!),
+              child: GuideScope(
+                guide: _guide,
+                child: state == null ? child! : AppScope(state: state, child: child!),
+              ),
             ),
           ),
           home: home,

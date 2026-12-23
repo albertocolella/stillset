@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/app_language.dart';
 import '../models/profile.dart';
+import '../widgets/first_run_guide.dart';
 
 /// Keeps the profile on the device. Routines and history will live in the
 /// local database; the profile is small enough for preferences.
@@ -31,4 +32,12 @@ class ProfileStore {
   }
 
   Future<void> saveLanguage(AppLanguage language) => _prefs.setString(_languageKey, language.name);
+
+  static const _guideKey = 'guide.v1';
+
+  /// Where the first-run guide is; null when it is over or never started.
+  Future<GuideStep?> loadGuideStep() async => GuideStep.values.asNameMap()[await _prefs.getString(_guideKey)];
+
+  Future<void> saveGuideStep(GuideStep? step) =>
+      step == null ? _prefs.remove(_guideKey) : _prefs.setString(_guideKey, step.name);
 }

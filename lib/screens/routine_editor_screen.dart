@@ -8,6 +8,7 @@ import '../models/profile.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import 'exercise_config_screen.dart';
 import 'exercise_picker_screen.dart';
@@ -227,10 +228,15 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                   PopupMenuItem(value: 'delete', child: Text(l.deleteRoutine)),
                 ],
               ),
-            TextButton(
-              key: const Key('routine.save'),
-              onPressed: _canSave ? _save : null,
-              child: Text(l.save, style: const TextStyle(fontSize: 16)),
+            GuideHalo(
+              step: GuideStep.saveRoutine,
+              enabled: _canSave,
+              radius: 20,
+              child: TextButton(
+                key: const Key('routine.save'),
+                onPressed: _canSave ? _save : null,
+                child: Text(l.save, style: const TextStyle(fontSize: 16)),
+              ),
             ),
           ],
         ),
@@ -243,12 +249,16 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
             children: [
               SectionLabel(l.routineName),
               const SizedBox(height: 8),
-              TextField(
-                key: const Key('routine.name'),
-                controller: _name,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(hintText: l.routineNameHint),
-                onChanged: (_) => setState(() => _dirty = true),
+              GuideHalo(
+                step: GuideStep.routineName,
+                radius: 16,
+                child: TextField(
+                  key: const Key('routine.name'),
+                  controller: _name,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: InputDecoration(hintText: l.routineNameHint),
+                  onChanged: (_) => setState(() => _dirty = true),
+                ),
               ),
               const SizedBox(height: 20),
               Row(
@@ -422,6 +432,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 ],
               ),
             );
+            if (i == 0) card = GuideHalo(step: GuideStep.exerciseRow, child: card);
             // A superset: a lime bar beside its exercises, its name above.
             if (inSuperset) {
               card = IntrinsicHeight(
@@ -495,7 +506,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               ),
             );
           },
-          footer: OutlinedButton.icon(
+          footer: GuideHalo(
+            step: GuideStep.addExercise,
+            child: OutlinedButton.icon(
             key: const Key('routine.addExercise'),
             onPressed: _addExercises,
             style: OutlinedButton.styleFrom(
@@ -505,6 +518,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
             ),
             icon: const Icon(Icons.add_rounded),
             label: Text(l.addExercise),
+          ),
           ),
         ),
       ),
