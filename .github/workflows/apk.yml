@@ -1,10 +1,16 @@
 name: APK
 
+# The build takes about 12 minutes, so pull requests only run the tests in
+# ci.yml. To build a branch before merging it, start this workflow by hand.
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
+
+# A newer commit on the same branch replaces a build still running.
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -61,7 +67,7 @@ jobs:
       # Test builds can turn a pretend Pro on, so their APK never goes in this
       # repository's artifacts or releases, which anyone can download.
       - name: Publish test release
-        if: env.PRO_TOKEN != '' && github.event_name != 'pull_request'
+        if: env.PRO_TOKEN != ''
         env:
           GH_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
         run: |
