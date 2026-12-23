@@ -1,80 +1,81 @@
-# Stillset
+<p align="center">
+  <a href="https://albertocolella.github.io/stillset-site/"><img src="docs/readme/banner.png" width="640" alt="Stillset, the open source Android app that guides you while you train: routines, timer and rests, at the gym or at home."></a>
+</p>
 
-A minimal, offline workout app for Android (iOS later). You plan routines by
-weekday, and the workout screen shows one exercise, one set and one main
-button at a time. Timed sets and rests move on by themselves; rep sets move on
-when you tap **Fatto**.
+<p align="center">
+  <b><a href="https://albertocolella.github.io/stillset-site/#demo">Try the demo in your browser</a></b> ·
+  <a href="https://albertocolella.github.io/stillset-site/">Website</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
-The app is in Italian and English.
+You train. The timer runs itself. Stillset takes you through your own routine
+one exercise, one set and one button at a time. Timed sets and rests start and
+end on their own; after a set of reps, you tap **Done**.
 
-## Status
+No account, no ads, no tracking. It works in airplane mode.
 
-Not on the Play Store yet; 1.0.0 will be that release. Routines, the weekly
-plan, the workout player, history, Health Connect, import from other apps and
-manual export already work. See the [changelog](CHANGELOG.md).
+<p align="center">
+  <img src="docs/readme/timed-set.png" width="24%" alt="A timed set of planks, with the countdown in a ring">
+  <img src="docs/readme/rest.png" width="24%" alt="A rest that counts down by itself, with the next set above">
+  <img src="docs/readme/rep-set.png" width="24%" alt="A set of ten goblet squats, with reps and weight to adjust and a Done button">
+  <img src="docs/readme/week.png" width="24%" alt="The week, with a routine for each day">
+</p>
 
-Stillset Pro, a one-time purchase, will add automatic backups, in a folder or
-on Google Drive. Its code is in a separate, private module; everything in this
-repository builds and runs without it.
+> **Coming soon to Google Play.** To know when it's out, choose
+> **Watch → Custom → Releases** at the top of this page.
 
-## Development plan
+## What it does
 
-1. **Base:** Flutter project, OpenSet data model, first launch, exercise catalog.
-2. **Routines and week:** routine editor, exercise picker and settings, weekly
-   plan with one-off changes and linked sessions.
-3. **Workout engine:** ready countdown, timed and rep sets, rests with
-   notifications, pause, stop, resume after the app is closed.
-4. **History:** sessions, heatmap, Monday recap, "last time" values.
-5. **Integrations:** Health Connect, import from GymMane, Strong, Hevy,
-   FitNotes and generic CSV files.
-6. **Release:** test builds, Play Store, Pro features (backup, OpenSet
-   export and import, automatic backup, progress charts).
-7. **Images:** Stillset's own male and female exercise animations.
+- **Guides the workout.** Timed sets, rep sets, supersets, rounds, warm-ups and
+  drop sets. Sound, vibration and a notification tell you when to move.
+- **Plans your week.** A routine for each day, for every week or just this one,
+  from 800+ exercises in English and Italian, or your own.
+- **Shows how it's going.** Last time and personal best while you train, a
+  calendar of your workouts and a recap every Monday.
+- **Lets you in and out.** Import from GymMane, Strong, Hevy, FitNotes or CSV.
+  Export everything to a file, for free, whenever you like.
 
-## Data format
+Stillset doesn't give you a training plan: you bring the routine, it gets you
+through it.
 
-Routines are exchanged as [OpenSet](https://github.com/getdiby/openset)
-workout documents (see `lib/openset/openset_codec.dart`). The schema files
-in `spec/openset/` are vendored from OpenSet under the MIT licence.
+## Your data
 
-## Running
+Nothing leaves your phone unless you choose it, and you always know where it
+goes. The app goes online only to buy Pro and to back up to Google Drive, if
+you connect it. Workouts reach Health Connect only if you turn it on. Read the
+[privacy policy](docs/privacy.md).
+
+## Free and Pro
+
+Everything you need to train is free, with no time limit. **Stillset Pro** is a
+one-time purchase, no subscription, for automatic backups (in a folder or on
+Google Drive) and body weight over time.
+
+The app in this repository is open source and works without Pro. The code of
+the Pro backup and of the purchase is closed, in a separate module.
+
+## Build it yourself
+
+You need [Flutter](https://docs.flutter.dev/get-started/install) (stable) and
+Android 8.0 or later.
 
 ```sh
 flutter pub get
-flutter test
 flutter run
 ```
 
-## Versions
+How the project works, from tests to releases, is in
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-The version lives in `pubspec.yaml` as `MAJOR.MINOR.PATCH`:
+## Contributing
 
-- **MAJOR** changes rarely (1 is the Play Store release);
-- **MINOR** changes with breaking changes or important features;
-- **PATCH** changes with small features and fixes.
-
-The build number after `+` is set by CI (workflow run plus 1000), so every APK
-has its own. Profile → Info shows both.
-
-- Every merge into `main` builds a test APK, `vX.Y.Z-test.N` (`apk.yml`). It
-  includes Pro, so it is published in the private Pro repository.
-- To publish a release: bump `version` in `pubspec.yaml`, move the
-  "Unreleased" notes in [CHANGELOG.md](CHANGELOG.md) under the new version,
-  merge, then push a tag `vX.Y.Z` on main. `release.yml` checks the tag
-  against `pubspec.yaml`, runs the tests and publishes the APK with the
-  changelog section as notes.
+Found a bug? Fix it and send a pull request: there are no issues here. For a
+new feature, open a short draft first. The app stays small on purpose, so read
+the principles in [CONTRIBUTING.md](CONTRIBUTING.md) before you write code.
 
 ## Licence
 
-The code is licensed under the [Apache License 2.0](LICENSE). Bundled fonts
-and data keep their own licences, listed in [NOTICE](NOTICE). The Stillset
-name and logo are not covered by the code licence: see
-[TRADEMARK.md](TRADEMARK.md).
-
-## Languages
-
-Italian and English. Texts live in `lib/l10n/app_it.arb` (the template) and
-`lib/l10n/app_en.arb`; `flutter gen-l10n` (run by `flutter pub get`) builds
-`AppLocalizations`. The app follows the phone: Italian on Italian phones,
-English everywhere else. To add a language, copy `app_en.arb`, translate it
-and add the locale to the resolution in `lib/main.dart`.
+The code is under the [Apache License 2.0](LICENSE). Fonts and exercise data
+keep their own licences, listed in [NOTICE](NOTICE). The Stillset name and logo
+are not covered: see [TRADEMARK.md](TRADEMARK.md).
