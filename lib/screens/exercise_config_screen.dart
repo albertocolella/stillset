@@ -147,7 +147,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
           const SizedBox(height: 20),
           Row(
             children: [
-              const SizedBox(width: 28, child: SectionLabel('#')),
+              const SizedBox(width: 48, child: SectionLabel('#')),
               Expanded(child: Center(child: SectionLabel(reps ? l.reps : l.duration))),
               Expanded(child: Center(child: SectionLabel(l.weightUnit(Fmt.weightUnit(widget.units))))),
             ],
@@ -169,7 +169,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                 child: Row(
                   children: [
                     SizedBox(
-                      width: 28,
+                      width: 48,
                       child: SetTypeBadge(
                         key: Key('config.type.$i'),
                         type: _e.sets[i].type,
@@ -340,16 +340,23 @@ class SetTypeBadge extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
+        // A bordered button like the other controls, so it reads as
+        // something to tap.
         child: Container(
-          width: 24,
-          height: 24,
+          width: 40,
+          height: 36,
           alignment: Alignment.center,
-          decoration: normal
-              ? null
-              : BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(6)),
+          decoration: BoxDecoration(
+            color: normal ? null : color.withValues(alpha: 0.14),
+            border: Border.all(color: normal ? StillsetColors.border : color.withValues(alpha: 0.5)),
+            borderRadius: BorderRadius.circular(10),
+          ),
           child: Text(
             letterOf(context, type, number),
-            style: TextStyle(color: color, fontWeight: normal ? FontWeight.w400 : FontWeight.w700),
+            style: TextStyle(
+              color: normal ? StillsetColors.textPrimary : color,
+              fontWeight: normal ? FontWeight.w500 : FontWeight.w700,
+            ),
           ),
         ),
       ),
