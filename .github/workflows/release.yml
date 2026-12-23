@@ -15,7 +15,7 @@ jobs:
     env:
       # Build numbers never go back: this repository continues the counter of
       # an earlier one, and Android refuses to install a lower number.
-      BUILD_OFFSET: 1000
+      BUILD_OFFSET: 2000
       PRO_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
