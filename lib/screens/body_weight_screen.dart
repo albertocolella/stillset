@@ -25,13 +25,9 @@ class WeightCard extends StatelessWidget {
   /// Fixed in tests; the real date otherwise.
   final DateTime? today;
 
-  /// Following the weight over time comes with Pro. A build that can't sell
-  /// Pro has it too: there would be no way to unlock it.
-  static bool _tracks(Pro pro) => !pro.available || pro.unlocked;
-
   Future<void> _log(BuildContext context) async {
     final state = AppScope.of(context);
-    final tracks = _tracks(ProScope.of(context));
+    final tracks = ProScope.of(context).unlocked;
     final result = await Navigator.of(context).push<WeightEntry>(MaterialPageRoute(
       builder: (_) => LogWeightScreen(
         profile: profile,
@@ -52,7 +48,9 @@ class WeightCard extends StatelessWidget {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final units = profile.units;
-    final tracks = _tracks(ProScope.of(context));
+    final pro = ProScope.of(context);
+    // Following the weight over time comes with Pro, in every build.
+    final tracks = pro.unlocked;
     final trend = WeightTrend(tracks ? AppScope.of(context).weights : const [], today ?? DateTime.now());
     final change = trend.change;
     return SurfaceCard(
@@ -121,7 +119,8 @@ class WeightCard extends StatelessWidget {
               label: Text(tracks ? l.logWeight : l.updateWeight),
             ),
           ),
-          if (!tracks) ...[
+          // Only where Pro can be bought.
+          if (!tracks && pro.available) ...[
             const SizedBox(height: 4),
             SizedBox(
               width: double.infinity,

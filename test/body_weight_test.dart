@@ -128,7 +128,7 @@ void main() {
     expect(find.text('Andamento del peso'), findsOneWidget);
   });
 
-  testWidgets('a build that cannot sell Pro follows the weight for free', (tester) async {
+  testWidgets('a build that cannot sell Pro only updates the current weight, and does not mention Pro', (tester) async {
     const profile = Profile(name: 'A', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 72.4);
     await tester.pumpWidget(ProScope(
       pro: NoPro(),
@@ -143,7 +143,8 @@ void main() {
         ),
       ),
     ));
-    expect(find.text('Registra peso'), findsOneWidget);
+    expect(find.text('Aggiorna peso'), findsOneWidget);
+    expect(find.text('Registra peso'), findsNothing);
     expect(find.byKey(const Key('weight.discoverPro')), findsNothing);
   });
 }
