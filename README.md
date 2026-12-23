@@ -13,8 +13,8 @@ Not on the Play Store yet; 1.0.0 will be that release. Routines, the weekly
 plan, the workout player, history, Health Connect, import from other apps and
 manual export already work. See the [changelog](CHANGELOG.md).
 
-Stillset Pro, a one-time purchase, will add automatic and Google Drive
-backups. Its code is in a separate, private module; everything in this
+Stillset Pro, a one-time purchase, will add automatic backups, in a folder or
+on Google Drive. Its code is in a separate, private module; everything in this
 repository builds and runs without it.
 
 ## Development plan
@@ -28,7 +28,7 @@ repository builds and runs without it.
 5. **Integrations:** Health Connect, import from GymMane, Strong, Hevy,
    FitNotes and generic CSV files.
 6. **Release:** test builds, Play Store, Pro features (backup, OpenSet
-   export and import, Drive sync, progress charts).
+   export and import, automatic backup, progress charts).
 7. **Images:** Stillset's own male and female exercise animations.
 
 ## Data format

@@ -16,7 +16,7 @@ class ProScreen extends StatelessWidget {
     final pro = ProScope.of(context);
     final features = [
       (Icons.backup_rounded, l.proAutoBackupTitle, l.proAutoBackupHint),
-      (Icons.add_to_drive_rounded, l.proDriveTitle, l.proDriveHint),
+      (Icons.lock_outline_rounded, l.proEncryptedTitle, l.proEncryptedHint),
       (Icons.insights_rounded, l.proStatsTitle, l.proStatsHint),
       (Icons.monitor_weight_outlined, l.proWeightTitle, l.proWeightHint),
     ];

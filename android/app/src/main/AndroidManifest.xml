@@ -8,11 +8,13 @@
     <!-- Health Connect: finished workouts are written as exercise sessions,
          only after the person turns it on in Profilo. -->
     <uses-permission android:name="android.permission.health.WRITE_EXERCISE"/>
+    <!-- Android 12 and later follow data_extraction_rules, which let out no
+         data of the person. Earlier versions back up and move nothing. -->
     <application
         android:label="Stillset"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:allowBackup="false"
+        android:allowBackup="true"
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         tools:ignore="DataExtractionRules">

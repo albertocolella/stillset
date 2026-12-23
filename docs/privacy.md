@@ -8,7 +8,7 @@ _Updated on 23 December 2026_
 
 ## In short
 
-Stillset works without an account and without internet. Your data stays on your phone: we don't collect it, sell it or share it with anyone. With Stillset Pro you can choose to save a copy to your own Google Drive.
+Stillset works without an account and without internet. Your data stays on your phone: we don't collect it, sell it or share it with anyone. With Stillset Pro you can choose to save copies in a folder or on your own Google Drive.
 
 ## What stays on your phone
 
@@ -18,9 +18,17 @@ Your profile (name, sex, height, weight, units), routines, weekly plan, the exer
 
 Only if you turn it on in Profile, Stillset writes each finished workout to Health Connect: its type (strength training), the routine name, and its start and end time. Stillset reads no data from Health Connect. The data is not used for advertising or shared with anyone. You can stop sending in Profile at any time and remove the permission in Health Connect's settings.
 
-## Google Drive backup
+## Automatic backup
 
-Only with Stillset Pro, and only if you connect your account, the app saves a copy of the data listed above in a hidden folder of your Google Drive, and reads it when you ask to restore it. Google gives the app the email address of the account you choose, which stays on your phone to show you which one is in use. Stillset cannot see the other files in your Drive, and we have no access to the copies: they go directly from your phone to Google. Other apps can't see them, but Stillset doesn't encrypt them: Google protects them, like the other files in your Drive. You can disconnect the account and delete the copies at any time.
+Only with Stillset Pro, and only if you turn it on, the app saves copies of the data listed above where you choose, and reads them when you ask to restore them. We have no access to the copies.
+
+In a folder: Stillset sees only the one you choose. Whoever can open it can read the copies that are not encrypted, including apps that sync it elsewhere.
+
+On Google Drive: the copies go directly from your phone to Google and stay in a hidden folder that other apps can't see. Google gives the app the email address of the account you choose, which stays on your phone to show you which one is in use. Stillset cannot see the other files in your Drive.
+
+You can encrypt the copies with a key made on your phone, which you save as a file: without the key nobody can read them, not even Google or us. Without encryption, on Drive Google protects them like your other files. If Android's backup is on and end-to-end encrypted, it can carry the key to a new phone; your data does not go there.
+
+You can disconnect the folder or the account at any time.
 
 ## Import from other apps
 
@@ -36,7 +44,7 @@ The app contains no ads, analytics or tracking. It connects to the internet only
 
 ## Deleting your data
 
-Any workout can be deleted from History. Uninstalling the app, or clearing its data in Android's settings, deletes everything on the phone. Copies on Google Drive can be deleted from the backup screen in the app or from Google Drive's settings.
+Any workout can be deleted from History. Uninstalling the app, or clearing its data in Android's settings, deletes everything on the phone. Copies in a folder stay there until you delete them. Those on Google Drive can be deleted from the backup screen in the app or from Google Drive's settings.
 
 ## Contact
 
