@@ -109,7 +109,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Your weight is used to estimate calories while you train. Gender and height just stay in your profile for now. You can change everything any time.';
+      'Your weight is used to estimate calories while you train. Gender and height just stay in your profile for now. You can update your weight any time in Profile.';
 
   @override
   String get name => 'Name';
@@ -1210,6 +1210,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proStatsHint => 'Progress charts per exercise and per week.';
 
   @override
+  String get proWeightTitle => 'Weight over time';
+
+  @override
+  String get proWeightHint =>
+      'Log your weight and see how it changes over time.';
+
+  @override
   String get proFreeNote =>
       'Routines, workouts, history, import and manual export stay free.';
 
@@ -1407,6 +1414,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logWeight => 'Log weight';
 
   @override
+  String get updateWeight => 'Update weight';
+
+  @override
+  String get updateWeightHint =>
+      'It\'s used to estimate calories while you train.';
+
+  @override
+  String get weightWithPro => 'With Pro, see how it changes over time';
+
+  @override
   String get logWeightHint =>
       'Log your weight to see how it changes over time.';
 
@@ -1424,39 +1441,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String tapToType(String unit) {
     return '$unit · tap the number to type it';
   }
-
-  @override
-  String get otherMeasures => 'Other measurements';
-
-  @override
-  String get otherMeasuresHint =>
-      'Progress photos, waist, body fat, arms, legs and more measurements, with charts.';
-
-  @override
-  String get progressPhotos => 'Progress photos';
-
-  @override
-  String get waist => 'Waist';
-
-  @override
-  String get bodyFat => 'Body fat';
-
-  @override
-  String get chest => 'Chest';
-
-  @override
-  String get biceps => 'Biceps';
-
-  @override
-  String get thighs => 'Thighs';
-
-  @override
-  String measureIn(String measure, String unit) {
-    return '$measure ($unit)';
-  }
-
-  @override
-  String get discoverPro => 'Discover Pro';
 
   @override
   String get phoneVibrationOff =>

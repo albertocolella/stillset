@@ -56,7 +56,7 @@
   "tabHistory": "Storico",
   "tabProfile": "Profilo",
   "onboardingTitle": "Ciao! Due cose su di te",
-  "onboardingBody": "Il peso serve a stimare le calorie mentre ti alleni. Genere e altezza per ora restano solo nel profilo. Puoi cambiare tutto quando vuoi.",
+  "onboardingBody": "Il peso serve a stimare le calorie mentre ti alleni. Genere e altezza per ora restano solo nel profilo. Il peso lo aggiorni quando vuoi dal Profilo.",
   "name": "Nome",
   "gender": "Genere",
   "units": "Unità di misura",
@@ -777,6 +777,8 @@
   "proDriveHint": "Una copia in una cartella nascosta del tuo Drive, che le altre app non vedono.",
   "proStatsTitle": "Statistiche avanzate",
   "proStatsHint": "Grafici dei progressi per esercizio e per settimana.",
+  "proWeightTitle": "Andamento del peso",
+  "proWeightHint": "Registri il peso e vedi come cambia nel tempo.",
   "proFreeNote": "Routine, allenamenti, storico, importazione ed esportazione manuale restano gratis.",
   "proBuy": "Sblocca Pro · {price}",
   "@proBuy": {
@@ -927,6 +929,9 @@
     }
   },
   "logWeight": "Registra peso",
+  "updateWeight": "Aggiorna peso",
+  "updateWeightHint": "Serve a stimare le calorie mentre ti alleni.",
+  "weightWithPro": "Con Pro vedi come cambia nel tempo",
   "logWeightHint": "Registra il peso per vedere come cambia nel tempo.",
   "todayDate": "Oggi, {date}",
   "@todayDate": {
@@ -958,26 +963,6 @@
       }
     }
   },
-  "otherMeasures": "Altre misure",
-  "otherMeasuresHint": "Foto dei progressi, vita, grasso corporeo, braccia, gambe e altre misure, con i grafici.",
-  "progressPhotos": "Foto dei progressi",
-  "waist": "Vita",
-  "bodyFat": "Grasso corporeo",
-  "chest": "Petto",
-  "biceps": "Bicipiti",
-  "thighs": "Cosce",
-  "measureIn": "{measure} ({unit})",
-  "@measureIn": {
-    "placeholders": {
-      "measure": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
-  "discoverPro": "Scopri Pro",
   "phoneVibrationOff": "La vibrazione è spenta nelle impostazioni del telefono: nessuna app può vibrare. Attiva \"Usa vibrazione e feedback aptico\".",
   "openPhoneSettings": "Apri impostazioni"
 }

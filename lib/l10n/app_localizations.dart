@@ -248,7 +248,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody.
   ///
   /// In it, this message translates to:
-  /// **'Il peso serve a stimare le calorie mentre ti alleni. Genere e altezza per ora restano solo nel profilo. Puoi cambiare tutto quando vuoi.'**
+  /// **'Il peso serve a stimare le calorie mentre ti alleni. Genere e altezza per ora restano solo nel profilo. Il peso lo aggiorni quando vuoi dal Profilo.'**
   String get onboardingBody;
 
   /// No description provided for @name.
@@ -2032,6 +2032,18 @@ abstract class AppLocalizations {
   /// **'Grafici dei progressi per esercizio e per settimana.'**
   String get proStatsHint;
 
+  /// No description provided for @proWeightTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Andamento del peso'**
+  String get proWeightTitle;
+
+  /// No description provided for @proWeightHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Registri il peso e vedi come cambia nel tempo.'**
+  String get proWeightHint;
+
   /// No description provided for @proFreeNote.
   ///
   /// In it, this message translates to:
@@ -2356,6 +2368,24 @@ abstract class AppLocalizations {
   /// **'Registra peso'**
   String get logWeight;
 
+  /// No description provided for @updateWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna peso'**
+  String get updateWeight;
+
+  /// No description provided for @updateWeightHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Serve a stimare le calorie mentre ti alleni.'**
+  String get updateWeightHint;
+
+  /// No description provided for @weightWithPro.
+  ///
+  /// In it, this message translates to:
+  /// **'Con Pro vedi come cambia nel tempo'**
+  String get weightWithPro;
+
   /// No description provided for @logWeightHint.
   ///
   /// In it, this message translates to:
@@ -2379,66 +2409,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{unit} · tocca il numero per scriverlo'**
   String tapToType(String unit);
-
-  /// No description provided for @otherMeasures.
-  ///
-  /// In it, this message translates to:
-  /// **'Altre misure'**
-  String get otherMeasures;
-
-  /// No description provided for @otherMeasuresHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Foto dei progressi, vita, grasso corporeo, braccia, gambe e altre misure, con i grafici.'**
-  String get otherMeasuresHint;
-
-  /// No description provided for @progressPhotos.
-  ///
-  /// In it, this message translates to:
-  /// **'Foto dei progressi'**
-  String get progressPhotos;
-
-  /// No description provided for @waist.
-  ///
-  /// In it, this message translates to:
-  /// **'Vita'**
-  String get waist;
-
-  /// No description provided for @bodyFat.
-  ///
-  /// In it, this message translates to:
-  /// **'Grasso corporeo'**
-  String get bodyFat;
-
-  /// No description provided for @chest.
-  ///
-  /// In it, this message translates to:
-  /// **'Petto'**
-  String get chest;
-
-  /// No description provided for @biceps.
-  ///
-  /// In it, this message translates to:
-  /// **'Bicipiti'**
-  String get biceps;
-
-  /// No description provided for @thighs.
-  ///
-  /// In it, this message translates to:
-  /// **'Cosce'**
-  String get thighs;
-
-  /// No description provided for @measureIn.
-  ///
-  /// In it, this message translates to:
-  /// **'{measure} ({unit})'**
-  String measureIn(String measure, String unit);
-
-  /// No description provided for @discoverPro.
-  ///
-  /// In it, this message translates to:
-  /// **'Scopri Pro'**
-  String get discoverPro;
 
   /// No description provided for @phoneVibrationOff.
   ///
