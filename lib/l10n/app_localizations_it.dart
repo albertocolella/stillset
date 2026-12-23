@@ -1243,6 +1243,28 @@ class AppLocalizationsIt extends AppLocalizations {
   String get proTileHint => 'Backup automatico e statistiche';
 
   @override
+  String get contactTitle => 'Scrivimi';
+
+  @override
+  String get contactHint => 'Apre la tua app di posta';
+
+  @override
+  String get contactProYes => 'Pro: sì, senza numero d\'ordine';
+
+  @override
+  String get contactProNo => 'Pro: no';
+
+  @override
+  String contactProOrder(String id) {
+    return 'Pro: ordine $id';
+  }
+
+  @override
+  String contactNoMailApp(String address) {
+    return 'Nessuna app di posta trovata. Scrivi a $address';
+  }
+
+  @override
   String appVersion(String version, String build) {
     return 'Versione $version ($build)';
   }
