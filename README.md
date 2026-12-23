@@ -5,13 +5,17 @@ weekday, and the workout screen shows one exercise, one set and one main
 button at a time. Timed sets and rests move on by themselves; rep sets move on
 when you tap **Fatto**.
 
-The app is in Italian for now.
+The app is in Italian and English.
 
 ## Status
 
-Phase 1 of the [development plan](#development-plan): project setup, theme,
-first-launch profile, exercise catalog with search, and the data model with
-OpenSet import and export. The tabs are placeholders.
+Not on the Play Store yet; 1.0.0 will be that release. Routines, the weekly
+plan, the workout player, history, Health Connect, import from other apps and
+manual export already work. See the [changelog](CHANGELOG.md).
+
+Stillset Pro, a one-time purchase, will add automatic and Google Drive
+backups. Its code is in a separate, private module; everything in this
+repository builds and runs without it.
 
 ## Development plan
 
@@ -49,11 +53,11 @@ The version lives in `pubspec.yaml` as `MAJOR.MINOR.PATCH`:
 - **MINOR** changes with breaking changes or important features;
 - **PATCH** changes with small features and fixes.
 
-The build number after `+` is set by CI from the workflow run, so every APK
+The build number after `+` is set by CI (workflow run plus 1000), so every APK
 has its own. Profile → Info shows both.
 
-- Every merge into `main` publishes a test pre-release tagged
-  `vX.Y.Z-test.N` (`apk.yml`).
+- Every merge into `main` builds a test APK, `vX.Y.Z-test.N` (`apk.yml`). It
+  includes Pro, so it is published in the private Pro repository.
 - To publish a release: bump `version` in `pubspec.yaml`, move the
   "Unreleased" notes in [CHANGELOG.md](CHANGELOG.md) under the new version,
   merge, then push a tag `vX.Y.Z` on main. `release.yml` checks the tag

@@ -13,6 +13,9 @@ jobs:
   release:
     runs-on: ubuntu-latest
     env:
+      # Build numbers never go back: this repository continues the counter of
+      # an earlier one, and Android refuses to install a lower number.
+      BUILD_OFFSET: 1000
       PRO_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +56,8 @@ jobs:
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stillset.jks"
           echo "STILLSET_KEYSTORE_PATH=$RUNNER_TEMP/stillset.jks" >> "$GITHUB_ENV"
-      - run: flutter build apk --release --build-number=${{ github.run_number }} -t ${TARGET:-lib/main.dart}
+      - run: echo "BUILD_NUMBER=$((BUILD_OFFSET + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - run: flutter build apk --release --build-number="$BUILD_NUMBER" -t ${TARGET:-lib/main.dart}
         env:
           STILLSET_KEYSTORE_PASSWORD: ${{ secrets.STILLSET_KEYSTORE_PASSWORD }}
       - name: Publish the release
