@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Fix: "Esercizio tolto · Annulla" in the routine editor no longer stays on screen forever; it goes away after a few seconds and when the editor closes.
 - Supersets: link an exercise to the next one; their sets alternate with no rest.
 - Rounds: run a routine more than once ("Giri"), or add one more round from the summary.
 - Set types: warm-up, to failure and drop set. Warm-ups count neither in records nor in sets; drop sets follow with no rest.
@@ -18,6 +19,7 @@ that section into the GitHub release notes.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
 - A build can plug in extra features (`ProFeatures`), with rows in Profilo → Dati.
 - Privacy policy: the Google Drive backup of Stillset Pro.
+- Softer sound when a timer ends: a chord that fades out, in tune with the countdown beeps.
 
 ## 0.9.0
 

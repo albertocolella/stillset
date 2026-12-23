@@ -46,9 +46,14 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
 
   @override
   void dispose() {
+    // "Esercizio tolto" belongs to this screen: it goes with it.
+    _undoBar?.close();
     _name.dispose();
     super.dispose();
   }
+
+  /// The "Esercizio tolto · Annulla" message showing now, if any.
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _undoBar;
 
   Future<void> _save() async {
     final routine = _draft.copyWith(name: _name.text.trim());
@@ -178,9 +183,11 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     final rowId = _rowIds.removeAt(index);
     _change(_draft.copyWith(exercises: [..._draft.exercises]..removeAt(index)));
     final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
-    messenger.showSnackBar(
+    final bar = _undoBar = messenger.showSnackBar(
       SnackBar(
         content: Text(context.l10n.exerciseRemoved),
+        // With an action the message would otherwise stay until tapped.
+        persist: false,
         action: SnackBarAction(
           label: context.l10n.undo,
           onPressed: () {
@@ -192,6 +199,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
         ),
       ),
     );
+    bar.closed.then((_) {
+      if (identical(_undoBar, bar)) _undoBar = null;
+    });
   }
 
   @override
