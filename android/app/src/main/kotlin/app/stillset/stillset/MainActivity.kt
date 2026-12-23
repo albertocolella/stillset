@@ -2,6 +2,7 @@ package app.stillset.stillset
 
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import android.media.AudioAttributes
 import android.os.Build
@@ -39,6 +40,30 @@ class MainActivity : FlutterFragmentActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.stillset/contact")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "device" -> result.success("Android ${Build.VERSION.RELEASE}, ${Build.MANUFACTURER} ${Build.MODEL}")
+                    "compose" -> result.success(
+                        composeMail(
+                            call.argument<String>("to") ?: "",
+                            call.argument<String>("subject") ?: "",
+                            call.argument<String>("body") ?: "",
+                        ),
+                    )
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    // Opens the person's mail app with a message to finish and send. A
+    // mailto link, so only mail apps answer. False when there is none.
+    private fun composeMail(to: String, subject: String, body: String): Boolean = try {
+        val link = "mailto:${Uri.encode(to, "@")}?subject=${Uri.encode(subject)}&body=${Uri.encode(body)}"
+        startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse(link)))
+        true
+    } catch (e: Exception) {
+        false
     }
 
     // The phone's main "Usa vibrazione e feedback aptico" switch (Android

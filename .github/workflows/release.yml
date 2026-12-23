@@ -57,9 +57,11 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stillset.jks"
           echo "STILLSET_KEYSTORE_PATH=$RUNNER_TEMP/stillset.jks" >> "$GITHUB_ENV"
       - run: echo "BUILD_NUMBER=$((BUILD_OFFSET + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
-      - run: flutter build apk --release --build-number="$BUILD_NUMBER" -t ${TARGET:-lib/main.dart}
+      - run: flutter build apk --release --build-number="$BUILD_NUMBER" -t ${TARGET:-lib/main.dart} --dart-define=STILLSET_CONTACT="$STILLSET_CONTACT"
         env:
           STILLSET_KEYSTORE_PASSWORD: ${{ secrets.STILLSET_KEYSTORE_PASSWORD }}
+          # Empty until the variable exists: then Profilo shows "Scrivimi".
+          STILLSET_CONTACT: ${{ vars.STILLSET_CONTACT }}
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}

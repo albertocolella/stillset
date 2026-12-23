@@ -17,6 +17,10 @@ abstract class Pro implements Listenable {
   /// The store's price, such as "4,99 €"; null until the store answers.
   String? get price;
 
+  /// The store's order number of the purchase; null when Pro isn't owned or
+  /// the store gave none.
+  String? get orderId;
+
   /// A purchase or a check is under way.
   bool get busy;
 
@@ -35,6 +39,8 @@ class NoPro extends ChangeNotifier implements Pro {
   bool get unlocked => false;
   @override
   String? get price => null;
+  @override
+  String? get orderId => null;
   @override
   bool get busy => false;
   @override
@@ -89,6 +95,8 @@ class TestUnlockPro extends ChangeNotifier implements Pro {
   bool get unlocked => _pretend || _inner.unlocked;
   @override
   String? get price => _inner.price;
+  @override
+  String? get orderId => _inner.orderId;
   @override
   bool get busy => _inner.busy;
   @override

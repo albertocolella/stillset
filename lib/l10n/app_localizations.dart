@@ -2086,6 +2086,42 @@ abstract class AppLocalizations {
   /// **'Backup automatico, Drive e statistiche'**
   String get proTileHint;
 
+  /// No description provided for @contactTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scrivimi'**
+  String get contactTitle;
+
+  /// No description provided for @contactHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Apre la tua app di posta'**
+  String get contactHint;
+
+  /// No description provided for @contactProYes.
+  ///
+  /// In it, this message translates to:
+  /// **'Pro: sì, senza numero d\'ordine'**
+  String get contactProYes;
+
+  /// No description provided for @contactProNo.
+  ///
+  /// In it, this message translates to:
+  /// **'Pro: no'**
+  String get contactProNo;
+
+  /// No description provided for @contactProOrder.
+  ///
+  /// In it, this message translates to:
+  /// **'Pro: ordine {id}'**
+  String contactProOrder(String id);
+
+  /// No description provided for @contactNoMailApp.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna app di posta trovata. Scrivi a {address}'**
+  String contactNoMailApp(String address);
+
   /// No description provided for @appVersion.
   ///
   /// In it, this message translates to:

@@ -793,6 +793,26 @@
   "proRestore": "Hai già Pro? Controlla di nuovo",
   "proActive": "Pro attivo",
   "proTileHint": "Backup automatico, Drive e statistiche",
+  "contactTitle": "Scrivimi",
+  "contactHint": "Apre la tua app di posta",
+  "contactProYes": "Pro: sì, senza numero d'ordine",
+  "contactProNo": "Pro: no",
+  "contactProOrder": "Pro: ordine {id}",
+  "@contactProOrder": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "contactNoMailApp": "Nessuna app di posta trovata. Scrivi a {address}",
+  "@contactNoMailApp": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
   "appVersion": "Versione {version} ({build})",
   "@appVersion": {
     "placeholders": {

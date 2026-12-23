@@ -61,9 +61,11 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stillset-test.jks"
           echo "STILLSET_KEYSTORE_PATH=$RUNNER_TEMP/stillset-test.jks" >> "$GITHUB_ENV"
       - run: echo "BUILD_NUMBER=$((BUILD_OFFSET + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
-      - run: flutter build apk --release --build-number="$BUILD_NUMBER" -t ${TARGET:-lib/main.dart} --dart-define=STILLSET_TEST_BUILD=true
+      - run: flutter build apk --release --build-number="$BUILD_NUMBER" -t ${TARGET:-lib/main.dart} --dart-define=STILLSET_CONTACT="$STILLSET_CONTACT" --dart-define=STILLSET_TEST_BUILD=true
         env:
           STILLSET_KEYSTORE_PASSWORD: ${{ secrets.STILLSET_KEYSTORE_PASSWORD }}
+          # Empty until the variable exists: then Profilo shows "Scrivimi".
+          STILLSET_CONTACT: ${{ vars.STILLSET_CONTACT }}
       # Test builds can turn a pretend Pro on, so their APK never goes in this
       # repository's artifacts or releases, which anyone can download.
       - name: Publish test release
