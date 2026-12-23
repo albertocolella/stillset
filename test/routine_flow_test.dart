@@ -171,6 +171,47 @@ void main() {
     expect(state.routines.single.exercises.map((e) => e.exerciseId), ['Plank', 'Plank']);
   });
 
+  testWidgets('"Esercizio tolto" goes away by itself, and with the editor', (tester) async {
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    final routine = Routine(
+      id: 'r',
+      name: 'Core',
+      exercises: [for (final e in catalog.all) RoutineExercise.fromExercise(e)],
+    );
+    await state.saveRoutine(routine);
+    await tester.pumpWidget(app(
+      state,
+      Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => RoutineEditorScreen(routine: routine, units: UnitSystem.metric),
+          )),
+          child: const Text('Apri'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Apri'));
+    await tester.pumpAndSettle();
+
+    await tester.drag(find.text('Goblet Squat'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Esercizio tolto'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Esercizio tolto'), findsNothing, reason: 'it times out like any message');
+
+    await tester.drag(find.text('Plank'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Esercizio tolto'), findsOneWidget);
+    // Leave without saving: the message goes too.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Esci').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Apri'), findsOneWidget);
+    expect(find.text('Esercizio tolto'), findsNothing);
+  });
+
   testWidgets('assign a routine to this Friday only', (tester) async {
     final store = MemoryStore();
     final state = AppState(catalog: catalog, store: store);

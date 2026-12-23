@@ -166,7 +166,7 @@ class _TodayCard extends StatelessWidget {
           Text('${fmt.exercises(exercises)} · ${fmt.minutes(duration)}',
               style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
           const SizedBox(height: 18),
-          GradientButton(key: const Key('week.start'), label: 'Inizia', onPressed: () => onStart(first)),
+          GradientButton(key: const Key('week.start'), label: l.start, onPressed: () => onStart(first)),
           if (nextIndex < sessions.length - 1) ...[
             const SizedBox(height: 12),
             for (final next in sessions.skip(nextIndex + 1))
