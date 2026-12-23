@@ -5,6 +5,7 @@ import '../models/profile.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import 'player_screen.dart';
 import 'routine_editor_screen.dart';
@@ -52,9 +53,13 @@ class RoutinesScreen extends StatelessWidget {
                 ),
         ),
         BottomAction(
-          child: GradientButton(
-            label: l.newRoutine,
-            onPressed: () => openEditor(context, units),
+          child: GuideHalo(
+            step: GuideStep.newRoutine,
+            radius: 30,
+            child: GradientButton(
+              label: l.newRoutine,
+              onPressed: () => openEditor(context, units),
+            ),
           ),
         ),
       ],

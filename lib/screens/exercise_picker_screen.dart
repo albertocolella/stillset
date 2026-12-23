@@ -4,6 +4,7 @@ import '../data/app_state.dart';
 import '../models/exercise.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 
 /// Search the catalog and the person's own exercises, tick one or more, and
@@ -124,9 +125,13 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
           ),
           if (n > 0)
             BottomAction(
-              child: GradientButton(
-                label: l.addNExercises(n),
-                onPressed: () => Navigator.of(context).pop(List<Exercise>.of(_picked)),
+              child: GuideHalo(
+                step: GuideStep.pickExercises,
+                radius: 30,
+                child: GradientButton(
+                  label: l.addNExercises(n),
+                  onPressed: () => Navigator.of(context).pop(List<Exercise>.of(_picked)),
+                ),
               ),
             ),
         ],

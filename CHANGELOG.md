@@ -7,6 +7,9 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Fix: "Esercizio tolto · Annulla" in the routine editor no longer stays on screen forever; it goes away after a few seconds and when the editor closes.
+- Minimize a workout: the arrow at the top shrinks it to a bar above the tabs, with the time, one button (pause, skip the rest, resume or Fatto) and a line that fills as the exercise goes on. Tap the bar to open it again.
+- Calories moved from the top bar to a side panel beside the ring, opened with a tap on its tab. The set count is aligned right.
 - Supersets: link an exercise to the next one; their sets alternate with no rest.
 - Rounds: run a routine more than once ("Giri"), or add one more round from the summary.
 - Set types: warm-up, to failure and drop set. Warm-ups count neither in records nor in sets; drop sets follow with no rest.
@@ -14,6 +17,7 @@ that section into the GitHub release notes.
 - With Pro, a PRO badge next to the Settimana title.
 - Body weight: a card in Profile with the latest weight, its change and the last 90 days; "Registra peso" logs one weight per day and updates the profile weight. Following it over time is part of Pro; without Pro the card updates the current weight.
 - The other body measurements and progress photos, announced as Pro, are no longer planned.
+- First-run guide: after the first-launch questions a slowly pulsing halo lights up, one at a time, what to tap to make the first routine, put it on today and start it. Each halo stays until tapped; nothing is blocked.
 - Profile warns when the phone's own vibration switch is off, with a button to its settings.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
 - A build can plug in extra features (`ProFeatures`), with rows in Profilo → Dati.
@@ -21,6 +25,7 @@ that section into the GitHub release notes.
 - Moving to a new phone with Android's direct transfer (Android 12 and later) brings the data and the profile along, for free. Cloud backup stays off without Pro.
 - Profile and the monthly reminder say that Android's backup does not include Stillset.
 - Privacy policy and first-launch texts say more exactly what the data is for and who can read the Drive copies.
+- Softer sound when a timer ends: a chord that fades out, in tune with the countdown beeps.
 
 ## 0.9.0
 

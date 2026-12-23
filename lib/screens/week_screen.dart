@@ -8,6 +8,7 @@ import '../pro/pro_screen.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/backup_actions.dart';
 import '../widgets/common.dart';
+import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import 'assign_day_screen.dart';
 import 'player_screen.dart';
@@ -166,7 +167,11 @@ class _TodayCard extends StatelessWidget {
           Text('${fmt.exercises(exercises)} · ${fmt.minutes(duration)}',
               style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
           const SizedBox(height: 18),
-          GradientButton(key: const Key('week.start'), label: 'Inizia', onPressed: () => onStart(first)),
+          GuideHalo(
+            step: GuideStep.start,
+            radius: 30,
+            child: GradientButton(key: const Key('week.start'), label: l.start, onPressed: () => onStart(first)),
+          ),
           if (nextIndex < sessions.length - 1) ...[
             const SizedBox(height: 12),
             for (final next in sessions.skip(nextIndex + 1))
@@ -205,7 +210,10 @@ class _DayRow extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: SurfaceCard(
+      child: GuideHalo(
+        step: GuideStep.today,
+        enabled: isToday,
+        child: SurfaceCard(
         key: Key('week.day.${date.weekday}'),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         borderColor: isToday ? StillsetColors.work : null,
@@ -246,6 +254,7 @@ class _DayRow extends StatelessWidget {
             const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
           ],
         ),
+      ),
       ),
     );
   }
