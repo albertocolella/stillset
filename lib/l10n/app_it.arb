@@ -976,5 +976,7 @@
       }
     }
   },
-  "discoverPro": "Scopri Pro"
+  "discoverPro": "Scopri Pro",
+  "phoneVibrationOff": "La vibrazione è spenta nelle impostazioni del telefono: nessuna app può vibrare. Attiva \"Usa vibrazione e feedback aptico\".",
+  "openPhoneSettings": "Apri impostazioni"
 }

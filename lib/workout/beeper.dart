@@ -103,6 +103,25 @@ class AudioBeeper implements Beeper {
     }
   }
 
+  /// Whether the phone's main vibration switch is on; null when unknown.
+  /// Replaceable in tests.
+  static Future<bool?> Function() vibrationEnabled = () async {
+    try {
+      return await _vibration.invokeMethod<bool>('vibrationEnabled');
+    } catch (_) {
+      return null;
+    }
+  };
+
+  /// Opens the phone's sound and vibration settings.
+  static Future<void> openVibrationSettings() async {
+    try {
+      await _vibration.invokeMethod<void>('openVibrationSettings');
+    } catch (e) {
+      debugPrint('Settings not opened: $e');
+    }
+  }
+
   @override
   Future<void> buzzShort() => vibrate(80);
 

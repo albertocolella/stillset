@@ -1454,4 +1454,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get discoverPro => 'Discover Pro';
+
+  @override
+  String get phoneVibrationOff =>
+      'Vibration is off in the phone\'s settings, so no app can vibrate. Turn on \"Use vibration & haptics\".';
+
+  @override
+  String get openPhoneSettings => 'Open settings';
 }

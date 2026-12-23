@@ -1459,4 +1459,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get discoverPro => 'Scopri Pro';
+
+  @override
+  String get phoneVibrationOff =>
+      'La vibrazione è spenta nelle impostazioni del telefono: nessuna app può vibrare. Attiva \"Usa vibrazione e feedback aptico\".';
+
+  @override
+  String get openPhoneSettings => 'Apri impostazioni';
 }

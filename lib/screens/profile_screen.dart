@@ -283,22 +283,6 @@ class _WorkoutPrefsCard extends StatelessWidget {
   /// can be checked from here.
   static final _tryBeeper = AudioBeeper();
 
-  /// Test builds only: one buzz for each kind of vibration Android has, a
-  /// second apart, to find out which ones the phone's settings let through.
-  static Future<void> _tryUsages(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    const usages = ['media', 'alarm', 'ring', 'touch', 'notification'];
-    final answers = <String>[];
-    for (final (i, u) in usages.indexed) {
-      if (i > 0) await Future<void>.delayed(const Duration(milliseconds: 1200));
-      answers.add('${i + 1} $u: ${await AudioBeeper.vibrate(500, usage: u)}');
-    }
-    messenger.showSnackBar(SnackBar(
-      duration: const Duration(seconds: 20),
-      content: Text('Quali delle 5 vibrazioni hai sentito?\n${answers.join('\n')}'),
-    ));
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -322,8 +306,9 @@ class _WorkoutPrefsCard extends StatelessWidget {
             hint: l.prefVibrationHint,
             value: prefs.vibration,
             onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(vibration: v)),
-            onTry: () => TestUnlockPro.enabled ? _tryUsages(context) : _tryBeeper.buzzLong(),
+            onTry: () => _tryBeeper.buzzLong(),
           ),
+          if (prefs.vibration) const _VibrationOffNote(),
           _SwitchRow(
             key: const Key('prefs.screen'),
             title: l.prefKeepScreenOn,
@@ -382,6 +367,83 @@ class _SwitchRow extends StatelessWidget {
                 child: Text(context.l10n.tryIt),
               ),
             Switch(value: value, onChanged: onChanged),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown under "Vibrazione" while the phone's own vibration switch is off,
+/// since then no app can vibrate. Checked again when the person comes back
+/// from the phone's settings.
+class _VibrationOffNote extends StatefulWidget {
+  const _VibrationOffNote();
+
+  @override
+  State<_VibrationOffNote> createState() => _VibrationOffNoteState();
+}
+
+class _VibrationOffNoteState extends State<_VibrationOffNote> with WidgetsBindingObserver {
+  bool _off = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _check();
+  }
+
+  Future<void> _check() async {
+    final on = await AudioBeeper.vibrationEnabled();
+    if (mounted && _off != (on == false)) setState(() => _off = on == false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_off) return const SizedBox.shrink();
+    final l = context.l10n;
+    return Padding(
+      key: const Key('prefs.vibration.off'),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(12, 10, 8, 4),
+        decoration: BoxDecoration(
+          color: StillsetColors.pause.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.vibration_rounded, size: 18, color: StillsetColors.pause),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(l.phoneVibrationOff, style: const TextStyle(fontSize: 13, color: StillsetColors.pause)),
+                ),
+              ],
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                key: const Key('prefs.vibration.openSettings'),
+                onPressed: AudioBeeper.openVibrationSettings,
+                child: Text(l.openPhoneSettings),
+              ),
+            ),
           ],
         ),
       ),
