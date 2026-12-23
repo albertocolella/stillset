@@ -8,6 +8,8 @@ that section into the GitHub release notes.
 ## Unreleased
 
 - Fix: "Esercizio tolto · Annulla" in the routine editor no longer stays on screen forever; it goes away after a few seconds and when the editor closes.
+- Minimize a workout: the arrow at the top shrinks it to a bar above the tabs, with the time, one button (pause, skip the rest, resume or Fatto) and a line that fills as the exercise goes on. Tap the bar to open it again.
+- Calories moved from the top bar to a side panel beside the ring, opened with a tap on its tab. The set count is aligned right.
 - Supersets: link an exercise to the next one; their sets alternate with no rest.
 - Rounds: run a routine more than once ("Giri"), or add one more round from the summary.
 - Set types: warm-up, to failure and drop set. Warm-ups count neither in records nor in sets; drop sets follow with no rest.

@@ -1461,4 +1461,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get openPhoneSettings => 'Open settings';
+
+  @override
+  String get minimizeWorkout => 'Minimize workout';
+
+  @override
+  String nextUp(String name) {
+    return 'Next: $name';
+  }
 }

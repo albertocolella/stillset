@@ -33,10 +33,15 @@ Future<void> startWorkout(
       if (r.exercises.isNotEmpty) r,
   ];
   if (playable.isEmpty) return Future.value();
+  // One workout at a time: a minimized one opens again instead.
+  final running = _PlayerScreenState._current;
+  if (running != null) {
+    running._expand();
+    return Future.value();
+  }
   return Navigator.of(context, rootNavigator: true).push(
-    MaterialPageRoute<void>(
-      fullscreenDialog: true,
-      builder: (_) => PlayerScreen(
+    playerRoute(
+      (_) => PlayerScreen(
         routines: playable,
         units: units,
         alerts: alerts ?? LocalRestAlerts(),
@@ -46,13 +51,34 @@ Future<void> startWorkout(
   );
 }
 
+/// The workout screen's route. Not opaque: minimized, the workout shrinks to
+/// a bar and the tabs underneath stay in view and in use.
+Route<void> playerRoute(WidgetBuilder builder) => _PlayerRoute(builder);
+
+class _PlayerRoute extends PageRouteBuilder<void> {
+  _PlayerRoute(WidgetBuilder builder)
+      : super(
+          opaque: false,
+          pageBuilder: (context, _, _) => builder(context),
+          transitionsBuilder: (context, animation, _, child) => SlideTransition(
+            position: Tween(begin: const Offset(0, 1), end: Offset.zero)
+                .animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+            child: child,
+          ),
+        );
+
+  /// No barrier: open, the workout covers the screen anyway; minimized,
+  /// touches outside the bar reach the screens underneath.
+  @override
+  Widget buildModalBarrier() => const SizedBox.shrink();
+}
+
 /// Opens the workout screen on a session saved when the app was closed. It
 /// starts paused where it stopped.
 Future<void> resumeWorkout(BuildContext context, {required WorkoutEngine engine, required UnitSystem units}) =>
     Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => PlayerScreen(
+      playerRoute(
+        (_) => PlayerScreen(
           routines: engine.routines,
           restored: engine,
           units: units,
@@ -106,6 +132,23 @@ class _PlayerScreenState extends State<PlayerScreen> {
   int? _lastBeepSecond;
   bool _closing = false;
   bool _hidden = false;
+
+  /// Shrunk to a bar above the tabs.
+  bool _minimized = false;
+
+  /// The side panel with the calories; it stays as it was left while the
+  /// app is open.
+  static bool _statsOpen = false;
+
+  /// The ring, which the side panel lines up with.
+  final _ringSide = LayerLink();
+
+  /// The workout running now, if any.
+  static _PlayerScreenState? _current;
+
+  void _expand() {
+    if (mounted) setState(() => _minimized = false);
+  }
   bool _wakelock = false;
   DateTime? _lastSaved;
 
@@ -120,6 +163,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   void initState() {
     super.initState();
+    _current = this;
     _timer = Timer.periodic(const Duration(milliseconds: 200), (_) => _tick());
     _lifecycle = AppLifecycleListener(onHide: _onHide, onShow: _onShow);
     unawaited(_prepareAlerts());
@@ -138,6 +182,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   @override
   void dispose() {
+    if (identical(_current, this)) _current = null;
     _timer?.cancel();
     _lifecycle.dispose();
     if (_wakelock) unawaited(WakelockPlus.disable().catchError((_) {}));
@@ -164,8 +209,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Widget _topBar(DateTime now, {required bool locked}) => _TopBar(
         clock: Fmt.clock(_engine.activeTime(now)),
         title: _engine.title,
-        kcal: _kcal(now),
         onStop: _askStop,
+        onMinimize: () => setState(() => _minimized = true),
         locked: locked,
         onLock: () => setState(() => _locked = true),
         onUnlock: () {
@@ -394,8 +439,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
         units: widget.units,
         onAnotherRound: log.sets.isEmpty
             ? null
-            : () => Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
-                  builder: (_) => PlayerScreen(
+            : () => Navigator.of(context).pushReplacement(playerRoute(
+                  (_) => PlayerScreen(
                     routines: routines,
                     units: widget.units,
                     alerts: widget.alerts,
@@ -517,6 +562,44 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final e = se.exercise;
     final isRepWork = step.kind == StepKind.work && !step.isTimed;
 
+    if (_minimized) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _expand();
+        },
+        child: _MiniBar(
+          state: switch (step.kind) {
+            _ when paused => _MiniState.paused,
+            StepKind.restSet || StepKind.restExercise => _MiniState.rest,
+            _ when isRepWork => _MiniState.reps,
+            _ => _MiniState.work,
+          },
+          label: paused
+              ? l.paused
+              : switch (step.kind) {
+                  StepKind.ready => l.ready,
+                  StepKind.work => step.isTimed ? l.work : l.reps,
+                  _ => l.rest,
+                },
+          title: step.kind == StepKind.work || step.kind == StepKind.ready ? _name(e) : l.nextUp(_name(e)),
+          detail: step.kind == StepKind.restExercise
+              ? _exerciseCounter()
+              : '${_exerciseCounter()} · ${l.setOfLong(step.setIndex + 1, e.sets.length).toLowerCase()}',
+          value: isRepWork
+              ? '${_engine.currentSet.reps}'
+              : _countdown(_engine.remaining(now) ?? Duration.zero),
+          progress: _engine.exerciseProgress(now)[k],
+          onOpen: _expand,
+          onAction: () => switch (step.kind) {
+            _ when paused || isRepWork => _onMain(paused, isRepWork),
+            StepKind.restSet || StepKind.restExercise => _act(_engine.next),
+            _ => _act(_engine.pause),
+          },
+        ),
+      );
+    }
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -566,7 +649,8 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     alignment: Alignment.bottomCenter,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 300),
-                      child: _ring(step, now, paused, e),
+                      // The side panel follows the ring's centre.
+                      child: CompositedTransformTarget(link: _ringSide, child: _ring(step, now, paused, e)),
                     ),
                   ),
                 ),
@@ -593,6 +677,26 @@ class _PlayerScreenState extends State<PlayerScreen> {
               ],
             ),
           ),
+              // Out here, not beside the ring: a tap must reach it at the
+              // screen's edge, past the page margin.
+              Positioned(
+                left: 0,
+                top: 0,
+                child: CompositedTransformFollower(
+                  link: _ringSide,
+                  showWhenUnlinked: false,
+                  targetAnchor: Alignment.center,
+                  followerAnchor: Alignment.centerRight,
+                  // From the ring's centre (the middle of the screen) to the
+                  // right edge.
+                  offset: Offset(MediaQuery.sizeOf(context).width / 2 - MediaQuery.paddingOf(context).left, 0),
+                  child: _StatsPanel(
+                    open: _statsOpen,
+                    kcal: _kcal(now),
+                    onToggle: () => setState(() => _statsOpen = !_statsOpen),
+                  ),
+                ),
+              ),
               if (_locked) ..._lockOverlay(now, isRepWork, paused),
             ],
           ),
@@ -830,20 +934,22 @@ class _TopBar extends StatelessWidget {
   const _TopBar({
     required this.clock,
     required this.title,
-    required this.kcal,
     required this.onStop,
     required this.locked,
     required this.onLock,
     required this.onUnlock,
+    this.onMinimize,
   });
 
   final String clock;
   final String title;
-  final int kcal;
   final VoidCallback onStop;
   final bool locked;
   final VoidCallback onLock;
   final VoidCallback onUnlock;
+
+  /// Shrinks the workout to a bar above the tabs.
+  final VoidCallback? onMinimize;
 
   @override
   Widget build(BuildContext context) {
@@ -856,19 +962,16 @@ class _TopBar extends StatelessWidget {
           if (!locked)
             Align(
               alignment: Alignment.centerLeft,
-              child: Tooltip(
-                message: l.caloriesEstimated,
-                child: Row(
-                  key: const Key('player.kcal'),
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.local_fire_department_rounded, size: 16, color: StillsetColors.textTertiary),
-                    const SizedBox(width: 3),
-                    Text('$kcal', style: StillsetFonts.heading(15)),
-                    const SizedBox(width: 2),
-                    const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
-                  ],
+              child: IconButton(
+                key: const Key('player.minimize'),
+                tooltip: l.minimizeWorkout,
+                onPressed: onMinimize,
+                style: IconButton.styleFrom(
+                  backgroundColor: StillsetColors.surface,
+                  side: const BorderSide(color: StillsetColors.border),
+                  fixedSize: const Size(44, 44),
                 ),
+                icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 24),
               ),
             ),
           Align(
@@ -910,10 +1013,16 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           if (!locked)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 100),
+            Positioned(
+              left: 56,
+              right: 104,
+              top: 0,
+              bottom: 0,
+              child: Align(
+              alignment: Alignment.centerLeft,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(clock, style: StillsetFonts.heading(17)),
                   Text(
@@ -923,6 +1032,7 @@ class _TopBar extends StatelessWidget {
                     style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
                   ),
                 ],
+              ),
               ),
             ),
           if (locked)
@@ -1053,7 +1163,9 @@ class _CounterRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Flexible(child: Text(right, overflow: TextOverflow.ellipsis, style: StillsetFonts.label())),
+        Expanded(
+          child: Text(right, textAlign: TextAlign.end, overflow: TextOverflow.ellipsis, style: StillsetFonts.label()),
+        ),
       ],
     );
   }
@@ -1572,4 +1684,200 @@ class _Stat extends StatelessWidget {
       ],
     ),
   );
+}
+
+enum _MiniState { work, reps, rest, paused }
+
+/// The workout minimized: a bar above the tabs with what is going on, the
+/// time or the reps, one button, and a line along its bottom edge that fills
+/// as the exercise goes on. Tap it to open the workout again.
+class _MiniBar extends StatelessWidget {
+  const _MiniBar({
+    required this.state,
+    required this.label,
+    required this.title,
+    required this.detail,
+    required this.value,
+    required this.progress,
+    required this.onOpen,
+    required this.onAction,
+  });
+
+  final _MiniState state;
+  final String label;
+  final String title;
+  final String detail;
+  final String value;
+  final double progress;
+  final VoidCallback onOpen;
+  final VoidCallback onAction;
+
+  /// The tab bar underneath, so the bar sits right above it.
+  static const navigationBarHeight = 80.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final (Color color, Gradient line) = switch (state) {
+      _MiniState.work || _MiniState.reps => (StillsetColors.work, StillsetGradients.work),
+      _MiniState.rest => (StillsetColors.rest, StillsetGradients.rest),
+      _MiniState.paused => (
+          StillsetColors.pause,
+          const LinearGradient(colors: [StillsetColors.pause, StillsetColors.pause]),
+        ),
+    };
+    final (IconData icon, String tooltip, Color buttonColor) = switch (state) {
+      _MiniState.work => (Icons.pause_rounded, l.pause, StillsetColors.textPrimary),
+      _MiniState.reps => (Icons.check_rounded, l.done, StillsetColors.work),
+      _MiniState.rest => (Icons.skip_next_rounded, l.skip, StillsetColors.textPrimary),
+      _MiniState.paused => (Icons.play_arrow_rounded, l.resume, StillsetColors.pause),
+    };
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(12, 0, 12, MediaQuery.paddingOf(context).bottom + navigationBarHeight + 8),
+        child: Material(
+          key: const Key('player.mini'),
+          color: StillsetColors.surfaceRaised,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: const BorderSide(color: StillsetColors.border),
+          ),
+          child: InkWell(
+            onTap: onOpen,
+            child: Stack(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 10, 12, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(label.toUpperCase(), style: StillsetFonts.label(color: color).copyWith(fontSize: 11)),
+                            const SizedBox(height: 2),
+                            Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                            ),
+                            Text(
+                              detail,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(value, key: const Key('player.miniValue'), style: StillsetFonts.heading(24, weight: FontWeight.w600)),
+                      const SizedBox(width: 10),
+                      IconButton(
+                        key: const Key('player.miniAction'),
+                        tooltip: tooltip,
+                        onPressed: onAction,
+                        style: IconButton.styleFrom(
+                          backgroundColor: buttonColor,
+                          foregroundColor: StillsetColors.background,
+                          fixedSize: const Size(44, 44),
+                        ),
+                        icon: Icon(icon, size: 26),
+                      ),
+                    ],
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: 3,
+                  child: LayoutBuilder(
+                    builder: (context, c) => Stack(
+                      children: [
+                        const Positioned.fill(child: ColoredBox(color: StillsetColors.border)),
+                        Container(
+                          width: c.maxWidth * progress.clamp(0.0, 1.0),
+                          decoration: BoxDecoration(gradient: line),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A tab on the right edge, level with the ring. A tap slides out a narrow
+/// panel with the calories (and later more, like the heart rate) that fits
+/// in the margin beside the ring, so it never covers the timer. A tap, not a
+/// swipe: swiping from the edge is the phone's back gesture.
+class _StatsPanel extends StatelessWidget {
+  const _StatsPanel({required this.open, required this.kcal, required this.onToggle});
+
+  final bool open;
+  final int kcal;
+  final VoidCallback onToggle;
+
+  static const tabHeight = 76.0;
+  static const height = 96.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    const radius = BorderRadius.horizontal(left: Radius.circular(16));
+    return Material(
+      color: open ? StillsetColors.surface : StillsetColors.surfaceRaised,
+      shape: const RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: StillsetColors.border),
+      ),
+      child: InkWell(
+        key: const Key('player.stats'),
+        borderRadius: radius,
+        onTap: onToggle,
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.centerRight,
+          child: open
+              ? SizedBox(
+                  width: 56,
+                  height: height,
+                  child: Tooltip(
+                    message: l.caloriesEstimated,
+                    child: Column(
+                      key: const Key('player.kcal'),
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.local_fire_department_rounded, size: 18, color: StillsetColors.pause),
+                        const SizedBox(height: 2),
+                        Text('$kcal', style: StillsetFonts.heading(20)),
+                        const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
+                      ],
+                    ),
+                  ),
+                )
+              : Semantics(
+                  label: l.caloriesEstimated,
+                  button: true,
+                  child: const SizedBox(
+                    width: 20,
+                    height: tabHeight,
+                    child: Icon(Icons.chevron_left_rounded, size: 18, color: StillsetColors.textSecondary),
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
 }

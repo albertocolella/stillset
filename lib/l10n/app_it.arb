@@ -978,5 +978,14 @@
   },
   "discoverPro": "Scopri Pro",
   "phoneVibrationOff": "La vibrazione è spenta nelle impostazioni del telefono: nessuna app può vibrare. Attiva \"Usa vibrazione e feedback aptico\".",
-  "openPhoneSettings": "Apri impostazioni"
+  "openPhoneSettings": "Apri impostazioni",
+  "minimizeWorkout": "Riduci allenamento",
+  "nextUp": "Poi: {name}",
+  "@nextUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }
