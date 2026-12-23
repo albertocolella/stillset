@@ -1466,4 +1466,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get openPhoneSettings => 'Apri impostazioni';
+
+  @override
+  String get minimizeWorkout => 'Riduci allenamento';
 }

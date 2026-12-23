@@ -835,6 +835,7 @@ class _TopBar extends StatelessWidget {
     required this.locked,
     required this.onLock,
     required this.onUnlock,
+    this.onMinimize,
   });
 
   final String clock;
@@ -844,6 +845,9 @@ class _TopBar extends StatelessWidget {
   final bool locked;
   final VoidCallback onLock;
   final VoidCallback onUnlock;
+
+  /// Shrinks the workout to a bar above the tabs.
+  final VoidCallback? onMinimize;
 
   @override
   Widget build(BuildContext context) {
@@ -856,19 +860,16 @@ class _TopBar extends StatelessWidget {
           if (!locked)
             Align(
               alignment: Alignment.centerLeft,
-              child: Tooltip(
-                message: l.caloriesEstimated,
-                child: Row(
-                  key: const Key('player.kcal'),
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.local_fire_department_rounded, size: 16, color: StillsetColors.textTertiary),
-                    const SizedBox(width: 3),
-                    Text('$kcal', style: StillsetFonts.heading(15)),
-                    const SizedBox(width: 2),
-                    const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
-                  ],
+              child: IconButton(
+                key: const Key('player.minimize'),
+                tooltip: l.minimizeWorkout,
+                onPressed: onMinimize,
+                style: IconButton.styleFrom(
+                  backgroundColor: StillsetColors.surface,
+                  side: const BorderSide(color: StillsetColors.border),
+                  fixedSize: const Size(44, 44),
                 ),
+                icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 24),
               ),
             ),
           Align(
@@ -910,19 +911,46 @@ class _TopBar extends StatelessWidget {
             ),
           ),
           if (!locked)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 100),
+            Positioned(
+              left: 56,
+              right: 104,
+              top: 0,
+              bottom: 0,
+              child: Align(
+              alignment: Alignment.centerLeft,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(clock, style: StillsetFonts.heading(17)),
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Tooltip(
+                        message: l.caloriesEstimated,
+                        child: Row(
+                          key: const Key('player.kcal'),
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.local_fire_department_rounded, size: 13, color: StillsetColors.textTertiary),
+                            const SizedBox(width: 2),
+                            Text('$kcal', style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary)),
+                            const Text(' kcal · ', style: TextStyle(fontSize: 12, color: StillsetColors.textSecondary)),
+                          ],
+                        ),
+                      ),
+                      Flexible(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
+              ),
               ),
             ),
           if (locked)
@@ -1053,7 +1081,9 @@ class _CounterRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 12),
-        Flexible(child: Text(right, overflow: TextOverflow.ellipsis, style: StillsetFonts.label())),
+        Expanded(
+          child: Text(right, textAlign: TextAlign.end, overflow: TextOverflow.ellipsis, style: StillsetFonts.label()),
+        ),
       ],
     );
   }
