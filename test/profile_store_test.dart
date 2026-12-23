@@ -48,10 +48,17 @@ void main() {
     expect(store.arrivedByTransfer, isFalse);
   });
 
-  test('Android transfers only the data and the profile, and backs up nothing to the cloud', () {
+  test('Android transfers the data, the profile and the key, and backs up only the key', () {
     final rules = File('android/app/src/main/res/xml/data_extraction_rules.xml').readAsStringSync();
-    final transfer = rules.split('<device-transfer>').last;
-    expect(RegExp('path="([^"]+)"').allMatches(transfer).map((m) => m[1]), ['stillset.json', 'profile.json']);
-    expect(rules.split('<device-transfer>').first, isNot(contains('<include')));
+    final [cloud, transfer] = rules.split('<device-transfer>');
+    List<String?> paths(String part) => [for (final m in RegExp('<include [^>]*path="([^"]+)"').allMatches(part)) m[1]];
+    expect(paths(transfer), ['stillset.json', 'profile.json', 'backup_key/']);
+    expect(paths(cloud), ['backup_key/']);
+    // Never where Google could read it.
+    expect(cloud, contains('<cloud-backup disableIfNoEncryptionCapabilities="true">'));
+    // Without it Android backs up nothing, not even the key.
+    final manifest = File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
+    expect(manifest, contains('android:allowBackup="true"'));
+    expect(manifest, contains('android:fullBackupContent="false"'));
   });
 }
