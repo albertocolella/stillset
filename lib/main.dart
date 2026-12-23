@@ -21,6 +21,7 @@ import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
 import 'theme/stillset_theme.dart';
 import 'widgets/first_run_guide.dart';
+import 'widgets/wordmark.dart';
 
 void main() => runStillset();
 
@@ -161,7 +162,7 @@ class _StillsetAppState extends State<StillsetApp> {
             ),
           );
         } else if (!loaded) {
-          home = const Scaffold();
+          home = const Scaffold(body: Center(child: StillsetWordmark(size: 32)));
         } else if (profile == null) {
           home = OnboardingScreen(onDone: (profile) {
             _guide.begin();

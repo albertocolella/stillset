@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cloud backup is a Pro feature: nothing goes to Android's cloud backup.
+<!-- The person's data never goes to Android's cloud backup: cloud backup is a
+     Pro feature. The one thing that goes there is the key of the encrypted
+     copies that Pro makes, when there is one, and only if the backup is
+     end-to-end encrypted (a phone with a screen lock), so that a new phone
+     can open them.
      Moving to a new phone directly is free for everyone: it takes the
-     person's data and profile. The preferences stay behind, because they hold
-     what belongs to this phone and account (the Pro check, the Drive link). -->
+     person's data and profile, and that key. The preferences stay behind,
+     because they hold what belongs to this phone and account (the Pro check,
+     the Drive link). -->
 <data-extraction-rules>
-    <cloud-backup>
-        <exclude domain="root" />
-        <exclude domain="file" />
-        <exclude domain="database" />
-        <exclude domain="sharedpref" />
-        <exclude domain="external" />
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="file" path="backup_key/" />
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="stillset.json" />
         <include domain="file" path="profile.json" />
+        <include domain="file" path="backup_key/" />
     </device-transfer>
 </data-extraction-rules>

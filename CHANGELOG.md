@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The name "Stillset" now looks as on the site, "Still" white and "set" lime, with the icon's ring: on the loading screen, the first questions, the Pro screen and at the bottom of Profilo.
 - Fix: "Esercizio tolto · Annulla" in the routine editor no longer stays on screen forever; it goes away after a few seconds and when the editor closes.
 - Minimize a workout: the arrow at the top shrinks it to a bar above the tabs, with the time, one button (pause, skip the rest, resume or Fatto) and a line that fills as the exercise goes on. Tap the bar to open it again.
 - Calories moved from the top bar to a side panel beside the ring, opened with a tap on its tab. The set count is aligned right.
@@ -21,7 +22,8 @@ that section into the GitHub release notes.
 - Profile warns when the phone's own vibration switch is off, with a button to its settings.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
 - A build can plug in extra features (`ProFeatures`), with rows in Profilo → Dati.
-- Privacy policy: the Google Drive backup of Stillset Pro.
+- Privacy policy and Pro screen: automatic backup in a chosen folder or on Google Drive, and encrypted copies.
+- Android's backup, when it is end-to-end encrypted, carries the key of the encrypted copies to a new phone, and nothing else (Android 12 and later).
 - Moving to a new phone with Android's direct transfer (Android 12 and later) brings the data and the profile along, for free. Cloud backup stays off without Pro.
 - Profile and the monthly reminder say that Android's backup does not include Stillset.
 - Privacy policy and first-launch texts say more exactly what the data is for and who can read the Drive copies.

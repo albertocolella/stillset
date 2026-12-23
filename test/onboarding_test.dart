@@ -26,10 +26,23 @@ void main() {
     await tester.pump();
     expect(result, isNull, reason: 'Inizia stays disabled until every field is filled');
 
+    // The list scrolls under the logo: bring each field into view first.
+    Future<void> show(Finder f) async {
+      await tester.scrollUntilVisible(f, 80, scrollable: find.byType(Scrollable).first);
+      // Mid-screen, clear of the button at the bottom.
+      await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
+      await tester.pumpAndSettle();
+    }
     await tester.enterText(find.byKey(const Key('onboarding.name')), 'Alberto');
-    if (imperial) await tester.tap(find.text('lb · in'));
+    if (imperial) {
+      await show(find.text('lb · in'));
+      await tester.tap(find.text('lb · in'));
+    }
+    await show(find.text(sex));
     await tester.tap(find.text(sex));
+    await show(find.byKey(const Key('onboarding.height')));
     await tester.enterText(find.byKey(const Key('onboarding.height')), imperial ? '70' : '178');
+    await show(find.byKey(const Key('onboarding.weight')));
     await tester.enterText(find.byKey(const Key('onboarding.weight')), imperial ? '165' : '76,5');
     await tester.pump();
     await tester.tap(find.text('Inizia'));
