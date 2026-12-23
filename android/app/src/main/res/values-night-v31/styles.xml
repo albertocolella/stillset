@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12 and later draw their own launch screen: dark, with the
-         icon's empty ring, which the app's launch animation then fills. -->
+    <!-- Android 12 and later draw their own launch screen: plain black, no
+         icon; the app's launch animation then draws the ring. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowSplashScreenBackground">@color/stillset_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_ring</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Black.NoTitleBar">

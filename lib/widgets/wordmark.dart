@@ -44,7 +44,7 @@ class StillsetWordmark extends StatelessWidget {
   }
 }
 
-/// The app icon's ring: a dark track and a lime gradient arc open at the top.
+/// The app icon's ring: a lime gradient arc open at the top.
 class _RingPainter extends CustomPainter {
   const _RingPainter();
 
@@ -54,14 +54,6 @@ class _RingPainter extends CustomPainter {
     // the top, gradient corner to corner.
     final stroke = size.width * 44 / 344;
     final rect = (Offset.zero & size).deflate(stroke / 2);
-    canvas.drawCircle(
-      rect.center,
-      rect.width / 2,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..color = StillsetColors.surfaceRaised,
-    );
     canvas.drawArc(
       rect,
       -70 * math.pi / 180,

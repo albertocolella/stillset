@@ -4,20 +4,18 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
 
-/// The launch screen: the icon's ring, empty, fills up until it is the icon,
-/// then the app shows through. It stays until [ready], so the app never
-/// appears half loaded.
-///
-/// The ring has the size and place of the one Android draws before the app
-/// starts (android/app/src/main/res/drawable/splash_ring.xml), so the two
-/// join up with no jump.
+/// The launch screen: on black, the icon's ring draws itself until it is the
+/// icon, then the app shows through. It stays until [ready], so the app
+/// never appears half loaded. Android's own launch screen before it is plain
+/// black (android/app/src/main/res/values-v31/styles.xml), so the two join
+/// up.
 class LaunchRing extends StatefulWidget {
   const LaunchRing({super.key, required this.ready, required this.child});
 
   final bool ready;
   final Widget child;
 
-  /// Across the ring, as in splash_ring.xml.
+  /// Across the ring.
   static const size = 160.0;
 
   @override
@@ -97,8 +95,8 @@ class _LaunchRingState extends State<LaunchRing> with TickerProviderStateMixin {
   }
 }
 
-/// The ring of the app icon: a dark track and an arc that, whole, leaves a
-/// gap just left of the top. [progress] draws part of the arc.
+/// The ring of the app icon: an arc that, whole, leaves a gap just left of
+/// the top. [progress] draws part of the arc; nothing shows under it.
 class IconRingPainter extends CustomPainter {
   IconRingPainter({required this.progress, this.gradient = StillsetGradients.work});
 
@@ -110,14 +108,6 @@ class IconRingPainter extends CustomPainter {
     // As in the icon: a stroke of 44 on a radius of 150.
     final stroke = size.width * 44 / 344;
     final rect = (Offset.zero & size).deflate(stroke / 2);
-    canvas.drawCircle(
-      rect.center,
-      rect.width / 2,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..color = StillsetColors.surfaceRaised,
-    );
     if (progress <= 0) return;
     final sweep = 300 * math.pi / 180 * progress.clamp(0.0, 1.0);
     final arc = Paint()

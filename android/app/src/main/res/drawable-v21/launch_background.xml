@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Before Android 12: the background and the icon's empty ring, which the
-     app's launch animation then fills. -->
+<!-- Before Android 12: plain black; the app's launch animation draws the ring. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/stillset_background" />
-    <item android:drawable="@drawable/splash_ring" android:gravity="center" android:width="288dp" android:height="288dp" />
 </layer-list>
