@@ -391,5 +391,6 @@
   "discoverPro": "Discover Pro",
   "phoneVibrationOff": "Vibration is off in the phone's settings, so no app can vibrate. Turn on \"Use vibration & haptics\".",
   "openPhoneSettings": "Open settings",
-  "minimizeWorkout": "Minimize workout"
+  "minimizeWorkout": "Minimize workout",
+  "nextUp": "Next: {name}"
 }

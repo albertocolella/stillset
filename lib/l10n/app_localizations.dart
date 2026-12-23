@@ -2451,6 +2451,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Riduci allenamento'**
   String get minimizeWorkout;
+
+  /// No description provided for @nextUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Poi: {name}'**
+  String nextUp(String name);
 }
 
 class _AppLocalizationsDelegate
