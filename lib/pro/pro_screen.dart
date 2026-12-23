@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
+import '../widgets/wordmark.dart';
 import 'pro.dart';
 
 /// "Stillset Pro": what it adds, the one-time price, and a quiet way to ask
@@ -27,7 +28,7 @@ class ProScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text('Stillset', style: StillsetFonts.heading(30)),
+              const StillsetWordmark(size: 30, ring: false),
               const SizedBox(width: 10),
               const ProBadge(),
             ],
