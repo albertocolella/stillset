@@ -15,7 +15,7 @@ jobs:
     env:
       # Build numbers never go back: this repository continues the counter of
       # an earlier one, and Android refuses to install a lower number.
-      BUILD_OFFSET: 1000
+      BUILD_OFFSET: 2000
       # Contents read and write on the private stillset-pro repository: its
       # code goes into the build and the test APK goes into its releases.
       # Without it the APK is the free build and is not published.
