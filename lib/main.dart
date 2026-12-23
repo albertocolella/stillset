@@ -34,7 +34,7 @@ void runStillset({Pro? pro, ProFeatures? features}) {
     features: features,
     // Health Connect opens the app on its privacy policy (see MainActivity).
     showPrivacyOnly: PlatformDispatcher.instance.defaultRouteName == privacyRoute,
-    profileStore: ProfileStore(SharedPreferencesAsync()),
+    profileStore: ProfileStore(SharedPreferencesAsync(), directory: getApplicationSupportDirectory),
     loadState: () async => AppState.load(
       catalog: await ExerciseCatalog.load(rootBundle),
       store: LocalStore(await getApplicationSupportDirectory()),
@@ -85,7 +85,11 @@ class StillsetApp extends StatefulWidget {
 /// questions until a profile exists, and the tabs after that.
 class _StillsetAppState extends State<StillsetApp> {
   late final Future<(Profile?, AppState, AppLanguage)> _loading =
-      (widget.profileStore.load(), widget.loadState(), widget.profileStore.loadLanguage()).wait;
+      (widget.profileStore.load(), widget.loadState(), widget.profileStore.loadLanguage()).wait.then((loaded) async {
+    // Health Connect's permission belongs to the old phone.
+    if (widget.profileStore.arrivedByTransfer) await loaded.$2.setHealthConnect(false);
+    return loaded;
+  });
   Profile? _profile;
   AppLanguage? _language;
   late final Pro _pro = widget.pro ?? NoPro();

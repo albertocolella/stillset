@@ -17,6 +17,8 @@ that section into the GitHub release notes.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
 - A build can plug in extra features (`ProFeatures`), with rows in Profilo → Dati.
 - Privacy policy: the Google Drive backup of Stillset Pro.
+- Moving to a new phone with Android's direct transfer (Android 12 and later) brings the data and the profile along, for free. Cloud backup stays off without Pro.
+- Privacy policy and first-launch texts say more exactly what the data is for and who can read the Drive copies.
 
 ## 0.9.0
 

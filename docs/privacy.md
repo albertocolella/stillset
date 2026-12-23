@@ -2,7 +2,7 @@
 
 # Stillset — Privacy policy
 
-_Updated on 22 December 2026_
+_Updated on 23 December 2026_
 
 [Versione italiana](privacy-it.md)
 
@@ -12,7 +12,7 @@ Stillset works without an account and without internet. Your data stays on your 
 
 ## What stays on your phone
 
-Your profile (name, sex, height, weight, units), routines, weekly plan, the exercises you created and your workout history. They are saved in the app's private storage and are not included in Android's automatic backup.
+Your profile (name, sex, height, weight, units), routines, weekly plan, the exercises you created, your workout history and your body weight history. They are saved in the app's private storage and are not included in Android's automatic backup. If you move to a new phone with Android's direct transfer, they arrive there without going through us.
 
 ## Health Connect
 
@@ -20,7 +20,7 @@ Only if you turn it on in Profile, Stillset writes each finished workout to Heal
 
 ## Google Drive backup
 
-Only with Stillset Pro, and only if you connect your account, the app saves a copy of the data listed above in a hidden folder of your Google Drive, and reads it when you ask to restore it. Google gives the app the email address of the account you choose, which stays on your phone to show you which one is in use. Stillset cannot see the other files in your Drive, and we have no access to the copies: they go directly from your phone to Google. You can disconnect the account and delete the copies at any time.
+Only with Stillset Pro, and only if you connect your account, the app saves a copy of the data listed above in a hidden folder of your Google Drive, and reads it when you ask to restore it. Google gives the app the email address of the account you choose, which stays on your phone to show you which one is in use. Stillset cannot see the other files in your Drive, and we have no access to the copies: they go directly from your phone to Google. Other apps can't see them, but Stillset doesn't encrypt them: Google protects them, like the other files in your Drive. You can disconnect the account and delete the copies at any time.
 
 ## Import from other apps
 

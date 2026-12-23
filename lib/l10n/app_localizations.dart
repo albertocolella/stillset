@@ -248,7 +248,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody.
   ///
   /// In it, this message translates to:
-  /// **'Servono per le calorie in Health Connect e per mostrarti le immagini giuste. Puoi cambiarle quando vuoi.'**
+  /// **'Il peso serve a stimare le calorie mentre ti alleni. Genere e altezza per ora restano solo nel profilo. Puoi cambiare tutto quando vuoi.'**
   String get onboardingBody;
 
   /// No description provided for @name.
@@ -1501,7 +1501,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyUpdated.
   ///
   /// In it, this message translates to:
-  /// **'Aggiornata il 22 dicembre 2026'**
+  /// **'Aggiornata il 23 dicembre 2026'**
   String get privacyUpdated;
 
   /// No description provided for @privacyShortTitle.
@@ -1525,7 +1525,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeviceBody.
   ///
   /// In it, this message translates to:
-  /// **'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te e lo storico degli allenamenti. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android.'**
+  /// **'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
   String get privacyDeviceBody;
 
   /// No description provided for @privacyHealthTitle.
@@ -1549,7 +1549,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDriveBody.
   ///
   /// In it, this message translates to:
-  /// **'Solo con Stillset Pro e solo se colleghi il tuo account, l\'app salva una copia dei dati elencati sopra in una cartella nascosta del tuo Google Drive, e la legge quando chiedi di ripristinarla. Google comunica all\'app l\'indirizzo email dell\'account scelto, che resta sul telefono per mostrarti quale stai usando. Stillset non può vedere gli altri file del tuo Drive e noi non abbiamo accesso alle copie: passano direttamente dal telefono a Google. Puoi scollegare l\'account e cancellare le copie quando vuoi.'**
+  /// **'Solo con Stillset Pro e solo se colleghi il tuo account, l\'app salva una copia dei dati elencati sopra in una cartella nascosta del tuo Google Drive, e la legge quando chiedi di ripristinarla. Google comunica all\'app l\'indirizzo email dell\'account scelto, che resta sul telefono per mostrarti quale stai usando. Stillset non può vedere gli altri file del tuo Drive e noi non abbiamo accesso alle copie: passano direttamente dal telefono a Google. Le altre app non le vedono, ma Stillset non le cifra: le protegge Google, come gli altri file del tuo Drive. Puoi scollegare l\'account e cancellare le copie quando vuoi.'**
   String get privacyDriveBody;
 
   /// No description provided for @privacyImportTitle.
@@ -2011,7 +2011,7 @@ abstract class AppLocalizations {
   /// No description provided for @proDriveHint.
   ///
   /// In it, this message translates to:
-  /// **'Una copia in una cartella nascosta del tuo Drive, che solo Stillset può leggere.'**
+  /// **'Una copia in una cartella nascosta del tuo Drive, che le altre app non vedono.'**
   String get proDriveHint;
 
   /// No description provided for @proStatsTitle.

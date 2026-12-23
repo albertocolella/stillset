@@ -109,7 +109,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'They\'re used for calories in Health Connect and to show you the right images. You can change them any time.';
+      'Your weight is used to estimate calories while you train. Gender and height just stay in your profile for now. You can change everything any time.';
 
   @override
   String get name => 'Name';
@@ -907,7 +907,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditsTileHint => 'Data, fonts and open source licences';
 
   @override
-  String get privacyUpdated => 'Updated on 22 December 2026';
+  String get privacyUpdated => 'Updated on 23 December 2026';
 
   @override
   String get privacyShortTitle => 'In short';
@@ -921,7 +921,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'Your profile (name, sex, height, weight, units), routines, weekly plan, the exercises you created and your workout history. They are saved in the app\'s private storage and are not included in Android\'s automatic backup.';
+      'Your profile (name, sex, height, weight, units), routines, weekly plan, the exercises you created, your workout history and your body weight history. They are saved in the app\'s private storage and are not included in Android\'s automatic backup. If you move to a new phone with Android\'s direct transfer, they arrive there without going through us.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';
@@ -935,7 +935,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDriveBody =>
-      'Only with Stillset Pro, and only if you connect your account, the app saves a copy of the data listed above in a hidden folder of your Google Drive, and reads it when you ask to restore it. Google gives the app the email address of the account you choose, which stays on your phone to show you which one is in use. Stillset cannot see the other files in your Drive, and we have no access to the copies: they go directly from your phone to Google. You can disconnect the account and delete the copies at any time.';
+      'Only with Stillset Pro, and only if you connect your account, the app saves a copy of the data listed above in a hidden folder of your Google Drive, and reads it when you ask to restore it. Google gives the app the email address of the account you choose, which stays on your phone to show you which one is in use. Stillset cannot see the other files in your Drive, and we have no access to the copies: they go directly from your phone to Google. Other apps can\'t see them, but Stillset doesn\'t encrypt them: Google protects them, like the other files in your Drive. You can disconnect the account and delete the copies at any time.';
 
   @override
   String get privacyImportTitle => 'Import from other apps';
@@ -1198,7 +1198,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proDriveHint =>
-      'A copy in a hidden folder of your Drive that only Stillset can read.';
+      'A copy in a hidden folder of your Drive that other apps can\'t see.';
 
   @override
   String get proStatsTitle => 'Advanced statistics';
