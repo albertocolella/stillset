@@ -9,6 +9,7 @@ that section into the GitHub release notes.
 
 - Launch: only the icon's ring, which fills until it is the icon, then the app fades in. Android's own launch screen shows the same ring, empty.
 - Starting a routine: the screen stays dark while a blue ring fills, the workout fades in, then the ring empties and the first set starts. It takes the place of the first "Pronto"; the ones between exercises stay as they were.
+- The name "Stillset" now looks as on the site, "Still" white and "set" lime, with the icon's ring: on the first questions, the Pro screen and at the bottom of Profilo.
 - Fix: "Esercizio tolto · Annulla" in the routine editor no longer stays on screen forever; it goes away after a few seconds and when the editor closes.
 - Minimize a workout: the arrow at the top shrinks it to a bar above the tabs, with the time, one button (pause, skip the rest, resume or Fatto) and a line that fills as the exercise goes on. Tap the bar to open it again.
 - Calories moved from the top bar to a side panel beside the ring, opened with a tap on its tab. The set count is aligned right.
@@ -28,6 +29,7 @@ that section into the GitHub release notes.
 - Moving to a new phone with Android's direct transfer (Android 12 and later) brings the data and the profile along, for free. Cloud backup stays off without Pro.
 - Profile and the monthly reminder say that Android's backup does not include Stillset.
 - Privacy policy and first-launch texts say more exactly what the data is for and who can read the Drive copies.
+- "Scrivimi" in Profile, in the official builds only: opens the mail app with version, phone and, for Pro, the Google order number already written.
 - Softer sound when a timer ends: a chord that fades out, in tune with the countdown beeps.
 
 ## 0.9.0

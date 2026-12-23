@@ -1240,6 +1240,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proTileHint => 'Automatic backup and statistics';
 
   @override
+  String get contactTitle => 'Write to me';
+
+  @override
+  String get contactHint => 'Opens your mail app';
+
+  @override
+  String get contactProYes => 'Pro: yes, no order number';
+
+  @override
+  String get contactProNo => 'Pro: no';
+
+  @override
+  String contactProOrder(String id) {
+    return 'Pro: order $id';
+  }
+
+  @override
+  String contactNoMailApp(String address) {
+    return 'No mail app found. Write to $address';
+  }
+
+  @override
   String appVersion(String version, String build) {
     return 'Version $version ($build)';
   }

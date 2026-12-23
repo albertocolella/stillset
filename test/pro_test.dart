@@ -18,7 +18,7 @@ import 'test_locale.dart';
 
 /// A store that sells Pro at once.
 class FakePro extends ChangeNotifier implements Pro {
-  FakePro({this.unlocked = false, this.price = '4,99 €'});
+  FakePro({this.unlocked = false, this.price = '4,99 €', this.orderId});
 
   @override
   bool get available => true;
@@ -26,6 +26,8 @@ class FakePro extends ChangeNotifier implements Pro {
   bool unlocked;
   @override
   String? price;
+  @override
+  String? orderId;
   @override
   bool get busy => false;
   int restores = 0;
@@ -40,7 +42,7 @@ class FakePro extends ChangeNotifier implements Pro {
   Future<void> restore() async => restores++;
 }
 
-Widget profileWith(Pro pro) => ProScope(
+Widget profileWith(Pro pro, {String contactAddress = ''}) => ProScope(
       pro: pro,
       child: AppScope(
         state: AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
@@ -56,6 +58,7 @@ Widget profileWith(Pro pro) => ProScope(
               onProfileChanged: (_) {},
               language: AppLanguage.italian,
               onLanguageChanged: (_) {},
+              contactAddress: contactAddress,
             ),
           ),
         ),

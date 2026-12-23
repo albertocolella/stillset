@@ -3,6 +3,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 
 import '../data/app_state.dart';
+import '../data/contact.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../pro/pro.dart';
@@ -14,6 +15,7 @@ import '../workout/beeper.dart';
 import '../widgets/backup_actions.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
+import '../widgets/wordmark.dart';
 import 'import_screen.dart';
 import 'info_screens.dart';
 
@@ -26,12 +28,27 @@ class ProfileScreen extends StatelessWidget {
     required this.onProfileChanged,
     required this.language,
     required this.onLanguageChanged,
+    this.contactAddress = Contact.officialAddress,
   });
 
   final Profile profile;
   final ValueChanged<Profile> onProfileChanged;
   final AppLanguage language;
   final ValueChanged<AppLanguage> onLanguageChanged;
+
+  /// Where "Scrivimi" writes to; the row is hidden when empty.
+  final String contactAddress;
+
+  Future<void> _write(BuildContext context) async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final pro = Contact.proLine(ProScope.of(context), yes: l.contactProYes, no: l.contactProNo, order: l.contactProOrder);
+    final info = await PackageInfo.fromPlatform();
+    final device = await Contact.device();
+    final details = [l.appVersion(info.version, info.buildNumber), pro, if (device.isNotEmpty) device].join(' · ');
+    final opened = await Contact.compose(to: contactAddress, subject: 'Stillset', body: '\n\n--\n$details');
+    if (!opened) messenger.showSnackBar(SnackBar(content: Text(l.contactNoMailApp(contactAddress))));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -173,6 +190,16 @@ class ProfileScreen extends StatelessWidget {
           hint: l.creditsTileHint,
           open: (_) => const CreditsScreen(),
         ),
+        if (contactAddress.isNotEmpty) ...[
+          const SizedBox(height: 10),
+          _LinkTile(
+            key: const Key('profile.contact'),
+            icon: Icons.mail_outline_rounded,
+            title: l.contactTitle,
+            hint: l.contactHint,
+            onTap: () => _write(context),
+          ),
+        ],
         const SizedBox(height: 18),
         const _AppVersion(),
       ],
@@ -202,10 +229,16 @@ class _AppVersion extends StatelessWidget {
                     messenger.showSnackBar(SnackBar(content: Text(on ? l.testProOn : l.testProOff)));
                   }
                 : null,
-            child: Text(
-              info == null ? '' : context.l10n.appVersion(info.version, info.buildNumber),
-              key: const Key('profile.version'),
-              style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+            child: Column(
+              children: [
+                const StillsetWordmark(size: 18),
+                const SizedBox(height: 6),
+                Text(
+                  info == null ? '' : context.l10n.appVersion(info.version, info.buildNumber),
+                  key: const Key('profile.version'),
+                  style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+                ),
+              ],
             ),
           ),
         );
@@ -526,18 +559,21 @@ class _ChoiceRow<T extends Enum> extends StatelessWidget {
 }
 
 class _LinkTile extends StatelessWidget {
-  const _LinkTile({super.key, required this.icon, required this.title, required this.hint, required this.open});
+  const _LinkTile({super.key, required this.icon, required this.title, required this.hint, this.open, this.onTap});
 
   final IconData icon;
   final String title;
   final String hint;
-  final WidgetBuilder open;
+
+  /// The screen to open, unless [onTap] does something else.
+  final WidgetBuilder? open;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return SurfaceCard(
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: open)),
+      onTap: onTap ?? () => Navigator.of(context).push(MaterialPageRoute<void>(builder: open!)),
       child: Row(
         children: [
           Icon(icon, color: StillsetColors.textSecondary),

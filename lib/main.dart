@@ -162,6 +162,7 @@ class _StillsetAppState extends State<StillsetApp> {
             ),
           );
         } else if (!loaded) {
+          // The launch ring covers it until the data is loaded.
           home = const Scaffold();
         } else if (profile == null) {
           home = OnboardingScreen(onDone: (profile) {
