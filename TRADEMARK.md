@@ -18,4 +18,4 @@ You may not, without written permission:
 
 If you distribute a modified build, give it a different name and icon.
 
-Questions: open an issue in this repository.
+Questions: write to the email address on Stillset's Google Play page.
