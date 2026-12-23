@@ -6,6 +6,7 @@ import '../models/profile.dart';
 import '../models/week_plan.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import '../workout/reminders.dart';
 import 'routines_screen.dart';
@@ -124,7 +125,10 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
           ),
           for (final r in routines) ...[
             const SizedBox(height: 10),
-            _ChoiceRow(
+            GuideHalo(
+              step: GuideStep.assignRoutine,
+              enabled: r == routines.first,
+              child: _ChoiceRow(
               key: Key('assign.routine.${r.id}'),
               title: r.name,
               subtitle: '${fmt.exercises(r.exercises.length)} · ${fmt.minutes(r.estimatedDuration)}',
@@ -134,6 +138,7 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
                           fontSize: 13, fontWeight: FontWeight.w700, color: StillsetColors.background))
                   : null,
               onTap: () => _toggle(r.id),
+            ),
             ),
           ],
           const SizedBox(height: 10),
@@ -176,7 +181,11 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
         ],
       ),
       bottomNavigationBar: BottomAction(
-        child: GradientButton(key: const Key('assign.save'), label: l.save, onPressed: _save),
+        child: GuideHalo(
+          step: GuideStep.assignSave,
+          radius: 30,
+          child: GradientButton(key: const Key('assign.save'), label: l.save, onPressed: _save),
+        ),
       ),
     );
   }

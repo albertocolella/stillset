@@ -6,6 +6,7 @@ import '../models/profile.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 
 /// What the config screen hands back: the changed exercise, or a removal.
@@ -127,10 +128,14 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
         backgroundColor: StillsetColors.background,
         title: Text(l.configureExercise, style: StillsetFonts.heading(20)),
         actions: [
-          TextButton(
-            key: const Key('config.done'),
-            onPressed: _done,
-            child: Text(l.done, style: const TextStyle(fontSize: 16)),
+          GuideHalo(
+            step: GuideStep.configDone,
+            radius: 20,
+            child: TextButton(
+              key: const Key('config.done'),
+              onPressed: _done,
+              child: Text(l.done, style: const TextStyle(fontSize: 16)),
+            ),
           ),
         ],
       ),
@@ -164,7 +169,11 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                 child: const Icon(Icons.delete_outline_rounded, color: StillsetColors.danger),
               ),
               onDismissed: (_) => setState(() => _e = _e.copyWith(sets: [..._e.sets]..removeAt(i))),
-              child: Padding(
+              child: GuideHalo(
+                step: GuideStep.setRow,
+                enabled: i == 0,
+                radius: 12,
+                child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Row(
                   children: [
@@ -210,6 +219,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                     ),
                   ],
                 ),
+              ),
               ),
             ),
           Padding(
