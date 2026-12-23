@@ -113,7 +113,13 @@ class UpcomingAlert {
 /// clock rather than from ticks: after the phone sleeps, [tick] catches up on
 /// every timed step that ended meanwhile.
 class WorkoutEngine {
-  WorkoutEngine({required List<Routine> routines, required DateTime now, this.earlier, this.roundOffset = 0})
+  WorkoutEngine({
+    required List<Routine> routines,
+    required DateTime now,
+    this.earlier,
+    this.roundOffset = 0,
+    this.intro = false,
+  })
       : routines = List.unmodifiable(routines),
         startedAt = earlier?.startedAt ?? now,
         _resumedAt = now,
@@ -156,6 +162,10 @@ class WorkoutEngine {
   /// Rounds done before this engine started (for an extra round).
   final int roundOffset;
 
+  /// The workout screen opens with its own lead-in, which takes the place of
+  /// the first "Pronto".
+  final bool intro;
+
   /// How many different exercises the session has, rounds not counted.
   late final int exerciseCount;
 
@@ -191,7 +201,7 @@ class WorkoutEngine {
       final first = k;
       final last = exercises[k].groupEnd;
       final routine = exercises[first].routine;
-      if (routine.readyCountdown > Duration.zero) {
+      if (routine.readyCountdown > Duration.zero && !(intro && first == 0)) {
         steps.add(WorkoutStep(kind: StepKind.ready, exerciseIndex: first, duration: routine.readyCountdown));
       }
       var rounds = 0;
@@ -492,6 +502,7 @@ class WorkoutEngine {
         'started_at': _resumedAt.toUtc().toIso8601String(),
         if (earlier != null) 'earlier': earlier!.toJson(),
         if (roundOffset > 0) 'round_offset': roundOffset,
+        if (intro) 'intro': true,
         'index': _index,
         'step_started_at': _stepStartedAt.toUtc().toIso8601String(),
         if (_pausedAt != null) 'paused_at': _pausedAt!.toUtc().toIso8601String(),
@@ -527,6 +538,7 @@ class WorkoutEngine {
         _ => null,
       },
       roundOffset: json['round_offset'] as int? ?? 0,
+      intro: json['intro'] as bool? ?? false,
     );
     final actual = json['actual_sets'] as List;
     for (var k = 0; k < engine._actualSets.length && k < actual.length; k++) {

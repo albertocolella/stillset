@@ -46,6 +46,7 @@ Future<void> startWorkout(
         units: units,
         alerts: alerts ?? LocalRestAlerts(),
         beeper: AudioBeeper(),
+        intro: true,
       ),
     ),
   );
@@ -101,6 +102,7 @@ class PlayerScreen extends StatefulWidget {
     this.clock = DateTime.now,
     this.earlier,
     this.roundOffset = 0,
+    this.intro = false,
   });
 
   final List<Routine> routines;
@@ -119,14 +121,39 @@ class PlayerScreen extends StatefulWidget {
   final SessionLog? earlier;
   final int roundOffset;
 
+  /// Opens on the lead-in: a dark screen where a blue ring fills, then the
+  /// workout fades in. It takes the place of the first "Pronto".
+  final bool intro;
+
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
 }
 
-class _PlayerScreenState extends State<PlayerScreen> {
+class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderStateMixin {
+  /// Only for a new workout, and not when the phone asks for no animations.
+  late final bool _withIntro = widget.intro &&
+      widget.restored == null &&
+      widget.earlier == null &&
+      !WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
+
   late final WorkoutEngine _engine =
       widget.restored ??
-      WorkoutEngine(routines: widget.routines, now: widget.clock(), earlier: widget.earlier, roundOffset: widget.roundOffset);
+      WorkoutEngine(
+        routines: widget.routines,
+        now: widget.clock(),
+        earlier: widget.earlier,
+        roundOffset: widget.roundOffset,
+        intro: _withIntro,
+      );
+
+  /// The lead-in: 2 s for the blue ring to fill, 1 s for the workout to fade
+  /// in, then the ring empties and the first set starts. The workout stands
+  /// still meanwhile.
+  late final _intro = AnimationController(vsync: this, duration: const Duration(milliseconds: 3500));
+  static const _introFilled = 2 / 3.5;
+  static const _introShown = 3 / 3.5;
+
+  bool get _introRunning => _withIntro && !_intro.isCompleted;
   Timer? _timer;
   late final AppLifecycleListener _lifecycle;
   int? _lastBeepSecond;
@@ -164,6 +191,15 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void initState() {
     super.initState();
     _current = this;
+    if (_withIntro) {
+      _engine.pause(_now);
+      _intro
+        ..addListener(() => setState(() {}))
+        ..addStatusListener((status) {
+          if (status == AnimationStatus.completed && mounted) _act(_engine.resume);
+        })
+        ..forward();
+    }
     _timer = Timer.periodic(const Duration(milliseconds: 200), (_) => _tick());
     _lifecycle = AppLifecycleListener(onHide: _onHide, onShow: _onShow);
     unawaited(_prepareAlerts());
@@ -183,6 +219,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   void dispose() {
     if (identical(_current, this)) _current = null;
+    _intro.dispose();
     _timer?.cancel();
     _lifecycle.dispose();
     if (_wakelock) unawaited(WakelockPlus.disable().catchError((_) {}));
@@ -556,7 +593,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     final step = _engine.step;
     if (step == null) return const Scaffold();
     final now = _now;
-    final paused = _engine.isPaused;
+    final intro = _introRunning;
+    // During the lead-in the workout waits, but it is not "paused".
+    final paused = _engine.isPaused && !intro;
     final k = step.exerciseIndex;
     final se = _engine.exercises[k];
     final e = se.exercise;
@@ -600,6 +639,11 @@ class _PlayerScreenState extends State<PlayerScreen> {
       );
     }
 
+    // The lead-in: everything but the ring comes in after the ring fills.
+    final t = intro ? _intro.value : 1.0;
+    final shown = Curves.easeInOut.transform(((t - _introFilled) / (_introShown - _introFilled)).clamp(0.0, 1.0));
+    Widget fade(Widget child) => intro ? Opacity(opacity: shown, child: child) : child;
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -607,40 +651,43 @@ class _PlayerScreenState extends State<PlayerScreen> {
       },
       child: Scaffold(
         body: SafeArea(
-          child: Stack(
+          child: IgnorePointer(
+            ignoring: intro,
+            child: Stack(
             children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _topBar(now, locked: false),
+                fade(_topBar(now, locked: false)),
                 const SizedBox(height: 14),
-                ExerciseBars(progress: _engine.exerciseProgress(now)),
+                fade(ExerciseBars(progress: _engine.exerciseProgress(now))),
                 const SizedBox(height: 10),
-                _CounterRow(engine: _engine, step: step),
+                fade(_CounterRow(engine: _engine, step: step)),
                 const SizedBox(height: 14),
-                ..._heading(step, e),
+                ..._heading(step, e).map(fade),
                 const SizedBox(height: 14),
-                if (step.kind == StepKind.restExercise)
-                  _NextCard(
+                fade(
+                  step.kind == StepKind.restExercise
+                  ? _NextCard(
                     exercise: e,
                     units: widget.units,
                     onAdd: () => _act((_) => _engine.addRest(const Duration(seconds: 15))),
                   )
-                else if (step.kind == StepKind.restSet)
-                  _NextCard(
+                : step.kind == StepKind.restSet
+                  ? _NextCard(
                     exercise: e,
                     units: widget.units,
                     setLabel: l.setOfLong(step.setIndex + 1, e.sets.length),
                     onAdd: () => _act((_) => _engine.addRest(const Duration(seconds: 15))),
                   )
-                else
-                  _ImageNoteCard(
+                  : _ImageNoteCard(
                     exercise: e,
                     catalogEntry: AppScope.of(context).exerciseById(e.exerciseId),
                     onTap: _openDetail,
                   ),
+                ),
                 const SizedBox(height: 8),
                 // Anchored to the controls, so a two-line exercise name does
                 // not push the ring down.
@@ -650,30 +697,33 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 300),
                       // The side panel follows the ring's centre.
-                      child: CompositedTransformTarget(link: _ringSide, child: _ring(step, now, paused, e)),
+                      child: CompositedTransformTarget(
+                        link: _ringSide,
+                        child: intro ? _introRing(t, fade(_ring(step, now, paused, e))) : _ring(step, now, paused, e),
+                      ),
                     ),
                   ),
                 ),
                 // Always the same height, so the ring stays in the same place
                 // in every step.
-                SizedBox(
+                fade(SizedBox(
                   height: 58,
                   child: Center(child: _setControls(step)),
-                ),
+                )),
                 const SizedBox(height: 8),
-                Text(
+                fade(Text(
                   _hint(step, paused),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary),
-                ),
+                )),
                 const SizedBox(height: 14),
-                _Controls(
+                fade(_Controls(
                   paused: paused,
                   repWork: isRepWork,
                   onPrevious: () => _act(_engine.previous),
                   onNext: () => _act(_engine.next),
                   onMain: () => _onMain(paused, isRepWork),
-                ),
+                )),
               ],
             ),
           ),
@@ -690,18 +740,49 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   // From the ring's centre (the middle of the screen) to the
                   // right edge.
                   offset: Offset(MediaQuery.sizeOf(context).width / 2 - MediaQuery.paddingOf(context).left, 0),
-                  child: _StatsPanel(
+                  child: fade(_StatsPanel(
                     open: _statsOpen,
                     kcal: _kcal(now),
                     onToggle: () => setState(() => _statsOpen = !_statsOpen),
-                  ),
+                  )),
                 ),
               ),
               if (_locked) ..._lockOverlay(now, isRepWork, paused),
             ],
           ),
+          ),
         ),
       ),
+    );
+  }
+
+  /// The lead-in's ring, over the workout's own: blue, it fills, stays while
+  /// the workout fades in, then empties onto the first set.
+  Widget _introRing(double t, Widget ring) {
+    final double blue;
+    if (t <= _introFilled) {
+      blue = Curves.easeInOut.transform(t / _introFilled);
+    } else if (t <= _introShown) {
+      blue = 1;
+    } else {
+      blue = 1 - Curves.easeInOut.transform((t - _introShown) / (1 - _introShown));
+    }
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // The empty ring is there from the start; what it holds fades in.
+        const Positioned.fill(child: ProgressRing(progress: 0, colors: RingColors.rest, child: SizedBox.shrink())),
+        ring,
+        Positioned.fill(
+          child: ProgressRing(
+            key: const Key('player.intro'),
+            progress: blue,
+            colors: RingColors.rest,
+            bare: true,
+            child: const SizedBox.shrink(),
+          ),
+        ),
+      ],
     );
   }
 
