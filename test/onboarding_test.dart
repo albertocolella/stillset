@@ -95,11 +95,11 @@ void main() {
     ));
 
     // The animation never ends: pump() and not pumpAndSettle().
-    Future<void> lit(String step) async {
+    Future<void> lit(String? step) async {
       await tester.pump();
       final halos = find.byWidgetPredicate(
           (w) => w is CustomPaint && w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('onboarding.halo.'));
-      expect(tester.widgetList(halos).map((w) => (w.key! as ValueKey<String>).value), ['onboarding.halo.$step']);
+      expect(tester.widgetList(halos).map((w) => (w.key! as ValueKey<String>).value), [if (step != null) 'onboarding.halo.$step']);
     }
 
     Finder field(String name) => find.byKey(Key('onboarding.$name'));
@@ -107,15 +107,24 @@ void main() {
     await tester.tap(field('name'));
     await lit('name');
     await tester.enterText(field('name'), 'Alberto');
+    await lit(null); // Still typing: only the field's own outline is lime.
+    expect(tester.testTextInput.isVisible, isTrue);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await lit('gender');
-    expect(tester.testTextInput.isVisible, isTrue, reason: 'the keyboard stays while the halo moves');
     await tester.tap(find.text('Uomo'));
     await lit('units');
     await tester.tap(find.text('kg · cm'));
     await lit('height');
     await tester.enterText(field('height'), '178');
+    await lit(null);
+    await tester.testTextInput.receiveAction(TextInputAction.next);
     await lit('weight');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
     await tester.enterText(field('weight'), '76');
+    await lit(null);
+    // Android's back button hides the keyboard: that also ends the typing.
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pump();
     await lit('start');
     await tester.enterText(field('name'), '');
     await lit('name');
@@ -137,6 +146,7 @@ void main() {
     final height = find.byKey(const Key('onboarding.height'));
     await tester.scrollUntilVisible(height, 80, scrollable: find.byType(Scrollable).first);
     await tester.enterText(height, '178');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pump();
     expect(find.byKey(const Key('onboarding.halo.weight')), findsOneWidget);
   });

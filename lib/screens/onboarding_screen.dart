@@ -23,10 +23,14 @@ class OnboardingScreen extends StatefulWidget {
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
+class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBindingObserver {
   final _name = TextEditingController();
   final _height = TextEditingController();
   final _weight = TextEditingController();
+  final _nameFocus = FocusNode();
+  final _heightFocus = FocusNode();
+  final _weightFocus = FocusNode();
+  bool _keyboardUp = false;
   Sex _sex = Sex.male;
   UnitSystem _units = UnitSystem.metric;
 
@@ -38,13 +42,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   void initState() {
     super.initState();
-    for (final c in [_name, _height, _weight]) {
+    WidgetsBinding.instance.addObserver(this);
+    for (final Listenable c in [_name, _height, _weight, _nameFocus, _heightFocus, _weightFocus]) {
       c.addListener(() => setState(() {}));
     }
   }
 
   @override
+  void didChangeMetrics() {
+    // Android's back button hides the keyboard but leaves the field focused:
+    // hiding it means the answer is done.
+    final up = View.of(context).viewInsets.bottom > 0;
+    if (_keyboardUp && !up) _stopTyping();
+    _keyboardUp = up;
+  }
+
+  void _stopTyping() {
+    for (final f in [_nameFocus, _heightFocus, _weightFocus]) {
+      f.unfocus();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _nameFocus.dispose();
+    _heightFocus.dispose();
+    _weightFocus.dispose();
     _name.dispose();
     _height.dispose();
     _weight.dispose();
@@ -57,8 +81,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   bool _filled(TextEditingController c) => (_parse(c) ?? 0) > 0;
 
   /// The first question still open. Answering a later one also closes the
-  /// two that can be left as they are, gender and units.
-  _Step get _step {
+  /// two that can be left as they are, gender and units. Null while typing
+  /// an answer: the field being typed in is already outlined in lime, and a
+  /// halo elsewhere would make two.
+  _Step? get _step {
+    if (_nameFocus.hasFocus) return _name.text.trim().isEmpty ? _Step.name : null;
+    if (_heightFocus.hasFocus) return _filled(_height) ? null : _Step.height;
+    if (_weightFocus.hasFocus) return _filled(_weight) ? null : _Step.weight;
     final measured = _filled(_height) || _filled(_weight);
     if (_name.text.trim().isEmpty) return _Step.name;
     if (!_sexTapped && !_unitsTapped && !measured) return _Step.gender;
@@ -68,10 +97,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return _Step.start;
   }
 
-  void _pickSex(Sex sex) => setState(() {
-        _sex = sex;
-        _sexTapped = true;
-      });
+  void _pickSex(Sex sex) {
+    _stopTyping();
+    setState(() {
+      _sex = sex;
+      _sexTapped = true;
+    });
+  }
+
+  void _pickUnits(UnitSystem units) {
+    _stopTyping();
+    setState(() {
+      _units = units;
+      _unitsTapped = true;
+    });
+  }
 
   /// The profile typed so far, in metric, or null while something is missing.
   Profile? get _profile {
@@ -127,6 +167,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     TextField(
                       key: const Key('onboarding.name'),
                       controller: _name,
+                      focusNode: _nameFocus,
                       textCapitalization: TextCapitalization.words,
                       style: const TextStyle(fontSize: 17),
                     ),
@@ -162,10 +203,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     SegmentedChoice<UnitSystem>(
                       options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
                       selected: _units,
-                      onChanged: (v) => setState(() {
-                        _units = v;
-                        _unitsTapped = true;
-                      }),
+                      onChanged: _pickUnits,
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -177,6 +215,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           label: l.height,
                           suffix: metric ? 'cm' : 'in',
                           controller: _height,
+                          focusNode: _heightFocus,
+                          // On to the weight, with the keyboard still open.
+                          action: TextInputAction.next,
                           halo: (field) => halo(_Step.height, field),
                         ),
                       ),
@@ -187,6 +228,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           label: l.weight,
                           suffix: metric ? 'kg' : 'lb',
                           controller: _weight,
+                          focusNode: _weightFocus,
+                          action: TextInputAction.done,
                           halo: (field) => halo(_Step.weight, field),
                         ),
                       ),
@@ -219,6 +262,8 @@ class _NumberField extends StatelessWidget {
     required this.label,
     required this.suffix,
     required this.controller,
+    required this.focusNode,
+    required this.action,
     required this.halo,
   });
 
@@ -226,6 +271,8 @@ class _NumberField extends StatelessWidget {
   final String label;
   final String suffix;
   final TextEditingController controller;
+  final FocusNode focusNode;
+  final TextInputAction action;
 
   /// Puts the halo around the field alone, not its label.
   final Widget Function(Widget field) halo;
@@ -241,6 +288,8 @@ class _NumberField extends StatelessWidget {
           TextField(
             key: fieldKey,
             controller: controller,
+            focusNode: focusNode,
+            textInputAction: action,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
             style: StillsetFonts.heading(22),
