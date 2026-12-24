@@ -26,9 +26,15 @@ class RoutineEditorScreen extends StatefulWidget {
   State<RoutineEditorScreen> createState() => _RoutineEditorScreenState();
 }
 
-class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
+class _RoutineEditorScreenState extends State<RoutineEditorScreen>
+    with WidgetsBindingObserver, UnfocusWithKeyboard {
   late Routine _draft = widget.routine ?? Routine(id: AppState.newId('routine'), name: '', exercises: const []);
   late final _name = TextEditingController(text: _draft.name);
+  late final _nameFocus = FocusNode()..addListener(() => setState(() {}));
+
+  @override
+  List<FocusNode> get typingFields => [_nameFocus];
+
   bool _dirty = false;
 
   /// A stable key for each exercise row, so swiping one away doesn't
@@ -49,6 +55,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
     // "Esercizio tolto" belongs to this screen: it goes with it.
     _undoBar?.close();
     _name.dispose();
+    _nameFocus.dispose();
     super.dispose();
   }
 
@@ -207,6 +214,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    // The field being typed in has its own lime outline: no halo elsewhere.
+    final typing = _nameFocus.hasFocus;
+    final unnamed = _name.text.trim().isEmpty;
     final fmt = Fmt.of(context);
     final exercises = _draft.exercises;
     final groups = _draft.groups;
@@ -242,6 +252,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               padding: const EdgeInsets.only(right: 12),
               child: GuideHalo(
                 step: GuideStep.saveRoutine,
+                lights: !typing,
                 enabled: _canSave,
                 radius: 24,
                 // Inside the button: around it the bar would cut the halo.
@@ -266,10 +277,20 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
               const SizedBox(height: 8),
               GuideHalo(
                 step: GuideStep.routineName,
+                // Lit again if it was left empty: "Salva" needs it.
+                through: GuideStep.saveRoutine,
+                rewinds: false,
+                lights: !typing &&
+                    switch (GuideScope.maybeOf(context)?.step) {
+                      GuideStep.routineName => true,
+                      GuideStep.addExercise || GuideStep.saveRoutine => unnamed,
+                      _ => false,
+                    },
                 radius: 16,
                 child: TextField(
                   key: const Key('routine.name'),
                   controller: _name,
+                  focusNode: _nameFocus,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(hintText: l.routineNameHint),
                   onChanged: (_) => setState(() => _dirty = true),
@@ -456,7 +477,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 ],
               ),
             );
-            if (i == 0) card = GuideHalo(step: GuideStep.exerciseRow, child: card);
+            if (i == 0) card = GuideHalo(step: GuideStep.exerciseRow, lights: !typing, child: card);
             // A superset: a lime bar beside its exercises, its name above.
             if (inSuperset) {
               card = IntrinsicHeight(
@@ -532,6 +553,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
           },
           footer: GuideHalo(
             step: GuideStep.addExercise,
+            lights: !typing && !unnamed,
             child: OutlinedButton.icon(
             key: const Key('routine.addExercise'),
             onPressed: _addExercises,

@@ -129,13 +129,18 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
         backgroundColor: StillsetColors.background,
         title: Text(l.configureExercise, style: StillsetFonts.heading(20)),
         actions: [
-          GuideHalo(
-            step: GuideStep.configDone,
-            radius: 20,
-            child: TextButton(
-              key: const Key('config.done'),
-              onPressed: _done,
-              child: Text(l.done, style: const TextStyle(fontSize: 16)),
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: GuideHalo(
+              step: GuideStep.configDone,
+              radius: 24,
+              // Inside the button: around it the bar would cut the halo.
+              gap: -4,
+              child: TextButton(
+                key: const Key('config.done'),
+                onPressed: _done,
+                child: Text(l.done, style: const TextStyle(fontSize: 16)),
+              ),
             ),
           ),
         ],

@@ -67,6 +67,47 @@ class GuideScope extends InheritedNotifier<FirstRunGuide> {
   /// The guide, or null where there is none (tests, and screens shown alone).
   static FirstRunGuide? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<GuideScope>()?.notifier;
+
+  /// Whether the guide is running. While it is, only what it lights up is
+  /// lime: things merely chosen turn white, so nothing competes with it.
+  static bool running(BuildContext context) => maybeOf(context)?.step != null;
+
+  /// The colour of something chosen: lime, or white during the guide.
+  static Color chosen(BuildContext context) => running(context) ? StillsetColors.textPrimary : StillsetColors.work;
+}
+
+/// Ends the typing when the keyboard is closed. Android's back button hides
+/// it but leaves the field focused, with its lime outline.
+mixin UnfocusWithKeyboard<T extends StatefulWidget> on State<T>, WidgetsBindingObserver {
+  bool _keyboardUp = false;
+
+  /// The fields of this screen.
+  List<FocusNode> get typingFields;
+
+  void stopTyping() {
+    for (final f in typingFields) {
+      f.unfocus();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeMetrics() {
+    final up = View.of(context).viewInsets.bottom > 0;
+    if (_keyboardUp && !up) stopTyping();
+    _keyboardUp = up;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
 }
 
 /// Lights up [child] with a slowly pulsing lime halo while the guide is on
@@ -82,6 +123,7 @@ class GuideHalo extends StatefulWidget {
     this.from,
     this.through,
     this.lights = true,
+    this.rewinds = true,
     this.reveal = false,
   });
 
@@ -94,8 +136,11 @@ class GuideHalo extends StatefulWidget {
   final GuideStep? through;
 
   /// False for a target that counts when tapped but has no halo: the days
-  /// other than today.
+  /// other than today, or anything while a field is being typed in.
   final bool lights;
+
+  /// Whether a tap while [through] keeps it lit takes the guide back here.
+  final bool rewinds;
 
   /// Scrolls [child] into view when it lights up.
   final bool reveal;
@@ -166,7 +211,7 @@ class _GuideHaloState extends State<GuideHalo> {
         final down = _down;
         _down = null;
         // A tap, not the start of a scroll.
-        if (on && down != null && (e.position - down).distance < 18) guide.tap(widget.step, through: through);
+        if (on && down != null && (e.position - down).distance < 18) guide.tap(widget.step, through: widget.rewinds ? through : null);
       },
       child: PulsingHalo(
         lit: lit,

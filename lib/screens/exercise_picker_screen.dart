@@ -180,8 +180,12 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       child: SurfaceCard(
         key: Key('picker.row.${e.id}'),
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        borderColor: picked ? StillsetColors.work : null,
-        onTap: () => _toggle(e),
+        borderColor: picked && !GuideScope.running(context) ? StillsetColors.work : null,
+        onTap: () {
+          // Done searching: the guide goes on to the button at the bottom.
+          if (GuideScope.running(context)) FocusManager.instance.primaryFocus?.unfocus();
+          _toggle(e);
+        },
         child: Row(
           children: [
             if (e.photo != null) ...[
@@ -197,7 +201,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
             const SizedBox(width: 12),
             CircleAvatar(
               radius: 14,
-              backgroundColor: picked ? StillsetColors.work : StillsetColors.surfaceRaised,
+              backgroundColor: picked ? GuideScope.chosen(context) : StillsetColors.surfaceRaised,
               child: picked
                   ? Text(
                       '${order + 1}',
@@ -261,6 +265,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
             ),
           ),
           selected: selected,
+          selectedColor: GuideScope.chosen(context),
+          side: selected ? BorderSide(color: GuideScope.chosen(context)) : null,
           showCheckmark: false,
           onSelected: (_) => setState(onSelected),
         ),

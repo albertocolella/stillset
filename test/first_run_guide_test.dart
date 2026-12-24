@@ -93,6 +93,15 @@ void main() {
   final newRoutine = find.byKey(const Key('assign.newRoutine'));
   final assignSave = find.byKey(const Key('assign.save'));
 
+  /// Whether a row of the day screen has the lime outline and the tick.
+  bool marked(String key) {
+    final card = find.descendant(of: find.byKey(Key(key)), matching: find.byType(SurfaceCard));
+    final tick = find.descendant(of: card, matching: find.byIcon(Icons.check_rounded));
+    final outlined = (card.evaluate().single.widget as SurfaceCard).borderColor != null;
+    expect(tick.evaluate().isNotEmpty, outlined);
+    return outlined;
+  }
+
   Future<void> tap(WidgetTester tester, Finder target) async {
     await tester.tap(target);
     await tester.pumpAndSettle();
@@ -122,10 +131,12 @@ void main() {
     // Opens on Settimana.
     await step(GuideStep.today, today);
     expect(tester.widget<GradientButton>(assignSave).onPressed, isNull, reason: 'waits for a routine');
+    expect(marked('assign.rest'), isFalse, reason: 'only "Nuova routine" stands out');
     await step(GuideStep.newRoutine, newRoutine);
     await step(GuideStep.routineName, find.byKey(const Key('routine.name')));
     await tester.enterText(find.byKey(const Key('routine.name')), 'Gambe');
-    await tester.pump();
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
     await step(GuideStep.addExercise, find.byKey(const Key('routine.addExercise')));
     expect(halo(GuideStep.pickExercises), findsNothing, reason: 'no button until something is picked');
     await tap(tester, find.text('Goblet Squat'));
@@ -239,8 +250,28 @@ void main() {
     await tap(tester, newRoutine);
     await tester.tap(find.byKey(const Key('routine.name')));
     await tester.pumpAndSettle();
-    expect(halo(GuideStep.addExercise), findsOneWidget);
+    expect(halos(), 0, reason: 'only the outline of the field being typed in');
     expect(tester.testTextInput.isVisible, isTrue, reason: 'the field keeps the focus while its halo goes');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(halo(GuideStep.routineName), findsOneWidget, reason: 'still without a name');
+    expect(halos(), 1);
+    await tester.enterText(find.byKey(const Key('routine.name')), 'Gambe');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await tester.pumpAndSettle();
+    expect(halos(), 0);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    expect(halo(GuideStep.addExercise), findsOneWidget, reason: 'closing the keyboard ends the typing');
+    expect(halos(), 1);
+  });
+
+  testWidgets('without the guide a day of rest is marked in lime', (tester) async {
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    await tester.pumpWidget(app(state, FirstRunGuide()));
+    await tester.pumpAndSettle();
+    await tap(tester, today);
+    expect(marked('assign.rest'), isTrue);
   });
 
   testWidgets('someone who already has routines gets no guide', (tester) async {

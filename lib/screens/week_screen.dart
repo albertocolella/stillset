@@ -221,7 +221,7 @@ class _DayRow extends StatelessWidget {
         child: SurfaceCard(
         key: Key('week.day.${date.weekday}'),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        borderColor: isToday ? StillsetColors.work : null,
+        borderColor: isToday && !GuideScope.running(context) ? StillsetColors.work : null,
         onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
           builder: (_) => AssignDayScreen(date: date, units: units),
         )),
