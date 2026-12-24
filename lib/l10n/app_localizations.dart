@@ -1403,6 +1403,18 @@ abstract class AppLocalizations {
   /// **'A ogni cambio di fase'**
   String get prefVibrationHint;
 
+  /// No description provided for @prefStartDelay.
+  ///
+  /// In it, this message translates to:
+  /// **'Tempo di avvio'**
+  String get prefStartDelay;
+
+  /// No description provided for @prefStartDelayHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima del primo esercizio'**
+  String get prefStartDelayHint;
+
   /// No description provided for @prefKeepScreenOn.
   ///
   /// In it, this message translates to:

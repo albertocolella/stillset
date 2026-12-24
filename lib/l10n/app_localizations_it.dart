@@ -861,6 +861,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get prefVibrationHint => 'A ogni cambio di fase';
 
   @override
+  String get prefStartDelay => 'Tempo di avvio';
+
+  @override
+  String get prefStartDelayHint => 'Prima del primo esercizio';
+
+  @override
   String get prefKeepScreenOn => 'Schermo sempre acceso';
 
   @override

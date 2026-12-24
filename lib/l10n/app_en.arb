@@ -218,6 +218,8 @@
   "prefSoundHint": "Beeps in the last 3 seconds and when a timer ends",
   "prefVibration": "Vibration",
   "prefVibrationHint": "At every change of step",
+  "prefStartDelay": "Start delay",
+  "prefStartDelayHint": "Before the first exercise",
   "prefKeepScreenOn": "Keep screen on",
   "prefKeepScreenOnHint": "During a workout",
   "duplicateRoutine": "Duplicate routine",

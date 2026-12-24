@@ -38,7 +38,7 @@ void main() {
   test('the lead-in takes the place of the first "Pronto" only', () {
     final two = routine.copyWith(exercises: [...routine.exercises, ...routine.exercises]);
     final plain = WorkoutEngine(routines: [two], now: DateTime(2026));
-    final intro = WorkoutEngine(routines: [two], now: DateTime(2026), intro: true);
+    final intro = WorkoutEngine(routines: [two], now: DateTime(2026), firstReady: Duration.zero);
     expect(plain.steps.first.kind, StepKind.ready);
     expect(intro.steps.first.kind, StepKind.work);
     expect(intro.steps.where((s) => s.kind == StepKind.ready).length,
@@ -62,7 +62,7 @@ void main() {
           units: UnitSystem.metric,
           alerts: const SilentRestAlerts(),
           clock: () => now,
-          intro: true,
+          startDelay: const Duration(seconds: 3),
         ),
       ),
     ));
@@ -77,7 +77,7 @@ void main() {
     now = now.add(const Duration(seconds: 3));
     await tester.pump(const Duration(seconds: 3));
     expect(find.byKey(const Key('player.intro')), findsOneWidget);
-    expect(opacityOf('Plank'), 1);
+    expect(opacityOf('Plank'), closeTo(1, 0.001));
     expect(find.text('0:40'), findsOneWidget);
 
     await tester.pump(const Duration(milliseconds: 600));
@@ -101,5 +101,74 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('launch.ring')), findsNothing);
     expect(find.text('App'), findsOneWidget);
+  });
+
+  Widget player(Duration startDelay, DateTime Function() clock) => AppScope(
+        state: AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+        child: MaterialApp(
+          locale: testLocale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildStillsetTheme(),
+          home: PlayerScreen(
+            routines: [routine],
+            units: UnitSystem.metric,
+            alerts: const SilentRestAlerts(),
+            clock: clock,
+            startDelay: startDelay,
+          ),
+        ),
+      );
+  final introRing = find.byKey(const Key('player.intro'));
+
+  testWidgets('the lead-in lasts as long as the start delay', (tester) async {
+    for (final seconds in [1, 2, 10]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(player(Duration(seconds: seconds), () => DateTime(2026, 12, 24, 7)));
+      await tester.pump(Duration(seconds: seconds));
+      expect(introRing, findsOneWidget, reason: '$seconds s');
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(introRing, findsNothing, reason: '$seconds s');
+      expect(find.text('LAVORO'), findsOneWidget);
+    }
+  });
+
+  testWidgets('no start delay: the first set starts at once', (tester) async {
+    await tester.pumpWidget(player(Duration.zero, () => DateTime(2026, 12, 24, 7)));
+    expect(introRing, findsNothing);
+    expect(find.text('LAVORO'), findsOneWidget);
+  });
+
+  testWidgets('without animations a "Pronto" lasts the start delay', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(player(const Duration(seconds: 8), () => DateTime(2026, 12, 24, 7)));
+    expect(introRing, findsNothing);
+    expect(find.text('PRONTO'), findsOneWidget);
+    expect(find.text('8'), findsOneWidget);
+  });
+
+  testWidgets('the lead-in waits while asking whether to end the workout', (tester) async {
+    await tester.pumpWidget(player(const Duration(seconds: 10), () => DateTime(2026, 12, 24, 7)));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 20));
+    expect(introRing, findsOneWidget);
+    await tester.tap(find.text('Continua'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 7));
+    expect(introRing, findsOneWidget);
+    await tester.pump(const Duration(seconds: 2));
+    expect(introRing, findsNothing);
+    expect(find.text('LAVORO'), findsOneWidget);
+  });
+
+  test('a session saved before the start delay could be set comes back the same', () {
+    final now = DateTime(2026);
+    final json = WorkoutEngine(routines: [routine], now: now, firstReady: Duration.zero).toJson(now)
+      ..remove('first_ready_ms')
+      ..['intro'] = true;
+    expect(WorkoutEngine.fromJson(json).steps.first.kind, StepKind.work);
   });
 }

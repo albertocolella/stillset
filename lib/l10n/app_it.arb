@@ -653,6 +653,8 @@
   "prefSoundHint": "Bip negli ultimi 3 secondi e a fine timer",
   "prefVibration": "Vibrazione",
   "prefVibrationHint": "A ogni cambio di fase",
+  "prefStartDelay": "Tempo di avvio",
+  "prefStartDelayHint": "Prima del primo esercizio",
   "prefKeepScreenOn": "Schermo sempre acceso",
   "prefKeepScreenOnHint": "Durante l'allenamento",
   "duplicateRoutine": "Duplica routine",

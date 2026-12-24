@@ -859,6 +859,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prefVibrationHint => 'At every change of step';
 
   @override
+  String get prefStartDelay => 'Start delay';
+
+  @override
+  String get prefStartDelayHint => 'Before the first exercise';
+
+  @override
   String get prefKeepScreenOn => 'Keep screen on';
 
   @override
