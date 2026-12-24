@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/models/profile.dart';
@@ -21,6 +24,15 @@ Future<void> pickBirthDate(WidgetTester tester) async {
 final birthDate = DateTime(DateTime.now().year - 30);
 
 void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // The app's own fonts: the test font is far wider.
+    for (final (family, file) in [('Inter', 'Inter'), ('SpaceGrotesk', 'SpaceGrotesk')]) {
+      final bytes = File('assets/fonts/$file.ttf').readAsBytesSync();
+      await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
+  });
+
   Future<Profile?> fill(WidgetTester tester, {bool imperial = false, String sex = 'Donna'}) async {
     Profile? result;
     tester.view.physicalSize = const Size(1080, 2340);
@@ -173,6 +185,45 @@ void main() {
     await tester.tap(find.text('kg · cm').hitTestable());
     await tester.pumpAndSettle();
     expect(field('height').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('the greeting takes the name, and a long one never moves the form', (tester) async {
+    tester.view.physicalSize = const Size(640, 1280);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    for (final scale in [1.0, 2.0]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(MaterialApp(
+        key: UniqueKey(),
+        locale: testLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: OnboardingScreen(onDone: (_) {}),
+      ));
+      final greeting = find.byKey(const Key('onboarding.greeting'));
+      final field = find.byKey(const Key('onboarding.name'), skipOffstage: false);
+      String shown() => tester.widget<Text>(greeting).data!;
+      expect(shown(), 'Ciao!');
+      Future<double> fieldAfter(String name) async {
+        tester.widget<TextField>(field).controller!.text = name;
+        await tester.pump();
+        expect(tester.getRect(greeting).right, lessThanOrEqualTo(300.01), reason: '$name at $scale');
+        return tester.getTopLeft(field).dy;
+      }
+
+      final top = await fieldAfter('');
+      expect(await fieldAfter('Alberto '), top);
+      expect(shown(), 'Ciao, Alberto!');
+      expect(await fieldAfter('Massimiliano'), top);
+      expect(shown(), 'Ciao, Massimiliano!');
+      expect(await fieldAfter('Maria Francesca Alessandra ' * 4), top);
+      expect(shown(), endsWith('…!'));
+      expect(await fieldAfter('👩‍👩‍👧' * 60), top);
+      await fieldAfter('');
+      expect(shown(), 'Ciao!');
+    }
   });
 
   testWidgets('nothing is chosen in advance, and gender and units are needed', (tester) async {

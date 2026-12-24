@@ -55,7 +55,15 @@
   "tabRoutines": "Routine",
   "tabHistory": "Storico",
   "tabProfile": "Profilo",
-  "onboardingTitle": "Si comincia!",
+  "onboardingTitle": "Ciao!",
+  "onboardingTitleNamed": "Ciao, {name}!",
+  "@onboardingTitleNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "onboardingBody": "I dati servono a stimare le calorie e restano sul tuo telefono.",
   "name": "Nome",
   "gender": "Genere",

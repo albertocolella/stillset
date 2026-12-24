@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The first questions greet: "Ciao!", then with the name as it is typed.
 - The estimated calories use gender, age, height and weight, not only the weight (Mifflin-St Jeor equation). Without a date of birth they stay as before.
 - The first questions ask the date of birth too, under a shorter text. The question that lights up scrolls into view.
 - Profilo: tapping your name opens "I tuoi dati", to change name, gender, date of birth and height, which could not be changed before.

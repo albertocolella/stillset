@@ -176,6 +176,11 @@ void main() {
       final l = await AppLocalizations.delegate.load(locale);
 
       await open('onboarding', OnboardingScreen(onDone: (_) {}), scroll: true);
+      await open('greeting', OnboardingScreen(onDone: (_) {}));
+      for (final (k, name) in ['Alberto', 'Massimiliano', 'Maria Francesca Alessandra De Santis'].indexed) {
+        tester.widget<TextField>(find.byKey(const Key('onboarding.name'))).controller!.text = name;
+        await look('greeting$k');
+      }
       await open('week', home(), scroll: true);
       for (final (name, tab) in [('routines', l.tabRoutines), ('history', l.tabHistory), ('profile', l.tabProfile)]) {
         place = name;
