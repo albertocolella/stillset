@@ -13,6 +13,7 @@ import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/screens/home_shell.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+import 'package:stillset/widgets/common.dart';
 import 'package:stillset/widgets/first_run_guide.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
@@ -57,19 +58,25 @@ void main() {
   Finder halo(GuideStep step) => find.byKey(Key('guide.halo.${step.name}'));
   int halos() => find.byType(CustomPaint).evaluate().where((e) => '${e.widget.key}'.contains('guide.halo')).length;
 
-  test('taps move the guide forward, skip ahead, never back', () {
+  test('taps move the guide forward, skip ahead, and back only where asked', () {
     final saved = <GuideStep?>[];
     final guide = FirstRunGuide(onChanged: saved.add)..begin();
-    expect(guide.step, GuideStep.newRoutine);
+    expect(guide.step, GuideStep.today);
+    guide.tap(GuideStep.today);
     guide.tap(GuideStep.newRoutine);
     expect(guide.step, GuideStep.routineName);
     guide.tap(GuideStep.newRoutine);
     expect(guide.step, GuideStep.routineName, reason: 'an earlier target changes nothing');
+    guide.tap(GuideStep.today, through: GuideStep.assignSave);
+    expect(guide.step, GuideStep.newRoutine, reason: 'the way back in for someone who left');
     guide.tap(GuideStep.saveRoutine);
-    expect(guide.step, GuideStep.today);
+    expect(guide.step, GuideStep.assignSave);
     guide.tap(GuideStep.start);
     expect(guide.step, isNull);
-    expect(saved, [GuideStep.newRoutine, GuideStep.routineName, GuideStep.today, null]);
+    expect(saved, [
+      GuideStep.today, GuideStep.newRoutine, GuideStep.routineName, //
+      GuideStep.newRoutine, GuideStep.assignSave, null,
+    ]);
   });
 
   test('the step is kept between launches', () async {
@@ -82,7 +89,25 @@ void main() {
     expect(await store.loadGuideStep(), isNull);
   });
 
-  testWidgets('one halo at a time, from the first routine to Inizia', (tester) async {
+  final today = find.byKey(Key('week.day.${DateTime.now().weekday}'));
+  final newRoutine = find.byKey(const Key('assign.newRoutine'));
+  final assignSave = find.byKey(const Key('assign.save'));
+
+  Future<void> tap(WidgetTester tester, Finder target) async {
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> fillAndSaveRoutine(WidgetTester tester) async {
+    await tester.enterText(find.byKey(const Key('routine.name')), 'Gambe');
+    await tester.pump();
+    await tap(tester, find.byKey(const Key('routine.addExercise')));
+    await tap(tester, find.text('Goblet Squat'));
+    await tap(tester, find.text('Aggiungi 1 esercizio'));
+    await tap(tester, find.byKey(const Key('routine.save')));
+  }
+
+  testWidgets('one halo at a time, from today to Inizia', (tester) async {
     final state = AppState(catalog: catalog, store: MemoryStore());
     final guide = FirstRunGuide()..begin();
     await tester.pumpWidget(app(state, guide));
@@ -91,30 +116,29 @@ void main() {
     Future<void> step(GuideStep lit, Finder target) async {
       expect(halo(lit), findsOneWidget, reason: '${lit.name} is lit');
       expect(halos(), 1, reason: 'one halo at a time');
-      await tester.tap(target);
-      await tester.pumpAndSettle();
+      await tap(tester, target);
     }
 
-    // Starts on the Routine tab.
-    await step(GuideStep.newRoutine, find.text('Nuova routine'));
+    // Opens on Settimana.
+    await step(GuideStep.today, today);
+    expect(tester.widget<GradientButton>(assignSave).onPressed, isNull, reason: 'waits for a routine');
+    await step(GuideStep.newRoutine, newRoutine);
     await step(GuideStep.routineName, find.byKey(const Key('routine.name')));
     await tester.enterText(find.byKey(const Key('routine.name')), 'Gambe');
     await tester.pump();
     await step(GuideStep.addExercise, find.byKey(const Key('routine.addExercise')));
     expect(halo(GuideStep.pickExercises), findsNothing, reason: 'no button until something is picked');
-    await tester.tap(find.text('Goblet Squat'));
-    await tester.pumpAndSettle();
+    await tap(tester, find.text('Goblet Squat'));
     await step(GuideStep.pickExercises, find.text('Aggiungi 1 esercizio'));
     await step(GuideStep.exerciseRow, find.text('Goblet Squat'));
     await step(GuideStep.setRow, find.descendant(of: find.byKey(const Key('config.amount.0')), matching: find.byIcon(Icons.add_rounded)));
     await step(GuideStep.configDone, find.byKey(const Key('config.done')));
     await step(GuideStep.saveRoutine, find.byKey(const Key('routine.save')));
 
-    // Saved: on to Settimana, where today is lit.
+    // Back in the day, with the new routine already chosen.
     expect(state.routines, hasLength(1));
-    await step(GuideStep.today, find.byKey(Key('week.day.${DateTime.now().weekday}')));
-    await step(GuideStep.assignRoutine, find.text('Gambe'));
-    await step(GuideStep.assignSave, find.byKey(const Key('assign.save')));
+    await step(GuideStep.assignSave, assignSave);
+    expect(state.weekPlan.forDate(DateTime.now()).routineIds, [state.routines.single.id]);
     expect(halo(GuideStep.start), findsOneWidget);
     guide.tap(GuideStep.start);
     await tester.pump();
@@ -122,12 +146,97 @@ void main() {
     expect(halos(), 0);
   });
 
+  testWidgets('a routine for another day ends the guide there', (tester) async {
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    final guide = FirstRunGuide()..begin();
+    await tester.pumpWidget(app(state, guide));
+    await tester.pumpAndSettle();
+    final other = DateTime.now().weekday == 1 ? 2 : 1;
+    await tap(tester, find.byKey(Key('week.day.$other')));
+    expect(halo(GuideStep.newRoutine), findsOneWidget);
+    await tap(tester, newRoutine);
+    await fillAndSaveRoutine(tester);
+    await tap(tester, assignSave);
+    expect(state.weekPlan.forWeekday(other).isRest, isFalse);
+    expect(guide.step, isNull);
+    expect(halos(), 0);
+  });
+
+  testWidgets('leaving halfway leads back in from today', (tester) async {
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    final guide = FirstRunGuide()..begin();
+    await tester.pumpWidget(app(state, guide));
+    await tester.pumpAndSettle();
+
+    // Out of an empty routine: "Nuova routine" is lit again, then today.
+    await tap(tester, today);
+    await tap(tester, newRoutine);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(halo(GuideStep.newRoutine), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(halo(GuideStep.today), findsOneWidget);
+    await tap(tester, today);
+    await tap(tester, newRoutine);
+    expect(halo(GuideStep.routineName), findsOneWidget);
+
+    // Out of the day after saving the routine, and the app reopened.
+    await fillAndSaveRoutine(tester);
+    expect(halo(GuideStep.assignSave), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+    final reopened = FirstRunGuide()..resume(guide.step!);
+    await tester.pumpWidget(app(state, reopened));
+    await tester.pumpAndSettle();
+    expect(halo(GuideStep.today), findsOneWidget);
+    await tap(tester, today);
+    expect(halos(), 1);
+    expect(find.descendant(of: find.byType(GuideHalo), matching: find.text('Gambe')), findsOneWidget);
+    await tap(tester, find.text('Gambe'));
+    expect(halo(GuideStep.assignSave), findsOneWidget);
+    expect(halos(), 1);
+    await tap(tester, assignSave);
+    expect(halo(GuideStep.start), findsOneWidget);
+    expect(halos(), 1);
+  });
+
+  testWidgets('made from the Routine tab, the first routine leads to today', (tester) async {
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    await tester.pumpWidget(app(state, FirstRunGuide()..begin()));
+    await tester.pumpAndSettle();
+    await tap(tester, find.text('Routine').last);
+    await tap(tester, find.text('Nuova routine'));
+    await fillAndSaveRoutine(tester);
+    expect(halo(GuideStep.today), findsOneWidget);
+  });
+
+  testWidgets('on a short screen today and Inizia scroll into view', (tester) async {
+    tester.view.physicalSize = const Size(1080, 1500);
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    await tester.pumpWidget(app(state, FirstRunGuide()..begin()));
+    await tester.pumpAndSettle();
+    final bar = tester.getRect(find.byType(NavigationBar)).top;
+    expect(tester.getRect(today).bottom, lessThan(bar));
+    await tap(tester, today);
+    await tap(tester, newRoutine);
+    // Room for the routine, then short again.
+    tester.view.physicalSize = const Size(1080, 2400);
+    await tester.pumpAndSettle();
+    await fillAndSaveRoutine(tester);
+    tester.view.physicalSize = const Size(1080, 1500);
+    await tester.pumpAndSettle();
+    await tap(tester, assignSave);
+    expect(tester.getRect(find.byKey(const Key('week.start'))).top, greaterThan(0));
+  });
+
   testWidgets('a tap on the lit name field opens the keyboard at once', (tester) async {
     final state = AppState(catalog: catalog, store: MemoryStore());
     await tester.pumpWidget(app(state, FirstRunGuide()..begin()));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Nuova routine'));
-    await tester.pumpAndSettle();
+    await tap(tester, today);
+    await tap(tester, newRoutine);
     await tester.tap(find.byKey(const Key('routine.name')));
     await tester.pumpAndSettle();
     expect(halo(GuideStep.addExercise), findsOneWidget);
@@ -141,6 +250,6 @@ void main() {
     await tester.pumpWidget(app(state, guide));
     await tester.pumpAndSettle();
     expect(guide.step, isNull);
-    expect(halo(GuideStep.newRoutine), findsNothing);
+    expect(halos(), 0);
   });
 }

@@ -16,6 +16,7 @@ that section into the GitHub release notes.
 - The bars at the top, the exercise count and the name in the workout are those of the routine being done, not of the whole session.
 - "Fatto" is lime like "Inizia": lime marks the button the workout waits for. Pause stays white.
 - Paused, the ring, the label and the resume button are blue like the rest, not orange, and the ring breathes slowly instead of glowing (still when the phone's animations are off). The minimized bar follows.
+- First-run guide: it now starts in Settimana. Today pulses, then "Nuova routine" in that day, so the first routine is already on a day when it is saved. Another day works too, and someone who leaves halfway finds today lit again.
 - First questions: the same pulsing halo as the first-run guide lights up what to fill in next, from the name to "Inizia".
 - Fix: in the first-run guide, tapping the routine's name closed the keyboard at once and took a second tap.
 - The weekly recap lists every exercise that got better that week, by weight, reps or time, not only the heaviest one.

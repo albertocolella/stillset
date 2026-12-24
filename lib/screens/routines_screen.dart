@@ -55,6 +55,7 @@ class RoutinesScreen extends StatelessWidget {
         BottomAction(
           child: GuideHalo(
             step: GuideStep.newRoutine,
+            through: GuideStep.saveRoutine,
             radius: 30,
             child: GradientButton(
               label: l.newRoutine,
