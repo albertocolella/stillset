@@ -5,6 +5,7 @@ import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/data/local_store.dart';
 import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/models/exercise.dart';
+import 'package:stillset/models/routine.dart';
 import 'package:stillset/screens/exercise_detail_screen.dart';
 import 'package:stillset/screens/exercise_picker_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
@@ -22,12 +23,23 @@ void main() {
       primaryMuscles: [Muscle.quadriceps],
       equipment: ['Sandbag'],
       custom: true,
-      photo: 'a.jpg',
     );
     final state = AppState(
       catalog: ExerciseCatalog(const []),
       store: MemoryStore(),
-      data: StoredData(customExercises: [own]),
+      data: StoredData(customExercises: [
+        own
+      ], routines: [
+        Routine(id: 'r', name: 'Legs', exercises: [
+          RoutineExercise(
+            exerciseId: 'custom_1',
+            name: own.name,
+            kind: ExerciseKind.reps,
+            sets: const [PlannedSet.reps(5)],
+            note: 'Heels down',
+          ),
+        ]),
+      ]),
     );
     await tester.pumpWidget(AppScope(
       state: state,
@@ -50,6 +62,7 @@ void main() {
     // Looking alone picks nothing.
     await open();
     expect(find.text('Sandbag'), findsOneWidget);
+    expect(find.text('Heels down'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
     expect(find.text('Add 1 exercise'), findsNothing);

@@ -1,0 +1,136 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../models/exercise.dart';
+import '../theme/stillset_theme.dart';
+
+/// What stands in for an exercise without a photo or a drawing: a faint line
+/// drawing of its equipment, or a dumbbell when that is unknown.
+class ExercisePlaceholder extends StatelessWidget {
+  const ExercisePlaceholder({super.key, required this.exercise});
+
+  final Exercise? exercise;
+
+  @override
+  Widget build(BuildContext context) {
+    final known = [for (final q in exercise?.equipment ?? const <String>[]) ?Equipment.fromCatalog(q)];
+    return ExcludeSemantics(
+      child: CustomPaint(size: Size.infinite, painter: _EquipmentPainter(known.firstOrNull ?? Equipment.dumbbell)),
+    );
+  }
+}
+
+class _EquipmentPainter extends CustomPainter {
+  _EquipmentPainter(this.equipment);
+
+  final Equipment equipment;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Drawn on a 100 x 100 square, in the middle of the box.
+    final scale = size.shortestSide * .72 / 100;
+    canvas
+      ..translate(size.width / 2, size.height / 2)
+      ..scale(scale)
+      ..drawPath(
+        _paths[equipment]!,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1.6, 1.4 / scale)
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..color = StillsetColors.textTertiary,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_EquipmentPainter old) => old.equipment != equipment;
+
+  static final _paths = {for (final e in Equipment.values) e: _path(e)};
+
+  /// The drawing around (0, 0), from -50 to 50.
+  static Path _path(Equipment e) {
+    final p = Path();
+    void line(List<(double, double)> points) {
+      p.moveTo(points.first.$1, points.first.$2);
+      for (final (x, y) in points.skip(1)) {
+        p.lineTo(x, y);
+      }
+    }
+
+    void circle(double x, double y, double r) => p.addOval(Rect.fromCircle(center: Offset(x, y), radius: r));
+    void box(double x, double y, double w, double h, double r) => p.addRRect(
+        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset(x, y), width: w, height: h), Radius.circular(r)));
+
+    switch (e) {
+      case Equipment.bodyOnly:
+        circle(0, -35, 9);
+        line([(-22, 6), (-15, -16), (15, -16), (22, 6)]);
+        line([(-9, -16), (-9, 10), (-13, 46)]);
+        line([(9, -16), (9, 10), (13, 46)]);
+        line([(-9, 10), (9, 10)]);
+      case Equipment.dumbbell:
+        line([(-16, 0), (16, 0)]);
+        for (final s in [-1.0, 1.0]) {
+          box(s * 22, 0, 12, 44, 4);
+          box(s * 33, 0, 10, 28, 4);
+          line([(s * 38, 0), (s * 44, 0)]);
+        }
+      case Equipment.barbell || Equipment.ezBar:
+        line(e == Equipment.barbell
+            ? [(-26, 0), (26, 0)]
+            : [(-26, 0), (-17, 0), (-9, 8), (0, 0), (9, 8), (17, 0), (26, 0)]);
+        for (final s in [-1.0, 1.0]) {
+          box(s * 30, 0, 8, 60, 3);
+          box(s * 38, 0, 8, 38, 3);
+          line([(s * 42, 0), (s * 50, 0)]);
+        }
+      case Equipment.kettlebells:
+        circle(0, 16, 27);
+        p
+          ..moveTo(-17, -5)
+          ..cubicTo(-30, -46, 30, -46, 17, -5)
+          ..moveTo(-8, -10)
+          ..cubicTo(-16, -33, 16, -33, 8, -10);
+      case Equipment.bands:
+        box(0, 0, 40, 92, 20);
+        box(0, 0, 26, 78, 13);
+      case Equipment.cable:
+        line([(-26, -46), (26, -46)]);
+        circle(0, -34, 11);
+        line([(11, -34), (11, 12)]);
+        line([(11, 12), (-9, 38), (31, 38), (11, 12)]);
+      case Equipment.machine:
+        line([(-32, 46), (-32, -44), (32, -44), (32, 46)]);
+        line([(-42, 46), (42, 46)]);
+        line([(0, -44), (0, -10)]);
+        for (final y in [-4.0, 8.0, 20.0, 32.0]) {
+          box(0, y, 40, 12, 3);
+        }
+      case Equipment.medicineBall:
+        circle(0, 0, 36);
+        p
+          ..moveTo(-25, -26)
+          ..quadraticBezierTo(2, 0, -25, 26)
+          ..moveTo(25, -26)
+          ..quadraticBezierTo(-2, 0, 25, 26);
+      case Equipment.exerciseBall:
+        circle(0, 0, 44);
+        p
+          ..moveTo(-41, -16)
+          ..quadraticBezierTo(0, 0, 41, -16)
+          ..moveTo(-41, 16)
+          ..quadraticBezierTo(0, 32, 41, 16);
+      case Equipment.foamRoll:
+        p
+          ..addOval(const Rect.fromLTRB(-46, -20, -22, 20))
+          ..addOval(const Rect.fromLTRB(-39, -9, -29, 9))
+          ..moveTo(-34, -20)
+          ..lineTo(34, -20)
+          ..arcToPoint(const Offset(34, 20), radius: const Radius.elliptical(12, 20))
+          ..lineTo(-34, 20);
+    }
+    return p;
+  }
+}

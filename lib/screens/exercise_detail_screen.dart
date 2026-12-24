@@ -7,15 +7,16 @@ import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/exercise_drawing.dart';
 import '../widgets/exercise_photo.dart';
+import '../widgets/exercise_placeholder.dart';
 import '../widgets/format.dart';
 
 /// The exercise image and notes at full size. The workout stays paused while
 /// it is open.
 ///
 /// [ExerciseDetailScreen.choosing] is the same screen for an exercise of the
-/// list, before it is in a routine: equipment instead of notes, and a button
-/// that adds it, or takes it away again. It pops with true when that is
-/// tapped.
+/// list: also its equipment, the notes from the routines that have it, and a
+/// button that adds it, or takes it away again. It pops with true when that
+/// is tapped.
 class ExerciseDetailScreen extends StatelessWidget {
   const ExerciseDetailScreen({super.key, required this.exercise, required this.catalogEntry, required this.header})
       : picked = null;
@@ -38,6 +39,15 @@ class ExerciseDetailScreen extends StatelessWidget {
     final exercise = this.exercise;
     final picked = this.picked;
     final id = exercise?.exerciseId ?? catalogEntry!.id;
+    // From the list: what was noted in the routines that already have it.
+    final notes = [
+      if (exercise != null)
+        (routine: null, text: exercise.note ?? l.noNotes)
+      else
+        for (final r in AppScope.of(context).routines)
+          for (final e in r.exercises)
+            if (e.exerciseId == id && (e.note ?? '').isNotEmpty) (routine: r.name, text: e.note!),
+    ];
     final equipment = [
       for (final q in catalogEntry?.equipment ?? const <String>[])
         if (q != 'other') fmt.equipment(q),
@@ -75,13 +85,16 @@ class ExerciseDetailScreen extends StatelessWidget {
                 placeholder: ExerciseDrawing(
                   exerciseId: id,
                   sex: AppScope.maybeOf(context)?.profile?.sex,
-                  placeholder: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.fitness_center_rounded, size: 48, color: StillsetColors.textTertiary),
-                      const SizedBox(height: 8),
-                      Text(l.imageComing, style: const TextStyle(color: StillsetColors.textTertiary)),
-                    ],
+                  placeholder: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      children: [
+                        Expanded(child: ExercisePlaceholder(exercise: catalogEntry)),
+                        // Own exercises get a picture only if the person adds one.
+                        if (catalogEntry?.custom != true)
+                          Text(l.imageComing, style: const TextStyle(color: StillsetColors.textTertiary)),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -97,12 +110,12 @@ class ExerciseDetailScreen extends StatelessWidget {
             const SizedBox(height: 4),
             Text(equipment.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),
           ],
-          if (exercise != null) ...[
+          for (final note in notes) ...[
             const SizedBox(height: 24),
-            SectionLabel(l.yourNotes),
+            SectionLabel(note.routine == null ? l.yourNotes : '${l.yourNotes} · ${note.routine}'),
             const SizedBox(height: 8),
             Text(
-              exercise.note ?? l.noNotes,
+              note.text,
               style: const TextStyle(fontSize: 16, height: 1.5, color: Color(0xFFD4D4D8)),
             ),
           ],

@@ -15,6 +15,7 @@ import '../widgets/common.dart';
 import '../widgets/confetti.dart';
 import '../widgets/exercise_drawing.dart';
 import '../widgets/exercise_photo.dart';
+import '../widgets/exercise_placeholder.dart';
 import '../widgets/format.dart';
 import '../widgets/workout_visuals.dart';
 import '../workout/beeper.dart';
@@ -1389,9 +1390,7 @@ class _ImageNoteCard extends StatelessWidget {
                       placeholder: ExerciseDrawing(
                         exerciseId: exercise.exerciseId,
                         sex: AppScope.maybeOf(context)?.profile?.sex,
-                        placeholder: const Center(
-                          child: Icon(Icons.fitness_center_rounded, color: StillsetColors.textTertiary),
-                        ),
+                        placeholder: ExercisePlaceholder(exercise: catalogEntry),
                       ),
                     ),
                     const Positioned(

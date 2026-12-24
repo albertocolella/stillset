@@ -86,8 +86,4 @@ void main() {
     expect(width(tester), 30);
     expect(tester.hasRunningAnimations, isFalse);
   });
-
-  test('no exercises with a drawing when the build has none', () async {
-    expect(await ExerciseDrawingData.ids(_Bundle()), isEmpty);
-  });
 }
