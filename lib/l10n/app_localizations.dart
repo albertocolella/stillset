@@ -247,6 +247,48 @@ abstract class AppLocalizations {
   /// **'Profilo'**
   String get tabProfile;
 
+  /// No description provided for @alertsIntroTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti avviso quando tocca a te'**
+  String get alertsIntroTitle;
+
+  /// No description provided for @alertsIntroBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Con una notifica, anche a schermo spento o in un\'altra app.'**
+  String get alertsIntroBody;
+
+  /// No description provided for @alertsIntroAllow.
+  ///
+  /// In it, this message translates to:
+  /// **'Attiva'**
+  String get alertsIntroAllow;
+
+  /// No description provided for @alertsExactTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvisi al secondo giusto'**
+  String get alertsExactTitle;
+
+  /// No description provided for @alertsExactBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Senza il permesso «Sveglie e promemoria», Android può farli arrivare in ritardo.'**
+  String get alertsExactBody;
+
+  /// No description provided for @alertsOffNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Le notifiche sono spente: a schermo spento o in un\'altra app non ricevi gli avvisi dell\'allenamento.'**
+  String get alertsOffNote;
+
+  /// No description provided for @alertsLateNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Gli avvisi dell\'allenamento possono arrivare in ritardo. Consenti «Sveglie e promemoria».'**
+  String get alertsLateNote;
+
   /// No description provided for @onboardingTitle.
   ///
   /// In it, this message translates to:

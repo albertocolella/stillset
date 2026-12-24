@@ -16,12 +16,14 @@ import 'models/app_language.dart';
 import 'models/profile.dart';
 import 'pro/pro.dart';
 import 'pro/pro_features.dart';
+import 'screens/alerts_intro_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
 import 'theme/stillset_theme.dart';
 import 'widgets/first_run_guide.dart';
 import 'widgets/launch_ring.dart';
+import 'workout/alert_permissions.dart';
 
 void main() => runStillset();
 
@@ -63,7 +65,11 @@ class StillsetApp extends StatefulWidget {
     this.showPrivacyOnly = false,
     this.pro,
     this.features,
+    this.alertPermissions = const LocalAlertPermissions(),
   });
+
+  /// The phone's permissions for the workout's alerts.
+  final AlertPermissions alertPermissions;
 
   final ProfileStore profileStore;
 
@@ -100,6 +106,18 @@ class _StillsetAppState extends State<StillsetApp> {
     if (step != null) _guide.resume(step);
   }
   Profile? _profile;
+
+  /// The permission to ask for after the first questions, while its screen
+  /// is open.
+  AlertPermission? _alertsIntro;
+
+  Future<void> _finishOnboarding(Profile profile) async {
+    _alertsIntro = await widget.alertPermissions.missing();
+    if (!mounted) return;
+    _guide.begin();
+    await _saveProfile(profile);
+  }
+
   AppLanguage? _language;
   late final Pro _pro = widget.pro ?? NoPro();
   AppDataAccess? _access;
@@ -164,10 +182,13 @@ class _StillsetAppState extends State<StillsetApp> {
           // The launch ring covers it until the data is loaded.
           home = const Scaffold();
         } else if (profile == null) {
-          home = OnboardingScreen(onDone: (profile) {
-            _guide.begin();
-            _saveProfile(profile);
-          });
+          home = OnboardingScreen(onDone: _finishOnboarding);
+        } else if (_alertsIntro case final first?) {
+          home = AlertsIntroScreen(
+            first: first,
+            permissions: widget.alertPermissions,
+            onDone: () => setState(() => _alertsIntro = null),
+          );
         } else {
           home = HomeShell(
             profile: profile,

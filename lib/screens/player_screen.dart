@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/app_state.dart';
@@ -20,6 +19,7 @@ import '../widgets/format.dart';
 import '../widgets/workout_visuals.dart';
 import '../workout/beeper.dart';
 import '../workout/calories.dart';
+import '../workout/alert_permissions.dart';
 import '../workout/rest_alerts.dart';
 import '../workout/session_log.dart';
 import '../workout/workout_engine.dart';
@@ -311,21 +311,17 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
   /// What the time buttons add or take away.
   static const _timeStep = Duration(seconds: 15);
 
-  static const _askedExactKey = 'asked_exact_alarms';
-
-  /// Sets up background alerts and, once, offers to allow exact ones, so a
-  /// set or rest that starts with the app in the background is announced on
-  /// time.
+  /// Sets up background alerts. The permissions are asked for after the
+  /// first questions (see AlertsIntroScreen); here only, once, to people who
+  /// never saw that screen.
   Future<void> _prepareAlerts() async {
-    await widget.alerts.prepare();
+    final ask = !await AlertPermissions.asked(AlertPermission.notifications);
+    if (!mounted) return;
+    await widget.alerts.prepare(ask: ask);
+    if (ask) await AlertPermissions.setAsked(AlertPermission.notifications);
     if (await widget.alerts.canAlertOnTime()) return;
-    try {
-      final store = SharedPreferencesAsync();
-      if (await store.getBool(_askedExactKey) ?? false) return;
-      await store.setBool(_askedExactKey, true);
-    } catch (_) {
-      return;
-    }
+    if (await AlertPermissions.asked(AlertPermission.exactAlarms)) return;
+    await AlertPermissions.setAsked(AlertPermission.exactAlarms);
     if (!mounted) return;
     final resume = _hold();
     final allow = await showDialog<bool>(

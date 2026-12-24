@@ -13,6 +13,7 @@ import '../pro/pro_screen.dart';
 import 'body_weight_screen.dart';
 import 'edit_profile_screen.dart';
 import '../theme/stillset_theme.dart';
+import '../workout/alert_permissions.dart';
 import '../workout/beeper.dart';
 import '../widgets/backup_actions.dart';
 import '../widgets/common.dart';
@@ -31,6 +32,7 @@ class ProfileScreen extends StatelessWidget {
     required this.language,
     required this.onLanguageChanged,
     this.contactAddress = Contact.officialAddress,
+    this.alertPermissions = const LocalAlertPermissions(),
   });
 
   final Profile profile;
@@ -40,6 +42,8 @@ class ProfileScreen extends StatelessWidget {
 
   /// Where "Scrivimi" writes to; the row is hidden when empty.
   final String contactAddress;
+
+  final AlertPermissions alertPermissions;
 
   Future<void> _write(BuildContext context) async {
     final l = context.l10n;
@@ -133,7 +137,7 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 28),
         SectionLabel(l.sectionWorkout),
         const SizedBox(height: 10),
-        _WorkoutPrefsCard(),
+        _WorkoutPrefsCard(permissions: alertPermissions),
         const SizedBox(height: 28),
         SectionLabel(l.sectionApp),
         const SizedBox(height: 10),
@@ -352,6 +356,10 @@ class _HealthConnectCardState extends State<_HealthConnectCard> {
 
 /// Start delay, sounds, vibration and screen of every workout.
 class _WorkoutPrefsCard extends StatelessWidget {
+  const _WorkoutPrefsCard({required this.permissions});
+
+  final AlertPermissions permissions;
+
   /// Plays the same beep and buzz as the workout, so the phone's settings
   /// can be checked from here.
   static final _tryBeeper = AudioBeeper();
@@ -386,6 +394,7 @@ class _WorkoutPrefsCard extends StatelessWidget {
             onTry: () => _tryBeeper.buzzLong(),
           ),
           if (prefs.vibration) const _VibrationOffNote(),
+          _AlertsOffNote(permissions: permissions),
           _SwitchRow(
             key: const Key('prefs.screen'),
             title: l.prefKeepScreenOn,
@@ -534,8 +543,80 @@ class _VibrationOffNoteState extends State<_VibrationOffNote> with WidgetsBindin
   Widget build(BuildContext context) {
     if (!_off) return const SizedBox.shrink();
     final l = context.l10n;
-    return Padding(
+    return _OffNote(
       key: const Key('prefs.vibration.off'),
+      icon: Icons.vibration_rounded,
+      text: l.phoneVibrationOff,
+      buttonKey: const Key('prefs.vibration.openSettings'),
+      onOpen: AudioBeeper.openVibrationSettings,
+    );
+  }
+}
+
+/// Shown while the phone doesn't let the workout's alerts through, or lets
+/// them come late: the way back for someone who chose "Non ora".
+class _AlertsOffNote extends StatefulWidget {
+  const _AlertsOffNote({required this.permissions});
+
+  final AlertPermissions permissions;
+
+  @override
+  State<_AlertsOffNote> createState() => _AlertsOffNoteState();
+}
+
+class _AlertsOffNoteState extends State<_AlertsOffNote> with WidgetsBindingObserver {
+  AlertPermission? _missing;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _check();
+  }
+
+  Future<void> _check() async {
+    final missing = await widget.permissions.missing();
+    if (mounted && missing != _missing) setState(() => _missing = missing);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final missing = _missing;
+    if (missing == null) return const SizedBox.shrink();
+    final l = context.l10n;
+    return _OffNote(
+      key: const Key('prefs.alerts.off'),
+      icon: Icons.notifications_off_outlined,
+      text: missing == AlertPermission.notifications ? l.alertsOffNote : l.alertsLateNote,
+      buttonKey: const Key('prefs.alerts.openSettings'),
+      onOpen: () => widget.permissions.openSettings(missing),
+    );
+  }
+}
+
+/// Something the phone's settings turn off, with the way to them.
+class _OffNote extends StatelessWidget {
+  const _OffNote({super.key, required this.icon, required this.text, required this.buttonKey, required this.onOpen});
+
+  final IconData icon;
+  final String text;
+  final Key buttonKey;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 8, 4),
@@ -549,19 +630,19 @@ class _VibrationOffNoteState extends State<_VibrationOffNote> with WidgetsBindin
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.vibration_rounded, size: 18, color: StillsetColors.amber),
+                Icon(icon, size: 18, color: StillsetColors.amber),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(l.phoneVibrationOff, style: const TextStyle(fontSize: 13, color: StillsetColors.amber)),
+                  child: Text(text, style: const TextStyle(fontSize: 13, color: StillsetColors.amber)),
                 ),
               ],
             ),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton(
-                key: const Key('prefs.vibration.openSettings'),
-                onPressed: AudioBeeper.openVibrationSettings,
-                child: Text(l.openPhoneSettings),
+                key: buttonKey,
+                onPressed: onOpen,
+                child: Text(context.l10n.openPhoneSettings),
               ),
             ),
           ],

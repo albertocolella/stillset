@@ -12,7 +12,10 @@ import 'workout_engine.dart';
 /// scheduled in advance when the app leaves the screen and cancelled when it
 /// comes back, where the screen itself gives the signal.
 abstract class RestAlerts {
-  Future<void> prepare();
+  /// Sets the alerts up; with [ask], also asks for the notification
+  /// permission.
+  Future<void> prepare({bool ask = true});
+
   /// Texts come from [l10n], the app's current language.
   Future<void> schedule(List<UpcomingAlert> alerts, AppLocalizations l10n);
   Future<void> cancelAll();
@@ -67,7 +70,7 @@ class SilentRestAlerts implements RestAlerts {
   const SilentRestAlerts();
 
   @override
-  Future<void> prepare() async {}
+  Future<void> prepare({bool ask = true}) async {}
 
   @override
   Future<void> schedule(List<UpcomingAlert> alerts, AppLocalizations l10n) async {}
@@ -100,9 +103,8 @@ class LocalRestAlerts implements RestAlerts {
         ),
       );
 
-  /// Sets up the plugin and asks for the notification permission once.
   @override
-  Future<void> prepare() async {
+  Future<void> prepare({bool ask = true}) async {
     if (_ready) return;
     try {
       tzdata.initializeTimeZones();
@@ -115,7 +117,7 @@ class LocalRestAlerts implements RestAlerts {
         await _init('@mipmap/ic_launcher');
       }
       final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      await android?.requestNotificationsPermission();
+      if (ask) await android?.requestNotificationsPermission();
       _exact = await android?.canScheduleExactNotifications() ?? true;
       _ready = true;
     } catch (e) {

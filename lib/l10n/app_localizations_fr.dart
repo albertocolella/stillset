@@ -105,6 +105,31 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tabProfile => 'Profil';
 
   @override
+  String get alertsIntroTitle => 'Je te préviens quand c\'est à toi';
+
+  @override
+  String get alertsIntroBody =>
+      'Par une notification, même écran éteint ou dans une autre app.';
+
+  @override
+  String get alertsIntroAllow => 'Activer';
+
+  @override
+  String get alertsExactTitle => 'Des alertes à la seconde près';
+
+  @override
+  String get alertsExactBody =>
+      'Sans l\'autorisation « Alarmes et rappels », Android peut les afficher en retard.';
+
+  @override
+  String get alertsOffNote =>
+      'Les notifications sont désactivées : écran éteint ou dans une autre app, tu ne reçois pas les alertes de l\'entraînement.';
+
+  @override
+  String get alertsLateNote =>
+      'Les alertes de l\'entraînement peuvent arriver en retard. Autorise « Alarmes et rappels ».';
+
+  @override
   String get onboardingTitle => 'Salut !';
 
   @override
