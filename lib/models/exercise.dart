@@ -16,8 +16,8 @@ class Exercise {
     this.photo,
   });
 
-  /// Stable id; catalog ids come from free-exercise-db, custom ones start
-  /// with `custom_`.
+  /// Stable id; catalog ids come from free-exercise-db, or are Stillset's own
+  /// for the few it lacks; custom ones start with `custom_`.
   final String id;
   final String name;
 

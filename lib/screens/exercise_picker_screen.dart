@@ -6,6 +6,7 @@ import '../data/app_state.dart';
 import '../models/exercise.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/exercise_filters.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
@@ -23,10 +24,15 @@ class ExercisePickerScreen extends StatefulWidget {
 
 class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   final _query = TextEditingController();
-  MuscleGroup? _group;
+
+  /// The muscles to show; empty shows all.
+  Set<MuscleGroup> _groups = {};
 
   /// Only the person's own exercises.
   bool _own = false;
+
+  /// The equipment to show, by catalog name or as typed; empty shows all.
+  Set<String> _equipment = {};
   final _picked = <Exercise>[];
 
   @override
@@ -54,6 +60,56 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     });
   }
 
+  /// What the search and the filters leave.
+  List<Exercise> _results() {
+    final state = AppScope.of(context);
+    final own = _own && state.customExercises.isNotEmpty;
+    final equipment = _equipmentIn(state);
+    return [
+      for (final e
+          in state.allExercises.search(_query.text, languageCode: Localizations.localeOf(context).languageCode))
+        if ((!own || e.custom) &&
+            (_groups.isEmpty || e.primaryMuscles.any((m) => _groups.contains(m.group))) &&
+            (equipment.isEmpty || e.equipment.any(equipment.contains)))
+          e,
+    ];
+  }
+
+  static List<String> _knownEquipment(AppState state) =>
+      [for (final q in Equipment.values) q.catalogName, ...state.ownEquipment];
+
+  /// The chosen equipment; a typed one may be gone, with the exercise that
+  /// had it.
+  Set<String> _equipmentIn(AppState state) => _equipment.intersection(_knownEquipment(state).toSet());
+
+  void _filterMuscles() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final fmt = Fmt.of(context);
+    showFilterSheet<MuscleGroup>(
+      context,
+      title: context.l10n.filterMuscle,
+      options: {for (final g in MuscleGroup.values) g: fmt.group(g)},
+      chosen: _groups,
+      count: () => _results().length,
+      onChanged: (chosen) => setState(() => _groups = chosen),
+    );
+  }
+
+  void _filterEquipment() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final fmt = Fmt.of(context);
+    final state = AppScope.of(context);
+    showFilterSheet<String>(
+      context,
+      title: context.l10n.filterEquipment,
+      options: {for (final q in _knownEquipment(state)) q: fmt.equipment(q)},
+      chosen: _equipmentIn(state),
+      outline: Equipment.fromCatalog,
+      count: () => _results().length,
+      onChanged: (chosen) => setState(() => _equipment = chosen),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -61,11 +117,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     final state = AppScope.of(context);
     final hasOwn = state.customExercises.isNotEmpty;
     final own = _own && hasOwn;
-    final results = [
-      for (final e in state.allExercises
-          .search(_query.text, group: _group, languageCode: Localizations.localeOf(context).languageCode))
-        if (!own || e.custom) e,
-    ];
+    final equipment = _equipmentIn(state);
+    final results = _results();
     final query = _query.text.trim();
     final n = _picked.length;
     return Scaffold(
@@ -88,26 +141,42 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               onChanged: (_) => setState(() {}),
             ),
           ),
-          SizedBox(
-            height: 40,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
               children: [
-                _chip(l.all, selected: !own && _group == null, onSelected: () {
-                  _own = false;
-                  _group = null;
-                }),
-                if (hasOwn)
-                  _chip(l.yourExercises, selected: own, onSelected: () {
-                    _own = true;
-                    _group = null;
-                  }),
-                for (final g in MuscleGroup.values)
-                  _chip(fmt.group(g), selected: _group == g, onSelected: () {
-                    _own = false;
-                    _group = g;
-                  }),
+                Expanded(
+                  child: FilterButton.menu(
+                    key: const Key('picker.muscle'),
+                    name: l.filterMuscle,
+                    chosen: [
+                      for (final g in MuscleGroup.values)
+                        if (_groups.contains(g)) fmt.group(g),
+                    ],
+                    onTap: _filterMuscles,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: FilterButton.menu(
+                    key: const Key('picker.equipment'),
+                    name: l.filterEquipment,
+                    chosen: [
+                      for (final q in _knownEquipment(state))
+                        if (equipment.contains(q)) fmt.equipment(q),
+                    ],
+                    onTap: _filterEquipment,
+                  ),
+                ),
+                if (hasOwn) ...[
+                  const SizedBox(width: 10),
+                  FilterButton(
+                    key: const Key('picker.own'),
+                    label: l.yourExercises,
+                    active: own,
+                    onTap: () => setState(() => _own = !own),
+                  ),
+                ],
               ],
             ),
           ),
@@ -119,6 +188,11 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 l.swipeOwnHint,
                 style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
               ),
+            ),
+          if (results.isEmpty && (own || _groups.isNotEmpty || equipment.isNotEmpty))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              child: Text(l.noExercisesFound, style: const TextStyle(color: StillsetColors.textSecondary)),
             ),
           Expanded(
             child: ListView.builder(
@@ -194,7 +268,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
             ExerciseThumbnail(
               key: Key('picker.view.${e.id}'),
               exercise: e,
-              size: 56,
+              size: 64,
               onTap: GuideScope.running(context) ? null : () => _view(e),
             ),
             const SizedBox(width: 12),
@@ -271,23 +345,5 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
           const SizedBox(height: 4),
           Text(subtitle, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
         ],
-      );
-
-  Widget _chip(String label, {required bool selected, required VoidCallback onSelected}) => Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: ChoiceChip(
-          label: Text(
-            label,
-            style: TextStyle(
-              color: selected ? StillsetColors.background : StillsetColors.textPrimary,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          selected: selected,
-          selectedColor: GuideScope.chosen(context),
-          side: selected ? BorderSide(color: GuideScope.chosen(context)) : null,
-          showCheckmark: false,
-          onSelected: (_) => setState(onSelected),
-        ),
       );
 }

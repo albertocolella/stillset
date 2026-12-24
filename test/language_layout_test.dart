@@ -199,6 +199,13 @@ void main() {
       await open('config', ExerciseConfigScreen(
           exercise: legs.exercises.first, units: UnitSystem.metric, routineRest: legs.restBetweenSets, hasNext: true), scroll: true);
       await open('picker', const ExercisePickerScreen(), scroll: true);
+      for (final filter in ['muscle', 'equipment']) {
+        await open('filter.$filter', const ExercisePickerScreen());
+        await tester.tap(find.byKey(Key('picker.$filter')));
+        await tester.pump();
+        await look('filter.$filter');
+        await tester.pumpWidget(const SizedBox());
+      }
       await open('detail', ExerciseDetailScreen(
           exercise: legs.exercises[1], catalogEntry: catalog.byId(legs.exercises[1].exerciseId), header: l.exerciseOf(2, 3)));
       await open('weight', LogWeightScreen(profile: profile, weights: const [], today: now));

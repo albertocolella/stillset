@@ -308,6 +308,30 @@ class AppLocalizationsPt extends AppLocalizations {
   String get searchExercise => 'Buscar exercícios';
 
   @override
+  String get filterMuscle => 'Músculo';
+
+  @override
+  String get filterEquipment => 'Equipamento';
+
+  @override
+  String get filterClear => 'Limpar';
+
+  @override
+  String showNExercises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ver $count exercícios',
+      one: 'Ver 1 exercício',
+      zero: 'Nenhum exercício',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noExercisesFound => 'Nenhum exercício com estes filtros.';
+
+  @override
   String get all => 'Todos';
 
   @override

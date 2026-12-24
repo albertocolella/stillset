@@ -164,6 +164,18 @@
   "kindTimeShort": "tempo",
   "addExercises": "Aggiungi esercizi",
   "searchExercise": "Cerca un esercizio",
+  "filterMuscle": "Muscolo",
+  "filterEquipment": "Attrezzo",
+  "filterClear": "Azzera",
+  "showNExercises": "{count, plural, =0{Nessun esercizio} =1{Mostra 1 esercizio} other{Mostra {count} esercizi}}",
+  "@showNExercises": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noExercisesFound": "Nessun esercizio con questi filtri.",
   "all": "Tutti",
   "createNamed": "Non c'è? Crea «{name}»",
   "@createNamed": {
