@@ -10,6 +10,6 @@ This product includes third-party material under these licences:
 - Exercise names, muscles and equipment (assets/data/exercises.json), derived
   from free-exercise-db (https://github.com/yuhonas/free-exercise-db),
   released into the public domain under The Unlicense. Its images are not
-  included.
+  included. A few exercises it lacks were added by Stillset.
 - OpenSet JSON schemas and example (spec/openset/), MIT License,
   Copyright (c) 2026 OpenSet Contributors, see spec/openset/LICENSE.

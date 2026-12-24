@@ -9,6 +9,7 @@ that section into the GitHub release notes.
 
 - Exercise details show a moving line drawing of the exercise, for the body chosen in the profile. Exercises without a drawing keep the placeholder, and your own photo comes first. The drawings are not in this repository.
 - The drawing also moves in the small box of the workout. When choosing what to add to a routine every exercise has its picture: photo, still drawing, or its equipment in outline. Tapping it opens the exercise, with the moving drawing, the notes from your routines and a button to add it; the rest of the row adds it at once, as before. The exercises of a routine have the picture too, while editing it.
+- 15 more exercises in the list, mostly with bands and body weight, such as Bird Dog, Pike Push-Up and Banded Row.
 - First-run guide: only one thing is lime at a time. "Riposo" is no longer marked, what is already chosen turns white, and while a name is being typed nothing else lights up. The halo of "Fatto" is no longer cut by the edge of the screen.
 - First questions: gender and units start with nothing chosen, height and weight wait for the units, and the text at the top is shorter.
 - Fix: from 100 reps up, the number in the workout ring broke onto two lines. Long weights and times while editing a routine did the same with large system text.
@@ -21,7 +22,7 @@ that section into the GitHub release notes.
 - "Fatto" is lime like "Inizia": lime marks the button the workout waits for. Pause stays white.
 - Paused, the ring, the label and the resume button are blue like the rest, not orange, and the ring breathes slowly instead of glowing (still when the phone's animations are off). The minimized bar follows.
 - First-run guide: it now starts in Settimana. Today pulses, then "Nuova routine" in that day, so the first routine is already on a day when it is saved. Another day works too, and someone who leaves halfway finds today lit again.
-- Spanish, Brazilian Portuguese, German and French: the whole app, the 897 exercise names and the privacy policy. The app follows the phone's language, or the one chosen in Profilo.
+- Spanish, Brazilian Portuguese, German and French: the whole app, the exercise names and the privacy policy. The app follows the phone's language, or the one chosen in Profilo.
 - First questions: the same pulsing halo as the first-run guide lights up what to fill in next, from the name to "Inizia".
 - Fix: in the first-run guide, tapping the routine's name closed the keyboard at once and took a second tap.
 - The weekly recap lists every exercise that got better that week, by weight, reps or time, not only the heaviest one.
