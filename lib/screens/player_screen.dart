@@ -40,6 +40,7 @@ Future<void> startWorkout(
     running._expand();
     return Future.value();
   }
+  final startDelay = AppScope.of(context).workoutPrefs.startDelay;
   return Navigator.of(context, rootNavigator: true).push(
     playerRoute(
       (_) => PlayerScreen(
@@ -47,7 +48,7 @@ Future<void> startWorkout(
         units: units,
         alerts: alerts ?? LocalRestAlerts(),
         beeper: AudioBeeper(),
-        intro: true,
+        startDelay: startDelay,
       ),
     ),
   );
@@ -103,7 +104,7 @@ class PlayerScreen extends StatefulWidget {
     this.clock = DateTime.now,
     this.earlier,
     this.roundOffset = 0,
-    this.intro = false,
+    this.startDelay,
   });
 
   final List<Routine> routines;
@@ -122,19 +123,23 @@ class PlayerScreen extends StatefulWidget {
   final SessionLog? earlier;
   final int roundOffset;
 
-  /// Opens on the lead-in: a dark screen where a blue ring fills, then the
-  /// workout fades in. It takes the place of the first "Pronto".
-  final bool intro;
+  /// For a new workout, the time before the first set. It is spent on the
+  /// lead-in: a dark screen where a blue ring fills, then the workout fades
+  /// in. It takes the place of the first "Pronto"; zero starts at once.
+  final Duration? startDelay;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
 }
 
 class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderStateMixin {
-  /// Only for a new workout, and not when the phone asks for no animations.
-  late final bool _withIntro = widget.intro &&
-      widget.restored == null &&
-      widget.earlier == null &&
+  /// Null when the workout is not a new one.
+  late final Duration? _startDelay =
+      widget.restored == null && widget.earlier == null ? widget.startDelay : null;
+
+  /// Not when the phone asks for no animations: a plain "Pronto" of the same
+  /// length opens the workout instead.
+  late final bool _withIntro = (_startDelay ?? Duration.zero) > Duration.zero &&
       !WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations;
 
   late final WorkoutEngine _engine =
@@ -144,15 +149,20 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
         now: widget.clock(),
         earlier: widget.earlier,
         roundOffset: widget.roundOffset,
-        intro: _withIntro,
+        firstReady: _withIntro ? Duration.zero : _startDelay,
       );
 
-  /// The lead-in: 2 s for the blue ring to fill, 1 s for the workout to fade
-  /// in, then the ring empties and the first set starts. The workout stands
-  /// still meanwhile.
-  late final _intro = AnimationController(vsync: this, duration: const Duration(milliseconds: 3500));
-  static const _introFilled = 2 / 3.5;
-  static const _introShown = 3 / 3.5;
+  /// The lead-in: the blue ring fills, the workout fades in within the start
+  /// delay (in 1 s, less when the delay is short), then the ring empties and
+  /// the first set starts. The workout stands still meanwhile.
+  late final _intro = AnimationController(vsync: this, duration: (_startDelay ?? Duration.zero) + _introDrain);
+  static const _introDrain = Duration(milliseconds: 500);
+  late final double _introShown = 1 - _introDrain.inMilliseconds / _intro.duration!.inMilliseconds;
+  late final double _introFilled = () {
+    final delay = _startDelay!.inMilliseconds;
+    final fade = delay >= 3000 ? 1000 : delay / 3;
+    return (delay - fade) / _intro.duration!.inMilliseconds;
+  }();
 
   bool get _introRunning => _withIntro && !_intro.isCompleted;
   Timer? _timer;
@@ -220,7 +230,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
   @override
   void dispose() {
     if (identical(_current, this)) _current = null;
-    _intro.dispose();
+    if (_withIntro) _intro.dispose();
     _timer?.cancel();
     _lifecycle.dispose();
     if (_wakelock) unawaited(WakelockPlus.disable().catchError((_) {}));
@@ -306,8 +316,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
       return;
     }
     if (!mounted) return;
-    final wasPaused = _engine.isPaused;
-    if (!wasPaused) _act(_engine.pause);
+    final resume = _hold();
     final allow = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
@@ -320,7 +329,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
       ),
     );
     if (!mounted) return;
-    if (!wasPaused && _engine.isPaused) _act(_engine.resume);
+    resume();
     if (allow ?? false) await widget.alerts.askToAlertOnTime();
   }
 
@@ -492,9 +501,22 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     ));
   }
 
-  Future<void> _askStop() async {
-    final wasPaused = _engine.isPaused;
+  /// Stops the workout, or its lead-in, while a question is on screen.
+  /// Returns what makes it go on, if it was going.
+  VoidCallback _hold() {
+    if (_introRunning) {
+      _intro.stop();
+      return () => _intro.forward();
+    }
+    if (_engine.isPaused) return () {};
     _act(_engine.pause);
+    return () {
+      if (_engine.isPaused) _act(_engine.resume);
+    };
+  }
+
+  Future<void> _askStop() async {
+    final resume = _hold();
     final now = _now;
     final done = _engine.performedSets.map((s) => s.exerciseId).toSet().length;
     final choice = await showModalBottomSheet<String>(
@@ -545,7 +567,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
       case 'discard':
         await _finish(save: false);
       default:
-        if (!wasPaused) _act(_engine.resume);
+        resume();
     }
   }
 
@@ -643,7 +665,9 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
 
     // The lead-in: everything but the ring comes in after the ring fills.
     final t = intro ? _intro.value : 1.0;
-    final shown = Curves.easeInOut.transform(((t - _introFilled) / (_introShown - _introFilled)).clamp(0.0, 1.0));
+    final shown = intro
+        ? Curves.easeInOut.transform(((t - _introFilled) / (_introShown - _introFilled)).clamp(0.0, 1.0))
+        : 1.0;
     Widget fade(Widget child) => intro ? Opacity(opacity: shown, child: child) : child;
 
     return PopScope(

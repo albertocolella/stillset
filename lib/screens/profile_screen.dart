@@ -6,6 +6,7 @@ import '../data/app_state.dart';
 import '../data/contact.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
+import '../models/workout_prefs.dart';
 import '../pro/pro.dart';
 import '../pro/pro_features.dart';
 import '../pro/pro_screen.dart';
@@ -310,7 +311,7 @@ class _HealthConnectCardState extends State<_HealthConnectCard> {
   }
 }
 
-/// Sounds, vibration and screen during a workout.
+/// Start delay, sounds, vibration and screen of every workout.
 class _WorkoutPrefsCard extends StatelessWidget {
   /// Plays the same beep and buzz as the workout, so the phone's settings
   /// can be checked from here.
@@ -325,6 +326,10 @@ class _WorkoutPrefsCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
         children: [
+          _StartDelayRow(
+            value: prefs.startDelay,
+            onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(startDelay: v)),
+          ),
           _SwitchRow(
             key: const Key('prefs.sound'),
             title: l.prefSound,
@@ -348,6 +353,49 @@ class _WorkoutPrefsCard extends StatelessWidget {
             hint: l.prefKeepScreenOnHint,
             value: prefs.keepScreenOn,
             onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(keepScreenOn: v)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// How long a workout takes to start after "Inizia", one second at a time.
+class _StartDelayRow extends StatelessWidget {
+  const _StartDelayRow({required this.value, required this.onChanged});
+
+  final Duration value;
+  final ValueChanged<Duration> onChanged;
+
+  static const _step = Duration(seconds: 1);
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      key: const Key('prefs.startDelay'),
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.prefStartDelay, style: const TextStyle(fontSize: 15)),
+                const SizedBox(height: 2),
+                Text(
+                  l.prefStartDelayHint,
+                  style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          ValueStepper(
+            value: Fmt.duration(value),
+            semanticLabel: l.prefStartDelay,
+            width: 56,
+            onMinus: value <= Duration.zero ? null : () => onChanged(value - _step),
+            onPlus: value >= WorkoutPrefs.maxStartDelay ? null : () => onChanged(value + _step),
           ),
         ],
       ),

@@ -132,10 +132,12 @@ void main() {
     final state = AppState(catalog: ExerciseCatalog(const []), store: LocalStore(dir));
     expect(state.workoutPrefs.sound, isTrue);
     expect(state.workoutPrefs.keepScreenOn, isTrue);
-    await state.saveWorkoutPrefs(state.workoutPrefs.copyWith(sound: false));
+    expect(state.workoutPrefs.startDelay, const Duration(seconds: 3));
+    await state.saveWorkoutPrefs(state.workoutPrefs.copyWith(sound: false, startDelay: const Duration(seconds: 8)));
     final loaded = await LocalStore(dir).load();
     expect(loaded.workoutPrefs.sound, isFalse);
     expect(loaded.workoutPrefs.vibration, isTrue);
+    expect(loaded.workoutPrefs.startDelay, const Duration(seconds: 8));
   });
 
   test('duplicating a routine adds a copy right after it', () async {

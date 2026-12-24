@@ -70,7 +70,8 @@ void main() {
     expect(find.text('Profilo e impostazioni'), findsOneWidget);
     expect(find.textContaining('76,5 kg'), findsOneWidget);
 
-    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.scrollUntilVisible(find.byKey(const Key('profile.language')), 200);
+    await tester.ensureVisible(find.byKey(const Key('profile.language')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.language')));
     await tester.pumpAndSettle();
@@ -82,6 +83,8 @@ void main() {
     expect(find.textContaining('76.5 kg'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.byKey(const Key('profile.units')), 200);
+    await tester.ensureVisible(find.byKey(const Key('profile.units')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.units')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('units.imperial')));
