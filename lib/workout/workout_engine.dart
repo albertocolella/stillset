@@ -14,6 +14,10 @@ enum StepKind {
 
   /// Rest between two exercises.
   restExercise,
+
+  /// The warm-up is over: the session waits for the person to start the
+  /// workout.
+  warmUpDone,
 }
 
 /// One exercise of the session, with the routine it comes from.
@@ -21,6 +25,7 @@ class SessionExercise {
   const SessionExercise({
     required this.routine,
     required this.exercise,
+    this.routineIndex = 0,
     this.number = 1,
     this.round = 0,
     this.groupStart = 0,
@@ -30,8 +35,14 @@ class SessionExercise {
   final Routine routine;
   final RoutineExercise exercise;
 
-  /// Its place in the session, counted from 1, the same in every round.
+  /// The place of [routine] in the session, from 0.
+  final int routineIndex;
+
+  /// Its place in its routine, counted from 1, the same in every round.
   final int number;
+
+  /// How many exercises its routine has.
+  int get count => routine.exercises.length;
 
   /// Which round of its routine, from 0.
   final int round;
@@ -55,11 +66,12 @@ class WorkoutStep {
 
   final StepKind kind;
 
-  /// For rests between exercises, the exercise that comes next.
+  /// For rests between exercises and the end of the warm-up, the exercise
+  /// that comes next.
   final int exerciseIndex;
   final int setIndex;
 
-  /// Null for rep sets, which have no time limit.
+  /// Null for rep sets and the end of the warm-up, which have no time limit.
   final Duration? duration;
 
   bool get isTimed => duration != null;
@@ -73,6 +85,9 @@ enum AlertKind {
 
   /// A rest between sets or between exercises.
   rest,
+
+  /// The warm-up ended; the workout waits to be started.
+  warmUpDone,
 
   /// The last step ended: the workout is over.
   finished,
@@ -118,14 +133,13 @@ class WorkoutEngine {
     required DateTime now,
     this.earlier,
     this.roundOffset = 0,
-    this.intro = false,
+    this.firstReady,
   })
       : routines = List.unmodifiable(routines),
         startedAt = earlier?.startedAt ?? now,
         _resumedAt = now,
         _stepStartedAt = now {
-    var number = 0;
-    for (final r in routines) {
+    for (final (n, r) in routines.indexed) {
       final groups = r.groups;
       for (var round = 0; round < r.rounds; round++) {
         final base = exercises.length;
@@ -133,16 +147,16 @@ class WorkoutEngine {
           exercises.add(SessionExercise(
             routine: r,
             exercise: e,
-            number: number + i + 1,
+            routineIndex: n,
+            number: i + 1,
             round: round,
             groupStart: base + groups[i].$1,
             groupEnd: base + groups[i].$2,
           ));
         }
       }
-      number += r.exercises.length;
     }
-    exerciseCount = number;
+    exerciseCount = routines.fold(0, (n, r) => n + r.exercises.length);
     _actualSets = [
       for (final e in exercises) [...e.exercise.sets],
     ];
@@ -162,9 +176,9 @@ class WorkoutEngine {
   /// Rounds done before this engine started (for an extra round).
   final int roundOffset;
 
-  /// The workout screen opens with its own lead-in, which takes the place of
-  /// the first "Pronto".
-  final bool intro;
+  /// Length of the first "Pronto", in place of the routine's; zero leaves it
+  /// out, as when the workout screen opens with its own lead-in.
+  final Duration? firstReady;
 
   /// How many different exercises the session has, rounds not counted.
   late final int exerciseCount;
@@ -176,8 +190,8 @@ class WorkoutEngine {
     return (roundOffset + se.round + 1, roundOffset > 0 ? null : se.routine.rounds);
   }
 
-  /// Whether any routine runs more than once.
-  bool get hasRounds => roundOffset > 0 || routines.any((r) => r.rounds > 1);
+  /// Whether the routine of exercise [k] runs more than once.
+  bool hasRounds(int k) => roundOffset > 0 || exercises[k].routine.rounds > 1;
   final List<SessionExercise> exercises = [];
   final List<WorkoutStep> steps = [];
 
@@ -201,8 +215,9 @@ class WorkoutEngine {
       final first = k;
       final last = exercises[k].groupEnd;
       final routine = exercises[first].routine;
-      if (routine.readyCountdown > Duration.zero && !(intro && first == 0)) {
-        steps.add(WorkoutStep(kind: StepKind.ready, exerciseIndex: first, duration: routine.readyCountdown));
+      final ready = first == 0 ? firstReady ?? routine.readyCountdown : routine.readyCountdown;
+      if (ready > Duration.zero) {
+        steps.add(WorkoutStep(kind: StepKind.ready, exerciseIndex: first, duration: ready));
       }
       var rounds = 0;
       for (var i = first; i <= last; i++) {
@@ -228,7 +243,11 @@ class WorkoutEngine {
           steps.add(WorkoutStep(kind: StepKind.restSet, exerciseIndex: next, setIndex: j + 1, duration: rest));
         }
       }
-      if (last < exercises.length - 1 && routine.restBetweenExercises > Duration.zero) {
+      if (last < exercises.length - 1 &&
+          exercises[last + 1].routineIndex != exercises[last].routineIndex &&
+          routine.asksBeforeNext) {
+        steps.add(WorkoutStep(kind: StepKind.warmUpDone, exerciseIndex: last + 1));
+      } else if (last < exercises.length - 1 && routine.restBetweenExercises > Duration.zero) {
         steps.add(WorkoutStep(
           kind: StepKind.restExercise,
           exerciseIndex: last + 1,
@@ -267,11 +286,39 @@ class WorkoutEngine {
     return left.isNegative ? Duration.zero : left;
   }
 
-  /// Workout time so far, pauses excluded.
-  Duration activeTime(DateTime now) =>
-      (_endedAt ?? _pausedAt ?? now).difference(_resumedAt) - _pausedTotal;
+  /// Workout time so far. Pauses and the wait after the warm-up don't count.
+  Duration activeTime(DateTime now) {
+    final at = _endedAt ?? _pausedAt ?? now;
+    final waiting = isWarmUpDone ? at.difference(_stepStartedAt) : Duration.zero;
+    return at.difference(_resumedAt) - _pausedTotal - waiting;
+  }
 
-  /// How far each exercise is, from 0 to 1, for the bars at the top.
+  /// Stopped at the end of the warm-up, until [startAfterWarmUp].
+  bool get isWarmUpDone => step?.kind == StepKind.warmUpDone;
+
+  /// The routine on screen: the one being done, the next one during the rest
+  /// that leads to it, the warm-up until the workout is started.
+  int get currentRoutineIndex {
+    final k = step?.exerciseIndex ?? exercises.length - 1;
+    return exercises[isWarmUpDone ? k - 1 : k].routineIndex;
+  }
+
+  Routine get currentRoutine => routines[currentRoutineIndex];
+
+  /// The routines after the current one.
+  List<Routine> get routinesLeft => routines.sublist(currentRoutineIndex + 1);
+
+  /// The bars at the top: only the exercises of the current routine.
+  List<double> routineProgress(DateTime now) {
+    final all = exerciseProgress(now);
+    final n = currentRoutineIndex;
+    return [
+      for (var k = 0; k < all.length; k++)
+        if (exercises[k].routineIndex == n) all[k],
+    ];
+  }
+
+  /// How far each exercise is, from 0 to 1.
   List<double> exerciseProgress(DateTime now) {
     final result = <double>[];
     for (var k = 0; k < exercises.length; k++) {
@@ -319,6 +366,13 @@ class WorkoutEngine {
     final s = step;
     if (s == null || s.kind != StepKind.work) return;
     _record(s, s.isTimed ? elapsedInStep(now) : null);
+    _advance(now);
+  }
+
+  /// Starts the workout after the warm-up.
+  void startAfterWarmUp(DateTime now) {
+    if (!isWarmUpDone) return;
+    resume(now);
     _advance(now);
   }
 
@@ -411,15 +465,18 @@ class WorkoutEngine {
     _endedAt = now;
     final before = earlier;
     if (before == null) {
+      // Stopped after the warm-up: the workout has not begun, so it stays to
+      // do today.
+      final reached = isWarmUpDone ? routines.sublist(0, currentRoutineIndex + 1) : routines;
       return SessionLog(
         id: id,
-        routineIds: [for (final r in routines) r.id],
-        title: title,
+        routineIds: [for (final r in reached) r.id],
+        title: reached.map((r) => r.name).join(' + '),
         startedAt: startedAt,
         endedAt: now,
         activeTime: activeTime(now),
         sets: performedSets,
-        plannedExercises: exerciseCount,
+        plannedExercises: reached.fold(0, (n, r) => n + r.exercises.length),
       );
     }
     // An extra round: its sets follow the ones already saved.
@@ -452,7 +509,7 @@ class WorkoutEngine {
 
   /// Every step change that will happen from [now] if the phone is left
   /// alone: the timeline runs by itself until the next rep set, which waits
-  /// for "Fatto".
+  /// for "Fatto", or the end of the warm-up.
   List<UpcomingAlert> upcomingAlerts(DateTime now) {
     if (isFinished || isPaused) return const [];
     final alerts = <UpcomingAlert>[];
@@ -470,7 +527,9 @@ class WorkoutEngine {
       // seconds later, would only repeat it.
       if (s.kind == StepKind.ready && i > _index) continue;
       final e = exercises[next.exerciseIndex].exercise;
-      if (next.isRest) {
+      if (next.kind == StepKind.warmUpDone) {
+        alerts.add(UpcomingAlert(at: at, kind: AlertKind.warmUpDone));
+      } else if (next.isRest) {
         alerts.add(UpcomingAlert(
           at: at,
           kind: AlertKind.rest,
@@ -502,7 +561,7 @@ class WorkoutEngine {
         'started_at': _resumedAt.toUtc().toIso8601String(),
         if (earlier != null) 'earlier': earlier!.toJson(),
         if (roundOffset > 0) 'round_offset': roundOffset,
-        if (intro) 'intro': true,
+        if (firstReady != null) 'first_ready_ms': firstReady!.inMilliseconds,
         'index': _index,
         'step_started_at': _stepStartedAt.toUtc().toIso8601String(),
         if (_pausedAt != null) 'paused_at': _pausedAt!.toUtc().toIso8601String(),
@@ -538,7 +597,11 @@ class WorkoutEngine {
         _ => null,
       },
       roundOffset: json['round_offset'] as int? ?? 0,
-      intro: json['intro'] as bool? ?? false,
+      firstReady: switch (json['first_ready_ms']) {
+        final int ms => Duration(milliseconds: ms),
+        // Sessions saved by versions before the start delay could be set.
+        _ => json['intro'] == true ? Duration.zero : null,
+      },
     );
     final actual = json['actual_sets'] as List;
     for (var k = 0; k < engine._actualSets.length && k < actual.length; k++) {
@@ -579,6 +642,7 @@ class WorkoutEngine {
   void _advance(DateTime at) => _jump(_index + 1, at);
 
   void _jump(int index, DateTime at) {
+    if (isWarmUpDone) _pausedTotal += elapsedInStep(at);
     _index = index;
     _extra = Duration.zero;
     _stepStartedAt = at;

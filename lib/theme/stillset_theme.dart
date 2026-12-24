@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Colours and type from the Stillset mockups: near-black ground, lime-to-green
-/// gradient for work and progress, blue-to-violet for rest, amber for pause.
+/// gradient for work and progress, blue-to-violet for rest, "Pronto" and pause, amber for warnings.
 abstract final class StillsetColors {
   static const background = Color(0xFF0B0B0C);
   static const surface = Color(0xFF141416);
@@ -19,7 +19,7 @@ abstract final class StillsetColors {
   static const restLight = Color(0xFF8FE3FF);
   static const restDeep = Color(0xFF7B5CFF);
 
-  static const pause = Color(0xFFFFB547);
+  static const amber = Color(0xFFFFB547);
   static const danger = Color(0xFFFF7A7A);
 }
 
@@ -92,6 +92,7 @@ ThemeData buildStillsetTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: StillsetColors.surface,
+      hintStyle: const TextStyle(color: StillsetColors.textTertiary),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -105,6 +106,18 @@ ThemeData buildStillsetTheme() {
         borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: StillsetColors.work),
       ),
+    ),
+    // Without its own colours a selected chip takes the scheme's secondary,
+    // which is the blue of the rests.
+    chipTheme: ChipThemeData(
+      backgroundColor: StillsetColors.surface,
+      selectedColor: StillsetColors.work,
+      side: WidgetStateBorderSide.resolveWith(
+        (states) => BorderSide(
+          color: states.contains(WidgetState.selected) ? StillsetColors.work : StillsetColors.border,
+        ),
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: const Color(0xFF0E0E10),

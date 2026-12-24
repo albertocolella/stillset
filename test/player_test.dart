@@ -126,6 +126,25 @@ void main() {
     expect(state.lastPerformance('Squat'), hasLength(2));
   });
 
+  testWidgets('three-digit reps stay on one line and the buttons do not move', (tester) async {
+    await open(tester);
+    await wait(tester, 5);
+    final number = find.byKey(const Key('player.reps'));
+    final plus = find.byTooltip('Più ripetizioni');
+    final minus = find.byTooltip('Meno ripetizioni');
+    final lineHeight = tester.getSize(number).height;
+    final buttons = (tester.getRect(minus), tester.getRect(plus));
+
+    for (var i = 10; i < 104; i++) {
+      await tester.tap(plus);
+    }
+    await tester.pump();
+    expect(tester.widget<Text>(number).data, '104');
+    expect(tester.getSize(number).height, lineHeight);
+    expect(tester.getRect(number).width, lessThanOrEqualTo(110));
+    expect((tester.getRect(minus), tester.getRect(plus)), buttons);
+  });
+
   testWidgets('pause holds the timer; stop can discard the session', (tester) async {
     await open(tester);
     final store = state.store as MemoryStore;
@@ -138,7 +157,9 @@ void main() {
     expect(find.text('5'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('player.stop')));
-    await tester.pumpAndSettle();
+    // The paused ring never stops breathing, so no pumpAndSettle here.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Terminare l\'allenamento?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('player.discard')));
     await tester.pumpAndSettle();

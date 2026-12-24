@@ -38,7 +38,8 @@ A pull request that breaks one of these is closed, however good the code is.
   Add a screenshot if the screen changes.
 - `flutter analyze` and `flutter test` pass. A fixed bug comes with a test
   that failed before.
-- Texts are in Italian and English (`lib/l10n/`).
+- Texts are in English, Italian, Spanish, Brazilian Portuguese, German and
+  French (`lib/l10n/`). Write the ones you can and say which are missing.
 - A new dependency or Android permission needs a reason.
 - If you used AI, say so. You answer for the code: be ready to explain it.
 

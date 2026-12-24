@@ -5,6 +5,7 @@ import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/exercise_photo.dart';
 import '../widgets/format.dart';
 
 /// The exercise image and notes at full size. The workout stays paused while
@@ -22,7 +23,7 @@ class ExerciseDetailScreen extends StatelessWidget {
     final fmt = Fmt.of(context);
     final muscles = [
       ...?catalogEntry?.primaryMuscles.map(fmt.muscle),
-      ...?catalogEntry?.secondaryMuscles.map((m) => fmt.muscle(m).toLowerCase()),
+      ...?catalogEntry?.secondaryMuscles.map((m) => fmt.midSentence(fmt.muscle(m))),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -47,13 +48,17 @@ class ExerciseDetailScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(24),
               ),
               alignment: Alignment.center,
-              child: Column(
+              clipBehavior: Clip.antiAlias,
+              child: ExercisePhoto(
+                exercise: catalogEntry,
+                placeholder: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.fitness_center_rounded, size: 48, color: StillsetColors.textTertiary),
                   const SizedBox(height: 8),
                   Text(l.imageComing, style: const TextStyle(color: StillsetColors.textTertiary)),
                 ],
+              ),
               ),
             ),
           ),

@@ -113,6 +113,7 @@ class RoutineExercise {
   }
 
   RoutineExercise copyWith({
+    String? name,
     ExerciseKind? kind,
     List<PlannedSet>? sets,
     Duration? Function()? restBetweenSets,
@@ -121,7 +122,7 @@ class RoutineExercise {
   }) =>
       RoutineExercise(
         exerciseId: exerciseId,
-        name: name,
+        name: name ?? this.name,
         kind: kind ?? this.kind,
         sets: sets ?? this.sets,
         restBetweenSets:
@@ -167,6 +168,7 @@ class Routine {
     this.readyCountdown = const Duration(seconds: 5),
     this.isWarmUp = false,
     this.prependToEveryWorkout = false,
+    this.continueAfterWarmUp = false,
     this.rounds = 1,
   }) : exercises = List.unmodifiable(exercises);
 
@@ -190,6 +192,14 @@ class Routine {
   /// workout of the day.
   final bool isWarmUp;
   final bool prependToEveryWorkout;
+
+  /// For a warm-up that opens the workout: go straight on to the workout at
+  /// its end, instead of stopping to ask.
+  final bool continueAfterWarmUp;
+
+  /// Whether the session stops at the end of this routine and asks before
+  /// starting the next one.
+  bool get asksBeforeNext => isWarmUp && prependToEveryWorkout && !continueAfterWarmUp;
 
   /// How many times the whole routine runs in a row.
   final int rounds;
@@ -251,6 +261,7 @@ class Routine {
     Duration? readyCountdown,
     bool? isWarmUp,
     bool? prependToEveryWorkout,
+    bool? continueAfterWarmUp,
     int? rounds,
   }) =>
       Routine(
@@ -262,6 +273,7 @@ class Routine {
         readyCountdown: readyCountdown ?? this.readyCountdown,
         isWarmUp: isWarmUp ?? this.isWarmUp,
         prependToEveryWorkout: prependToEveryWorkout ?? this.prependToEveryWorkout,
+        continueAfterWarmUp: continueAfterWarmUp ?? this.continueAfterWarmUp,
         rounds: rounds ?? this.rounds,
       );
 
@@ -274,6 +286,7 @@ class Routine {
         'ready_countdown_s': readyCountdown.inSeconds,
         'warm_up': isWarmUp,
         'prepend_to_every_workout': prependToEveryWorkout,
+        if (continueAfterWarmUp) 'continue_after_warm_up': true,
         if (rounds != 1) 'rounds': rounds,
       };
 
@@ -305,6 +318,7 @@ class Routine {
       readyCountdown: Duration(seconds: json['ready_countdown_s'] as int),
       isWarmUp: json['warm_up'] as bool? ?? false,
       prependToEveryWorkout: json['prepend_to_every_workout'] as bool? ?? false,
+      continueAfterWarmUp: json['continue_after_warm_up'] as bool? ?? false,
       rounds: (json['rounds'] as int? ?? 1).clamp(1, maxRounds),
     );
   }

@@ -64,8 +64,8 @@ class _BarsPainter extends CustomPainter {
 
 /// The big ring: a dark track, and a gradient arc that
 /// grows with [progress]. Its centre holds [child].
-class ProgressRing extends StatelessWidget {
-  const ProgressRing({super.key, required this.progress, required this.colors, required this.child, this.bare = false});
+class ProgressRing extends StatefulWidget {
+  const ProgressRing({super.key, required this.progress, required this.colors, required this.child, this.bare = false, this.paused = false});
 
   final double progress;
 
@@ -76,24 +76,61 @@ class ProgressRing extends StatelessWidget {
   /// Only the arc, without the disc and the track: to lay over another ring.
   final bool bare;
 
+  /// The arc loses its light, and a halo around the whole ring breathes
+  /// slowly. With the phone's animations off there is no halo.
+  final bool paused;
+
+  @override
+  State<ProgressRing> createState() => _ProgressRingState();
+}
+
+class _ProgressRingState extends State<ProgressRing> with SingleTickerProviderStateMixin {
+  /// Half a breath, as long as the first-run guide's halo.
+  late final _breath = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+  late final _halo = CurvedAnimation(parent: _breath, curve: Curves.easeInOut);
+
+  @override
+  void dispose() {
+    _halo.dispose();
+    _breath.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (widget.paused && !still) {
+      if (!_breath.isAnimating) _breath.repeat(reverse: true);
+    } else if (_breath.isAnimating || _breath.value > 0) {
+      // From dark again at the next pause.
+      _breath.value = 0;
+    }
     return AspectRatio(
       aspectRatio: 1,
       child: CustomPaint(
-        painter: _RingPainter(progress.clamp(0.0, 1.0), colors, bare: bare),
-        child: Center(child: child),
+        painter: _RingPainter(
+          widget.progress.clamp(0.0, 1.0),
+          widget.colors,
+          bare: widget.bare,
+          glow: !widget.paused,
+          halo: _halo,
+        ),
+        child: Center(child: widget.child),
       ),
     );
   }
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.progress, this.colors, {this.bare = false});
+  _RingPainter(this.progress, this.colors, {required this.bare, required this.glow, required this.halo}) : super(repaint: halo);
 
   final double progress;
   final List<Color> colors;
   final bool bare;
+  final bool glow;
+
+  /// How bright the halo around the whole ring is, from 0 to 1.
+  final Animation<double> halo;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -104,6 +141,18 @@ class _RingPainter extends CustomPainter {
     // Room around the arc for its glow.
     final r = outer - 12 - stroke / 2;
     final rect = Rect.fromCircle(center: c, radius: r);
+
+    if (halo.value > 0) {
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke * 1.8
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
+          ..color = colors[1].withValues(alpha: 0.6 * halo.value),
+      );
+    }
 
     // Inner disc and track.
     if (!bare) {
@@ -134,19 +183,21 @@ class _RingPainter extends CustomPainter {
     ).createShader(rect);
 
     // Soft glow under the arc.
-    canvas.drawArc(
-      rect,
-      -math.pi / 2,
-      sweep,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke * 1.8
-        ..strokeCap = StrokeCap.round
-        ..shader = shader
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
-        ..color = Colors.white.withValues(alpha: 0.35),
-    );
+    if (glow) {
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        sweep,
+        false,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke * 1.8
+          ..strokeCap = StrokeCap.round
+          ..shader = shader
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
+          ..color = Colors.white.withValues(alpha: 0.35),
+      );
+    }
     canvas.drawArc(
       rect,
       -math.pi / 2,
@@ -161,11 +212,10 @@ class _RingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.progress != progress || old.colors != colors || old.bare != bare;
+  bool shouldRepaint(_RingPainter old) => old.progress != progress || old.colors != colors || old.bare != bare || old.glow != glow;
 }
 
 abstract final class RingColors {
   static const work = [StillsetColors.workLight, StillsetColors.work, StillsetColors.workDeep];
   static const rest = [StillsetColors.restLight, StillsetColors.rest, StillsetColors.restDeep];
-  static const pause = [Color(0xFFFFD58A), StillsetColors.pause, Color(0xFFFF8A3D)];
 }

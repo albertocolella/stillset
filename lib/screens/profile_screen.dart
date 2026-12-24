@@ -6,6 +6,7 @@ import '../data/app_state.dart';
 import '../data/contact.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
+import '../models/workout_prefs.dart';
 import '../pro/pro.dart';
 import '../pro/pro_features.dart';
 import '../pro/pro_screen.dart';
@@ -130,6 +131,10 @@ class ProfileScreen extends StatelessWidget {
             AppLanguage.system: l.languageSystem,
             AppLanguage.italian: l.languageItalian,
             AppLanguage.english: l.languageEnglish,
+            AppLanguage.spanish: l.languageSpanish,
+            AppLanguage.portuguese: l.languagePortuguese,
+            AppLanguage.german: l.languageGerman,
+            AppLanguage.french: l.languageFrench,
           },
           selected: language,
           onChanged: onLanguageChanged,
@@ -310,7 +315,7 @@ class _HealthConnectCardState extends State<_HealthConnectCard> {
   }
 }
 
-/// Sounds, vibration and screen during a workout.
+/// Start delay, sounds, vibration and screen of every workout.
 class _WorkoutPrefsCard extends StatelessWidget {
   /// Plays the same beep and buzz as the workout, so the phone's settings
   /// can be checked from here.
@@ -325,6 +330,10 @@ class _WorkoutPrefsCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Column(
         children: [
+          _StartDelayRow(
+            value: prefs.startDelay,
+            onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(startDelay: v)),
+          ),
           _SwitchRow(
             key: const Key('prefs.sound'),
             title: l.prefSound,
@@ -348,6 +357,49 @@ class _WorkoutPrefsCard extends StatelessWidget {
             hint: l.prefKeepScreenOnHint,
             value: prefs.keepScreenOn,
             onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(keepScreenOn: v)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// How long a workout takes to start after "Inizia", one second at a time.
+class _StartDelayRow extends StatelessWidget {
+  const _StartDelayRow({required this.value, required this.onChanged});
+
+  final Duration value;
+  final ValueChanged<Duration> onChanged;
+
+  static const _step = Duration(seconds: 1);
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      key: const Key('prefs.startDelay'),
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l.prefStartDelay, style: const TextStyle(fontSize: 15)),
+                const SizedBox(height: 2),
+                Text(
+                  l.prefStartDelayHint,
+                  style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                ),
+              ],
+            ),
+          ),
+          ValueStepper(
+            value: Fmt.duration(value),
+            semanticLabel: l.prefStartDelay,
+            width: 56,
+            onMinus: value <= Duration.zero ? null : () => onChanged(value - _step),
+            onPlus: value >= WorkoutPrefs.maxStartDelay ? null : () => onChanged(value + _step),
           ),
         ],
       ),
@@ -453,7 +505,7 @@ class _VibrationOffNoteState extends State<_VibrationOffNote> with WidgetsBindin
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 8, 4),
         decoration: BoxDecoration(
-          color: StillsetColors.pause.withValues(alpha: 0.12),
+          color: StillsetColors.amber.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -462,10 +514,10 @@ class _VibrationOffNoteState extends State<_VibrationOffNote> with WidgetsBindin
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.vibration_rounded, size: 18, color: StillsetColors.pause),
+                const Icon(Icons.vibration_rounded, size: 18, color: StillsetColors.amber),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(l.phoneVibrationOff, style: const TextStyle(fontSize: 13, color: StillsetColors.pause)),
+                  child: Text(l.phoneVibrationOff, style: const TextStyle(fontSize: 13, color: StillsetColors.amber)),
                 ),
               ],
             ),
@@ -512,8 +564,10 @@ class _ChoiceRow<T extends Enum> extends StatelessWidget {
         final chosen = await showModalBottomSheet<T>(
           context: context,
           backgroundColor: StillsetColors.surface,
+          isScrollControlled: true,
+          useSafeArea: true,
           builder: (context) => SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

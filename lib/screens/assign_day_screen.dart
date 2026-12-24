@@ -84,7 +84,11 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
       );
 
   Future<void> _save() async {
-    await AppScope.of(context).assignDay(widget.date, _plan, everyWeek: _everyWeek);
+    final state = AppScope.of(context);
+    final guide = GuideScope.maybeOf(context);
+    await state.assignDay(widget.date, _plan, everyWeek: _everyWeek);
+    // The first routine is for another day: nothing to start today.
+    if (guide?.step != null && state.weekPlan.forDate(DateTime.now()).isRest) guide!.finish();
     if (mounted) Navigator.of(context).pop();
   }
 
@@ -100,6 +104,11 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
     final state = AppScope.of(context);
     final routines = state.routines;
     final rest = _selected.isEmpty;
+    // During the guide "Salva" waits for a routine: lime from the start, it
+    // would draw the eye away from "Nuova routine".
+    final waiting = rest &&
+        GuideScope.maybeOf(context)?.step != null &&
+        state.weekPlan.forDate(widget.date).isRest;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
@@ -126,8 +135,10 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
           for (final r in routines) ...[
             const SizedBox(height: 10),
             GuideHalo(
-              step: GuideStep.assignRoutine,
-              enabled: r == routines.first,
+              // Made earlier, by someone who left before saving the day.
+              step: GuideStep.newRoutine,
+              through: GuideStep.assignSave,
+              enabled: rest && r == routines.first,
               child: _ChoiceRow(
               key: Key('assign.routine.${r.id}'),
               title: r.name,
@@ -142,10 +153,17 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
             ),
           ],
           const SizedBox(height: 10),
-          TextButton.icon(
-            onPressed: _newRoutine,
-            icon: const Icon(Icons.add_rounded),
-            label: Text(l.newRoutine),
+          GuideHalo(
+            step: GuideStep.newRoutine,
+            through: GuideStep.assignSave,
+            enabled: routines.isEmpty,
+            radius: 24,
+            child: TextButton.icon(
+              key: const Key('assign.newRoutine'),
+              onPressed: _newRoutine,
+              icon: const Icon(Icons.add_rounded),
+              label: Text(l.newRoutine),
+            ),
           ),
           if (_selected.length > 1) ...[
             const SizedBox(height: 16),
@@ -183,8 +201,14 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
       bottomNavigationBar: BottomAction(
         child: GuideHalo(
           step: GuideStep.assignSave,
+          from: GuideStep.newRoutine,
+          enabled: !rest,
           radius: 30,
-          child: GradientButton(key: const Key('assign.save'), label: l.save, onPressed: _save),
+          child: GradientButton(
+            key: const Key('assign.save'),
+            label: l.save,
+            onPressed: waiting ? null : _save,
+          ),
         ),
       ),
     );

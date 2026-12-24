@@ -15,6 +15,9 @@ class ExerciseCatalog {
 
   final List<Exercise> _exercises;
 
+  /// The names as the search compares them, kept from one letter to the next.
+  final _normalized = <Exercise, Map<String, String>>{};
+
   List<Exercise> get all => _exercises;
 
   static Future<ExerciseCatalog> load(AssetBundle bundle) async {
@@ -24,40 +27,44 @@ class ExerciseCatalog {
     ]);
   }
 
-  /// Exercises whose name, in English or Italian, contains every word of
-  /// [query] (case and accents ignored), optionally limited to a muscle
+  /// Exercises whose name, in any of the app's languages, contains every word
+  /// of [query] (case and accents ignored), optionally limited to a muscle
   /// [group]. Names in [languageCode] that start with the query come first,
-  /// then alphabetical order.
+  /// then the others found in that language or in English, then the rest;
+  /// each in alphabetical order.
   List<Exercise> search(String query, {MuscleGroup? group, String languageCode = 'en'}) {
     final words = _normalize(query).split(' ').where((w) => w.isNotEmpty).toList();
     final q = words.join(' ');
-    final hits = _exercises.where((e) {
-      if (group != null && !e.primaryMuscles.any((m) => m.group == group)) {
-        return false;
-      }
-      final name = _normalize(e.name);
-      if (words.every(name.contains)) return true;
-      final it = e.nameIt;
-      return it != null && words.every(_normalize(it).contains);
-    }).toList();
-
-    String shown(Exercise e) => _normalize(e.nameFor(languageCode));
-    hits.sort((a, b) {
-      final aStarts = shown(a).startsWith(q);
-      final bStarts = shown(b).startsWith(q);
-      if (aStarts != bStarts) return aStarts ? -1 : 1;
-      return shown(a).compareTo(shown(b));
-    });
-    return hits;
+    bool found(String name) => words.every(name.contains);
+    final hits = <({int rank, String shown, Exercise exercise})>[];
+    for (final e in _exercises) {
+      if (group != null && !e.primaryMuscles.any((m) => m.group == group)) continue;
+      final names = _normalized[e] ??= {
+        'en': _normalize(e.name),
+        for (final MapEntry(:key, :value) in e.translatedNames.entries) key: _normalize(value),
+      };
+      final english = names['en']!;
+      final shown = names[languageCode] ?? english;
+      final rank = shown.startsWith(q)
+          ? 0
+          : found(shown) || found(english)
+              ? 1
+              : names.values.any(found)
+                  ? 2
+                  : null;
+      if (rank != null) hits.add((rank: rank, shown: shown, exercise: e));
+    }
+    hits.sort((a, b) => a.rank != b.rank ? a.rank - b.rank : a.shown.compareTo(b.shown));
+    return [for (final hit in hits) hit.exercise];
   }
 
   Exercise? byId(String id) => (_byId ??= {for (final e in _exercises) e.id: e})[id];
   Map<String, Exercise>? _byId;
 
   static String _normalize(String s) {
-    const from = 'àáâäèéêëìíîïòóôöùúûüç';
-    const to = 'aaaaeeeeiiiioooouuuuc';
-    final lower = s.toLowerCase();
+    const from = 'àáâãäèéêëìíîïòóôõöùúûüçñ';
+    const to = 'aaaaaeeeeiiiiooooouuuucn';
+    final lower = s.toLowerCase().replaceAll('ß', 'ss').replaceAll('œ', 'oe');
     final buffer = StringBuffer();
     for (final ch in lower.split('')) {
       final i = from.indexOf(ch);

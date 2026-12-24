@@ -17,7 +17,10 @@ import 'test_locale.dart';
 
 void main() {
   test('the public privacy pages say what the app says', () {
-    for (final (arb, doc) in [('app_it.arb', 'privacy-it.md'), ('app_en.arb', 'privacy.md')]) {
+    for (final (arb, doc) in [
+      ('app_en.arb', 'privacy.md'),
+      for (final code in ['it', 'es', 'pt', 'de', 'fr']) ('app_$code.arb', 'privacy-$code.md'),
+    ]) {
       final texts = (jsonDecode(File('lib/l10n/$arb').readAsStringSync()) as Map).cast<String, Object?>();
       final page = File('docs/$doc').readAsStringSync();
       for (final e in texts.entries) {

@@ -238,14 +238,19 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                   PopupMenuItem(value: 'delete', child: Text(l.deleteRoutine)),
                 ],
               ),
-            GuideHalo(
-              step: GuideStep.saveRoutine,
-              enabled: _canSave,
-              radius: 20,
-              child: TextButton(
-                key: const Key('routine.save'),
-                onPressed: _canSave ? _save : null,
-                child: Text(l.save, style: const TextStyle(fontSize: 16)),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: GuideHalo(
+                step: GuideStep.saveRoutine,
+                enabled: _canSave,
+                radius: 24,
+                // Inside the button: around it the bar would cut the halo.
+                gap: -4,
+                child: TextButton(
+                  key: const Key('routine.save'),
+                  onPressed: _canSave ? _save : null,
+                  child: Text(l.save, style: const TextStyle(fontSize: 16)),
+                ),
               ),
             ),
           ],
@@ -373,6 +378,15 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 value: _draft.isWarmUp && _draft.prependToEveryWorkout,
                 onChanged: (v) => _change(_draft.copyWith(isWarmUp: v, prependToEveryWorkout: v)),
               ),
+              if (_draft.isWarmUp && _draft.prependToEveryWorkout)
+                SwitchListTile(
+                  key: const Key('routine.continueAfterWarmUp'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.continueAfterWarmUp),
+                  subtitle: Text(l.continueAfterWarmUpHint),
+                  value: _draft.continueAfterWarmUp,
+                  onChanged: (v) => _change(_draft.copyWith(continueAfterWarmUp: v)),
+                ),
               const SizedBox(height: 12),
               Row(
                 children: [

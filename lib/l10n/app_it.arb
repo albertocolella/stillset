@@ -133,6 +133,14 @@
   "off": "No",
   "warmUpRoutine": "Usa questa routine come riscaldamento per tutti i giorni",
   "prependWarmUpHint": "Parte da sola prima del primo allenamento del giorno",
+  "continueAfterWarmUp": "Parti subito con l'allenamento",
+  "continueAfterWarmUpHint": "Alla fine del riscaldamento, senza chiederti conferma",
+  "lastWarmUpSet": "Ultima serie del riscaldamento",
+  "warmUpDoneTitle": "Riscaldamento terminato",
+  "warmUpDoneQuestion": "Vuoi partire con la sessione di oggi?",
+  "startWorkout": "Inizia l'allenamento",
+  "endAfterWarmUp": "Non ora, salva il riscaldamento",
+  "alertWarmUpDoneBody": "Apri Stillset per iniziare l'allenamento",
   "exercisesHeader": "Esercizi · {count}",
   "@exercisesHeader": {
     "placeholders": {
@@ -156,7 +164,7 @@
       }
     }
   },
-  "createHint": "nome, muscolo e attrezzo",
+  "createHint": "foto, muscolo e attrezzi",
   "yours": "tuo",
   "addNExercises": "{count, plural, =1{Aggiungi 1 esercizio} other{Aggiungi {count} esercizi}}",
   "@addNExercises": {
@@ -166,10 +174,73 @@
       }
     }
   },
+  "exerciseNameLabel": "Nome",
   "newExercise": "Nuovo esercizio",
   "mainMuscle": "Muscolo principale",
-  "equipmentOptional": "Attrezzo (facoltativo)",
-  "equipmentHint": "Es. manubri, elastico",
+  "equipmentOptional": "Attrezzi (facoltativi)",
+  "equipmentBodyOnly": "Corpo libero",
+  "equipmentDumbbell": "Manubri",
+  "equipmentBarbell": "Bilanciere",
+  "equipmentKettlebells": "Kettlebell",
+  "equipmentBands": "Elastici",
+  "equipmentCable": "Cavi",
+  "equipmentMachine": "Macchina",
+  "equipmentEzBar": "Bilanciere EZ",
+  "equipmentMedicineBall": "Palla medica",
+  "equipmentExerciseBall": "Fitball",
+  "equipmentFoamRoll": "Foam roller",
+  "equipmentTagHint": "Cerca o scrivi un attrezzo",
+  "removeTag": "Togli {name}",
+  "@removeTag": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "addTag": "Aggiungi «{name}»",
+  "@addTag": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "edit": "Modifica",
+  "swipeOwnHint": "Scorri a destra per modificare, a sinistra per eliminare",
+  "editExercise": "Modifica esercizio",
+  "deleteExercise": "Elimina esercizio",
+  "deleteExerciseTitle": "Eliminare l'esercizio?",
+  "deleteExerciseBody": "«{name}» sparisce dall'elenco, con la sua foto. Lo storico resta.",
+  "@deleteExerciseBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteExerciseInRoutines": "Resta nelle routine che lo usano: {names}. Se non lo vuoi più, toglilo da lì.",
+  "@deleteExerciseInRoutines": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "photoOptional": "Foto (facoltativa)",
+  "photoTake": "Scatta",
+  "photoChoose": "Galleria",
+  "photoRemove": "Togli foto",
+  "photoFailed": "Non riesco ad aprire la foto",
+  "photoOf": "Foto di {name}",
+  "@photoOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yourExercises": "Tuoi",
   "createExercise": "Crea esercizio",
   "configureExercise": "Configura esercizio",
   "reps": "Ripetizioni",
@@ -523,6 +594,10 @@
   "languageSystem": "Come il telefono",
   "languageItalian": "Italiano",
   "languageEnglish": "English",
+  "languageSpanish": "Español",
+  "languagePortuguese": "Português (Brasil)",
+  "languageGerman": "Deutsch",
+  "languageFrench": "Français",
   "historyTitle": "Storico",
   "lastWeeks": "Ultime {count} settimane",
   "@lastWeeks": {
@@ -653,6 +728,8 @@
   "prefSoundHint": "Bip negli ultimi 3 secondi e a fine timer",
   "prefVibration": "Vibrazione",
   "prefVibrationHint": "A ogni cambio di fase",
+  "prefStartDelay": "Tempo di avvio",
+  "prefStartDelayHint": "Prima del primo esercizio",
   "prefKeepScreenOn": "Schermo sempre acceso",
   "prefKeepScreenOnHint": "Durante l'allenamento",
   "duplicateRoutine": "Duplica routine",
@@ -689,7 +766,7 @@
   "privacyShortTitle": "In breve",
   "privacyShortBody": "Stillset funziona senza account e senza internet. I tuoi dati restano sul telefono: non li raccogliamo, non li vendiamo e non li condividiamo con nessuno. Con Stillset Pro puoi scegliere di salvarne copie in una cartella o sul tuo Google Drive.",
   "privacyDeviceTitle": "Cosa resta sul telefono",
-  "privacyDeviceBody": "Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.",
+  "privacyDeviceBody": "Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.",
   "privacyHealthTitle": "Health Connect",
   "privacyHealthBody": "Solo se lo attivi in Profilo, Stillset scrive in Health Connect ogni allenamento finito: il tipo (allenamento con i pesi), il nome della routine, l'ora di inizio e di fine. Stillset non legge nessun dato da Health Connect. I dati non sono usati per pubblicità né condivisi con altri. Puoi spegnere l'invio in Profilo in qualsiasi momento e togliere il permesso dalle impostazioni di Health Connect.",
   "privacyBackupTitle": "Backup automatico",
@@ -705,7 +782,7 @@
   "privacyContactTitle": "Contatti",
   "privacyContactBody": "Per qualsiasi domanda scrivi all'indirizzo indicato nella pagina di Stillset sul Play Store.",
   "creditsExercisesTitle": "Esercizi",
-  "creditsExercisesBody": "Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi italiani sono di Stillset.",
+  "creditsExercisesBody": "Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi tradotti sono di Stillset.",
   "creditsFormatTitle": "Formato dei dati",
   "creditsFormatBody": "Il formato degli allenamenti si basa su OpenSet di Diby (licenza MIT).",
   "creditsFontsTitle": "Caratteri",

@@ -88,7 +88,7 @@ class WeekRecapScreen extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(l.improvements(better.length).toUpperCase(), style: StillsetFonts.label(color: StillsetColors.pause)),
+                            Text(l.improvements(better.length).toUpperCase(), style: StillsetFonts.label(color: StillsetColors.amber)),
                             for (final i in better) ...[
                               const SizedBox(height: 6),
                               Text(

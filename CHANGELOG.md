@@ -7,6 +7,17 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Fix: from 100 reps up, the number in the workout ring broke onto two lines. Long weights and times while editing a routine did the same with large system text.
+- Your own exercises can have a photo, and can be changed or deleted: in the exercise list, swipe right to change and left to delete, or use the pencil beside the name in the routine. Deleting one leaves routines and history as they are. Photos go into exports and Pro copies.
+- Equipment is a tag field, with the known equipment to tap and any other to type, and is shown in the app's language.
+- Exercise list: rows are cards like in the routine, the chosen filter is lime, and "Tuoi" shows only your own exercises.
+- The ring of "Pronto" is blue, like rest and the ring that opens a workout; lime is only for the exercise itself.
+- At the end of the warm-up the session stops and asks whether to start the day's workout; "Not now" saves the warm-up alone and leaves the workout to do. A switch on the warm-up routine goes straight on instead, as before.
+- The bars at the top, the exercise count and the name in the workout are those of the routine being done, not of the whole session.
+- "Fatto" is lime like "Inizia": lime marks the button the workout waits for. Pause stays white.
+- Paused, the ring, the label and the resume button are blue like the rest, not orange, and the ring breathes slowly instead of glowing (still when the phone's animations are off). The minimized bar follows.
+- First-run guide: it now starts in Settimana. Today pulses, then "Nuova routine" in that day, so the first routine is already on a day when it is saved. Another day works too, and someone who leaves halfway finds today lit again.
+- Spanish, Brazilian Portuguese, German and French: the whole app, the 897 exercise names and the privacy policy. The app follows the phone's language, or the one chosen in Profilo.
 - First questions: the same pulsing halo as the first-run guide lights up what to fill in next, from the name to "Inizia".
 - Fix: in the first-run guide, tapping the routine's name closed the keyboard at once and took a second tap.
 - The weekly recap lists every exercise that got better that week, by weight, reps or time, not only the heaviest one.
@@ -16,6 +27,8 @@ that section into the GitHub release notes.
 - Launch ring: sharper edge, with a fainter and wider glow like the workout ring's.
 - No grey track under the lime ring: app icon, launch animation and the ring beside the name. Android's own launch screen is now plain black.
 - Launch: only the icon's ring, which fills until it is the icon, then the app fades in. Android's own launch screen shows the same ring, empty.
+- "Tempo di avvio" in Profilo → Allenamento sets how long a workout takes to start after "Inizia", from 0 to 10 seconds, for every routine. It stays at 3 seconds unless changed.
+- The lead-in waits while the question about ending the workout is on screen.
 - Starting a routine: the screen stays dark while a blue ring fills, the workout fades in, then the ring empties and the first set starts. It takes the place of the first "Pronto"; the ones between exercises stay as they were.
 - The name "Stillset" now looks as on the site, "Still" white and "set" lime, with the icon's ring: on the first questions, the Pro screen and at the bottom of Profilo.
 - Fix: "Esercizio tolto · Annulla" in the routine editor no longer stays on screen forever; it goes away after a few seconds and when the editor closes.

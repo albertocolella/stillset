@@ -14,7 +14,7 @@ import 'test_locale.dart';
 
 void main() {
   testWidgets('one switch makes a routine the warm-up that starts before every workout', (tester) async {
-    const plank = Exercise(id: 'Plank', name: 'Plank', primaryMuscles: [Muscle.abdominals], equipment: 'body only');
+    const plank = Exercise(id: 'Plank', name: 'Plank', primaryMuscles: [Muscle.abdominals], equipment: ['body only']);
     final state = AppState(catalog: ExerciseCatalog(const [plank]), store: MemoryStore());
     final routine = Routine(id: 'w', name: 'Riscaldamento', exercises: [RoutineExercise.fromExercise(plank)]);
     await state.saveRoutine(routine);

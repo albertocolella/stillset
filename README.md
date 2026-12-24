@@ -30,7 +30,8 @@ No account, no ads, no tracking. It works in airplane mode.
 - **Guides the workout.** Timed sets, rep sets, supersets, rounds, warm-ups and
   drop sets. Sound, vibration and a notification tell you when to move.
 - **Plans your week.** A routine for each day, for every week or just this one,
-  from 800+ exercises in English and Italian, or your own.
+  from 800+ exercises in English, Italian, Spanish, Portuguese, German and
+  French, or your own.
 - **Shows how it's going.** Last time and personal best while you train, a
   calendar of your workouts and a recap every Monday.
 - **Lets you in and out.** Import from GymMane, Strong, Hevy, FitNotes or CSV.
@@ -48,7 +49,7 @@ you connect it. Workouts reach Health Connect only if you turn it on. Read the
 
 ## Free and Pro
 
-Everything you need to train is free, with no time limit. **Stillset Pro** is a
+Everything you need to train is free, forever. **Stillset Pro** is a
 one-time purchase, no subscription, for automatic backups (in a folder or on
 Google Drive), progress charts and body weight over time.
 

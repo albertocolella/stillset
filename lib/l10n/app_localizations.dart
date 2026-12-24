@@ -5,8 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
 import 'app_localizations_it.dart';
+import 'app_localizations_pt.dart';
 
 // ignore_for_file: type=lint
 
@@ -91,8 +95,12 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
     Locale('it'),
+    Locale('pt'),
   ];
 
   /// No description provided for @save.
@@ -503,6 +511,54 @@ abstract class AppLocalizations {
   /// **'Parte da sola prima del primo allenamento del giorno'**
   String get prependWarmUpHint;
 
+  /// No description provided for @continueAfterWarmUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Parti subito con l\'allenamento'**
+  String get continueAfterWarmUp;
+
+  /// No description provided for @continueAfterWarmUpHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Alla fine del riscaldamento, senza chiederti conferma'**
+  String get continueAfterWarmUpHint;
+
+  /// No description provided for @lastWarmUpSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima serie del riscaldamento'**
+  String get lastWarmUpSet;
+
+  /// No description provided for @warmUpDoneTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Riscaldamento terminato'**
+  String get warmUpDoneTitle;
+
+  /// No description provided for @warmUpDoneQuestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi partire con la sessione di oggi?'**
+  String get warmUpDoneQuestion;
+
+  /// No description provided for @startWorkout.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia l\'allenamento'**
+  String get startWorkout;
+
+  /// No description provided for @endAfterWarmUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ora, salva il riscaldamento'**
+  String get endAfterWarmUp;
+
+  /// No description provided for @alertWarmUpDoneBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Stillset per iniziare l\'allenamento'**
+  String get alertWarmUpDoneBody;
+
   /// No description provided for @exercisesHeader.
   ///
   /// In it, this message translates to:
@@ -560,7 +616,7 @@ abstract class AppLocalizations {
   /// No description provided for @createHint.
   ///
   /// In it, this message translates to:
-  /// **'nome, muscolo e attrezzo'**
+  /// **'foto, muscolo e attrezzi'**
   String get createHint;
 
   /// No description provided for @yours.
@@ -574,6 +630,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{Aggiungi 1 esercizio} other{Aggiungi {count} esercizi}}'**
   String addNExercises(int count);
+
+  /// No description provided for @exerciseNameLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get exerciseNameLabel;
 
   /// No description provided for @newExercise.
   ///
@@ -590,14 +652,176 @@ abstract class AppLocalizations {
   /// No description provided for @equipmentOptional.
   ///
   /// In it, this message translates to:
-  /// **'Attrezzo (facoltativo)'**
+  /// **'Attrezzi (facoltativi)'**
   String get equipmentOptional;
 
-  /// No description provided for @equipmentHint.
+  /// No description provided for @equipmentBodyOnly.
   ///
   /// In it, this message translates to:
-  /// **'Es. manubri, elastico'**
-  String get equipmentHint;
+  /// **'Corpo libero'**
+  String get equipmentBodyOnly;
+
+  /// No description provided for @equipmentDumbbell.
+  ///
+  /// In it, this message translates to:
+  /// **'Manubri'**
+  String get equipmentDumbbell;
+
+  /// No description provided for @equipmentBarbell.
+  ///
+  /// In it, this message translates to:
+  /// **'Bilanciere'**
+  String get equipmentBarbell;
+
+  /// No description provided for @equipmentKettlebells.
+  ///
+  /// In it, this message translates to:
+  /// **'Kettlebell'**
+  String get equipmentKettlebells;
+
+  /// No description provided for @equipmentBands.
+  ///
+  /// In it, this message translates to:
+  /// **'Elastici'**
+  String get equipmentBands;
+
+  /// No description provided for @equipmentCable.
+  ///
+  /// In it, this message translates to:
+  /// **'Cavi'**
+  String get equipmentCable;
+
+  /// No description provided for @equipmentMachine.
+  ///
+  /// In it, this message translates to:
+  /// **'Macchina'**
+  String get equipmentMachine;
+
+  /// No description provided for @equipmentEzBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Bilanciere EZ'**
+  String get equipmentEzBar;
+
+  /// No description provided for @equipmentMedicineBall.
+  ///
+  /// In it, this message translates to:
+  /// **'Palla medica'**
+  String get equipmentMedicineBall;
+
+  /// No description provided for @equipmentExerciseBall.
+  ///
+  /// In it, this message translates to:
+  /// **'Fitball'**
+  String get equipmentExerciseBall;
+
+  /// No description provided for @equipmentFoamRoll.
+  ///
+  /// In it, this message translates to:
+  /// **'Foam roller'**
+  String get equipmentFoamRoll;
+
+  /// No description provided for @equipmentTagHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca o scrivi un attrezzo'**
+  String get equipmentTagHint;
+
+  /// No description provided for @removeTag.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli {name}'**
+  String removeTag(String name);
+
+  /// No description provided for @addTag.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi «{name}»'**
+  String addTag(String name);
+
+  /// No description provided for @edit.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get edit;
+
+  /// No description provided for @swipeOwnHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scorri a destra per modificare, a sinistra per eliminare'**
+  String get swipeOwnHint;
+
+  /// No description provided for @editExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica esercizio'**
+  String get editExercise;
+
+  /// No description provided for @deleteExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina esercizio'**
+  String get deleteExercise;
+
+  /// No description provided for @deleteExerciseTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare l\'esercizio?'**
+  String get deleteExerciseTitle;
+
+  /// No description provided for @deleteExerciseBody.
+  ///
+  /// In it, this message translates to:
+  /// **'«{name}» sparisce dall\'elenco, con la sua foto. Lo storico resta.'**
+  String deleteExerciseBody(String name);
+
+  /// No description provided for @deleteExerciseInRoutines.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta nelle routine che lo usano: {names}. Se non lo vuoi più, toglilo da lì.'**
+  String deleteExerciseInRoutines(String names);
+
+  /// No description provided for @photoOptional.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto (facoltativa)'**
+  String get photoOptional;
+
+  /// No description provided for @photoTake.
+  ///
+  /// In it, this message translates to:
+  /// **'Scatta'**
+  String get photoTake;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Galleria'**
+  String get photoChoose;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli foto'**
+  String get photoRemove;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco ad aprire la foto'**
+  String get photoFailed;
+
+  /// No description provided for @photoOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto di {name}'**
+  String photoOf(String name);
+
+  /// No description provided for @yourExercises.
+  ///
+  /// In it, this message translates to:
+  /// **'Tuoi'**
+  String get yourExercises;
 
   /// No description provided for @createExercise.
   ///
@@ -1181,6 +1405,30 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEnglish;
 
+  /// No description provided for @languageSpanish.
+  ///
+  /// In it, this message translates to:
+  /// **'Español'**
+  String get languageSpanish;
+
+  /// No description provided for @languagePortuguese.
+  ///
+  /// In it, this message translates to:
+  /// **'Português (Brasil)'**
+  String get languagePortuguese;
+
+  /// No description provided for @languageGerman.
+  ///
+  /// In it, this message translates to:
+  /// **'Deutsch'**
+  String get languageGerman;
+
+  /// No description provided for @languageFrench.
+  ///
+  /// In it, this message translates to:
+  /// **'Français'**
+  String get languageFrench;
+
   /// No description provided for @historyTitle.
   ///
   /// In it, this message translates to:
@@ -1403,6 +1651,18 @@ abstract class AppLocalizations {
   /// **'A ogni cambio di fase'**
   String get prefVibrationHint;
 
+  /// No description provided for @prefStartDelay.
+  ///
+  /// In it, this message translates to:
+  /// **'Tempo di avvio'**
+  String get prefStartDelay;
+
+  /// No description provided for @prefStartDelayHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima del primo esercizio'**
+  String get prefStartDelayHint;
+
   /// No description provided for @prefKeepScreenOn.
   ///
   /// In it, this message translates to:
@@ -1538,7 +1798,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeviceBody.
   ///
   /// In it, this message translates to:
-  /// **'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
+  /// **'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
   String get privacyDeviceBody;
 
   /// No description provided for @privacyHealthTitle.
@@ -1634,7 +1894,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditsExercisesBody.
   ///
   /// In it, this message translates to:
-  /// **'Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi italiani sono di Stillset.'**
+  /// **'Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi tradotti sono di Stillset.'**
   String get creditsExercisesBody;
 
   /// No description provided for @creditsFormatTitle.
@@ -2494,8 +2754,14 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'it'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'it',
+    'pt',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -2504,10 +2770,18 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
     case 'it':
       return AppLocalizationsIt();
+    case 'pt':
+      return AppLocalizationsPt();
   }
 
   throw FlutterError(

@@ -7,12 +7,13 @@ class Exercise {
   const Exercise({
     required this.id,
     required this.name,
-    this.nameIt,
+    this.translatedNames = const {},
     required this.primaryMuscles,
     this.secondaryMuscles = const [],
-    this.equipment,
+    this.equipment = const [],
     this.category,
     this.custom = false,
+    this.photo,
   });
 
   /// Stable id; catalog ids come from free-exercise-db, custom ones start
@@ -20,26 +21,41 @@ class Exercise {
   final String id;
   final String name;
 
-  /// The Italian name of a catalog exercise; custom ones have only [name].
-  final String? nameIt;
+  /// The names of a catalog exercise in the app's other languages, by
+  /// language code; custom ones have only [name].
+  final Map<String, String> translatedNames;
   final List<Muscle> primaryMuscles;
   final List<Muscle> secondaryMuscles;
-  final String? equipment;
+
+  /// What it is done with: the catalog's own words ("dumbbell", see
+  /// [Equipment]) or, on custom exercises, also free text.
+  final List<String> equipment;
   final String? category;
   final bool custom;
+
+  /// The file name of the person's photo, in the app's private folder.
+  final String? photo;
 
   factory Exercise.fromCatalogJson(Map<String, Object?> json) => Exercise(
         id: json['id'] as String,
         name: json['name'] as String,
-        nameIt: json['name_it'] as String?,
+        translatedNames: {
+          for (final code in _translations)
+            if (json['name_$code'] case final String name) code: name,
+        },
         category: json['category'] as String?,
-        equipment: json['equipment'] as String?,
+        equipment: _equipment(json['equipment']),
         primaryMuscles: _muscles(json['primary']),
         secondaryMuscles: _muscles(json['secondary']),
       );
 
+  static const _translations = ['it', 'es', 'pt', 'de', 'fr'];
+
   /// The name to show in [languageCode] ("it", "en").
-  String nameFor(String languageCode) => languageCode == 'it' ? nameIt ?? name : name;
+  String nameFor(String languageCode) => translatedNames[languageCode] ?? name;
+
+  /// Whether [text] is this exercise's name in any of the app's languages.
+  bool isNamed(String text) => text == name || translatedNames.containsValue(text);
 
   /// Stretches and holds start as timed sets, everything else as reps.
   ExerciseKind get defaultKind {
@@ -49,15 +65,28 @@ class Exercise {
     return timed.any(n.contains) ? ExerciseKind.time : ExerciseKind.reps;
   }
 
+  Exercise withPhoto(String? photo) => Exercise(
+        id: id,
+        name: name,
+        translatedNames: translatedNames,
+        primaryMuscles: primaryMuscles,
+        secondaryMuscles: secondaryMuscles,
+        equipment: equipment,
+        category: category,
+        custom: custom,
+        photo: photo,
+      );
+
   Map<String, Object?> toJson() => {
         'id': id,
         'name': name,
-        if (nameIt != null) 'name_it': nameIt,
+        for (final MapEntry(:key, :value) in translatedNames.entries) 'name_$key': value,
         if (category != null) 'category': category,
-        if (equipment != null) 'equipment': equipment,
+        if (equipment.isNotEmpty) 'equipment': equipment.length == 1 ? equipment.single : equipment,
         'primary': [for (final m in primaryMuscles) m.catalogName],
         'secondary': [for (final m in secondaryMuscles) m.catalogName],
         if (custom) 'custom': true,
+        'photo': ?photo,
       };
 
   factory Exercise.fromJson(Map<String, Object?> json) {
@@ -71,12 +100,46 @@ class Exercise {
       primaryMuscles: e.primaryMuscles,
       secondaryMuscles: e.secondaryMuscles,
       custom: true,
+      photo: json['photo'] as String?,
     );
   }
+
+  /// One word, a list, or the free text of older files ("manubri, elastico").
+  static List<String> _equipment(Object? raw) => [
+        for (final s in raw is List ? raw.cast<String>() : (raw as String? ?? '').split(','))
+          if (s.trim().isNotEmpty) s.trim(),
+      ];
 
   static List<Muscle> _muscles(Object? raw) => [
         for (final m in (raw as List? ?? const [])) ?Muscle.fromCatalog(m as String),
       ];
+}
+
+/// The equipment the catalog knows, offered as tags. Its "other" is left out:
+/// it says nothing about the exercise.
+enum Equipment {
+  bodyOnly('body only'),
+  dumbbell('dumbbell'),
+  barbell('barbell'),
+  kettlebells('kettlebells'),
+  bands('bands'),
+  cable('cable'),
+  machine('machine'),
+  ezBar('e-z curl bar'),
+  medicineBall('medicine ball'),
+  exerciseBall('exercise ball'),
+  foamRoll('foam roll');
+
+  const Equipment(this.catalogName);
+
+  final String catalogName;
+
+  static Equipment? fromCatalog(String name) {
+    for (final e in values) {
+      if (e.catalogName == name) return e;
+    }
+    return null;
+  }
 }
 
 /// Muscles as named in the catalog, with the broader group used by the search filter chips.

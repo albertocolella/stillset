@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
 import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/l10n/app_localizations.dart';
+import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/app_language.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/screens/profile_screen.dart';
@@ -16,13 +17,27 @@ import 'package:stillset/widgets/format.dart';
 import 'routine_flow_test.dart' show MemoryStore;
 
 void main() {
-  test('Italian and English have the same texts', () {
+  test('every language has the same texts, with the same values in them', () {
     Set<String> keys(String f) => (jsonDecode(File('lib/l10n/$f').readAsStringSync()) as Map)
         .keys
         .cast<String>()
         .where((k) => !k.startsWith('@'))
         .toSet();
-    expect(keys('app_en.arb'), keys('app_it.arb'));
+    final placeholder = RegExp(r'\{(\w+)(?=[,}])');
+    // The words of a plural are in braces too: they are not values.
+    Set<String> values(String text) =>
+        {for (final m in placeholder.allMatches(text.replaceAll(RegExp(r'(=\d+|other|\d)\{[^{}]*\}'), ''))) m[1]!};
+    Map<String, Object?> texts(String f) =>
+        (jsonDecode(File('lib/l10n/$f').readAsStringSync()) as Map).cast<String, Object?>();
+    final italian = texts('app_it.arb');
+    for (final locale in AppLocalizations.supportedLocales) {
+      final file = 'app_${locale.languageCode}.arb';
+      expect(keys(file), keys('app_it.arb'), reason: file);
+      for (final MapEntry(:key, :value) in texts(file).entries) {
+        if (key.startsWith('@')) continue;
+        expect(values(value! as String), values(italian[key]! as String), reason: '$key in $file');
+      }
+    }
   });
 
   Future<Fmt> fmtFor(WidgetTester tester, Locale locale, Widget Function(Fmt) child) async {
@@ -70,7 +85,8 @@ void main() {
     expect(find.text('Profilo e impostazioni'), findsOneWidget);
     expect(find.textContaining('76,5 kg'), findsOneWidget);
 
-    await tester.drag(find.byType(ListView), const Offset(0, -300));
+    await tester.scrollUntilVisible(find.byKey(const Key('profile.language')), 200);
+    await tester.ensureVisible(find.byKey(const Key('profile.language')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.language')));
     await tester.pumpAndSettle();
@@ -82,6 +98,8 @@ void main() {
     expect(find.textContaining('76.5 kg'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.byKey(const Key('profile.units')), 200);
+    await tester.ensureVisible(find.byKey(const Key('profile.units')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('profile.units')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('units.imperial')));
@@ -91,9 +109,14 @@ void main() {
     expect(find.textContaining('168.7 lb'), findsOneWidget);
   });
 
-  test('following the phone: Italian on Italian phones, English elsewhere', () {
+  test('following the phone: its language if the app has it, or English', () {
     expect(AppLanguage.resolve(const Locale('it', 'IT')), const Locale('it'));
-    expect(AppLanguage.resolve(const Locale('de')), const Locale('en'));
+    expect(AppLanguage.resolve(const Locale('pt', 'PT')), const Locale('pt'));
+    expect(AppLanguage.resolve(const Locale('es', 'MX')), const Locale('es'));
+    expect(AppLanguage.resolve(const Locale('de', 'AT')), const Locale('de'));
+    expect(AppLanguage.resolve(const Locale('fr', 'CA')), const Locale('fr'));
+    expect(AppLanguage.resolve(const Locale('nl')), const Locale('en'));
+    expect({for (final l in AppLanguage.values) ?l.locale}, AppLocalizations.supportedLocales.toSet());
     expect(AppLanguage.resolve(null), const Locale('en'));
   });
 
@@ -104,7 +127,28 @@ void main() {
     expect(fmt.weekdayShort(DateTime(2026, 12, 21)), 'LUN');
     expect(fmt.everyWeekday(DateTime.sunday), 'Tutte le domeniche');
     expect(fmt.exercises(6), '6 esercizi');
+    expect(fmt.dayMonth(DateTime(2026, 12, 1)), '1 dicembre');
+    expect(fmt.weekRange(DateTime(2026, 12, 28)), '28 dic–3 gen');
   });
+
+  for (final (code, date, day, week, weeks, number) in [
+    ('es', 'lunes, 21 de diciembre', '21 de diciembre', '21–27 dic', '28 dic–3 ene', '22,5'),
+    ('pt', 'segunda-feira, 21 de dezembro', '21 de dezembro', '21–27 dez.', '28 dez.–3 jan.', '22,5'),
+    ('de', 'Montag, 21. Dezember', '21. Dezember', '21.–27. Dez', '28. Dez–3. Jan', '22,5'),
+    ('fr', 'lundi 21 décembre', '21 décembre', '21–27 déc.', '28 déc.–3 janv.', '22,5'),
+  ]) {
+    testWidgets('formats in $code', (tester) async {
+      final fmt = await fmtFor(tester, Locale(code), (_) => const SizedBox());
+      expect(fmt.date(DateTime(2026, 12, 21)), date);
+      expect(fmt.dayMonth(DateTime(2026, 12, 21)), day);
+      expect(fmt.weekRange(DateTime(2026, 12, 21)), week);
+      expect(fmt.weekRange(DateTime(2026, 12, 28)), weeks);
+      expect(fmt.number(22.5), number);
+      expect(fmt.midSentence('Set'), code == 'de' ? 'Set' : 'set');
+      const own = Exercise(id: 'custom_1', name: 'x', equipment: ['dumbbell'], primaryMuscles: []);
+      expect(fmt.exerciseSubtitle(own), code == 'de' ? 'Kurzhanteln' : fmt.equipment('dumbbell').toLowerCase());
+    });
+  }
 }
 
 /// Hosts the profile screen the way the app does, so a language change

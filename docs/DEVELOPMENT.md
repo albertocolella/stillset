@@ -14,11 +14,16 @@ flutter run
 
 ## Languages
 
-Italian and English. Texts live in `lib/l10n/app_it.arb` (the template) and
-`lib/l10n/app_en.arb`; `flutter gen-l10n` (run by `flutter pub get`) builds
-`AppLocalizations`. The app follows the phone: Italian on Italian phones,
-English everywhere else. To add a language, copy `app_en.arb`, translate it
-and add the locale to the resolution in `lib/main.dart`.
+English, Italian, Spanish, Brazilian Portuguese, German and French. Texts live
+in `lib/l10n/app_<code>.arb` (`app_it.arb` is the template); `flutter gen-l10n`
+(run by `flutter pub get`) builds `AppLocalizations`. The app follows the
+phone, or English when it doesn't have the phone's language. Every new text
+goes in all the files: `test/l10n_test.dart` checks it.
+
+To add a language, copy `app_en.arb` and translate it, add the language to
+`AppLanguage` and to Profilo, give the exercises in
+`assets/data/exercises.json` a `name_<code>` (and list the code in
+`Exercise`), and write `docs/privacy-<code>.md`.
 
 ## Data format
 

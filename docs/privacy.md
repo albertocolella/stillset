@@ -4,7 +4,7 @@
 
 _Updated on 23 December 2026_
 
-[Versione italiana](privacy-it.md)
+[Versione italiana](privacy-it.md) · [Versión en español](privacy-es.md) · [Versão em português](privacy-pt.md) · [Deutsche Fassung](privacy-de.md) · [Version française](privacy-fr.md)
 
 ## In short
 
@@ -12,7 +12,7 @@ Stillset works without an account and without internet. Your data stays on your 
 
 ## What stays on your phone
 
-Your profile (name, sex, height, weight, units), routines, weekly plan, the exercises you created, your workout history and your body weight history. They are saved in the app's private storage and are not included in Android's automatic backup. If you move to a new phone with Android's direct transfer, they arrive there without going through us.
+Your profile (name, sex, height, weight, units), routines, weekly plan, the exercises you created with their photos, your workout history and your body weight history. They are saved in the app's private storage and are not included in Android's automatic backup. If you move to a new phone with Android's direct transfer, they arrive there without going through us.
 
 ## Health Connect
 

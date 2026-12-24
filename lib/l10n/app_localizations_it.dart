@@ -252,6 +252,31 @@ class AppLocalizationsIt extends AppLocalizations {
       'Parte da sola prima del primo allenamento del giorno';
 
   @override
+  String get continueAfterWarmUp => 'Parti subito con l\'allenamento';
+
+  @override
+  String get continueAfterWarmUpHint =>
+      'Alla fine del riscaldamento, senza chiederti conferma';
+
+  @override
+  String get lastWarmUpSet => 'Ultima serie del riscaldamento';
+
+  @override
+  String get warmUpDoneTitle => 'Riscaldamento terminato';
+
+  @override
+  String get warmUpDoneQuestion => 'Vuoi partire con la sessione di oggi?';
+
+  @override
+  String get startWorkout => 'Inizia l\'allenamento';
+
+  @override
+  String get endAfterWarmUp => 'Non ora, salva il riscaldamento';
+
+  @override
+  String get alertWarmUpDoneBody => 'Apri Stillset per iniziare l\'allenamento';
+
+  @override
   String exercisesHeader(int count) {
     return 'Esercizi · $count';
   }
@@ -283,7 +308,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get createHint => 'nome, muscolo e attrezzo';
+  String get createHint => 'foto, muscolo e attrezzi';
 
   @override
   String get yours => 'tuo';
@@ -300,16 +325,111 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get exerciseNameLabel => 'Nome';
+
+  @override
   String get newExercise => 'Nuovo esercizio';
 
   @override
   String get mainMuscle => 'Muscolo principale';
 
   @override
-  String get equipmentOptional => 'Attrezzo (facoltativo)';
+  String get equipmentOptional => 'Attrezzi (facoltativi)';
 
   @override
-  String get equipmentHint => 'Es. manubri, elastico';
+  String get equipmentBodyOnly => 'Corpo libero';
+
+  @override
+  String get equipmentDumbbell => 'Manubri';
+
+  @override
+  String get equipmentBarbell => 'Bilanciere';
+
+  @override
+  String get equipmentKettlebells => 'Kettlebell';
+
+  @override
+  String get equipmentBands => 'Elastici';
+
+  @override
+  String get equipmentCable => 'Cavi';
+
+  @override
+  String get equipmentMachine => 'Macchina';
+
+  @override
+  String get equipmentEzBar => 'Bilanciere EZ';
+
+  @override
+  String get equipmentMedicineBall => 'Palla medica';
+
+  @override
+  String get equipmentExerciseBall => 'Fitball';
+
+  @override
+  String get equipmentFoamRoll => 'Foam roller';
+
+  @override
+  String get equipmentTagHint => 'Cerca o scrivi un attrezzo';
+
+  @override
+  String removeTag(String name) {
+    return 'Togli $name';
+  }
+
+  @override
+  String addTag(String name) {
+    return 'Aggiungi «$name»';
+  }
+
+  @override
+  String get edit => 'Modifica';
+
+  @override
+  String get swipeOwnHint =>
+      'Scorri a destra per modificare, a sinistra per eliminare';
+
+  @override
+  String get editExercise => 'Modifica esercizio';
+
+  @override
+  String get deleteExercise => 'Elimina esercizio';
+
+  @override
+  String get deleteExerciseTitle => 'Eliminare l\'esercizio?';
+
+  @override
+  String deleteExerciseBody(String name) {
+    return '«$name» sparisce dall\'elenco, con la sua foto. Lo storico resta.';
+  }
+
+  @override
+  String deleteExerciseInRoutines(String names) {
+    return 'Resta nelle routine che lo usano: $names. Se non lo vuoi più, toglilo da lì.';
+  }
+
+  @override
+  String get photoOptional => 'Foto (facoltativa)';
+
+  @override
+  String get photoTake => 'Scatta';
+
+  @override
+  String get photoChoose => 'Galleria';
+
+  @override
+  String get photoRemove => 'Togli foto';
+
+  @override
+  String get photoFailed => 'Non riesco ad aprire la foto';
+
+  @override
+  String photoOf(String name) {
+    return 'Foto di $name';
+  }
+
+  @override
+  String get yourExercises => 'Tuoi';
 
   @override
   String get createExercise => 'Crea esercizio';
@@ -701,6 +821,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languagePortuguese => 'Português (Brasil)';
+
+  @override
+  String get languageGerman => 'Deutsch';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
   String get historyTitle => 'Storico';
 
   @override
@@ -861,6 +993,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get prefVibrationHint => 'A ogni cambio di fase';
 
   @override
+  String get prefStartDelay => 'Tempo di avvio';
+
+  @override
+  String get prefStartDelayHint => 'Prima del primo esercizio';
+
+  @override
   String get prefKeepScreenOn => 'Schermo sempre acceso';
 
   @override
@@ -944,7 +1082,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.';
+      'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';
@@ -1000,7 +1138,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get creditsExercisesBody =>
-      'Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi italiani sono di Stillset.';
+      'Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi tradotti sono di Stillset.';
 
   @override
   String get creditsFormatTitle => 'Formato dei dati';
