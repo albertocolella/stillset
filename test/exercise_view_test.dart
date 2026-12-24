@@ -86,6 +86,58 @@ void main() {
     expect(find.text('Add 1 exercise'), findsOneWidget);
   });
 
+  testWidgets('the list can be filtered by one or more pieces of equipment, with the muscle', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(2400, 780);
+    addTearDown(tester.view.reset);
+    Exercise exercise(String name, Muscle muscle, String equipment, {bool custom = false}) =>
+        Exercise(id: name, name: name, primaryMuscles: [muscle], equipment: [equipment], custom: custom);
+    await tester.pumpWidget(AppScope(
+      state: AppState(
+        catalog: ExerciseCatalog([
+          exercise('Goblet squat', Muscle.quadriceps, 'dumbbell'),
+          exercise('Band row', Muscle.middleBack, 'bands'),
+          exercise('Leg press', Muscle.quadriceps, 'machine'),
+        ]),
+        store: MemoryStore(),
+        data: StoredData(customExercises: [exercise('Bag carry', Muscle.quadriceps, 'Sandbag', custom: true)]),
+      ),
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: const ExercisePickerScreen(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    Future<void> tap(String chip) async {
+      await tester.tap(find.widgetWithText(ChoiceChip, chip));
+      await tester.pumpAndSettle();
+    }
+
+    void shows(Set<String> names) => expect({
+          for (final name in ['Goblet squat', 'Band row', 'Leg press', 'Bag carry'])
+            if (find.text(name).evaluate().isNotEmpty) name,
+        }, names);
+
+    await tap('Dumbbells');
+    shows({'Goblet squat'});
+    await tap('Bands');
+    shows({'Goblet squat', 'Band row'});
+    await tap('Legs');
+    shows({'Goblet squat'});
+    await tap('Dumbbells');
+    shows({});
+    expect(find.text('No exercises match these filters.'), findsOneWidget);
+    // Tapped again they go away; typed equipment is there too.
+    await tap('Bands');
+    shows({'Goblet squat', 'Leg press', 'Bag carry'});
+    await tap('Sandbag');
+    shows({'Bag carry'});
+  });
+
   testWidgets('while editing a routine the picture opens the exercise, the row its sets', (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(360, 1200);

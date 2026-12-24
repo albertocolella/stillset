@@ -183,8 +183,10 @@ class DrawingPainter extends CustomPainter {
   /// moving drawings: each pose would get its own size.
   final bool fill;
 
-  /// Lines never get thinner than this on screen, so small boxes stay readable.
-  static const minLine = 1.2;
+  /// Lines never get thinner than this on screen, so small boxes stay
+  /// readable. Thicker ones run into each other and fill dumbbells, hands and
+  /// machines with white.
+  static const minLine = .6;
 
   @override
   void paint(Canvas canvas, Size size) {

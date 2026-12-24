@@ -85,6 +85,7 @@
   "kindTimeShort": "timed",
   "addExercises": "Add exercises",
   "searchExercise": "Search exercises",
+  "noExercisesFound": "No exercises match these filters.",
   "all": "All",
   "createNamed": "Not there? Create “{name}”",
   "createHint": "photo, muscle and equipment",

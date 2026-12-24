@@ -164,6 +164,7 @@
   "kindTimeShort": "tempo",
   "addExercises": "Aggiungi esercizi",
   "searchExercise": "Cerca un esercizio",
+  "noExercisesFound": "Nessun esercizio con questi filtri.",
   "all": "Tutti",
   "createNamed": "Non c'è? Crea «{name}»",
   "@createNamed": {

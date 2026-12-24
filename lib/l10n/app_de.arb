@@ -85,6 +85,7 @@
   "kindTimeShort": "Zeit",
   "addExercises": "Übungen hinzufügen",
   "searchExercise": "Übungen suchen",
+  "noExercisesFound": "Keine Übungen mit diesen Filtern.",
   "all": "Alle",
   "createNamed": "Nicht dabei? „{name}“ erstellen",
   "createHint": "Foto, Muskel und Gerät",

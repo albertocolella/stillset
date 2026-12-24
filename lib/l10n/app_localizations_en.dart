@@ -307,6 +307,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchExercise => 'Search exercises';
 
   @override
+  String get noExercisesFound => 'No exercises match these filters.';
+
+  @override
   String get all => 'All';
 
   @override

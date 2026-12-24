@@ -85,6 +85,7 @@
   "kindTimeShort": "tiempo",
   "addExercises": "Añadir ejercicios",
   "searchExercise": "Buscar ejercicios",
+  "noExercisesFound": "Ningún ejercicio con estos filtros.",
   "all": "Todos",
   "createNamed": "¿No está? Crea «{name}»",
   "createHint": "foto, músculo y equipo",

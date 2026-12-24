@@ -457,7 +457,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                   ExerciseThumbnail(
                     key: Key('routine.view.$i'),
                     exercise: AppScope.of(context).exerciseById(e.exerciseId),
-                    size: 48,
+                    size: 56,
                     onTap: GuideScope.running(context) ? null : () => _view(e),
                   ),
                   const SizedBox(width: 12),

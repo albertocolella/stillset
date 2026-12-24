@@ -613,6 +613,12 @@ abstract class AppLocalizations {
   /// **'Cerca un esercizio'**
   String get searchExercise;
 
+  /// No description provided for @noExercisesFound.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessun esercizio con questi filtri.'**
+  String get noExercisesFound;
+
   /// No description provided for @all.
   ///
   /// In it, this message translates to:

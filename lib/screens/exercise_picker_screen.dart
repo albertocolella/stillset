@@ -27,6 +27,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
 
   /// Only the person's own exercises.
   bool _own = false;
+
+  /// The equipment to show, by catalog name or as typed; empty shows all.
+  final _equipment = <String>{};
   final _picked = <Exercise>[];
 
   @override
@@ -61,10 +64,13 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     final state = AppScope.of(context);
     final hasOwn = state.customExercises.isNotEmpty;
     final own = _own && hasOwn;
+    final knownEquipment = [for (final q in Equipment.values) q.catalogName, ...state.ownEquipment];
+    // A typed one may be gone, with the exercise that had it.
+    final equipment = _equipment.intersection(knownEquipment.toSet());
     final results = [
       for (final e in state.allExercises
           .search(_query.text, group: _group, languageCode: Localizations.localeOf(context).languageCode))
-        if (!own || e.custom) e,
+        if ((!own || e.custom) && (equipment.isEmpty || e.equipment.any(equipment.contains))) e,
     ];
     final query = _query.text.trim();
     final n = _picked.length;
@@ -112,6 +118,23 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
             ),
           ),
           const SizedBox(height: 8),
+          SizedBox(
+            height: 40,
+            child: ListView(
+              key: const Key('picker.equipment'),
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              children: [
+                for (final q in knownEquipment)
+                  _chip(
+                    fmt.equipment(q),
+                    selected: equipment.contains(q),
+                    onSelected: () => _equipment.remove(q) || _equipment.add(q),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
           if (own)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -119,6 +142,11 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 l.swipeOwnHint,
                 style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
               ),
+            ),
+          if (results.isEmpty && (own || _group != null || equipment.isNotEmpty))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              child: Text(l.noExercisesFound, style: const TextStyle(color: StillsetColors.textSecondary)),
             ),
           Expanded(
             child: ListView.builder(
@@ -194,7 +222,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
             ExerciseThumbnail(
               key: Key('picker.view.${e.id}'),
               exercise: e,
-              size: 56,
+              size: 64,
               onTap: GuideScope.running(context) ? null : () => _view(e),
             ),
             const SizedBox(width: 12),
