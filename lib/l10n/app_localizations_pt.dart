@@ -105,6 +105,31 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabProfile => 'Perfil';
 
   @override
+  String get alertsIntroTitle => 'Eu aviso quando for sua vez';
+
+  @override
+  String get alertsIntroBody =>
+      'Com uma notificação, mesmo com a tela apagada ou em outro app.';
+
+  @override
+  String get alertsIntroAllow => 'Ativar';
+
+  @override
+  String get alertsExactTitle => 'Avisos no segundo certo';
+
+  @override
+  String get alertsExactBody =>
+      'Sem a permissão “Alarmes e lembretes”, o Android pode entregá-los com atraso.';
+
+  @override
+  String get alertsOffNote =>
+      'As notificações estão desativadas: com a tela apagada ou em outro app, você não recebe os avisos do treino.';
+
+  @override
+  String get alertsLateNote =>
+      'Os avisos do treino podem chegar atrasados. Permita “Alarmes e lembretes”.';
+
+  @override
   String get onboardingTitle => 'Oi!';
 
   @override

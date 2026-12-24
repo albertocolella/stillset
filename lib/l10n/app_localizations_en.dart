@@ -105,6 +105,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabProfile => 'Profile';
 
   @override
+  String get alertsIntroTitle => 'I\'ll tell you when it\'s your turn';
+
+  @override
+  String get alertsIntroBody =>
+      'With a notification, even with the screen off or in another app.';
+
+  @override
+  String get alertsIntroAllow => 'Turn on';
+
+  @override
+  String get alertsExactTitle => 'Alerts right on time';
+
+  @override
+  String get alertsExactBody =>
+      'Without the “Alarms & reminders” permission, Android may deliver them late.';
+
+  @override
+  String get alertsOffNote =>
+      'Notifications are off: with the screen off or in another app, you don\'t get the workout alerts.';
+
+  @override
+  String get alertsLateNote =>
+      'Workout alerts may come late. Allow “Alarms & reminders”.';
+
+  @override
   String get onboardingTitle => 'Hi!';
 
   @override

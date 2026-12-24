@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The permission for notifications, and on newer phones the one for alerts on time, is asked right after the first questions, with a line on what it is for. The first workout starts without interruptions. After "Non ora", Profilo → Allenamento says that alerts are off and opens the settings.
 - The first questions greet: "Ciao!", then with the name as it is typed.
 - The estimated calories use gender, age, height and weight, not only the weight (Mifflin-St Jeor equation). Without a date of birth they stay as before.
 - The first questions ask the date of birth too, under a shorter text. The question that lights up scrolls into view.

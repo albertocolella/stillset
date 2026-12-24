@@ -17,6 +17,7 @@ import 'package:stillset/models/routine.dart';
 import 'package:stillset/models/week_plan.dart';
 import 'package:stillset/pro/pro.dart';
 import 'package:stillset/pro/pro_screen.dart';
+import 'package:stillset/screens/alerts_intro_screen.dart';
 import 'package:stillset/screens/assign_day_screen.dart';
 import 'package:stillset/screens/body_weight_screen.dart';
 import 'package:stillset/screens/edit_profile_screen.dart';
@@ -33,6 +34,7 @@ import 'package:stillset/screens/routine_editor_screen.dart';
 import 'package:stillset/screens/session_detail_screen.dart';
 import 'package:stillset/screens/week_recap_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+import 'package:stillset/workout/alert_permissions.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 import 'package:stillset/workout/session_log.dart';
 
@@ -189,6 +191,9 @@ void main() {
       for (final (k, name) in ['Alberto', 'Massimiliano', 'Maria Francesca Alessandra De Santis'].indexed) {
         tester.widget<TextField>(find.byKey(const Key('onboarding.name'))).controller!.text = name;
         await look('greeting$k');
+      }
+      for (final p in AlertPermission.values) {
+        await open('alerts.${p.name}', AlertsIntroScreen(first: p, permissions: const LocalAlertPermissions(), onDone: () {}));
       }
       await open('week', home(), scroll: true);
       for (final (name, tab) in [('routines', l.tabRoutines), ('history', l.tabHistory), ('profile', l.tabProfile)]) {

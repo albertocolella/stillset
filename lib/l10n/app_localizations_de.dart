@@ -105,6 +105,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tabProfile => 'Profil';
 
   @override
+  String get alertsIntroTitle => 'Ich sag dir, wann du dran bist';
+
+  @override
+  String get alertsIntroBody =>
+      'Mit einer Benachrichtigung, auch bei ausgeschaltetem Display oder in einer anderen App.';
+
+  @override
+  String get alertsIntroAllow => 'Einschalten';
+
+  @override
+  String get alertsExactTitle => 'Hinweise auf die Sekunde';
+
+  @override
+  String get alertsExactBody =>
+      'Ohne die Berechtigung „Wecker und Erinnerungen“ kann Android sie verspätet zustellen.';
+
+  @override
+  String get alertsOffNote =>
+      'Benachrichtigungen sind aus: Bei ausgeschaltetem Display oder in einer anderen App bekommst du keine Trainingshinweise.';
+
+  @override
+  String get alertsLateNote =>
+      'Die Trainingshinweise können verspätet kommen. Erlaube „Wecker und Erinnerungen“.';
+
+  @override
   String get onboardingTitle => 'Hallo!';
 
   @override

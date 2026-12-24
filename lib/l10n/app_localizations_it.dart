@@ -105,6 +105,31 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tabProfile => 'Profilo';
 
   @override
+  String get alertsIntroTitle => 'Ti avviso quando tocca a te';
+
+  @override
+  String get alertsIntroBody =>
+      'Con una notifica, anche a schermo spento o in un\'altra app.';
+
+  @override
+  String get alertsIntroAllow => 'Attiva';
+
+  @override
+  String get alertsExactTitle => 'Avvisi al secondo giusto';
+
+  @override
+  String get alertsExactBody =>
+      'Senza il permesso «Sveglie e promemoria», Android può farli arrivare in ritardo.';
+
+  @override
+  String get alertsOffNote =>
+      'Le notifiche sono spente: a schermo spento o in un\'altra app non ricevi gli avvisi dell\'allenamento.';
+
+  @override
+  String get alertsLateNote =>
+      'Gli avvisi dell\'allenamento possono arrivare in ritardo. Consenti «Sveglie e promemoria».';
+
+  @override
   String get onboardingTitle => 'Ciao!';
 
   @override

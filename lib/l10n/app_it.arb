@@ -55,6 +55,13 @@
   "tabRoutines": "Routine",
   "tabHistory": "Storico",
   "tabProfile": "Profilo",
+  "alertsIntroTitle": "Ti avviso quando tocca a te",
+  "alertsIntroBody": "Con una notifica, anche a schermo spento o in un'altra app.",
+  "alertsIntroAllow": "Attiva",
+  "alertsExactTitle": "Avvisi al secondo giusto",
+  "alertsExactBody": "Senza il permesso «Sveglie e promemoria», Android può farli arrivare in ritardo.",
+  "alertsOffNote": "Le notifiche sono spente: a schermo spento o in un'altra app non ricevi gli avvisi dell'allenamento.",
+  "alertsLateNote": "Gli avvisi dell'allenamento possono arrivare in ritardo. Consenti «Sveglie e promemoria».",
   "onboardingTitle": "Ciao!",
   "onboardingTitleNamed": "Ciao, {name}!",
   "@onboardingTitleNamed": {
