@@ -138,7 +138,9 @@ void main() {
     expect(find.text('5'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('player.stop')));
-    await tester.pumpAndSettle();
+    // The paused ring never stops breathing, so no pumpAndSettle here.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Terminare l\'allenamento?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('player.discard')));
     await tester.pumpAndSettle();

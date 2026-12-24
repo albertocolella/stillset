@@ -927,8 +927,8 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
       return ProgressRing(
         progress: (step.setIndex) / e.sets.length,
         colors: colors,
-      // Blue is also the rest's colour: without its glow the ring looks stopped.
-      glow: !paused,
+      // Blue is also the rest's colour: the breathing halo tells a pause.
+      paused: paused,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -975,7 +975,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     return ProgressRing(
       progress: progress,
       colors: colors,
-      glow: !paused,
+      paused: paused,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
