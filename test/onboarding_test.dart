@@ -135,8 +135,10 @@ void main() {
     await tester.enterText(field('name'), 'Alberto');
     await lit(null); // Still typing: only the field's own outline is lime.
     expect(tester.testTextInput.isVisible, isTrue);
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    expect(tester.testTextInput.setClientArgs!['inputAction'], 'TextInputAction.next');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
     await lit('gender');
+    expect(tester.testTextInput.isVisible, isFalse);
     await tester.tap(find.text('Uomo'));
     await lit('birthDate');
     await pickBirthDate(tester);
@@ -175,8 +177,9 @@ void main() {
     ));
     Finder field(String name) => find.byKey(Key('onboarding.$name'));
     await tester.enterText(field('name'), 'Alberto');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
+    expect(find.text('Non binario / preferisco non dirlo').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Uomo').hitTestable());
     await tester.pumpAndSettle();
     expect(field('birthDate').hitTestable(), findsOneWidget);

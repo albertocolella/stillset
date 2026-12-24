@@ -47,6 +47,9 @@ void main() {
     const old = Profile(name: 'Al', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 76);
     final profile = await open(tester, old);
     await tester.enterText(field('name'), 'Alberto');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pump();
+    expect(tester.widget<TextField>(field('height')).focusNode!.hasFocus, isTrue);
     await tester.enterText(field('height'), '180,5');
     await tester.tap(find.text('Donna'));
     await tester.tap(field('birthDate'));
