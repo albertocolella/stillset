@@ -170,6 +170,7 @@ class _TodayCard extends StatelessWidget {
           GuideHalo(
             step: GuideStep.start,
             radius: 30,
+            reveal: true,
             child: GradientButton(key: const Key('week.start'), label: l.start, onPressed: () => onStart(first)),
           ),
           if (nextIndex < sessions.length - 1) ...[
@@ -212,7 +213,11 @@ class _DayRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: GuideHalo(
         step: GuideStep.today,
-        enabled: isToday,
+        // Still the way back in for someone who left before the day had
+        // its routine. Another day will do: today may be for rest.
+        through: GuideStep.assignSave,
+        lights: isToday,
+        reveal: true,
         child: SurfaceCard(
         key: Key('week.day.${date.weekday}'),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),

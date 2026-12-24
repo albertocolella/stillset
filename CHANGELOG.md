@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- First-run guide: it now starts in Settimana. Today pulses, then "Nuova routine" in that day, so the first routine is already on a day when it is saved. Another day works too, and someone who leaves halfway finds today lit again.
 - First questions: the same pulsing halo as the first-run guide lights up what to fill in next, from the name to "Inizia".
 - Fix: in the first-run guide, tapping the routine's name closed the keyboard at once and took a second tap.
 - The weekly recap lists every exercise that got better that week, by weight, reps or time, not only the heaviest one.

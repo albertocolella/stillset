@@ -238,14 +238,19 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                   PopupMenuItem(value: 'delete', child: Text(l.deleteRoutine)),
                 ],
               ),
-            GuideHalo(
-              step: GuideStep.saveRoutine,
-              enabled: _canSave,
-              radius: 20,
-              child: TextButton(
-                key: const Key('routine.save'),
-                onPressed: _canSave ? _save : null,
-                child: Text(l.save, style: const TextStyle(fontSize: 16)),
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: GuideHalo(
+                step: GuideStep.saveRoutine,
+                enabled: _canSave,
+                radius: 24,
+                // Inside the button: around it the bar would cut the halo.
+                gap: -4,
+                child: TextButton(
+                  key: const Key('routine.save'),
+                  onPressed: _canSave ? _save : null,
+                  child: Text(l.save, style: const TextStyle(fontSize: 16)),
+                ),
               ),
             ),
           ],

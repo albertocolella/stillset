@@ -1,10 +1,13 @@
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
 
 /// The places the first-run guide lights up, in the order it goes through
-/// them: from the first routine to its first workout.
+/// them: from today in Settimana, through its first routine, to the first
+/// workout.
 enum GuideStep {
+  today,
   newRoutine,
   routineName,
   addExercise,
@@ -13,14 +16,12 @@ enum GuideStep {
   setRow,
   configDone,
   saveRoutine,
-  today,
-  assignRoutine,
   assignSave,
   start,
 }
 
 /// The first-run guide. Right after the first-launch questions it lights
-/// up, one at a time, the things to tap to make a routine and start it.
+/// up, one at a time, the things to tap to give today a routine and start it.
 /// Nothing is explained and nothing is blocked: each halo stays until its
 /// target is tapped. Tapping a later target skips ahead.
 class FirstRunGuide extends ChangeNotifier {
@@ -42,10 +43,12 @@ class FirstRunGuide extends ChangeNotifier {
 
   void finish() => _set(null);
 
-  /// The target of [tapped] was tapped: the guide moves past it.
-  void tap(GuideStep tapped) {
+  /// The target of [tapped] was tapped: the guide moves past it. A target
+  /// that stays lit until the step [through] also takes the guide back to
+  /// itself, for someone who left halfway.
+  void tap(GuideStep tapped, {GuideStep? through}) {
     final current = _step;
-    if (current == null || tapped.index < current.index) return;
+    if (current == null || (through ?? tapped).index < current.index) return;
     final next = tapped.index + 1;
     _set(next < GuideStep.values.length ? GuideStep.values[next] : null);
   }
@@ -74,10 +77,31 @@ class GuideHalo extends StatefulWidget {
     required this.step,
     required this.child,
     this.radius = 18,
+    this.gap = 5,
     this.enabled = true,
+    this.from,
+    this.through,
+    this.lights = true,
+    this.reveal = false,
   });
 
   final GuideStep step;
+
+  /// The first and last steps that light it up, when not just [step]. The
+  /// screens of the steps in between cover this one, so it only shows to
+  /// someone who left them halfway.
+  final GuideStep? from;
+  final GuideStep? through;
+
+  /// False for a target that counts when tapped but has no halo: the days
+  /// other than today.
+  final bool lights;
+
+  /// Scrolls [child] into view when it lights up.
+  final bool reveal;
+
+  /// See [PulsingHalo.gap].
+  final double gap;
   final Widget child;
 
   /// The corner radius of [child], so the halo follows its shape.
@@ -93,12 +117,48 @@ class GuideHalo extends StatefulWidget {
 
 class _GuideHaloState extends State<GuideHalo> {
   Offset? _down;
+  bool _revealed = false;
+
+  void _reveal() {
+    final target = context.findRenderObject();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (target == null || !target.attached || position == null || !position.hasContentDimensions) return;
+    final viewport = RenderAbstractViewport.maybeOf(target);
+    if (viewport == null) return;
+    // Room around it for the halo's glow.
+    const margin = 24.0;
+    final lowest = viewport.getOffsetToReveal(target, 0).offset - margin;
+    final highest = viewport.getOffsetToReveal(target, 1).offset + margin;
+    final to = (position.pixels > lowest ? lowest : position.pixels < highest ? highest : position.pixels)
+        .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (to == position.pixels) return;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      position.jumpTo(to);
+    } else {
+      position.animateTo(to, duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final guide = GuideScope.maybeOf(context);
     if (guide == null) return widget.child;
-    final on = widget.enabled && guide.step != null;
+    final step = guide.step;
+    final on = widget.enabled && step != null;
+    final through = widget.through ?? widget.step;
+    final lit = on &&
+        widget.lights &&
+        step.index >= (widget.from ?? widget.step).index &&
+        step.index <= through.index;
+    if (!lit) {
+      _revealed = false;
+    } else if (widget.reveal && !_revealed && TickerMode.valuesOf(context).enabled) {
+      // Tickers are off under another screen: wait until this one is back.
+      _revealed = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _reveal();
+      });
+    }
     return Listener(
       behavior: HitTestBehavior.translucent,
       onPointerDown: (e) => _down = e.position,
@@ -106,11 +166,12 @@ class _GuideHaloState extends State<GuideHalo> {
         final down = _down;
         _down = null;
         // A tap, not the start of a scroll.
-        if (on && down != null && (e.position - down).distance < 18) guide.tap(widget.step);
+        if (on && down != null && (e.position - down).distance < 18) guide.tap(widget.step, through: through);
       },
       child: PulsingHalo(
-        lit: on && guide.step == widget.step,
+        lit: lit,
         radius: widget.radius,
+        gap: widget.gap,
         haloKey: Key('guide.halo.${widget.step.name}'),
         child: widget.child,
       ),
@@ -126,6 +187,7 @@ class PulsingHalo extends StatefulWidget {
     required this.lit,
     required this.child,
     this.radius = 18,
+    this.gap = 5,
     this.haloKey,
   });
 
@@ -134,6 +196,10 @@ class PulsingHalo extends StatefulWidget {
 
   /// The corner radius of [child], so the halo follows its shape.
   final double radius;
+
+  /// How far outside [child] the halo runs; negative to run inside it, where
+  /// there is no room around.
+  final double gap;
 
   /// The key of the halo itself, there only while [lit].
   final Key? haloKey;
@@ -168,17 +234,17 @@ class _PulsingHaloState extends State<PulsingHalo> with SingleTickerProviderStat
         widget.child,
         if (widget.lit)
           Positioned(
-            left: -5,
-            top: -5,
-            right: -5,
-            bottom: -5,
+            left: -widget.gap,
+            top: -widget.gap,
+            right: -widget.gap,
+            bottom: -widget.gap,
             child: IgnorePointer(
               child: AnimatedBuilder(
                 animation: _pulse,
                 builder: (context, _) => CustomPaint(
                   key: widget.haloKey,
                   painter: _HaloPainter(
-                    radius: widget.radius + 5,
+                    radius: widget.radius + widget.gap,
                     glow: still ? 0.7 : Curves.easeInOut.transform(_pulse.value),
                   ),
                 ),

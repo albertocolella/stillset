@@ -68,34 +68,26 @@ class _HomeShellState extends State<HomeShell> {
     if (!identical(guide, _guide)) {
       _guide?.removeListener(_followGuide);
       _guide = guide?..addListener(_followGuide);
-      final step = guide?.step;
-      if (guide != null && step != null) {
-        // Reopened halfway, away from the screen it was on: back to the
-        // last place on these tabs.
-        final back = switch (step) {
-          GuideStep.newRoutine || GuideStep.today || GuideStep.start => step,
-          _ when step.index < GuideStep.today.index && state.routines.isEmpty => GuideStep.newRoutine,
-          _ => GuideStep.today,
-        };
-        if (back != step) guide.resume(back);
-        // The guide starts on the Routine tab.
-        if (back == GuideStep.newRoutine) _tab = 1;
-      }
       _followGuide();
     }
   }
 
   /// Moves to Settimana once the first routine is saved. Someone who already
-  /// has routines (imported, restored) or has trained needs no guide.
+  /// has routines (imported, restored), a planned week or a workout needs no
+  /// guide.
   void _followGuide() {
     final guide = _guide;
     final state = _state;
-    if (guide == null || state == null || guide.step == null) return;
-    if (state.sessions.isNotEmpty || guide.step == GuideStep.newRoutine && state.routines.isNotEmpty) {
+    final step = guide?.step;
+    if (guide == null || state == null || step == null) return;
+    final planned = [for (var d = 1; d <= 7; d++) state.weekPlan.forWeekday(d)].any((p) => !p.isRest);
+    if (state.sessions.isNotEmpty ||
+        step == GuideStep.today && state.routines.isNotEmpty ||
+        step.index < GuideStep.start.index && planned) {
       WidgetsBinding.instance.addPostFrameCallback((_) => guide.finish());
       return;
     }
-    if (guide.step == GuideStep.today && _tab != 0 && mounted) setState(() => _tab = 0);
+    if (step == GuideStep.assignSave && _tab != 0 && mounted) setState(() => _tab = 0);
   }
 
   @override
