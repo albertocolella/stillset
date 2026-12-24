@@ -206,7 +206,7 @@ class _GuideHaloState extends State<GuideHalo> {
     }
     return Listener(
       behavior: HitTestBehavior.translucent,
-      onPointerDown: (e) => _down = e.position,
+      onPointerDown: (e) => _down = e.pointer == GuideDetour._pointer ? null : e.position,
       onPointerUp: (e) {
         final down = _down;
         _down = null;
@@ -222,6 +222,20 @@ class _GuideHaloState extends State<GuideHalo> {
       ),
     );
   }
+}
+
+/// A part of a [GuideHalo]'s target that does something else: tapping it
+/// leaves the guide where it is.
+class GuideDetour extends StatelessWidget {
+  const GuideDetour({super.key, required this.child});
+
+  final Widget child;
+
+  /// The last finger that went down here. The halo around hears of it after.
+  static int? _pointer;
+
+  @override
+  Widget build(BuildContext context) => Listener(onPointerDown: (e) => _pointer = e.pointer, child: child);
 }
 
 /// A slowly pulsing lime halo around [child] while [lit]. It holds still

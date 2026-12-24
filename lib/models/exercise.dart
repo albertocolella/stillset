@@ -66,12 +66,16 @@ class Exercise {
       text == name || translatedNames.containsValue(text) || formerNames.contains(text);
 
   /// Stretches and holds start as timed sets, everything else as reps.
-  ExerciseKind get defaultKind {
-    if (category == 'stretching') return ExerciseKind.time;
-    final n = name.toLowerCase();
-    const timed = ['plank', 'hold', 'wall sit', 'hang', 'stretch'];
-    return timed.any(n.contains) ? ExerciseKind.time : ExerciseKind.reps;
-  }
+  ExerciseKind get defaultKind =>
+      category == 'stretching' || _hold.hasMatch(name) && !_movement.hasMatch(name)
+          ? ExerciseKind.time
+          : ExerciseKind.reps;
+
+  /// "Dead hang" is a hold; "Hang clean" and "Hanging leg raise" are not.
+  static final _hold = RegExp(r'plank|side bridge|hold|wall sit|hang$|stretch', caseSensitive: false);
+
+  /// "Push Up to Side Plank" goes through the hold.
+  static final _movement = RegExp(r'push[ -]?up', caseSensitive: false);
 
   Exercise withPhoto(String? photo) => Exercise(
         id: id,

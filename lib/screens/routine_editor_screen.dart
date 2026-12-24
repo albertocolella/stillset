@@ -452,13 +452,15 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
               onTap: () => _configure(i),
               child: Row(
                 children: [
-                  // Opens the exercise; the rest of the row changes its sets.
-                  // During the first-run guide the whole row does.
-                  ExerciseThumbnail(
-                    key: Key('routine.view.$i'),
-                    exercise: AppScope.of(context).exerciseById(e.exerciseId),
-                    size: 56,
-                    onTap: GuideScope.running(context) ? null : () => _view(e),
+                  // Opens the exercise; the rest of the row changes its sets,
+                  // which is what the first-run guide waits for.
+                  GuideDetour(
+                    child: ExerciseThumbnail(
+                      key: Key('routine.view.$i'),
+                      exercise: AppScope.of(context).exerciseById(e.exerciseId),
+                      size: 56,
+                      onTap: () => _view(e),
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(

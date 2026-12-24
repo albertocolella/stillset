@@ -11,6 +11,7 @@ import 'package:stillset/models/app_language.dart';
 import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
+import 'package:stillset/screens/exercise_detail_screen.dart';
 import 'package:stillset/screens/home_shell.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/common.dart';
@@ -155,6 +156,44 @@ void main() {
     await tester.pump();
     expect(guide.step, isNull);
     expect(halos(), 0);
+  });
+
+  testWidgets('the pictures open the exercise and the guide waits', (tester) async {
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    final guide = FirstRunGuide()..begin();
+    await tester.pumpWidget(app(state, guide));
+    await tester.pumpAndSettle();
+    await tap(tester, today);
+    await tap(tester, newRoutine);
+    await tester.enterText(find.byKey(const Key('routine.name')), 'Gambe');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await tap(tester, find.byKey(const Key('routine.addExercise')));
+
+    // Looked at and left: nothing picked, nothing lit, as before.
+    final picture = find.byKey(const Key('picker.view.Goblet_Squat'));
+    await tap(tester, picture);
+    expect(find.byType(ExerciseDetailScreen), findsOneWidget);
+    await tap(tester, find.byIcon(Icons.close_rounded));
+    expect(guide.step, GuideStep.pickExercises);
+    expect(halos(), 0);
+
+    // Added from there: on to the button at the bottom.
+    await tap(tester, picture);
+    await tap(tester, find.byKey(const Key('detail.toggle')));
+    expect(halo(GuideStep.pickExercises), findsOneWidget);
+    expect(halos(), 1);
+    await tap(tester, find.text('Aggiungi 1 esercizio'));
+
+    // In the routine the picture is part of the lit row, but not its tap.
+    expect(halo(GuideStep.exerciseRow), findsOneWidget);
+    await tap(tester, find.byKey(const Key('routine.view.0')));
+    expect(find.byType(ExerciseDetailScreen), findsOneWidget);
+    await tap(tester, find.byIcon(Icons.close_rounded));
+    expect(halo(GuideStep.exerciseRow), findsOneWidget);
+    expect(halos(), 1);
+    await tap(tester, find.text('Goblet Squat'));
+    expect(halo(GuideStep.setRow), findsOneWidget);
   });
 
   testWidgets('a routine for another day ends the guide there', (tester) async {
