@@ -7,7 +7,7 @@ class WorkoutPrefs {
     this.startDelay = defaultStartDelay,
   });
 
-  static const defaultStartDelay = Duration(seconds: 3);
+  static const defaultStartDelay = Duration(seconds: 5);
   static const maxStartDelay = Duration(seconds: 10);
 
   /// Beeps in the last seconds of a countdown and when a timer ends.

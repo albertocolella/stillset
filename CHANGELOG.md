@@ -11,6 +11,7 @@ that section into the GitHub release notes.
 - The drawing also moves in the small box of the workout. When choosing what to add to a routine every exercise has its picture: photo, still drawing, or its equipment in outline. Tapping it opens the exercise, with the moving drawing, the notes from your routines and a button to add it; the rest of the row adds it at once, as before. The exercises of a routine have the picture too, while editing it.
 - The filters of the exercise list are two menus, muscle and equipment, with more than one choice each. "Tuoi" stays beside them.
 - Profilo has a choice between a man and a woman for the exercise drawings. It starts from the gender given on first launch, which stays as it is.
+- The two thigh machines are easier to tell apart: "Abduttori (apertura)" and "Adduttori (chiusura)", and the same in the other languages. Routines and history show the new names too.
 - 15 more exercises in the list, mostly with bands and body weight, such as Bird Dog, Pike Push-Up and Banded Row.
 - First-run guide: only one thing is lime at a time. "Riposo" is no longer marked, what is already chosen turns white, and while a name is being typed nothing else lights up. The halo of "Fatto" is no longer cut by the edge of the screen.
 - First questions: gender and units start with nothing chosen, height and weight wait for the units, and the text at the top is shorter.
@@ -34,7 +35,7 @@ that section into the GitHub release notes.
 - Launch ring: sharper edge, with a fainter and wider glow like the workout ring's.
 - No grey track under the lime ring: app icon, launch animation and the ring beside the name. Android's own launch screen is now plain black.
 - Launch: only the icon's ring, which fills until it is the icon, then the app fades in. Android's own launch screen shows the same ring, empty.
-- "Tempo di avvio" in Profilo → Allenamento sets how long a workout takes to start after "Inizia", from 0 to 10 seconds, for every routine. It stays at 3 seconds unless changed.
+- "Tempo di avvio" in Profilo → Allenamento sets how long a workout takes to start after "Inizia", from 0 to 10 seconds, for every routine. It is 5 seconds unless changed.
 - The lead-in waits while the question about ending the workout is on screen.
 - Starting a routine: the screen stays dark while a blue ring fills, the workout fades in, then the ring empties and the first set starts. It takes the place of the first "Pronto"; the ones between exercises stay as they were.
 - The name "Stillset" now looks as on the site, "Still" white and "set" lime, with the icon's ring: on the first questions, the Pro screen and at the bottom of Profilo.

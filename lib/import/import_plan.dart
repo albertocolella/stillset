@@ -53,6 +53,11 @@ class ImportPlan {
     for (final e in known) {
       byKey.putIfAbsent(exerciseKey(e.name), () => e);
     }
+    for (final e in known) {
+      for (final former in e.formerNames) {
+        byKey.putIfAbsent(exerciseKey(former), () => e);
+      }
+    }
     final newExercises = <Exercise>[];
 
     Exercise exerciseFor(String name, String? muscle, {required bool timed}) {
