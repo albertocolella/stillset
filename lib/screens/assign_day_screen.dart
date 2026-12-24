@@ -107,7 +107,7 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
     // During the guide "Salva" waits for a routine: lime from the start, it
     // would draw the eye away from "Nuova routine".
     final waiting = rest &&
-        GuideScope.maybeOf(context)?.step != null &&
+        GuideScope.running(context) &&
         state.weekPlan.forDate(widget.date).isRest;
     return Scaffold(
       appBar: AppBar(
@@ -126,7 +126,8 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
             key: const Key('assign.rest'),
             title: l.restDay,
             subtitle: l.noRoutine,
-            badge: rest ? const Icon(Icons.check_rounded, size: 16, color: StillsetColors.background) : null,
+            // Not marked as chosen while the guide points at a routine.
+            badge: rest && !GuideScope.running(context) ? const Icon(Icons.check_rounded, size: 16, color: StillsetColors.background) : null,
             onTap: () => setState(() {
               _selected.clear();
               _linked.clear();
@@ -232,7 +233,7 @@ class _ChoiceRow extends StatelessWidget {
       selected: chosen,
       child: SurfaceCard(
         onTap: onTap,
-        borderColor: chosen ? StillsetColors.work : null,
+        borderColor: chosen && !GuideScope.running(context) ? StillsetColors.work : null,
         child: Row(
           children: [
             Expanded(
@@ -251,7 +252,8 @@ class _ChoiceRow extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: chosen ? StillsetGradients.work : null,
+                color: chosen && GuideScope.running(context) ? StillsetColors.textPrimary : null,
+                gradient: chosen && !GuideScope.running(context) ? StillsetGradients.work : null,
                 border: chosen ? null : Border.all(color: StillsetColors.border, width: 2),
               ),
               child: badge,

@@ -23,14 +23,13 @@ class OnboardingScreen extends StatefulWidget {
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBindingObserver {
+class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBindingObserver, UnfocusWithKeyboard {
   final _name = TextEditingController();
   final _height = TextEditingController();
   final _weight = TextEditingController();
   final _nameFocus = FocusNode();
   final _heightFocus = FocusNode();
   final _weightFocus = FocusNode();
-  bool _keyboardUp = false;
 
   /// Nothing is chosen for the person: both wait for a tap.
   Sex? _sex;
@@ -39,30 +38,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
     for (final Listenable c in [_name, _height, _weight, _nameFocus, _heightFocus, _weightFocus]) {
       c.addListener(() => setState(() {}));
     }
   }
 
   @override
-  void didChangeMetrics() {
-    // Android's back button hides the keyboard but leaves the field focused:
-    // hiding it means the answer is done.
-    final up = View.of(context).viewInsets.bottom > 0;
-    if (_keyboardUp && !up) _stopTyping();
-    _keyboardUp = up;
-  }
-
-  void _stopTyping() {
-    for (final f in [_nameFocus, _heightFocus, _weightFocus]) {
-      f.unfocus();
-    }
-  }
+  List<FocusNode> get typingFields => [_nameFocus, _heightFocus, _weightFocus];
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     _nameFocus.dispose();
     _heightFocus.dispose();
     _weightFocus.dispose();
@@ -93,12 +78,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   void _pickSex(Sex sex) {
-    _stopTyping();
+    stopTyping();
     setState(() => _sex = sex);
   }
 
   void _pickUnits(UnitSystem units) {
-    _stopTyping();
+    stopTyping();
     setState(() => _units = units);
   }
 
