@@ -156,11 +156,15 @@ class ValueStepper extends StatelessWidget {
         _RoundIconButton(icon: Icons.remove_rounded, onPressed: onMinus, tooltip: context.l10n.less),
         SizedBox(
           width: width,
-          child: Text(
-            value,
-            textAlign: TextAlign.center,
-            semanticsLabel: semanticLabel == null ? null : '$semanticLabel $value',
-            style: StillsetFonts.heading(20),
+          // A long value, like 102.5, shrinks instead of breaking onto two lines.
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              semanticsLabel: semanticLabel == null ? null : '$semanticLabel $value',
+              style: StillsetFonts.heading(20),
+            ),
           ),
         ),
         _RoundIconButton(icon: Icons.add_rounded, onPressed: onPlus, tooltip: context.l10n.more),
