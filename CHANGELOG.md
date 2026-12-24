@@ -7,7 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
-- While typing the name, the keyboard shows "next" instead of a tick, and leads to the next question.
+- While typing a name, the keyboard shows "next" instead of a tick: it leads to the next question, or in a new routine to "Aggiungi esercizio". Searching an exercise, it shows the lens.
 - The permission for notifications, and on newer phones the one for alerts on time, is asked right after the first questions, with a line on what it is for. The first workout starts without interruptions. After "Non ora", Profilo → Allenamento says that alerts are off and opens the settings.
 - The first questions greet: "Ciao!", then with the name as it is typed.
 - The estimated calories use gender, age, height and weight, not only the weight (Mifflin-St Jeor equation). Without a date of birth they stay as before.

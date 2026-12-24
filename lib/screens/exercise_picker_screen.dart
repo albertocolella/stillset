@@ -135,6 +135,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               key: const Key('picker.search'),
               controller: _query,
               autofocus: false,
+              textInputAction: TextInputAction.search,
               decoration: InputDecoration(
                 hintText: l.searchExercise,
                 prefixIcon: const Icon(Icons.search_rounded),
