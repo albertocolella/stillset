@@ -136,7 +136,7 @@ void main() {
     await step(GuideStep.newRoutine, newRoutine);
     await step(GuideStep.routineName, find.byKey(const Key('routine.name')));
     await tester.enterText(find.byKey(const Key('routine.name')), 'Gambe');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
     await step(GuideStep.addExercise, find.byKey(const Key('routine.addExercise')));
     expect(halo(GuideStep.pickExercises), findsNothing, reason: 'no button until something is picked');
@@ -166,7 +166,7 @@ void main() {
     await tap(tester, today);
     await tap(tester, newRoutine);
     await tester.enterText(find.byKey(const Key('routine.name')), 'Gambe');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
     await tap(tester, find.byKey(const Key('routine.addExercise')));
 
@@ -291,7 +291,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(halos(), 0, reason: 'only the outline of the field being typed in');
     expect(tester.testTextInput.isVisible, isTrue, reason: 'the field keeps the focus while its halo goes');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
     expect(halo(GuideStep.routineName), findsOneWidget, reason: 'still without a name');
     expect(halos(), 1);

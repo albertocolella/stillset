@@ -184,6 +184,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                         controller: _name,
                         focusNode: _nameFocus,
                         textCapitalization: TextCapitalization.words,
+                        // On to the gender, which is not typed: the keyboard
+                        // closes, and does not jump to the height.
+                        textInputAction: TextInputAction.next,
+                        onEditingComplete: stopTyping,
                         style: const TextStyle(fontSize: 17),
                       ),
                     ),

@@ -213,6 +213,9 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
                       key: const Key('create.name'),
                       controller: _name,
                       textCapitalization: TextCapitalization.sentences,
+                      // What follows is chosen, not typed.
+                      textInputAction: TextInputAction.next,
+                      onEditingComplete: () => FocusManager.instance.primaryFocus?.unfocus(),
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 16),
