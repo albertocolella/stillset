@@ -79,6 +79,8 @@
   "exercisesHeader": "Exercícios · {count}",
   "dragToReorder": "arraste para reordenar",
   "addExercise": "Adicionar exercício",
+  "removeExercise": "Remover exercício",
+  "viewExercise": "Ver {name}",
   "kindRepsShort": "reps",
   "kindTimeShort": "tempo",
   "addExercises": "Adicionar exercícios",

@@ -151,6 +151,15 @@
   },
   "dragToReorder": "trascina per riordinare",
   "addExercise": "Aggiungi esercizio",
+  "removeExercise": "Togli esercizio",
+  "viewExercise": "Vedi {name}",
+  "@viewExercise": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "kindRepsShort": "rip.",
   "kindTimeShort": "tempo",
   "addExercises": "Aggiungi esercizi",

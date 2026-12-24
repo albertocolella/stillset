@@ -287,6 +287,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addExercise => 'Add exercise';
 
   @override
+  String get removeExercise => 'Remove exercise';
+
+  @override
+  String viewExercise(String name) {
+    return 'View $name';
+  }
+
+  @override
   String get kindRepsShort => 'reps';
 
   @override

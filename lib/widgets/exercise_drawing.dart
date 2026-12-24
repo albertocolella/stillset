@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/profile.dart';
@@ -22,7 +24,22 @@ class ExerciseDrawingData {
 
   List<Path> framesFor(Sex? sex) => sex == Sex.female ? female : male;
 
-  static String assetFor(String exerciseId) => 'packages/stillset_drawings/drawings/$exerciseId.json';
+  static const _folder = 'packages/stillset_drawings/drawings/';
+
+  static String assetFor(String exerciseId) => '$_folder$exerciseId.json';
+
+  /// The exercises that have a drawing in this build.
+  static Future<Set<String>> ids(AssetBundle bundle) async {
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
+      return {
+        for (final a in manifest.listAssets())
+          if (a.startsWith(_folder) && a.endsWith('.json')) a.substring(_folder.length, a.length - '.json'.length),
+      };
+    } on FlutterError {
+      return const {};
+    }
+  }
 
   /// Null when there is no drawing for [exerciseId].
   static Future<ExerciseDrawingData?> load(AssetBundle bundle, String exerciseId) async {
@@ -61,13 +78,21 @@ class ExerciseDrawingData {
 }
 
 /// The drawing of an exercise, moving back and forth between its poses, or
-/// [placeholder] without one. Still when the phone's animations are off.
+/// [placeholder] without one. Still when the phone's animations are off, or
+/// with [still], which shows the end of the movement.
 class ExerciseDrawing extends StatefulWidget {
-  const ExerciseDrawing({super.key, required this.exerciseId, required this.sex, required this.placeholder});
+  const ExerciseDrawing({
+    super.key,
+    required this.exerciseId,
+    required this.sex,
+    required this.placeholder,
+    this.still = false,
+  });
 
   final String exerciseId;
   final Sex? sex;
   final Widget placeholder;
+  final bool still;
 
   /// How long each pose stays.
   static const poseTime = Duration(milliseconds: 600);
@@ -113,7 +138,7 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
 
   void _animate() {
     final frames = _data?.framesFor(widget.sex).length ?? 0;
-    if (frames < 2 || MediaQuery.disableAnimationsOf(context)) {
+    if (frames < 2 || widget.still || MediaQuery.disableAnimationsOf(context)) {
       _controller.stop();
       _controller.value = 0;
       return;
@@ -142,7 +167,12 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
           animation: _controller,
           builder: (_, _) => CustomPaint(
             size: Size.infinite,
-            painter: DrawingPainter(frames[order[(_controller.value * order.length).floor() % order.length]]),
+            painter: DrawingPainter(
+              widget.still
+                  ? frames.last
+                  : frames[order[(_controller.value * order.length).floor() % order.length]],
+              fill: widget.still,
+            ),
           ),
         ),
       ),
@@ -152,21 +182,32 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
 
 @visibleForTesting
 class DrawingPainter extends CustomPainter {
-  DrawingPainter(this.pose);
+  DrawingPainter(this.pose, {this.fill = false});
 
   final Path pose;
 
+  /// Enlarges the pose until it fills the box, for the smallest ones. Not for
+  /// moving drawings: each pose would get its own size.
+  final bool fill;
+
+  /// Lines never get thinner than this on screen, so small boxes stay readable.
+  static const minLine = 1.2;
+
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = size.shortestSide / ExerciseDrawingData.canvas;
+    const canvasBox = Rect.fromLTWH(0, 0, ExerciseDrawingData.canvas, ExerciseDrawingData.canvas);
+    final box = fill ? pose.getBounds() : canvasBox;
+    final room = fill ? size.shortestSide * .86 : size.shortestSide;
+    final scale = room / math.max(box.longestSide, 1);
     canvas
-      ..translate((size.width - size.shortestSide) / 2, (size.height - size.shortestSide) / 2)
+      ..translate(size.width / 2, size.height / 2)
       ..scale(scale)
+      ..translate(-box.center.dx, -box.center.dy)
       ..drawPath(
         pose,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.4
+          ..strokeWidth = math.max(3.4, minLine / scale)
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
           ..color = StillsetColors.textPrimary,
@@ -174,5 +215,5 @@ class DrawingPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(DrawingPainter old) => old.pose != pose;
+  bool shouldRepaint(DrawingPainter old) => old.pose != pose || old.fill != fill;
 }

@@ -577,6 +577,18 @@ abstract class AppLocalizations {
   /// **'Aggiungi esercizio'**
   String get addExercise;
 
+  /// No description provided for @removeExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli esercizio'**
+  String get removeExercise;
+
+  /// No description provided for @viewExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Vedi {name}'**
+  String viewExercise(String name);
+
   /// No description provided for @kindRepsShort.
   ///
   /// In it, this message translates to:

@@ -289,6 +289,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addExercise => 'Übung hinzufügen';
 
   @override
+  String get removeExercise => 'Übung entfernen';
+
+  @override
+  String viewExercise(String name) {
+    return '$name ansehen';
+  }
+
+  @override
   String get kindRepsShort => 'Wdh.';
 
   @override

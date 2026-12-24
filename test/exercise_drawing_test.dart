@@ -20,14 +20,14 @@ class _Bundle extends CachingAssetBundle {
 }
 
 void main() {
-  Future<void> show(WidgetTester tester, String id, {Sex? sex, bool still = false}) async {
+  Future<void> show(WidgetTester tester, String id, {Sex? sex, bool still = false, bool thumbnail = false}) async {
     await tester.pumpWidget(MediaQuery(
       data: MediaQueryData(disableAnimations: still),
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: DefaultAssetBundle(
           bundle: _Bundle(),
-          child: ExerciseDrawing(exerciseId: id, sex: sex, placeholder: const Text('none')),
+          child: ExerciseDrawing(exerciseId: id, sex: sex, placeholder: const Text('none'), still: thumbnail),
         ),
       ),
     ));
@@ -77,5 +77,17 @@ void main() {
     await show(tester, 'Unknown');
     expect(find.text('none'), findsOneWidget);
     expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('thumbnails stand still at the end of the movement', (tester) async {
+    await show(tester, 'Squat', sex: Sex.female, thumbnail: true);
+    expect(width(tester), 30);
+    await tester.pump(ExerciseDrawing.poseTime * 1.5);
+    expect(width(tester), 30);
+    expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  test('no exercises with a drawing when the build has none', () async {
+    expect(await ExerciseDrawingData.ids(_Bundle()), isEmpty);
   });
 }

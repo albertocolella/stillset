@@ -79,6 +79,8 @@
   "exercisesHeader": "Übungen · {count}",
   "dragToReorder": "zum Sortieren ziehen",
   "addExercise": "Übung hinzufügen",
+  "removeExercise": "Übung entfernen",
+  "viewExercise": "{name} ansehen",
   "kindRepsShort": "Wdh.",
   "kindTimeShort": "Zeit",
   "addExercises": "Übungen hinzufügen",
