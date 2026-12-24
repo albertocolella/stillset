@@ -453,7 +453,7 @@ class _VibrationOffNoteState extends State<_VibrationOffNote> with WidgetsBindin
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 10, 8, 4),
         decoration: BoxDecoration(
-          color: StillsetColors.pause.withValues(alpha: 0.12),
+          color: StillsetColors.amber.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(12),
         ),
         child: Column(
@@ -462,10 +462,10 @@ class _VibrationOffNoteState extends State<_VibrationOffNote> with WidgetsBindin
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.vibration_rounded, size: 18, color: StillsetColors.pause),
+                const Icon(Icons.vibration_rounded, size: 18, color: StillsetColors.amber),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(l.phoneVibrationOff, style: const TextStyle(fontSize: 13, color: StillsetColors.pause)),
+                  child: Text(l.phoneVibrationOff, style: const TextStyle(fontSize: 13, color: StillsetColors.amber)),
                 ),
               ],
             ),

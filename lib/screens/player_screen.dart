@@ -909,7 +909,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
 
   Widget _ring(WorkoutStep step, DateTime now, bool paused, RoutineExercise e) {
     final colors = paused
-        ? RingColors.pause
+        ? RingColors.rest
         : step.isRest
         ? RingColors.rest
         : RingColors.work;
@@ -920,13 +920,15 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
             StepKind.work => (step.isTimed ? l.work : l.reps).toUpperCase(),
             _ => l.rest.toUpperCase(),
           };
-    final labelStyle = StillsetFonts.label(color: paused ? StillsetColors.pause : StillsetColors.textPrimary);
+    final labelStyle = StillsetFonts.label(color: paused ? StillsetColors.rest : StillsetColors.textPrimary);
 
     if (step.kind == StepKind.work && !step.isTimed) {
       final reps = _engine.currentSet.reps!;
       return ProgressRing(
         progress: (step.setIndex) / e.sets.length,
         colors: colors,
+      // Blue is also the rest's colour: without its glow the ring looks stopped.
+      glow: !paused,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -973,6 +975,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     return ProgressRing(
       progress: progress,
       colors: colors,
+      glow: !paused,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1693,7 +1696,7 @@ class _Controls extends StatelessWidget {
         tooltip: paused ? l.resume : l.pause,
         onPressed: onMain,
         style: IconButton.styleFrom(
-          backgroundColor: paused ? StillsetColors.pause : StillsetColors.textPrimary,
+          backgroundColor: paused ? StillsetColors.rest : StillsetColors.textPrimary,
           foregroundColor: StillsetColors.background,
           fixedSize: const Size(84, 84),
         ),
@@ -1954,17 +1957,13 @@ class _MiniBar extends StatelessWidget {
     final l = context.l10n;
     final (Color color, Gradient line) = switch (state) {
       _MiniState.work || _MiniState.reps || _MiniState.warmUpDone => (StillsetColors.work, StillsetGradients.work),
-      _MiniState.rest => (StillsetColors.rest, StillsetGradients.rest),
-      _MiniState.paused => (
-          StillsetColors.pause,
-          const LinearGradient(colors: [StillsetColors.pause, StillsetColors.pause]),
-        ),
+      _MiniState.rest || _MiniState.paused => (StillsetColors.rest, StillsetGradients.rest),
     };
     final (IconData icon, String tooltip, Color buttonColor) = switch (state) {
       _MiniState.work => (Icons.pause_rounded, l.pause, StillsetColors.textPrimary),
       _MiniState.reps => (Icons.check_rounded, l.done, StillsetColors.work),
       _MiniState.rest => (Icons.skip_next_rounded, l.skip, StillsetColors.textPrimary),
-      _MiniState.paused => (Icons.play_arrow_rounded, l.resume, StillsetColors.pause),
+      _MiniState.paused => (Icons.play_arrow_rounded, l.resume, StillsetColors.rest),
       _MiniState.warmUpDone => (Icons.play_arrow_rounded, l.start, StillsetColors.work),
     };
     return Align(
@@ -2094,7 +2093,7 @@ class _StatsPanel extends StatelessWidget {
                       key: const Key('player.kcal'),
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.local_fire_department_rounded, size: 18, color: StillsetColors.pause),
+                        const Icon(Icons.local_fire_department_rounded, size: 18, color: StillsetColors.amber),
                         const SizedBox(height: 2),
                         Text('$kcal', style: StillsetFonts.heading(20)),
                         const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
