@@ -17,6 +17,9 @@ jobs:
       # an earlier one, and Android refuses to install a lower number.
       BUILD_OFFSET: 2000
       PRO_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
+      # Contents read-only on the private stillset-img repository: its drawings
+      # go into the build. Without it exercises keep the placeholder.
+      IMG_TOKEN: ${{ secrets.STILLSET_IMG_TOKEN }}
     # Actions are pinned to a commit and leave no token on disk: they run next
     # to the private Pro code and a token that can write to its repository.
     steps:
@@ -54,6 +57,20 @@ jobs:
           flutter pub add 'stillset_pro:{"path":".pro"}'
           cp .pro/entry/main_pro.dart lib/main_pro.dart
           echo "TARGET=lib/main_pro.dart" >> "$GITHUB_ENV"
+      - name: Check out the exercise drawings
+        if: env.IMG_TOKEN != ''
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: albertocolella/stillset-img
+          token: ${{ secrets.STILLSET_IMG_TOKEN }}
+          path: .img
+          persist-credentials: false
+      - name: Add the exercise drawings
+        if: env.IMG_TOKEN != ''
+        run: |
+          mkdir -p .img/svg
+          find .img/svg -maxdepth 1 -name '*.svg' -exec cp -t assets/exercises {} +
+          echo "Drawings added: $(find assets/exercises -name '*.svg' | wc -l)"
       - name: Restore signing key
         env:
           KEYSTORE_B64: ${{ secrets.STILLSET_KEYSTORE }}
