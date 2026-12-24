@@ -39,6 +39,40 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
   @override
   List<FocusNode> get typingFields => [_nameFocus];
 
+  final _scroll = ScrollController();
+
+  /// "Next" on the keyboard was pressed: once the keyboard is gone, the
+  /// button to add an exercise comes into view.
+  bool _leadsToAdd = false;
+
+  void _nameDone() {
+    stopTyping();
+    // With exercises already there, the person is only changing the name.
+    _leadsToAdd = _draft.exercises.isEmpty;
+    _leadToAdd();
+  }
+
+  void _leadToAdd() {
+    if (!_leadsToAdd || View.of(context).viewInsets.bottom > 0) return;
+    _leadsToAdd = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final end = _scroll.position.maxScrollExtent;
+      if (_scroll.offset >= end) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scroll.jumpTo(end);
+      } else {
+        _scroll.animateTo(end, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      }
+    });
+  }
+
+  @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    _leadToAdd();
+  }
+
   bool _dirty = false;
 
   /// A stable key for each exercise row, so swiping one away doesn't
@@ -60,6 +94,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
     _undoBar?.close();
     _name.dispose();
     _nameFocus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -284,6 +319,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
           ],
         ),
         body: ReorderableListView.builder(
+          scrollController: _scroll,
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           buildDefaultDragHandles: false,
           onReorderItem: _reorder,
@@ -309,6 +345,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                   controller: _name,
                   focusNode: _nameFocus,
                   textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  onEditingComplete: _nameDone,
                   decoration: InputDecoration(hintText: l.routineNameHint),
                   onChanged: (_) => setState(() => _dirty = true),
                 ),

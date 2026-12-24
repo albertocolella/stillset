@@ -59,6 +59,26 @@ void main() {
         theme: buildStillsetTheme(), home: Scaffold(body: child)),
       );
 
+  testWidgets('from the name, "next" leads to the button to add an exercise', (tester) async {
+    final add = find.byKey(const Key('routine.addExercise'));
+    tester.view.physicalSize = const Size(1080, 1300);
+    addTearDown(() => tester.view.viewInsets = FakeViewPadding.zero);
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    await tester.pumpWidget(app(state, const RoutineEditorScreen(units: UnitSystem.metric)));
+    await tester.showKeyboard(find.byKey(const Key('routine.name')));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 500);
+    await tester.enterText(find.byKey(const Key('routine.name')), 'Gambe');
+    await tester.pumpAndSettle();
+    expect(add.hitTestable(), findsNothing);
+    expect(tester.testTextInput.setClientArgs!['inputAction'], 'TextInputAction.next');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.pump();
+    expect(tester.testTextInput.isVisible, isFalse);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    expect(add.hitTestable(), findsOneWidget);
+  });
+
   testWidgets('create a routine with two exercises and change one', (tester) async {
     final store = MemoryStore();
     final state = AppState(catalog: catalog, store: store);
@@ -71,6 +91,7 @@ void main() {
     await tester.tap(find.byKey(const Key('routine.addExercise')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('picker.search')), 'squat');
+    expect(tester.testTextInput.setClientArgs!['inputAction'], 'TextInputAction.search');
     await tester.pump();
     expect(find.text('Pushups'), findsNothing);
     await tester.tap(find.text('Goblet Squat'));

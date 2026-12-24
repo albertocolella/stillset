@@ -87,6 +87,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             key: const Key('editProfile.name'),
             controller: _name,
             textCapitalization: TextCapitalization.words,
+            // The height is the only other field to type in.
+            textInputAction: TextInputAction.next,
+            onEditingComplete: _heightFocus.requestFocus,
             style: const TextStyle(fontSize: 17),
           ),
           const SizedBox(height: 18),
