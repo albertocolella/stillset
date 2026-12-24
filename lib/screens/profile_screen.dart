@@ -130,6 +130,10 @@ class ProfileScreen extends StatelessWidget {
             AppLanguage.system: l.languageSystem,
             AppLanguage.italian: l.languageItalian,
             AppLanguage.english: l.languageEnglish,
+            AppLanguage.spanish: l.languageSpanish,
+            AppLanguage.portuguese: l.languagePortuguese,
+            AppLanguage.german: l.languageGerman,
+            AppLanguage.french: l.languageFrench,
           },
           selected: language,
           onChanged: onLanguageChanged,
@@ -512,8 +516,10 @@ class _ChoiceRow<T extends Enum> extends StatelessWidget {
         final chosen = await showModalBottomSheet<T>(
           context: context,
           backgroundColor: StillsetColors.surface,
+          isScrollControlled: true,
+          useSafeArea: true,
           builder: (context) => SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

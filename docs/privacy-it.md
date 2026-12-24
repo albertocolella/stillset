@@ -4,7 +4,7 @@
 
 _Aggiornata il 23 dicembre 2026_
 
-[English version](privacy.md)
+[English version](privacy.md) · [Versión en español](privacy-es.md) · [Versão em português](privacy-pt.md) · [Deutsche Fassung](privacy-de.md) · [Version française](privacy-fr.md)
 
 ## In breve
 

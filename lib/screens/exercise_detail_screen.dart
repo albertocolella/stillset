@@ -22,7 +22,7 @@ class ExerciseDetailScreen extends StatelessWidget {
     final fmt = Fmt.of(context);
     final muscles = [
       ...?catalogEntry?.primaryMuscles.map(fmt.muscle),
-      ...?catalogEntry?.secondaryMuscles.map((m) => fmt.muscle(m).toLowerCase()),
+      ...?catalogEntry?.secondaryMuscles.map((m) => fmt.midSentence(fmt.muscle(m))),
     ];
     return Scaffold(
       appBar: AppBar(

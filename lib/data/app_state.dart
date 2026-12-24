@@ -242,7 +242,7 @@ class AppState extends ChangeNotifier {
   /// language; a name the person typed or changed stays as it is.
   String exerciseName(String exerciseId, String stored, String languageCode) {
     final e = allExercises.byId(exerciseId);
-    if (e == null || (stored != e.name && stored != e.nameIt)) return stored;
+    if (e == null || !e.isNamed(stored)) return stored;
     return e.nameFor(languageCode);
   }
 

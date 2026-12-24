@@ -7,7 +7,7 @@ class Exercise {
   const Exercise({
     required this.id,
     required this.name,
-    this.nameIt,
+    this.translatedNames = const {},
     required this.primaryMuscles,
     this.secondaryMuscles = const [],
     this.equipment,
@@ -20,8 +20,9 @@ class Exercise {
   final String id;
   final String name;
 
-  /// The Italian name of a catalog exercise; custom ones have only [name].
-  final String? nameIt;
+  /// The names of a catalog exercise in the app's other languages, by
+  /// language code; custom ones have only [name].
+  final Map<String, String> translatedNames;
   final List<Muscle> primaryMuscles;
   final List<Muscle> secondaryMuscles;
   final String? equipment;
@@ -31,15 +32,23 @@ class Exercise {
   factory Exercise.fromCatalogJson(Map<String, Object?> json) => Exercise(
         id: json['id'] as String,
         name: json['name'] as String,
-        nameIt: json['name_it'] as String?,
+        translatedNames: {
+          for (final code in _translations)
+            if (json['name_$code'] case final String name) code: name,
+        },
         category: json['category'] as String?,
         equipment: json['equipment'] as String?,
         primaryMuscles: _muscles(json['primary']),
         secondaryMuscles: _muscles(json['secondary']),
       );
 
+  static const _translations = ['it', 'es', 'pt', 'de', 'fr'];
+
   /// The name to show in [languageCode] ("it", "en").
-  String nameFor(String languageCode) => languageCode == 'it' ? nameIt ?? name : name;
+  String nameFor(String languageCode) => translatedNames[languageCode] ?? name;
+
+  /// Whether [text] is this exercise's name in any of the app's languages.
+  bool isNamed(String text) => text == name || translatedNames.containsValue(text);
 
   /// Stretches and holds start as timed sets, everything else as reps.
   ExerciseKind get defaultKind {
@@ -52,7 +61,7 @@ class Exercise {
   Map<String, Object?> toJson() => {
         'id': id,
         'name': name,
-        if (nameIt != null) 'name_it': nameIt,
+        for (final MapEntry(:key, :value) in translatedNames.entries) 'name_$key': value,
         if (category != null) 'category': category,
         if (equipment != null) 'equipment': equipment,
         'primary': [for (final m in primaryMuscles) m.catalogName],
