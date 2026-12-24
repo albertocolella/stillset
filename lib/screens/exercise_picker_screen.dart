@@ -264,12 +264,11 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         child: Row(
           children: [
             // The picture opens the exercise, the rest of the row picks it.
-            // During the first-run guide the whole row picks.
             ExerciseThumbnail(
               key: Key('picker.view.${e.id}'),
               exercise: e,
               size: 64,
-              onTap: GuideScope.running(context) ? null : () => _view(e),
+              onTap: () => _view(e),
             ),
             const SizedBox(width: 12),
             Expanded(

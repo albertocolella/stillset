@@ -88,7 +88,13 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
     if (s.reps != null) {
       _setAt(i, PlannedSet.reps((s.reps! + delta).clamp(1, 999), weightKg: s.weightKg, type: s.type));
     } else {
-      final secs = (s.duration!.inSeconds + delta * 5).clamp(5, 3600);
+      // By 5 seconds, and from 5 minutes up by whole minutes.
+      final now = s.duration!.inSeconds;
+      final secs = switch (delta) {
+        > 0 when now >= 300 => (now ~/ 60 + 1) * 60,
+        < 0 when now > 300 => ((now - 1) ~/ 60) * 60,
+        _ => now + delta * 5,
+      }.clamp(5, 3600);
       _setAt(i, PlannedSet.timed(Duration(seconds: secs), weightKg: s.weightKg, type: s.type));
     }
   }
