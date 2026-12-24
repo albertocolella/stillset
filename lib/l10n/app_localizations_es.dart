@@ -105,7 +105,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tabProfile => 'Perfil';
 
   @override
-  String get onboardingTitle => '¡Empezamos!';
+  String get onboardingTitle => '¡Hola!';
+
+  @override
+  String onboardingTitleNamed(String name) {
+    return '¡Hola, $name!';
+  }
 
   @override
   String get onboardingBody =>

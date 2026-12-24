@@ -168,7 +168,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                   children: [
                     const Align(alignment: Alignment.centerLeft, child: StillsetWordmark(size: 22)),
                     const SizedBox(height: 28),
-                    Text(l.onboardingTitle, style: StillsetFonts.heading(32)),
+                    _Greeting(name: _name.text.trim()),
                     const SizedBox(height: 8),
                     Text(
                       l.onboardingBody,
@@ -264,6 +264,67 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           ],
         ),
       ),
+    );
+  }
+}
+
+/// "Ciao!", then "Ciao, Alberto!" while the name is typed. Always one line of
+/// the same height, so the field below never moves: a long name makes the
+/// text smaller, and a very long one is cut.
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.name});
+
+  final String name;
+
+  static const _size = 32.0;
+
+  /// As small as the text gets, also with large system text: a whole name
+  /// reads better than a big half.
+  static const _smallest = 20.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final style = DefaultTextStyle.of(context).style.merge(StillsetFonts.heading(_size));
+    final scaler = MediaQuery.textScalerOf(context);
+    final full = name.isEmpty ? l.onboardingTitle : l.onboardingTitleNamed(name);
+    return LayoutBuilder(
+      builder: (context, box) {
+        Size measure(String text) {
+          final painter = TextPainter(
+            text: TextSpan(text: text, style: style),
+            textDirection: Directionality.of(context),
+            textScaler: scaler,
+            maxLines: 1,
+          )..layout();
+          final size = painter.size;
+          painter.dispose();
+          return size;
+        }
+
+        final widest = box.maxWidth * scaler.scale(_size) / _smallest;
+        var shown = full;
+        // Cut the name and not the end of the sentence.
+        for (var left = name.characters; measure(shown).width > widest && left.length > 1;) {
+          left = left.skipLast(1);
+          shown = l.onboardingTitleNamed('${left.toString().trimRight()}…');
+        }
+        return SizedBox(
+          height: measure(l.onboardingTitle).height,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              shown,
+              key: const Key('onboarding.greeting'),
+              semanticsLabel: full,
+              style: StillsetFonts.heading(_size),
+              maxLines: 1,
+              softWrap: false,
+            ),
+          ),
+        );
+      },
     );
   }
 }
