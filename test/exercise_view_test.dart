@@ -88,7 +88,7 @@ void main() {
 
   testWidgets('the list can be filtered by one or more pieces of equipment, with the muscle', (tester) async {
     tester.view.devicePixelRatio = 1;
-    tester.view.physicalSize = const Size(2400, 780);
+    tester.view.physicalSize = const Size(360, 1000);
     addTearDown(tester.view.reset);
     Exercise exercise(String name, Muscle muscle, String equipment, {bool custom = false}) =>
         Exercise(id: name, name: name, primaryMuscles: [muscle], equipment: [equipment], custom: custom);
@@ -112,8 +112,14 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    Future<void> tap(String chip) async {
-      await tester.tap(find.widgetWithText(ChoiceChip, chip));
+    Future<void> choose(String filter, List<String> tiles) async {
+      await tester.tap(find.byKey(Key('picker.$filter')));
+      await tester.pumpAndSettle();
+      for (final tile in tiles) {
+        await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text(tile)));
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(const Key('filter.show')));
       await tester.pumpAndSettle();
     }
 
@@ -122,19 +128,24 @@ void main() {
             if (find.text(name).evaluate().isNotEmpty) name,
         }, names);
 
-    await tap('Dumbbells');
+    await choose('equipment', ['Dumbbells']);
     shows({'Goblet squat'});
-    await tap('Bands');
+    await choose('equipment', ['Bands']);
     shows({'Goblet squat', 'Band row'});
-    await tap('Legs');
+    expect(find.descendant(of: find.byKey(const Key('picker.equipment')), matching: find.text('2')), findsOneWidget);
+    await choose('muscle', ['Legs']);
     shows({'Goblet squat'});
-    await tap('Dumbbells');
+    await choose('equipment', ['Dumbbells']);
     shows({});
     expect(find.text('No exercises match these filters.'), findsOneWidget);
-    // Tapped again they go away; typed equipment is there too.
-    await tap('Bands');
+    // Cleared, everything for the legs is back; typed equipment is there too.
+    await choose('equipment', ['Clear']);
     shows({'Goblet squat', 'Leg press', 'Bag carry'});
-    await tap('Sandbag');
+    await choose('equipment', ['Sandbag']);
+    shows({'Bag carry'});
+    await choose('equipment', ['Clear']);
+    await tester.tap(find.text('Yours'));
+    await tester.pumpAndSettle();
     shows({'Bag carry'});
   });
 

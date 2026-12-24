@@ -613,6 +613,30 @@ abstract class AppLocalizations {
   /// **'Cerca un esercizio'**
   String get searchExercise;
 
+  /// No description provided for @filterMuscle.
+  ///
+  /// In it, this message translates to:
+  /// **'Muscolo'**
+  String get filterMuscle;
+
+  /// No description provided for @filterEquipment.
+  ///
+  /// In it, this message translates to:
+  /// **'Attrezzo'**
+  String get filterEquipment;
+
+  /// No description provided for @filterClear.
+  ///
+  /// In it, this message translates to:
+  /// **'Azzera'**
+  String get filterClear;
+
+  /// No description provided for @showNExercises.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =0{Nessun esercizio} =1{Mostra 1 esercizio} other{Mostra {count} esercizi}}'**
+  String showNExercises(int count);
+
   /// No description provided for @noExercisesFound.
   ///
   /// In it, this message translates to:

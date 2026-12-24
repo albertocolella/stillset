@@ -89,6 +89,8 @@ ThemeData buildStillsetTheme() {
   );
 
   return base.copyWith(
+    // Else the bar turns greenish as soon as something scrolls under it.
+    appBarTheme: const AppBarTheme(scrolledUnderElevation: 0),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: StillsetColors.surface,

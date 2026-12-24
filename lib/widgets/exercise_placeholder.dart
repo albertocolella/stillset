@@ -15,16 +15,28 @@ class ExercisePlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final known = [for (final q in exercise?.equipment ?? const <String>[]) ?Equipment.fromCatalog(q)];
-    return ExcludeSemantics(
-      child: CustomPaint(size: Size.infinite, painter: _EquipmentPainter(known.firstOrNull ?? Equipment.dumbbell)),
-    );
+    return EquipmentOutline(equipment: known.firstOrNull ?? Equipment.dumbbell);
   }
 }
 
-class _EquipmentPainter extends CustomPainter {
-  _EquipmentPainter(this.equipment);
+/// A line drawing of [equipment], filling its box.
+class EquipmentOutline extends StatelessWidget {
+  const EquipmentOutline({super.key, required this.equipment, this.color = StillsetColors.textTertiary});
 
   final Equipment equipment;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: CustomPaint(size: Size.infinite, painter: _EquipmentPainter(equipment, color)),
+      );
+}
+
+class _EquipmentPainter extends CustomPainter {
+  _EquipmentPainter(this.equipment, this.color);
+
+  final Equipment equipment;
+  final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -40,12 +52,12 @@ class _EquipmentPainter extends CustomPainter {
           ..strokeWidth = math.max(1.6, 1.4 / scale)
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round
-          ..color = StillsetColors.textTertiary,
+          ..color = color,
       );
   }
 
   @override
-  bool shouldRepaint(_EquipmentPainter old) => old.equipment != equipment;
+  bool shouldRepaint(_EquipmentPainter old) => old.equipment != equipment || old.color != color;
 
   static final _paths = {for (final e in Equipment.values) e: _path(e)};
 
