@@ -1,5 +1,5 @@
-/// Which set of exercise images to show, and the basis for calorie estimates.
-/// Picks the exercise images: male ones for [male] and [nonBinary].
+/// The gender given on first launch: the basis for calorie estimates, and for
+/// the exercise drawings until others are chosen ([Profile.drawings]).
 enum Sex { male, female, nonBinary }
 
 enum UnitSystem {
@@ -21,6 +21,7 @@ class Profile {
     required this.units,
     required this.heightCm,
     required this.weightKg,
+    this.drawingsChoice,
   });
 
   final String name;
@@ -29,12 +30,20 @@ class Profile {
   final double heightCm;
   final double weightKg;
 
+  /// The body of the exercise drawings, once chosen in Profilo.
+  final Sex? drawingsChoice;
+
+  /// The body of the exercise drawings, [Sex.male] or [Sex.female]: the one
+  /// chosen, else by gender, with the male one for [Sex.nonBinary].
+  Sex get drawings => drawingsChoice ?? (sex == Sex.female ? Sex.female : Sex.male);
+
   Profile copyWith({
     String? name,
     Sex? sex,
     UnitSystem? units,
     double? heightCm,
     double? weightKg,
+    Sex? drawingsChoice,
   }) =>
       Profile(
         name: name ?? this.name,
@@ -42,6 +51,7 @@ class Profile {
         units: units ?? this.units,
         heightCm: heightCm ?? this.heightCm,
         weightKg: weightKg ?? this.weightKg,
+        drawingsChoice: drawingsChoice ?? this.drawingsChoice,
       );
 
   Map<String, Object?> toJson() => {
@@ -50,6 +60,7 @@ class Profile {
         'units': units.name,
         'height_cm': heightCm,
         'weight_kg': weightKg,
+        'drawings': ?drawingsChoice?.name,
       };
 
   factory Profile.fromJson(Map<String, Object?> json) => Profile(
@@ -58,6 +69,7 @@ class Profile {
         units: UnitSystem.values.byName(json['units'] as String),
         heightCm: (json['height_cm'] as num).toDouble(),
         weightKg: (json['weight_kg'] as num).toDouble(),
+        drawingsChoice: Sex.values.asNameMap()[json['drawings']],
       );
 
   @override
@@ -67,10 +79,11 @@ class Profile {
       other.sex == sex &&
       other.units == units &&
       other.heightCm == heightCm &&
-      other.weightKg == weightKg;
+      other.weightKg == weightKg &&
+      other.drawingsChoice == drawingsChoice;
 
   @override
-  int get hashCode => Object.hash(name, sex, units, heightCm, weightKg);
+  int get hashCode => Object.hash(name, sex, units, heightCm, weightKg, drawingsChoice);
 }
 
 /// Conversions used when the profile is shown or typed in imperial units.

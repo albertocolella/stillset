@@ -845,6 +845,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sectionApp => 'App';
 
   @override
+  String get exerciseDrawings => 'Übungszeichnungen';
+
+  @override
   String get language => 'Sprache';
 
   @override

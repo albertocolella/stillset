@@ -1423,6 +1423,12 @@ abstract class AppLocalizations {
   /// **'App'**
   String get sectionApp;
 
+  /// No description provided for @exerciseDrawings.
+  ///
+  /// In it, this message translates to:
+  /// **'Disegni degli esercizi'**
+  String get exerciseDrawings;
+
   /// No description provided for @language.
   ///
   /// In it, this message translates to:

@@ -1389,7 +1389,7 @@ class _ImageNoteCard extends StatelessWidget {
                       exercise: catalogEntry,
                       placeholder: ExerciseDrawing(
                         exerciseId: exercise.exerciseId,
-                        sex: AppScope.maybeOf(context)?.profile?.sex,
+                        sex: AppScope.maybeOf(context)?.profile?.drawings,
                         placeholder: ExercisePlaceholder(exercise: catalogEntry),
                       ),
                     ),

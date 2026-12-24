@@ -33,6 +33,17 @@ void main() {
     expect(next.arrivedByTransfer, isFalse);
   });
 
+  test('the drawings follow the gender until chosen, and the choice is saved', () {
+    Profile read(Profile p) => Profile.fromJson(p.toJson());
+    expect(read(profile).drawings, Sex.male);
+    expect(read(profile.copyWith(sex: Sex.female)).drawings, Sex.female);
+    expect(read(profile.copyWith(sex: Sex.nonBinary)).drawings, Sex.male);
+    final chosen = read(profile.copyWith(sex: Sex.nonBinary, drawingsChoice: Sex.female));
+    expect(chosen.drawings, Sex.female);
+    expect(chosen.sex, Sex.nonBinary);
+    expect(profile.toJson().containsKey('drawings'), isFalse);
+  });
+
   test('a profile saved before the file existed gets one on load', () async {
     await ProfileStore(SharedPreferencesAsync()).save(profile);
     final store = open();

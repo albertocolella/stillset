@@ -10,6 +10,7 @@ that section into the GitHub release notes.
 - Exercise details show a moving line drawing of the exercise, for the body chosen in the profile. Exercises without a drawing keep the placeholder, and your own photo comes first. The drawings are not in this repository.
 - The drawing also moves in the small box of the workout. When choosing what to add to a routine every exercise has its picture: photo, still drawing, or its equipment in outline. Tapping it opens the exercise, with the moving drawing, the notes from your routines and a button to add it; the rest of the row adds it at once, as before. The exercises of a routine have the picture too, while editing it.
 - The filters of the exercise list are two menus, muscle and equipment, with more than one choice each. "Tuoi" stays beside them.
+- Profilo has a choice between a man and a woman for the exercise drawings. It starts from the gender given on first launch, which stays as it is.
 - 15 more exercises in the list, mostly with bands and body weight, such as Bird Dog, Pike Push-Up and Banded Row.
 - First-run guide: only one thing is lime at a time. "Riposo" is no longer marked, what is already chosen turns white, and while a name is being typed nothing else lights up. The halo of "Fatto" is no longer cut by the edge of the screen.
 - First questions: gender and units start with nothing chosen, height and weight wait for the units, and the text at the top is shorter.
