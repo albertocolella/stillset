@@ -189,7 +189,14 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         },
         child: Row(
           children: [
-            _thumbnail(e),
+            // The picture opens the exercise, the rest of the row picks it.
+            // During the first-run guide the whole row picks.
+            ExerciseThumbnail(
+              key: Key('picker.view.${e.id}'),
+              exercise: e,
+              size: 56,
+              onTap: GuideScope.running(context) ? null : () => _view(e),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: _texts(
@@ -241,23 +248,6 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         label: l.delete,
       ),
       child: card,
-    );
-  }
-
-  /// Tapping the picture opens the exercise; the rest of the row picks it.
-  /// During the first-run guide the whole row picks.
-  Widget _thumbnail(Exercise e) {
-    final picture = ExerciseThumbnail(exercise: e, size: 56);
-    if (GuideScope.running(context)) return picture;
-    return Semantics(
-      button: true,
-      label: context.l10n.viewExercise(e.nameFor(Localizations.localeOf(context).languageCode)),
-      child: GestureDetector(
-        key: Key('picker.view.${e.id}'),
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _view(e),
-        child: picture,
-      ),
     );
   }
 

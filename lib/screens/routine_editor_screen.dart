@@ -8,9 +8,11 @@ import '../models/profile.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/exercise_photo.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import 'exercise_config_screen.dart';
+import 'exercise_detail_screen.dart';
 import 'exercise_picker_screen.dart';
 
 /// Create or change a routine: name, rests, the "Pronto" countdown and the
@@ -138,6 +140,19 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
         ],
       ),
     );
+  }
+
+  void _view(RoutineExercise e) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    unawaited(Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ExerciseDetailScreen(
+          exercise: e,
+          catalogEntry: AppScope.of(context).exerciseById(e.exerciseId),
+          header: '',
+        ),
+      ),
+    ));
   }
 
   Future<void> _configure(int index) async {
@@ -433,10 +448,19 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
             final (first, last) = groups[i];
             final inSuperset = last > first;
             Widget card = SurfaceCard(
-              padding: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+              padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
               onTap: () => _configure(i),
               child: Row(
                 children: [
+                  // Opens the exercise; the rest of the row changes its sets.
+                  // During the first-run guide the whole row does.
+                  ExerciseThumbnail(
+                    key: Key('routine.view.$i'),
+                    exercise: AppScope.of(context).exerciseById(e.exerciseId),
+                    size: 48,
+                    onTap: GuideScope.running(context) ? null : () => _view(e),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
