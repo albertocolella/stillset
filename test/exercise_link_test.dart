@@ -46,6 +46,21 @@ void main() {
   late ExerciseCatalog catalog;
   setUpAll(() async => catalog = await ExerciseCatalog.load(rootBundle));
 
+  test('a renamed exercise is found by its old name and its new one', () {
+    final matcher = ExerciseMatcher(catalog.all);
+    for (final (id, names) in [
+      ('Wide_Stance_Stiff_Legs', ['Stretching a gambe larghe e tese', 'Stacco a gambe tese e larghe con bilanciere']),
+      (
+        'Prone_Manual_Hamstring',
+        ['Stretching femorali assistito da proni', 'Leg curl da proni con resistenza del partner'],
+      ),
+    ]) {
+      for (final name in names) {
+        expect(matcher.find(name)?.id, id, reason: name);
+      }
+    }
+  });
+
   StoredData sample() => StoredData(
         customExercises: [own('custom_1', 'Banded Row'), own('custom_2', 'Mio esercizio')],
         routines: [

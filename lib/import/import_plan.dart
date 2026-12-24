@@ -197,6 +197,7 @@ class ImportPlan {
       'calf' || 'polpacci' => Muscle.calves,
       'forearm' => Muscle.forearms,
       'trap' || 'trapezius' => Muscle.traps,
+      'collo' => Muscle.neck,
       _ => null,
     };
   }

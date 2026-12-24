@@ -184,7 +184,7 @@ enum Muscle {
   lats('lats', MuscleGroup.back),
   lowerBack('lower back', MuscleGroup.back),
   middleBack('middle back', MuscleGroup.back),
-  neck('neck', MuscleGroup.shoulders),
+  neck('neck', MuscleGroup.neck),
   quadriceps('quadriceps', MuscleGroup.legs),
   shoulders('shoulders', MuscleGroup.shoulders),
   traps('traps', MuscleGroup.back),
@@ -205,4 +205,4 @@ enum Muscle {
 
 /// The filter chips of the exercise search. Labels come from the
 /// translations.
-enum MuscleGroup { legs, core, chest, back, shoulders, arms }
+enum MuscleGroup { legs, core, chest, back, neck, shoulders, arms }
