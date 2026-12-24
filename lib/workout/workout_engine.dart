@@ -411,7 +411,7 @@ class WorkoutEngine {
     _pausedAt = null;
   }
 
-  /// "+15 s" on a rest.
+  /// "+30 s" on a rest.
   void addRest(Duration extra) {
     if (step?.isRest ?? false) _extra += extra;
   }
@@ -650,11 +650,26 @@ class WorkoutEngine {
   }
 }
 
-/// How much one tap adds to or takes from a set planned to last [planned]:
-/// a change that is felt, without ever being most of the set.
-Duration timeStepFor(Duration planned) => switch (planned.inSeconds) {
+/// How much one tap adds to or takes from a set or a rest that lasts [time].
+/// The bigger the time, the bigger the step, and a step never jumps over the
+/// next smaller one: 30, 25, 20, 15, 10, 9 ... 4, 3, 2:30, 2:00 ...
+Duration timeStepFor(Duration time) => switch (time.inSeconds) {
       < 60 => const Duration(seconds: 15),
-      < 5 * 60 => const Duration(seconds: 30),
-      < 30 * 60 => const Duration(minutes: 1),
+      < 4 * 60 => const Duration(seconds: 30),
+      < 15 * 60 => const Duration(minutes: 1),
       _ => const Duration(minutes: 5),
     };
+
+/// The step for a set or a rest that is running, with [left] to go. The first moments
+/// after a round time still count as that time, or a set of one minute would
+/// change its step as soon as it starts.
+Duration runningTimeStep(Duration left) => timeStepFor(left + const Duration(seconds: 10));
+
+/// [time] one step longer or shorter ([direction] 1 or -1), where it is
+/// chosen: the same steps, always landing on a round time. Under a minute it
+/// changes by [small].
+Duration nextTimeSetting(Duration time, int direction, {required Duration small}) {
+  final now = time.inSeconds;
+  final step = now < 60 || (now == 60 && direction < 0) ? small.inSeconds : timeStepFor(time).inSeconds;
+  return Duration(seconds: direction > 0 ? (now ~/ step + 1) * step : ((now - 1) ~/ step) * step);
+}

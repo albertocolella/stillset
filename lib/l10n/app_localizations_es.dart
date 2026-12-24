@@ -795,9 +795,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get next => 'Siguiente';
 
   @override
-  String get addRest => '+15 s';
-
-  @override
   String get resume => 'Seguir';
 
   @override

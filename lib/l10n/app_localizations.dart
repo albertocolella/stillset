@@ -1339,12 +1339,6 @@ abstract class AppLocalizations {
   /// **'Poi'**
   String get next;
 
-  /// No description provided for @addRest.
-  ///
-  /// In it, this message translates to:
-  /// **'+15 s'**
-  String get addRest;
-
   /// No description provided for @resume.
   ///
   /// In it, this message translates to:

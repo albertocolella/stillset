@@ -15,6 +15,7 @@ import 'exercise_config_screen.dart';
 import 'exercise_detail_screen.dart';
 import 'exercise_picker_screen.dart';
 import '../widgets/whole_words.dart';
+import '../workout/workout_engine.dart';
 
 /// Create or change a routine: name, rests, the "Pronto" countdown and the
 /// exercises in order. Nothing is saved until "Salva".
@@ -326,12 +327,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                         onMinus: _draft.restBetweenSets.inSeconds <= 0
                             ? null
                             : () => _change(
-                                _draft.copyWith(restBetweenSets: _draft.restBetweenSets - const Duration(seconds: 15)),
+                                _draft.copyWith(restBetweenSets: _nextRest(_draft.restBetweenSets, -1)),
                               ),
                         onPlus: _draft.restBetweenSets.inMinutes >= 10
                             ? null
                             : () => _change(
-                                _draft.copyWith(restBetweenSets: _draft.restBetweenSets + const Duration(seconds: 15)),
+                                _draft.copyWith(restBetweenSets: _nextRest(_draft.restBetweenSets, 1)),
                               ),
                       ),
                     ),
@@ -348,14 +349,14 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                             ? null
                             : () => _change(
                                 _draft.copyWith(
-                                  restBetweenExercises: _draft.restBetweenExercises - const Duration(seconds: 15),
+                                  restBetweenExercises: _nextRest(_draft.restBetweenExercises, -1),
                                 ),
                               ),
                         onPlus: _draft.restBetweenExercises.inMinutes >= 10
                             ? null
                             : () => _change(
                                 _draft.copyWith(
-                                  restBetweenExercises: _draft.restBetweenExercises + const Duration(seconds: 15),
+                                  restBetweenExercises: _nextRest(_draft.restBetweenExercises, 1),
                                 ),
                               ),
                       ),
@@ -597,6 +598,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
     );
   }
 }
+
+Duration _nextRest(Duration rest, int direction) =>
+    nextTimeSetting(rest, direction, small: const Duration(seconds: 15));
 
 class _SettingBlock extends StatelessWidget {
   const _SettingBlock({required this.label, required this.child});

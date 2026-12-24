@@ -95,9 +95,11 @@ void main() {
     expect(find.text('RECUPERO'), findsOneWidget);
     expect(find.text('1:00'), findsOneWidget);
 
+    expect(find.text('+30 s'), findsOneWidget);
     await tester.tap(find.byKey(const Key('player.addRest')));
-    await wait(tester, 70);
-    expect(find.text('0:05'), findsOneWidget, reason: '+15 s made the rest 1:15');
+    await wait(tester, 85);
+    expect(find.text('+15 s'), findsOneWidget, reason: 'less time left, a smaller step');
+    expect(find.text('0:05'), findsOneWidget, reason: '+30 s made the rest 1:30');
     await wait(tester, 5);
     expect(find.text('obiettivo 10'), findsOneWidget);
     await tester.tap(find.byKey(const Key('player.done')));
@@ -110,11 +112,12 @@ void main() {
     await tester.tap(find.byTooltip('15 s in più'));
     await tester.pump();
     expect(find.text('1:00'), findsOneWidget);
-    await tester.tap(find.byTooltip('15 s in meno'));
+    // At a minute the step is bigger.
+    await tester.tap(find.byTooltip('30 s in meno'));
     await tester.pump();
     expect(find.byKey(const Key('player.time')), findsOneWidget);
-    expect(find.text('0:45'), findsWidgets);
-    await wait(tester, 45);
+    expect(find.text('0:30'), findsWidgets);
+    await wait(tester, 30);
     await tester.pumpAndSettle();
 
     expect(find.text('Fatto!'), findsOneWidget);
@@ -122,7 +125,7 @@ void main() {
     expect(log.sets.map((s) => s.reps), [9, 10, null]);
     expect(log.sets.first.weightKg, 22.5);
     expect(log.sets[1].weightKg, 22.5, reason: 'the new weight carries to the next set');
-    expect(log.sets.last.duration, const Duration(seconds: 45));
+    expect(log.sets.last.duration, const Duration(seconds: 30));
     expect(state.lastPerformance('Squat'), hasLength(2));
   });
 

@@ -309,12 +309,8 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     _act(_engine.startAfterWarmUp);
   }
 
-  /// What the time buttons add or take away. It follows the time planned for
-  /// the set, not the one left, so it stays the same until the set ends.
-  Duration get _timeStep {
-    final k = _engine.step!.exerciseIndex;
-    return timeStepFor(_engine.exercises[k].exercise.sets[_engine.step!.setIndex].duration!);
-  }
+  /// What a tap adds to the running set or rest, or takes away.
+  Duration get _timeStep => runningTimeStep(_engine.remaining(_now)!);
 
   static const _askedExactKey = 'asked_exact_alarms';
 
@@ -767,14 +763,16 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
                   ? _NextCard(
                     exercise: e,
                     units: widget.units,
-                    onAdd: () => _act((_) => _engine.addRest(const Duration(seconds: 15))),
+                    step: _timeStep,
+                    onAdd: () => _act((_) => _engine.addRest(_timeStep)),
                   )
                 : step.kind == StepKind.restSet
                   ? _NextCard(
                     exercise: e,
                     units: widget.units,
                     setLabel: l.setOfLong(step.setIndex + 1, e.sets.length),
-                    onAdd: () => _act((_) => _engine.addRest(const Duration(seconds: 15))),
+                    step: _timeStep,
+                    onAdd: () => _act((_) => _engine.addRest(_timeStep)),
                   )
                   : _ImageNoteCard(
                     exercise: e,
@@ -1074,10 +1072,11 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     );
   }
 
-  /// Adds or takes away [_timeStep] from the running set.
+  /// Adds or takes away time from the running set, in steps that get smaller
+  /// with the time left.
   Widget _timeControl({bool compact = false}) {
     final change = _timeStep;
-    final (value, unit) = change.inSeconds < 60 ? ('${change.inSeconds}', 's') : ('${change.inMinutes}', 'min');
+    final (value, unit) = _stepLabel(change);
     return _Pill(
       compact: compact,
       minus: _SmallRound(
@@ -1456,11 +1455,16 @@ class _ImageNoteCard extends StatelessWidget {
   }
 }
 
+/// A step of time as a number and its unit.
+(String, String) _stepLabel(Duration d) => d.inSeconds < 60 ? ('${d.inSeconds}', 's') : ('${d.inMinutes}', 'min');
+
 class _NextCard extends StatelessWidget {
-  const _NextCard({required this.exercise, required this.units, required this.onAdd, this.setLabel});
+  const _NextCard({required this.exercise, required this.units, required this.step, required this.onAdd, this.setLabel});
 
   final RoutineExercise exercise;
   final UnitSystem units;
+  /// How much rest the button adds.
+  final Duration step;
   final VoidCallback onAdd;
   final String? setLabel;
 
@@ -1468,6 +1472,7 @@ class _NextCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final fmt = Fmt.of(context);
+    final (value, unit) = _stepLabel(step);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -1503,7 +1508,7 @@ class _NextCard extends StatelessWidget {
               side: const BorderSide(color: StillsetColors.border),
               foregroundColor: StillsetColors.textPrimary,
             ),
-            child: Text(l.addRest),
+            child: Text('+$value $unit'),
           ),
         ],
       ),

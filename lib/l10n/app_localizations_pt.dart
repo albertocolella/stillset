@@ -793,9 +793,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get next => 'Próximo';
 
   @override
-  String get addRest => '+15 s';
-
-  @override
   String get resume => 'Continuar';
 
   @override

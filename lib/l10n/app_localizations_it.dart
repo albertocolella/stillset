@@ -792,9 +792,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get next => 'Poi';
 
   @override
-  String get addRest => '+15 s';
-
-  @override
   String get resume => 'Riprendi';
 
   @override

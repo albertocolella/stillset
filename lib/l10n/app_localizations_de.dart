@@ -796,9 +796,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get next => 'Als Nächstes';
 
   @override
-  String get addRest => '+15 s';
-
-  @override
   String get resume => 'Fortsetzen';
 
   @override
