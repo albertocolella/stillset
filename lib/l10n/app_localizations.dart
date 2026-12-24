@@ -560,7 +560,7 @@ abstract class AppLocalizations {
   /// No description provided for @createHint.
   ///
   /// In it, this message translates to:
-  /// **'nome, muscolo e attrezzo'**
+  /// **'foto, muscolo e attrezzi'**
   String get createHint;
 
   /// No description provided for @yours.
@@ -590,14 +590,176 @@ abstract class AppLocalizations {
   /// No description provided for @equipmentOptional.
   ///
   /// In it, this message translates to:
-  /// **'Attrezzo (facoltativo)'**
+  /// **'Attrezzi (facoltativi)'**
   String get equipmentOptional;
 
-  /// No description provided for @equipmentHint.
+  /// No description provided for @equipmentBodyOnly.
   ///
   /// In it, this message translates to:
-  /// **'Es. manubri, elastico'**
-  String get equipmentHint;
+  /// **'Corpo libero'**
+  String get equipmentBodyOnly;
+
+  /// No description provided for @equipmentDumbbell.
+  ///
+  /// In it, this message translates to:
+  /// **'Manubri'**
+  String get equipmentDumbbell;
+
+  /// No description provided for @equipmentBarbell.
+  ///
+  /// In it, this message translates to:
+  /// **'Bilanciere'**
+  String get equipmentBarbell;
+
+  /// No description provided for @equipmentKettlebells.
+  ///
+  /// In it, this message translates to:
+  /// **'Kettlebell'**
+  String get equipmentKettlebells;
+
+  /// No description provided for @equipmentBands.
+  ///
+  /// In it, this message translates to:
+  /// **'Elastici'**
+  String get equipmentBands;
+
+  /// No description provided for @equipmentCable.
+  ///
+  /// In it, this message translates to:
+  /// **'Cavi'**
+  String get equipmentCable;
+
+  /// No description provided for @equipmentMachine.
+  ///
+  /// In it, this message translates to:
+  /// **'Macchina'**
+  String get equipmentMachine;
+
+  /// No description provided for @equipmentEzBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Bilanciere EZ'**
+  String get equipmentEzBar;
+
+  /// No description provided for @equipmentMedicineBall.
+  ///
+  /// In it, this message translates to:
+  /// **'Palla medica'**
+  String get equipmentMedicineBall;
+
+  /// No description provided for @equipmentExerciseBall.
+  ///
+  /// In it, this message translates to:
+  /// **'Fitball'**
+  String get equipmentExerciseBall;
+
+  /// No description provided for @equipmentFoamRoll.
+  ///
+  /// In it, this message translates to:
+  /// **'Foam roller'**
+  String get equipmentFoamRoll;
+
+  /// No description provided for @equipmentTagHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca o scrivi un attrezzo'**
+  String get equipmentTagHint;
+
+  /// No description provided for @removeTag.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli {name}'**
+  String removeTag(String name);
+
+  /// No description provided for @addTag.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi «{name}»'**
+  String addTag(String name);
+
+  /// No description provided for @edit.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica'**
+  String get edit;
+
+  /// No description provided for @swipeOwnHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scorri a destra per modificare, a sinistra per eliminare'**
+  String get swipeOwnHint;
+
+  /// No description provided for @editExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica esercizio'**
+  String get editExercise;
+
+  /// No description provided for @deleteExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Elimina esercizio'**
+  String get deleteExercise;
+
+  /// No description provided for @deleteExerciseTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Eliminare l\'esercizio?'**
+  String get deleteExerciseTitle;
+
+  /// No description provided for @deleteExerciseBody.
+  ///
+  /// In it, this message translates to:
+  /// **'«{name}» sparisce dall\'elenco, con la sua foto. Lo storico resta.'**
+  String deleteExerciseBody(String name);
+
+  /// No description provided for @deleteExerciseInRoutines.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta nelle routine che lo usano: {names}. Se non lo vuoi più, toglilo da lì.'**
+  String deleteExerciseInRoutines(String names);
+
+  /// No description provided for @photoOptional.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto (facoltativa)'**
+  String get photoOptional;
+
+  /// No description provided for @photoTake.
+  ///
+  /// In it, this message translates to:
+  /// **'Scatta'**
+  String get photoTake;
+
+  /// No description provided for @photoChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Galleria'**
+  String get photoChoose;
+
+  /// No description provided for @photoRemove.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli foto'**
+  String get photoRemove;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesco ad aprire la foto'**
+  String get photoFailed;
+
+  /// No description provided for @photoOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Foto di {name}'**
+  String photoOf(String name);
+
+  /// No description provided for @yourExercises.
+  ///
+  /// In it, this message translates to:
+  /// **'Tuoi'**
+  String get yourExercises;
 
   /// No description provided for @createExercise.
   ///
@@ -1538,7 +1700,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeviceBody.
   ///
   /// In it, this message translates to:
-  /// **'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
+  /// **'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
   String get privacyDeviceBody;
 
   /// No description provided for @privacyHealthTitle.

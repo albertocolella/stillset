@@ -8,6 +8,9 @@ that section into the GitHub release notes.
 ## Unreleased
 
 - Fix: from 100 reps up, the number in the workout ring broke onto two lines. Long weights and times while editing a routine did the same with large system text.
+- Your own exercises can have a photo, and can be changed or deleted: in the exercise list, swipe right to change and left to delete, or use the pencil beside the name in the routine. Deleting one leaves routines and history as they are. Photos go into exports and Pro copies.
+- Equipment is a tag field, with the known equipment to tap and any other to type, and is shown in the app's language.
+- Exercise list: rows are cards like in the routine, the chosen filter is lime, and "Tuoi" shows only your own exercises.
 - First questions: the same pulsing halo as the first-run guide lights up what to fill in next, from the name to "Inizia".
 - Fix: in the first-run guide, tapping the routine's name closed the keyboard at once and took a second tap.
 - The weekly recap lists every exercise that got better that week, by weight, reps or time, not only the heaviest one.

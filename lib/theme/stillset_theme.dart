@@ -92,6 +92,7 @@ ThemeData buildStillsetTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: StillsetColors.surface,
+      hintStyle: const TextStyle(color: StillsetColors.textTertiary),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -105,6 +106,18 @@ ThemeData buildStillsetTheme() {
         borderRadius: BorderRadius.circular(16),
         borderSide: const BorderSide(color: StillsetColors.work),
       ),
+    ),
+    // Without its own colours a selected chip takes the scheme's secondary,
+    // which is the blue of the rests.
+    chipTheme: ChipThemeData(
+      backgroundColor: StillsetColors.surface,
+      selectedColor: StillsetColors.work,
+      side: WidgetStateBorderSide.resolveWith(
+        (states) => BorderSide(
+          color: states.contains(WidgetState.selected) ? StillsetColors.work : StillsetColors.border,
+        ),
+      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: const Color(0xFF0E0E10),

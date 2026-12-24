@@ -118,8 +118,31 @@ class Fmt {
   /// Main muscle and equipment under an exercise name.
   String exerciseSubtitle(Exercise e) => [
         if (e.primaryMuscles.isNotEmpty) muscle(e.primaryMuscles.first),
-        ?e.equipment,
+        for (final q in e.equipment)
+          if (q != 'other') _inSentence(q),
       ].join(' · ');
+
+  /// The name of a piece of equipment on its own tag; free text stays as it
+  /// was typed.
+  String equipment(String q) => switch (Equipment.fromCatalog(q)) {
+        null => q,
+        Equipment.bodyOnly => l10n.equipmentBodyOnly,
+        Equipment.dumbbell => l10n.equipmentDumbbell,
+        Equipment.barbell => l10n.equipmentBarbell,
+        Equipment.kettlebells => l10n.equipmentKettlebells,
+        Equipment.bands => l10n.equipmentBands,
+        Equipment.cable => l10n.equipmentCable,
+        Equipment.machine => l10n.equipmentMachine,
+        Equipment.ezBar => l10n.equipmentEzBar,
+        Equipment.medicineBall => l10n.equipmentMedicineBall,
+        Equipment.exerciseBall => l10n.equipmentExerciseBall,
+        Equipment.foamRoll => l10n.equipmentFoamRoll,
+      };
+
+  String _inSentence(String q) {
+    final name = equipment(q);
+    return Equipment.fromCatalog(q) == null ? name : name[0].toLowerCase() + name.substring(1);
+  }
 
   /// "2h 34m", or "47 min" under an hour.
   static String hoursMinutes(Duration d) {

@@ -1,11 +1,15 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
 import '../models/exercise.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/exercise_photo.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
+import 'exercise_sheet.dart';
 
 /// Search the catalog and the person's own exercises, tick one or more, and
 /// add them in the order they were ticked. Pops with the chosen exercises.
@@ -19,6 +23,9 @@ class ExercisePickerScreen extends StatefulWidget {
 class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   final _query = TextEditingController();
   MuscleGroup? _group;
+
+  /// Only the person's own exercises.
+  bool _own = false;
   final _picked = <Exercise>[];
 
   @override
@@ -33,23 +40,31 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       });
 
   Future<void> _create() async {
-    final created = await showModalBottomSheet<Exercise>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: StillsetColors.surface,
-      builder: (_) => AppScope(
-        state: AppScope.of(context),
-        child: _CreateExerciseSheet(initialName: _query.text.trim()),
-      ),
-    );
-    if (created != null) setState(() => _picked.add(created));
+    final result = await showExerciseSheet(context, name: _query.text.trim());
+    if (result != null) setState(() => _picked.add(result.exercise));
+  }
+
+  Future<void> _edit(Exercise e) async {
+    final result = await showExerciseSheet(context, exercise: e);
+    if (result == null) return;
+    setState(() {
+      final i = _picked.indexWhere((p) => p.id == e.id);
+      if (i >= 0) result.deleted ? _picked.removeAt(i) : _picked[i] = result.exercise;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final fmt = Fmt.of(context);
-    final results = AppScope.of(context).allExercises.search(_query.text, group: _group, languageCode: Localizations.localeOf(context).languageCode);
+    final state = AppScope.of(context);
+    final hasOwn = state.customExercises.isNotEmpty;
+    final own = _own && hasOwn;
+    final results = [
+      for (final e in state.allExercises
+          .search(_query.text, group: _group, languageCode: Localizations.localeOf(context).languageCode))
+        if (!own || e.custom) e,
+    ];
     final query = _query.text.trim();
     final n = _picked.length;
     return Scaffold(
@@ -78,47 +93,61 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 20),
               children: [
-                _chip(l.all, null),
-                for (final g in MuscleGroup.values) _chip(fmt.group(g), g),
+                _chip(l.all, selected: !own && _group == null, onSelected: () {
+                  _own = false;
+                  _group = null;
+                }),
+                if (hasOwn)
+                  _chip(l.yourExercises, selected: own, onSelected: () {
+                    _own = true;
+                    _group = null;
+                  }),
+                for (final g in MuscleGroup.values)
+                  _chip(fmt.group(g), selected: _group == g, onSelected: () {
+                    _own = false;
+                    _group = g;
+                  }),
               ],
             ),
           ),
           const SizedBox(height: 8),
+          if (own)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Text(
+                l.swipeOwnHint,
+                style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+              ),
+            ),
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
               itemCount: results.length + (query.isEmpty ? 0 : 1),
               itemBuilder: (context, i) {
                 if (i == results.length) {
-                  return ListTile(
-                    key: const Key('picker.create'),
-                    leading: const CircleAvatar(
-                      backgroundColor: StillsetColors.surfaceRaised,
-                      child: Icon(Icons.add_rounded, color: StillsetColors.work),
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: SurfaceCard(
+                      key: const Key('picker.create'),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+                      onTap: _create,
+                      child: Row(
+                        children: [
+                          const CircleAvatar(
+                            backgroundColor: StillsetColors.surfaceRaised,
+                            child: Icon(Icons.add_rounded, color: StillsetColors.work),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(child: _texts(l.createNamed(query), l.createHint)),
+                        ],
+                      ),
                     ),
-                    title: Text(l.createNamed(query)),
-                    subtitle: Text(l.createHint),
-                    onTap: _create,
                   );
                 }
                 final e = results[i];
-                final order = _picked.indexWhere((p) => p.id == e.id);
-                return ListTile(
-                  title: Text(e.nameFor(Localizations.localeOf(context).languageCode)),
-                  subtitle: Text(
-                    [fmt.exerciseSubtitle(e), if (e.custom) l.yours].where((s) => s.isNotEmpty).join(' · '),
-                    style: const TextStyle(color: StillsetColors.textSecondary),
-                  ),
-                  trailing: order < 0
-                      ? const Icon(Icons.radio_button_unchecked_rounded, color: StillsetColors.textTertiary)
-                      : CircleAvatar(
-                          radius: 13,
-                          backgroundColor: StillsetColors.work,
-                          child: Text('${order + 1}',
-                              style: const TextStyle(
-                                  fontSize: 13, color: StillsetColors.background, fontWeight: FontWeight.w700)),
-                        ),
-                  onTap: () => _toggle(e),
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: _row(e, fmt),
                 );
               },
             ),
@@ -139,93 +168,101 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     );
   }
 
-  Widget _chip(String label, MuscleGroup? group) => Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: ChoiceChip(
-          label: Text(label),
-          selected: _group == group,
-          showCheckmark: false,
-          onSelected: (_) => setState(() => _group = group),
-        ),
-      );
-}
-
-class _CreateExerciseSheet extends StatefulWidget {
-  const _CreateExerciseSheet({required this.initialName});
-
-  final String initialName;
-
-  @override
-  State<_CreateExerciseSheet> createState() => _CreateExerciseSheetState();
-}
-
-class _CreateExerciseSheetState extends State<_CreateExerciseSheet> {
-  late final _name = TextEditingController(text: widget.initialName);
-  final _equipment = TextEditingController();
-  Muscle _muscle = Muscle.quadriceps;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _equipment.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    final equipment = _equipment.text.trim();
-    final exercise = await AppScope.of(context).addCustomExercise(
-      name: _name.text,
-      muscle: _muscle,
-      equipment: equipment.isEmpty ? null : equipment,
-    );
-    if (mounted) Navigator.of(context).pop(exercise);
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  /// An exercise as a card, like in the routine; the person's own show
+  /// their photo, if there is one, and are swiped right to change them and
+  /// left to delete them.
+  Widget _row(Exercise e, Fmt fmt) {
     final l = context.l10n;
-    final fmt = Fmt.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 16 + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(l.newExercise, style: StillsetFonts.heading(22)),
-          const SizedBox(height: 16),
-          SectionLabel(l.name),
-          const SizedBox(height: 8),
-          TextField(
-            key: const Key('create.name'),
-            controller: _name,
-            textCapitalization: TextCapitalization.sentences,
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 16),
-          SectionLabel(l.mainMuscle),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<Muscle>(
-            initialValue: _muscle,
-            items: [
-              for (final m in [...Muscle.values]..sort((a, b) => fmt.muscle(a).compareTo(fmt.muscle(b))))
-                DropdownMenuItem(value: m, child: Text(fmt.muscle(m))),
+    final order = _picked.indexWhere((p) => p.id == e.id);
+    final picked = order >= 0;
+    final card = Semantics(
+      selected: picked,
+      child: SurfaceCard(
+        key: Key('picker.row.${e.id}'),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+        borderColor: picked ? StillsetColors.work : null,
+        onTap: () => _toggle(e),
+        child: Row(
+          children: [
+            if (e.photo != null) ...[
+              ExerciseThumbnail(exercise: e),
+              const SizedBox(width: 12),
             ],
-            onChanged: (m) => setState(() => _muscle = m ?? _muscle),
-          ),
-          const SizedBox(height: 16),
-          SectionLabel(l.equipmentOptional),
-          const SizedBox(height: 8),
-          TextField(
-            controller: _equipment,
-            decoration: InputDecoration(hintText: l.equipmentHint),
-          ),
-          const SizedBox(height: 20),
-          GradientButton(
-            label: l.createExercise,
-            onPressed: _name.text.trim().isEmpty ? null : _save,
-          ),
-        ],
+            Expanded(
+              child: _texts(
+                e.nameFor(Localizations.localeOf(context).languageCode),
+                [fmt.exerciseSubtitle(e), if (e.custom) l.yours].where((s) => s.isNotEmpty).join(' · '),
+              ),
+            ),
+            const SizedBox(width: 12),
+            CircleAvatar(
+              radius: 14,
+              backgroundColor: picked ? StillsetColors.work : StillsetColors.surfaceRaised,
+              child: picked
+                  ? Text(
+                      '${order + 1}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: StillsetColors.background,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    )
+                  : const Icon(Icons.add_rounded, size: 18, color: StillsetColors.textSecondary),
+            ),
+          ],
+        ),
       ),
     );
+    if (!e.custom) return card;
+    return Dismissible(
+      key: ValueKey('own-${e.id}'),
+      confirmDismiss: (direction) async {
+        if (direction == DismissDirection.endToStart) return confirmDeleteExercise(context, e);
+        unawaited(_edit(e));
+        return false;
+      },
+      onDismissed: (_) {
+        setState(() => _picked.removeWhere((p) => p.id == e.id));
+        AppScope.of(context).deleteCustomExercise(e);
+      },
+      background: SwipeBackground(
+        alignment: Alignment.centerLeft,
+        color: StillsetColors.work,
+        icon: Icons.edit_outlined,
+        label: l.edit,
+      ),
+      secondaryBackground: SwipeBackground(
+        alignment: Alignment.centerRight,
+        color: StillsetColors.danger,
+        icon: Icons.delete_outline_rounded,
+        label: l.delete,
+      ),
+      child: card,
+    );
   }
+
+  Widget _texts(String title, String subtitle) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 4),
+          Text(subtitle, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+        ],
+      );
+
+  Widget _chip(String label, {required bool selected, required VoidCallback onSelected}) => Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: ChoiceChip(
+          label: Text(
+            label,
+            style: TextStyle(
+              color: selected ? StillsetColors.background : StillsetColors.textPrimary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          selected: selected,
+          showCheckmark: false,
+          onSelected: (_) => setState(onSelected),
+        ),
+      );
 }

@@ -39,9 +39,9 @@ class MemoryStore extends LocalStore {
 
 void main() {
   final catalog = ExerciseCatalog(const [
-    Exercise(id: 'Goblet_Squat', name: 'Goblet Squat', primaryMuscles: [Muscle.quadriceps], equipment: 'kettlebells'),
-    Exercise(id: 'Plank', name: 'Plank', primaryMuscles: [Muscle.abdominals], equipment: 'body only'),
-    Exercise(id: 'Pushups', name: 'Pushups', primaryMuscles: [Muscle.chest], equipment: 'body only'),
+    Exercise(id: 'Goblet_Squat', name: 'Goblet Squat', primaryMuscles: [Muscle.quadriceps], equipment: ['kettlebells']),
+    Exercise(id: 'Plank', name: 'Plank', primaryMuscles: [Muscle.abdominals], equipment: ['body only']),
+    Exercise(id: 'Pushups', name: 'Pushups', primaryMuscles: [Muscle.chest], equipment: ['body only']),
   ]);
 
   setUp(() {

@@ -12,6 +12,7 @@ import '../models/workout_prefs.dart';
 import '../theme/stillset_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/confetti.dart';
+import '../widgets/exercise_photo.dart';
 import '../widgets/format.dart';
 import '../widgets/workout_visuals.dart';
 import '../workout/beeper.dart';
@@ -1291,10 +1292,16 @@ class _ImageNoteCard extends StatelessWidget {
                 width: 76,
                 height: 76,
                 decoration: BoxDecoration(color: StillsetColors.surfaceRaised, borderRadius: BorderRadius.circular(12)),
-                child: const Stack(
+                clipBehavior: Clip.antiAlias,
+                child: Stack(
                   children: [
-                    Center(child: Icon(Icons.fitness_center_rounded, color: StillsetColors.textTertiary)),
-                    Positioned(
+                    ExercisePhoto(
+                      exercise: catalogEntry,
+                      placeholder: const Center(
+                        child: Icon(Icons.fitness_center_rounded, color: StillsetColors.textTertiary),
+                      ),
+                    ),
+                    const Positioned(
                       right: 4,
                       bottom: 4,
                       child: Icon(Icons.open_in_full_rounded, size: 14, color: StillsetColors.textSecondary),

@@ -20,7 +20,7 @@ import 'test_locale.dart';
 
 void main() {
   final catalog = ExerciseCatalog(const [
-    Exercise(id: 'Goblet_Squat', name: 'Goblet Squat', primaryMuscles: [Muscle.quadriceps], equipment: 'kettlebells'),
+    Exercise(id: 'Goblet_Squat', name: 'Goblet Squat', primaryMuscles: [Muscle.quadriceps], equipment: ['kettlebells']),
   ]);
   const profile = Profile(name: 'A', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 76);
 

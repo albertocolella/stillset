@@ -60,7 +60,7 @@ void main() {
     final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
     view.physicalSize = const Size(1080, 2400);
     view.devicePixelRatio = 3;
-    const plank = Exercise(id: 'Plank', name: 'Plank', primaryMuscles: [Muscle.abdominals], equipment: 'body only');
+    const plank = Exercise(id: 'Plank', name: 'Plank', primaryMuscles: [Muscle.abdominals], equipment: ['body only']);
     final state = AppState(catalog: ExerciseCatalog(const [plank]), store: MemoryStore());
     await state.saveRoutine(Routine(id: 'a', name: 'Core A', exercises: [RoutineExercise.fromExercise(plank)]));
     final day = DateTime(2026, 12, 22);

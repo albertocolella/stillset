@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import '../models/body_weight.dart';
 import '../models/exercise.dart';
@@ -142,6 +143,32 @@ class LocalStore {
     final tmp = File('${_file.path}.tmp');
     await tmp.writeAsString(jsonEncode(data.toJson()), flush: true);
     await tmp.rename(_file.path);
+  }
+
+  Directory get _photos => Directory('${directory.path}/exercise_photos');
+
+  static final _photoName = RegExp(r'^[A-Za-z0-9_-]+\.jpg$');
+
+  /// The photo of a custom exercise. Names come from backup files too, so
+  /// anything that is not a plain file name is refused.
+  File? photoFile(String name) => _photoName.hasMatch(name) ? File('${_photos.path}/$name') : null;
+
+  Future<void> savePhoto(String name, Uint8List bytes) async {
+    final file = photoFile(name);
+    if (file == null) return;
+    await file.parent.create(recursive: true);
+    await file.writeAsBytes(bytes, flush: true);
+  }
+
+  Future<void> deletePhoto(String name) async {
+    final file = photoFile(name);
+    if (file != null && await file.exists()) await file.delete();
+  }
+
+  /// The photo's bytes, or null when it is missing.
+  Uint8List? readPhoto(String name) {
+    final file = photoFile(name);
+    return file != null && file.existsSync() ? file.readAsBytesSync() : null;
   }
 
   File get _activeFile => File('${directory.path}/active_workout.json');

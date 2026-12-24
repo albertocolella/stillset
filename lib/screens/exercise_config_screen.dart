@@ -8,6 +8,7 @@ import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
+import 'exercise_sheet.dart';
 
 /// What the config screen hands back: the changed exercise, or a removal.
 class ExerciseEdit {
@@ -142,7 +143,19 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
         children: [
-          Text(context.exerciseName(_e.exerciseId, _e.name), style: StillsetFonts.heading(24)),
+          Row(
+            children: [
+              Expanded(child: Text(context.exerciseName(_e.exerciseId, _e.name), style: StillsetFonts.heading(24))),
+              // The person's own exercises can be changed from here too.
+              if (AppScope.maybeOf(context)?.exerciseById(_e.exerciseId) case final own? when own.custom)
+                IconButton(
+                  key: const Key('config.editExercise'),
+                  tooltip: l.editExercise,
+                  onPressed: () => showExerciseSheet(context, exercise: own),
+                  icon: const Icon(Icons.edit_outlined, size: 20, color: StillsetColors.textSecondary),
+                ),
+            ],
+          ),
           const SizedBox(height: 16),
           SegmentedChoice<ExerciseKind>(
             options: {ExerciseKind.reps: l.reps, ExerciseKind.time: l.timed},

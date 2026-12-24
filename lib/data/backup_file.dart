@@ -7,10 +7,13 @@ import 'local_store.dart';
 
 /// What a backup file holds once read.
 class BackupContents {
-  const BackupContents({required this.data, this.profile});
+  const BackupContents({required this.data, this.profile, this.photos = const {}});
 
   final StoredData data;
   final Profile? profile;
+
+  /// The photos of the person's own exercises, by file name.
+  final Map<String, Uint8List> photos;
 }
 
 /// The file made by "Esporta i dati": everything the person built, in JSON,
@@ -23,7 +26,12 @@ abstract final class BackupFile {
   static String fileName(DateTime now) =>
       'stillset-${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}.json';
 
-  static Uint8List encode(StoredData data, {Profile? profile, required DateTime now}) {
+  static Uint8List encode(
+    StoredData data, {
+    Profile? profile,
+    Map<String, Uint8List> photos = const {},
+    required DateTime now,
+  }) {
     final json = data.toJson()
       // Health Connect is set up per phone.
       ..remove('health_connect')
@@ -35,6 +43,7 @@ abstract final class BackupFile {
       'exported_at': now.toUtc().toIso8601String(),
       if (profile != null) 'profile': profile.toJson(),
       'data': json,
+      if (photos.isNotEmpty) 'exercise_photos': {for (final p in photos.entries) p.key: base64Encode(p.value)},
       'openset_routines': [for (final r in data.routines) OpenSetCodec.encodeRoutine(r)],
     })));
   }
@@ -53,6 +62,10 @@ abstract final class BackupFile {
       return BackupContents(
         data: StoredData.fromJson((json['data'] as Map).cast<String, Object?>()),
         profile: json['profile'] == null ? null : Profile.fromJson((json['profile'] as Map).cast<String, Object?>()),
+        photos: {
+          for (final MapEntry(:key, :value) in (json['exercise_photos'] as Map? ?? const {}).entries)
+            key as String: base64Decode(value as String),
+        },
       );
     } catch (e) {
       throw FormatException('Broken backup: $e');
