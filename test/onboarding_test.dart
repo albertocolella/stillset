@@ -4,6 +4,7 @@ import 'package:stillset/models/profile.dart';
 import 'package:stillset/screens/onboarding_screen.dart';
 import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+import 'package:stillset/widgets/common.dart';
 
 import 'test_locale.dart';
 
@@ -39,10 +40,8 @@ void main() {
       await tester.pumpAndSettle();
     }
     await tester.enterText(find.byKey(const Key('onboarding.name')), 'Alberto');
-    if (imperial) {
-      await show(find.text('lb · in'));
-      await tester.tap(find.text('lb · in'));
-    }
+    await show(find.text(imperial ? 'lb · in' : 'kg · cm'));
+    await tester.tap(find.text(imperial ? 'lb · in' : 'kg · cm'));
     await show(find.text(sex));
     await tester.tap(find.text(sex));
     await show(find.byKey(const Key('onboarding.height')));
@@ -130,24 +129,43 @@ void main() {
     await lit('name');
   });
 
-  testWidgets('gender and units can be left as they are', (tester) async {
+  testWidgets('nothing is chosen in advance, and gender and units are needed', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    Profile? result;
     await tester.pumpWidget(MaterialApp(
       locale: testLocale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       theme: buildStillsetTheme(),
-      home: MediaQuery(
-        data: const MediaQueryData(size: Size(800, 1600), disableAnimations: true),
-        child: OnboardingScreen(onDone: (_) {}),
-      ),
+      home: OnboardingScreen(onDone: (p) => result = p),
     ));
+    for (final c in tester.widgetList<SegmentedChoice<Sex>>(find.byType(SegmentedChoice<Sex>))) {
+      expect(c.selected, isNull);
+    }
+    expect(tester.widget<SegmentedChoice<UnitSystem>>(find.byType(SegmentedChoice<UnitSystem>)).selected, isNull);
+
+    TextField field(String name) => tester.widget(find.byKey(Key('onboarding.$name')));
+    expect(field('height').enabled, isFalse, reason: 'a number means nothing before its unit');
+    expect(field('weight').enabled, isFalse);
+    await tester.tap(find.text('lb · in'));
+    await tester.pump();
+    expect(field('height').enabled, isTrue);
+    expect(field('weight').enabled, isTrue);
+
     await tester.enterText(find.byKey(const Key('onboarding.name')), 'Alberto');
+    await tester.enterText(find.byKey(const Key('onboarding.height')), '70');
+    await tester.enterText(find.byKey(const Key('onboarding.weight')), '165');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
-    final height = find.byKey(const Key('onboarding.height'));
-    await tester.scrollUntilVisible(height, 80, scrollable: find.byType(Scrollable).first);
-    await tester.enterText(height, '178');
-    await tester.testTextInput.receiveAction(TextInputAction.next);
+    expect(find.byKey(const Key('onboarding.halo.gender')), findsOneWidget, reason: 'still open');
+    await tester.tap(find.text('Inizia'));
+    expect(result, isNull);
+    await tester.tap(find.text('Donna'));
     await tester.pump();
-    expect(find.byKey(const Key('onboarding.halo.weight')), findsOneWidget);
+    await tester.tap(find.text('Inizia'));
+    expect(result!.sex, Sex.female);
+    expect(result!.units, UnitSystem.imperial);
   });
 }

@@ -109,7 +109,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Ton poids sert à estimer les calories pendant l\'entraînement. Le genre et la taille restent simplement dans ton profil pour l\'instant. Tu peux mettre ton poids à jour quand tu veux dans Profil.';
+      'Ton poids sert à estimer les calories. Tes données restent sur ton téléphone et tu peux les modifier quand tu veux dans Profil.';
 
   @override
   String get name => 'Prénom';
