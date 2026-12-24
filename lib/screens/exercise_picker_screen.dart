@@ -1,13 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
 import '../models/exercise.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
-import '../widgets/exercise_drawing.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
@@ -30,20 +28,6 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   /// Only the person's own exercises.
   bool _own = false;
   final _picked = <Exercise>[];
-
-  /// The exercises with a drawing.
-  Set<String> _drawn = const {};
-
-  @override
-  void initState() {
-    super.initState();
-    unawaited(_loadDrawn());
-  }
-
-  Future<void> _loadDrawn() async {
-    final ids = await ExerciseDrawingData.ids(rootBundle);
-    if (mounted && ids.isNotEmpty) setState(() => _drawn = ids);
-  }
 
   @override
   void dispose() {
@@ -185,8 +169,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     );
   }
 
-  /// An exercise as a card, like in the routine; those with a
-  /// photo or a drawing show it, and the person's own are swiped right to change them and
+  /// An exercise as a card, like in the routine; the person's
+  /// own are swiped right to change them and
   /// left to delete them.
   Widget _row(Exercise e, Fmt fmt) {
     final l = context.l10n;
@@ -205,10 +189,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         },
         child: Row(
           children: [
-            if (e.photo != null || _drawn.contains(e.id)) ...[
-              _thumbnail(e),
-              const SizedBox(width: 12),
-            ],
+            _thumbnail(e),
+            const SizedBox(width: 12),
             Expanded(
               child: _texts(
                 e.nameFor(Localizations.localeOf(context).languageCode),

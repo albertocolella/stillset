@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/profile.dart';
@@ -24,22 +23,7 @@ class ExerciseDrawingData {
 
   List<Path> framesFor(Sex? sex) => sex == Sex.female ? female : male;
 
-  static const _folder = 'packages/stillset_drawings/drawings/';
-
-  static String assetFor(String exerciseId) => '$_folder$exerciseId.json';
-
-  /// The exercises that have a drawing in this build.
-  static Future<Set<String>> ids(AssetBundle bundle) async {
-    try {
-      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
-      return {
-        for (final a in manifest.listAssets())
-          if (a.startsWith(_folder) && a.endsWith('.json')) a.substring(_folder.length, a.length - '.json'.length),
-      };
-    } on FlutterError {
-      return const {};
-    }
-  }
+  static String assetFor(String exerciseId) => 'packages/stillset_drawings/drawings/$exerciseId.json';
 
   /// Null when there is no drawing for [exerciseId].
   static Future<ExerciseDrawingData?> load(AssetBundle bundle, String exerciseId) async {
@@ -105,6 +89,10 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
   late final _controller = AnimationController(vsync: this);
   ExerciseDrawingData? _data;
 
+  /// Whether the drawing was looked for: until then the box stays empty, so
+  /// the placeholder doesn't flash before a drawing.
+  bool _looked = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -117,6 +105,7 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
     super.didUpdateWidget(old);
     if (old.exerciseId != widget.exerciseId) {
       _data = null;
+      _looked = false;
       _load();
     }
     _animate();
@@ -126,7 +115,10 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
     final id = widget.exerciseId;
     final data = await ExerciseDrawingData.load(DefaultAssetBundle.of(context), id);
     if (!mounted || id != widget.exerciseId) return;
-    setState(() => _data = data);
+    setState(() {
+      _data = data;
+      _looked = true;
+    });
     _animate();
   }
 
@@ -158,6 +150,7 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
+    if (!_looked) return const SizedBox.expand();
     final frames = _data?.framesFor(widget.sex);
     if (frames == null || frames.isEmpty) return widget.placeholder;
     final order = _order(frames.length);

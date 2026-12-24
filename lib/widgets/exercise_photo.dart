@@ -7,6 +7,7 @@ import '../data/app_state.dart';
 import '../models/exercise.dart';
 import '../theme/stillset_theme.dart';
 import 'exercise_drawing.dart';
+import 'exercise_placeholder.dart';
 
 /// Takes or picks a photo; null if the person cancelled.
 typedef PickPhoto = Future<Uint8List?> Function({required bool camera});
@@ -53,7 +54,8 @@ class ExercisePhoto extends StatelessWidget {
   }
 }
 
-/// The small rounded square with an exercise's photo or, still, its drawing.
+/// The small rounded square with an exercise's photo or, still, its drawing or
+/// placeholder.
 class ExerciseThumbnail extends StatelessWidget {
   const ExerciseThumbnail({super.key, required this.exercise, this.size = 44});
 
@@ -73,7 +75,7 @@ class ExerciseThumbnail extends StatelessWidget {
               exerciseId: exercise.id,
               sex: AppScope.maybeOf(context)?.profile?.sex,
               still: true,
-              placeholder: const Icon(Icons.fitness_center_rounded, size: 20, color: StillsetColors.textTertiary),
+              placeholder: ExercisePlaceholder(exercise: exercise),
             ),
           ),
         ),
