@@ -25,7 +25,7 @@
   "tabHistory": "History",
   "tabProfile": "Profile",
   "onboardingTitle": "Let's get going!",
-  "onboardingBody": "Your gender, date of birth, height and weight are used to estimate calories. Your gender also sets the figure in the exercise drawings. Your name only appears in your Profile.\n\nYour data stays on your phone, and you can change it any time in Profile.",
+  "onboardingBody": "Your data is used to estimate calories and stays on your phone.",
   "name": "Name",
   "gender": "Gender",
   "birthDate": "Date of birth",

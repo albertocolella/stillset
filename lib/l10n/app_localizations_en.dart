@@ -109,7 +109,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Your gender, date of birth, height and weight are used to estimate calories. Your gender also sets the figure in the exercise drawings. Your name only appears in your Profile.\n\nYour data stays on your phone, and you can change it any time in Profile.';
+      'Your data is used to estimate calories and stays on your phone.';
 
   @override
   String get name => 'Name';

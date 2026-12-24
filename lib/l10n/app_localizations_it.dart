@@ -109,7 +109,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Genere, data di nascita, altezza e peso servono a stimare le calorie. Dal genere dipende anche la figura nei disegni degli esercizi. Il nome compare solo nel tuo Profilo.\n\nI tuoi dati restano sul telefono e li cambi quando vuoi dal Profilo.';
+      'I dati servono a stimare le calorie e restano sul tuo telefono.';
 
   @override
   String get name => 'Nome';

@@ -25,7 +25,7 @@
   "tabHistory": "Historial",
   "tabProfile": "Perfil",
   "onboardingTitle": "¡Empezamos!",
-  "onboardingBody": "El género, la fecha de nacimiento, la altura y el peso sirven para estimar las calorías. Del género depende también la figura de los dibujos de los ejercicios. El nombre solo aparece en tu Perfil.\n\nTus datos se quedan en el teléfono y puedes cambiarlos cuando quieras en Perfil.",
+  "onboardingBody": "Los datos sirven para estimar las calorías y se quedan en tu teléfono.",
   "name": "Nombre",
   "gender": "Género",
   "birthDate": "Fecha de nacimiento",

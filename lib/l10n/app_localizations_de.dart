@@ -109,7 +109,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Mit Geschlecht, Geburtsdatum, Größe und Gewicht werden die Kalorien geschätzt. Vom Geschlecht hängt auch die Figur in den Übungszeichnungen ab. Dein Name erscheint nur in deinem Profil.\n\nDeine Daten bleiben auf deinem Handy, und du kannst sie jederzeit im Profil ändern.';
+      'Mit den Daten werden die Kalorien geschätzt. Sie bleiben auf deinem Handy.';
 
   @override
   String get name => 'Name';
