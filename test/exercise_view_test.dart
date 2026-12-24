@@ -1,0 +1,72 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:stillset/data/app_state.dart';
+import 'package:stillset/data/exercise_catalog.dart';
+import 'package:stillset/data/local_store.dart';
+import 'package:stillset/l10n/app_localizations.dart';
+import 'package:stillset/models/exercise.dart';
+import 'package:stillset/screens/exercise_detail_screen.dart';
+import 'package:stillset/screens/exercise_picker_screen.dart';
+import 'package:stillset/theme/stillset_theme.dart';
+
+import 'routine_flow_test.dart' show MemoryStore;
+
+void main() {
+  testWidgets('the picture opens the exercise, which can be added or taken away', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 780);
+    addTearDown(tester.view.reset);
+    const own = Exercise(
+      id: 'custom_1',
+      name: 'Sandbag squat',
+      primaryMuscles: [Muscle.quadriceps],
+      equipment: ['Sandbag'],
+      custom: true,
+      photo: 'a.jpg',
+    );
+    final state = AppState(
+      catalog: ExerciseCatalog(const []),
+      store: MemoryStore(),
+      data: StoredData(customExercises: [own]),
+    );
+    await tester.pumpWidget(AppScope(
+      state: state,
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: const ExercisePickerScreen(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    Future<void> open() async {
+      await tester.tap(find.byKey(const Key('picker.view.custom_1')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExerciseDetailScreen), findsOneWidget);
+    }
+
+    // Looking alone picks nothing.
+    await open();
+    expect(find.text('Sandbag'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Add 1 exercise'), findsNothing);
+
+    await open();
+    await tester.tap(find.text('Add exercise'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add 1 exercise'), findsOneWidget);
+
+    await open();
+    await tester.tap(find.text('Remove exercise'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add 1 exercise'), findsNothing);
+
+    // The rest of the row still picks at once.
+    await tester.tap(find.text('Sandbag squat'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add 1 exercise'), findsOneWidget);
+  });
+}

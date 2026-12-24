@@ -11,6 +11,7 @@ import '../widgets/exercise_drawing.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
+import 'exercise_detail_screen.dart';
 import 'exercise_sheet.dart';
 
 /// Search the catalog and the person's own exercises, tick one or more, and
@@ -205,7 +206,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         child: Row(
           children: [
             if (e.photo != null || _drawn.contains(e.id)) ...[
-              ExerciseThumbnail(exercise: e, size: 56),
+              _thumbnail(e),
               const SizedBox(width: 12),
             ],
             Expanded(
@@ -259,6 +260,36 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       ),
       child: card,
     );
+  }
+
+  /// Tapping the picture opens the exercise; the rest of the row picks it.
+  /// During the first-run guide the whole row picks.
+  Widget _thumbnail(Exercise e) {
+    final picture = ExerciseThumbnail(exercise: e, size: 56);
+    if (GuideScope.running(context)) return picture;
+    return Semantics(
+      button: true,
+      label: context.l10n.viewExercise(e.nameFor(Localizations.localeOf(context).languageCode)),
+      child: GestureDetector(
+        key: Key('picker.view.${e.id}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _view(e),
+        child: picture,
+      ),
+    );
+  }
+
+  Future<void> _view(Exercise e) async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final toggle = await Navigator.of(context).push(
+      MaterialPageRoute<bool>(
+        builder: (_) => ExerciseDetailScreen.choosing(
+          catalogEntry: e,
+          picked: _picked.any((p) => p.id == e.id),
+        ),
+      ),
+    );
+    if (mounted && toggle == true) _toggle(e);
   }
 
   Widget _texts(String title, String subtitle) => Column(

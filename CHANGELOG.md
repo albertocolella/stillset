@@ -8,7 +8,7 @@ that section into the GitHub release notes.
 ## Unreleased
 
 - Exercise details show a moving line drawing of the exercise, for the body chosen in the profile. Exercises without a drawing keep the placeholder, and your own photo comes first. The drawings are not in this repository.
-- The drawing also moves in the small box of the workout, and stands still beside the exercises that have one when choosing what to add to a routine.
+- The drawing also moves in the small box of the workout, and stands still beside the exercises that have one when choosing what to add to a routine. Tapping it there opens the exercise, with the moving drawing and a button to add it; the rest of the row adds it at once, as before.
 - First-run guide: only one thing is lime at a time. "Riposo" is no longer marked, what is already chosen turns white, and while a name is being typed nothing else lights up. The halo of "Fatto" is no longer cut by the edge of the screen.
 - First questions: gender and units start with nothing chosen, height and weight wait for the units, and the text at the top is shorter.
 - Fix: from 100 reps up, the number in the workout ring broke onto two lines. Long weights and times while editing a routine did the same with large system text.
