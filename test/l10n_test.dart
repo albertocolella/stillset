@@ -109,6 +109,27 @@ void main() {
     expect(find.textContaining('168.7 lb'), findsOneWidget);
   });
 
+  testWidgets('the body of the drawings starts from the gender and can be changed apart from it', (tester) async {
+    final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = const Size(1080, 2340);
+    view.devicePixelRatio = 3;
+    await tester.pumpWidget(const _Host());
+    final row = find.byKey(const Key('profile.drawings'));
+    await tester.scrollUntilVisible(row, 200);
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: row, matching: find.text('Uomo')), findsOneWidget);
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('drawings.female')));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: row, matching: find.text('Donna')), findsOneWidget);
+    await tester.drag(find.byType(ListView), const Offset(0, 2000));
+    await tester.pumpAndSettle();
+    // The gender above stays.
+    expect(find.textContaining('Uomo · '), findsOneWidget);
+  });
+
   test('following the phone: its language if the app has it, or English', () {
     expect(AppLanguage.resolve(const Locale('it', 'IT')), const Locale('it'));
     expect(AppLanguage.resolve(const Locale('pt', 'PT')), const Locale('pt'));

@@ -81,7 +81,7 @@ class ExerciseThumbnail extends StatelessWidget {
               ? placeholder
               : ExerciseDrawing(
                   exerciseId: exercise.id,
-                  sex: AppScope.maybeOf(context)?.profile?.sex,
+                  sex: AppScope.maybeOf(context)?.profile?.drawings,
                   still: true,
                   placeholder: placeholder,
                 ),

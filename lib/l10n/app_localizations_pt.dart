@@ -841,6 +841,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get sectionApp => 'App';
 
   @override
+  String get exerciseDrawings => 'Desenhos dos exercícios';
+
+  @override
   String get language => 'Idioma';
 
   @override

@@ -122,6 +122,16 @@ class ProfileScreen extends StatelessWidget {
           onChanged: (u) => onProfileChanged(profile.copyWith(units: u)),
         ),
         const SizedBox(height: 10),
+        _ChoiceRow<Sex>(
+          key: const Key('profile.drawings'),
+          keyPrefix: 'drawings',
+          icon: Icons.accessibility_new_rounded,
+          title: l.exerciseDrawings,
+          options: {Sex.male: l.male, Sex.female: l.female},
+          selected: profile.drawings,
+          onChanged: (body) => onProfileChanged(profile.copyWith(drawingsChoice: body)),
+        ),
+        const SizedBox(height: 10),
         _ChoiceRow<AppLanguage>(
           key: const Key('profile.language'),
           keyPrefix: 'language',
