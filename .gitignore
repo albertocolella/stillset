@@ -48,3 +48,4 @@ app.*.map.json
 .widget_preview/
 .pro/
 lib/main_pro.dart
+.img/

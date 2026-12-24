@@ -26,6 +26,9 @@ jobs:
       # code goes into the build and the test APK goes into its releases.
       # Without it the APK is the free build and is not published.
       PRO_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
+      # Contents read-only on the private stillset-img repository: its drawings
+      # go into the build. Without it exercises keep the placeholder.
+      IMG_TOKEN: ${{ secrets.STILLSET_IMG_TOKEN }}
     # Actions are pinned to a commit and leave no token on disk: they run next
     # to the private Pro code and a token that can write to its repository.
     steps:
@@ -39,6 +42,14 @@ jobs:
           repository: albertocolella/stillset-pro
           token: ${{ secrets.STILLSET_PRO_TOKEN }}
           path: .pro
+          persist-credentials: false
+      - name: Check out the exercise drawings
+        if: env.IMG_TOKEN != ''
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: albertocolella/stillset-img
+          token: ${{ secrets.STILLSET_IMG_TOKEN }}
+          path: .img
           persist-credentials: false
       - name: Build with Stillset Pro
         if: env.PRO_TOKEN != ''
@@ -58,6 +69,11 @@ jobs:
       - run: flutter pub get
       - if: env.PRO_DEP != ''
         run: flutter pub add "$PRO_DEP"
+      - name: Add the exercise drawings
+        if: env.IMG_TOKEN != ''
+        run: |
+          flutter pub add 'stillset_drawings:{"path":".img"}'
+          echo "Drawings added: $(ls .img/drawings/*.json | wc -l)"
       - name: Restore test signing key
         env:
           KEYSTORE_B64: ${{ secrets.STILLSET_KEYSTORE }}
