@@ -256,7 +256,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBody.
   ///
   /// In it, this message translates to:
-  /// **'Il peso serve a stimare le calorie mentre ti alleni. Genere e altezza per ora restano solo nel profilo. Il peso lo aggiorni quando vuoi dal Profilo.'**
+  /// **'Il peso serve a stimare le calorie. I tuoi dati restano sul telefono e li cambi quando vuoi dal Profilo.'**
   String get onboardingBody;
 
   /// No description provided for @name.

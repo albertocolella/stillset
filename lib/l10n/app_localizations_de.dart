@@ -109,7 +109,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Mit deinem Gewicht werden beim Training die Kalorien geschätzt. Geschlecht und Größe bleiben vorerst einfach in deinem Profil. Dein Gewicht kannst du jederzeit im Profil ändern.';
+      'Mit deinem Gewicht werden die Kalorien geschätzt. Deine Daten bleiben auf deinem Handy, und du kannst sie jederzeit im Profil ändern.';
 
   @override
   String get name => 'Name';

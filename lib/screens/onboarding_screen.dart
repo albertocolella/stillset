@@ -31,13 +31,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   final _heightFocus = FocusNode();
   final _weightFocus = FocusNode();
   bool _keyboardUp = false;
-  Sex _sex = Sex.male;
-  UnitSystem _units = UnitSystem.metric;
 
-  /// Gender and units start with a choice already made: their halo goes on
-  /// a tap, even on that same choice.
-  bool _sexTapped = false;
-  bool _unitsTapped = false;
+  /// Nothing is chosen for the person: both wait for a tap.
+  Sex? _sex;
+  UnitSystem? _units;
 
   @override
   void initState() {
@@ -80,18 +77,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   bool _filled(TextEditingController c) => (_parse(c) ?? 0) > 0;
 
-  /// The first question still open. Answering a later one also closes the
-  /// two that can be left as they are, gender and units. Null while typing
-  /// an answer: the field being typed in is already outlined in lime, and a
-  /// halo elsewhere would make two.
+  /// The first question still open. Null while typing an answer: the field
+  /// being typed in is already outlined in lime, and a halo elsewhere would
+  /// make two.
   _Step? get _step {
     if (_nameFocus.hasFocus) return _name.text.trim().isEmpty ? _Step.name : null;
     if (_heightFocus.hasFocus) return _filled(_height) ? null : _Step.height;
     if (_weightFocus.hasFocus) return _filled(_weight) ? null : _Step.weight;
-    final measured = _filled(_height) || _filled(_weight);
     if (_name.text.trim().isEmpty) return _Step.name;
-    if (!_sexTapped && !_unitsTapped && !measured) return _Step.gender;
-    if (!_unitsTapped && !measured) return _Step.units;
+    if (_sex == null) return _Step.gender;
+    if (_units == null) return _Step.units;
     if (!_filled(_height)) return _Step.height;
     if (!_filled(_weight)) return _Step.weight;
     return _Step.start;
@@ -99,33 +94,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   void _pickSex(Sex sex) {
     _stopTyping();
-    setState(() {
-      _sex = sex;
-      _sexTapped = true;
-    });
+    setState(() => _sex = sex);
   }
 
   void _pickUnits(UnitSystem units) {
     _stopTyping();
-    setState(() {
-      _units = units;
-      _unitsTapped = true;
-    });
+    setState(() => _units = units);
   }
 
   /// The profile typed so far, in metric, or null while something is missing.
   Profile? get _profile {
     final name = _name.text.trim();
+    final sex = _sex;
+    final units = _units;
     final height = _parse(_height);
     final weight = _parse(_weight);
-    if (name.isEmpty || height == null || weight == null || height <= 0 || weight <= 0) {
-      return null;
-    }
-    final metric = _units == UnitSystem.metric;
+    if (name.isEmpty || sex == null || units == null) return null;
+    if (height == null || weight == null || height <= 0 || weight <= 0) return null;
+    final metric = units == UnitSystem.metric;
     return Profile(
       name: name,
-      sex: _sex,
-      units: _units,
+      sex: sex,
+      units: units,
       heightCm: metric ? height : Units.inchToCm(height),
       weightKg: metric ? weight : Units.lbToKg(weight),
     );
@@ -134,7 +124,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final metric = _units == UnitSystem.metric;
+    final units = _units;
     final profile = _profile;
     final step = _step;
     Widget halo(_Step s, Widget child, {double radius = 16}) => PulsingHalo(
@@ -213,7 +203,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                         child: _NumberField(
                           fieldKey: const Key('onboarding.height'),
                           label: l.height,
-                          suffix: metric ? 'cm' : 'in',
+                          suffix: switch (units) { null => null, UnitSystem.metric => 'cm', UnitSystem.imperial => 'in' },
                           controller: _height,
                           focusNode: _heightFocus,
                           // On to the weight, with the keyboard still open.
@@ -226,7 +216,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                         child: _NumberField(
                           fieldKey: const Key('onboarding.weight'),
                           label: l.weight,
-                          suffix: metric ? 'kg' : 'lb',
+                          suffix: switch (units) { null => null, UnitSystem.metric => 'kg', UnitSystem.imperial => 'lb' },
                           controller: _weight,
                           focusNode: _weightFocus,
                           action: TextInputAction.done,
@@ -269,7 +259,10 @@ class _NumberField extends StatelessWidget {
 
   final Key fieldKey;
   final String label;
-  final String suffix;
+
+  /// The unit, or null while it isn't chosen: a number would mean nothing
+  /// yet, so the field waits.
+  final String? suffix;
   final TextEditingController controller;
   final FocusNode focusNode;
   final TextInputAction action;
@@ -285,17 +278,21 @@ class _NumberField extends StatelessWidget {
         SectionLabel(label),
         const SizedBox(height: 8),
         halo(
-          TextField(
-            key: fieldKey,
-            controller: controller,
-            focusNode: focusNode,
-            textInputAction: action,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            style: StillsetFonts.heading(22),
-            decoration: InputDecoration(
-              suffixText: suffix,
-              suffixStyle: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+          Opacity(
+            opacity: suffix == null ? 0.4 : 1,
+            child: TextField(
+              key: fieldKey,
+              enabled: suffix != null,
+              controller: controller,
+              focusNode: focusNode,
+              textInputAction: action,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              style: StillsetFonts.heading(22),
+              decoration: InputDecoration(
+                suffixText: suffix,
+                suffixStyle: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+              ),
             ),
           ),
         ),

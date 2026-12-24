@@ -66,7 +66,9 @@ class SegmentedChoice<T> extends StatelessWidget {
   });
 
   final Map<T, String> options;
-  final T selected;
+
+  /// Null while nothing is chosen yet.
+  final T? selected;
   final ValueChanged<T> onChanged;
 
   @override
