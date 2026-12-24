@@ -132,7 +132,7 @@ void main() {
     final state = AppState(catalog: ExerciseCatalog(const []), store: LocalStore(dir));
     expect(state.workoutPrefs.sound, isTrue);
     expect(state.workoutPrefs.keepScreenOn, isTrue);
-    expect(state.workoutPrefs.startDelay, const Duration(seconds: 3));
+    expect(state.workoutPrefs.startDelay, const Duration(seconds: 5));
     await state.saveWorkoutPrefs(state.workoutPrefs.copyWith(sound: false, startDelay: const Duration(seconds: 8)));
     final loaded = await LocalStore(dir).load();
     expect(loaded.workoutPrefs.sound, isFalse);

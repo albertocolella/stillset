@@ -18,7 +18,7 @@ void main() {
     Finder value(String text) => find.descendant(of: row, matching: find.text(text));
     final state = AppScope.of(tester.element(row));
 
-    expect(value('3 s'), findsOneWidget);
+    expect(value('5 s'), findsOneWidget);
     for (var i = 0; i < 12; i++) {
       await tester.tap(button(Icons.add_rounded), warnIfMissed: false);
       await tester.pump();
