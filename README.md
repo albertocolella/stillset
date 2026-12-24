@@ -48,7 +48,7 @@ you connect it. Workouts reach Health Connect only if you turn it on. Read the
 
 ## Free and Pro
 
-Everything you need to train is free, with no time limit. **Stillset Pro** is a
+Everything you need to train is free, forever. **Stillset Pro** is a
 one-time purchase, no subscription, for automatic backups (in a folder or on
 Google Drive), progress charts and body weight over time.
 
