@@ -5,9 +5,12 @@ import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/data/local_store.dart';
 import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/models/exercise.dart';
+import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
+import 'package:stillset/screens/exercise_config_screen.dart';
 import 'package:stillset/screens/exercise_detail_screen.dart';
 import 'package:stillset/screens/exercise_picker_screen.dart';
+import 'package:stillset/screens/routine_editor_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
@@ -81,5 +84,40 @@ void main() {
     await tester.tap(find.text('Sandbag squat'));
     await tester.pumpAndSettle();
     expect(find.text('Add 1 exercise'), findsOneWidget);
+  });
+
+  testWidgets('while editing a routine the picture opens the exercise, the row its sets', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 1200);
+    addTearDown(tester.view.reset);
+    RoutineExercise exercise(String name, {bool linked = false}) => RoutineExercise(
+          exerciseId: name,
+          name: name,
+          kind: ExerciseKind.reps,
+          sets: const [PlannedSet.reps(5)],
+          note: 'Note of $name',
+          linkedToNext: linked,
+        );
+    // A superset, and exercises that are no longer in the list.
+    final routine = Routine(id: 'r', name: 'Legs', exercises: [exercise('Squat', linked: true), exercise('Lunge')]);
+    await tester.pumpWidget(AppScope(
+      state: AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: RoutineEditorScreen(routine: routine, units: UnitSystem.metric),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('routine.view.1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Note of Lunge'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lunge'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExerciseConfigScreen), findsOneWidget);
   });
 }

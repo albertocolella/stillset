@@ -8,6 +8,7 @@ import '../models/exercise.dart';
 import '../theme/stillset_theme.dart';
 import 'exercise_drawing.dart';
 import 'exercise_placeholder.dart';
+import 'format.dart';
 
 /// Takes or picks a photo; null if the person cancelled.
 typedef PickPhoto = Future<Uint8List?> Function({required bool camera});
@@ -55,29 +56,43 @@ class ExercisePhoto extends StatelessWidget {
 }
 
 /// The small rounded square with an exercise's photo or, still, its drawing or
-/// placeholder.
+/// placeholder. With [onTap] it opens the exercise, apart from its row.
 class ExerciseThumbnail extends StatelessWidget {
-  const ExerciseThumbnail({super.key, required this.exercise, this.size = 44});
+  const ExerciseThumbnail({super.key, required this.exercise, this.size = 44, this.onTap});
 
-  final Exercise exercise;
+  /// Null for one that is no longer in the list.
+  final Exercise? exercise;
   final double size;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: Container(
-          width: size,
-          height: size,
-          color: StillsetColors.surfaceRaised,
-          child: ExercisePhoto(
-            exercise: exercise,
-            placeholder: ExerciseDrawing(
-              exerciseId: exercise.id,
-              sex: AppScope.maybeOf(context)?.profile?.sex,
-              still: true,
-              placeholder: ExercisePlaceholder(exercise: exercise),
-            ),
-          ),
+  Widget build(BuildContext context) {
+    final exercise = this.exercise;
+    final placeholder = ExercisePlaceholder(exercise: exercise);
+    final picture = ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: Container(
+        width: size,
+        height: size,
+        color: StillsetColors.surfaceRaised,
+        child: ExercisePhoto(
+          exercise: exercise,
+          placeholder: exercise == null
+              ? placeholder
+              : ExerciseDrawing(
+                  exerciseId: exercise.id,
+                  sex: AppScope.maybeOf(context)?.profile?.sex,
+                  still: true,
+                  placeholder: placeholder,
+                ),
         ),
-      );
+      ),
+    );
+    if (onTap == null) return picture;
+    return Semantics(
+      button: true,
+      label: exercise == null ? null : context.l10n.viewExercise(context.exerciseName(exercise.id, exercise.name)),
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: picture),
+    );
+  }
 }
