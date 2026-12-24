@@ -53,6 +53,8 @@ class OngoingWorkout {
       final next = a.setNumber == null ? a.exerciseName : l.nextSetOf(a.exerciseName, a.setNumber!);
       final length = a.restLength == null ? '' : ' ${_clock(a.restLength!)}';
       return ('${l.rest}$length', l.ongoingThen(next));
+    case AlertKind.warmUpDone:
+      return (l.warmUpDoneTitle, l.alertWarmUpDoneBody);
     case AlertKind.finished:
       return (l.alertFinishedTitle, l.alertFinishedBody);
   }

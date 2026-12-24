@@ -503,6 +503,54 @@ abstract class AppLocalizations {
   /// **'Parte da sola prima del primo allenamento del giorno'**
   String get prependWarmUpHint;
 
+  /// No description provided for @continueAfterWarmUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Parti subito con l\'allenamento'**
+  String get continueAfterWarmUp;
+
+  /// No description provided for @continueAfterWarmUpHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Alla fine del riscaldamento, senza chiederti conferma'**
+  String get continueAfterWarmUpHint;
+
+  /// No description provided for @lastWarmUpSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Ultima serie del riscaldamento'**
+  String get lastWarmUpSet;
+
+  /// No description provided for @warmUpDoneTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Riscaldamento terminato'**
+  String get warmUpDoneTitle;
+
+  /// No description provided for @warmUpDoneQuestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi partire con la sessione di oggi?'**
+  String get warmUpDoneQuestion;
+
+  /// No description provided for @startWorkout.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia l\'allenamento'**
+  String get startWorkout;
+
+  /// No description provided for @endAfterWarmUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Non ora, salva il riscaldamento'**
+  String get endAfterWarmUp;
+
+  /// No description provided for @alertWarmUpDoneBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Apri Stillset per iniziare l\'allenamento'**
+  String get alertWarmUpDoneBody;
+
   /// No description provided for @exercisesHeader.
   ///
   /// In it, this message translates to:

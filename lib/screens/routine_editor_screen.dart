@@ -373,6 +373,15 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen> {
                 value: _draft.isWarmUp && _draft.prependToEveryWorkout,
                 onChanged: (v) => _change(_draft.copyWith(isWarmUp: v, prependToEveryWorkout: v)),
               ),
+              if (_draft.isWarmUp && _draft.prependToEveryWorkout)
+                SwitchListTile(
+                  key: const Key('routine.continueAfterWarmUp'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.continueAfterWarmUp),
+                  subtitle: Text(l.continueAfterWarmUpHint),
+                  value: _draft.continueAfterWarmUp,
+                  onChanged: (v) => _change(_draft.copyWith(continueAfterWarmUp: v)),
+                ),
               const SizedBox(height: 12),
               Row(
                 children: [

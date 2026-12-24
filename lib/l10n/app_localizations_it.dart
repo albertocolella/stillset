@@ -252,6 +252,31 @@ class AppLocalizationsIt extends AppLocalizations {
       'Parte da sola prima del primo allenamento del giorno';
 
   @override
+  String get continueAfterWarmUp => 'Parti subito con l\'allenamento';
+
+  @override
+  String get continueAfterWarmUpHint =>
+      'Alla fine del riscaldamento, senza chiederti conferma';
+
+  @override
+  String get lastWarmUpSet => 'Ultima serie del riscaldamento';
+
+  @override
+  String get warmUpDoneTitle => 'Riscaldamento terminato';
+
+  @override
+  String get warmUpDoneQuestion => 'Vuoi partire con la sessione di oggi?';
+
+  @override
+  String get startWorkout => 'Inizia l\'allenamento';
+
+  @override
+  String get endAfterWarmUp => 'Non ora, salva il riscaldamento';
+
+  @override
+  String get alertWarmUpDoneBody => 'Apri Stillset per iniziare l\'allenamento';
+
+  @override
   String exercisesHeader(int count) {
     return 'Esercizi · $count';
   }

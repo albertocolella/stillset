@@ -133,6 +133,14 @@
   "off": "No",
   "warmUpRoutine": "Usa questa routine come riscaldamento per tutti i giorni",
   "prependWarmUpHint": "Parte da sola prima del primo allenamento del giorno",
+  "continueAfterWarmUp": "Parti subito con l'allenamento",
+  "continueAfterWarmUpHint": "Alla fine del riscaldamento, senza chiederti conferma",
+  "lastWarmUpSet": "Ultima serie del riscaldamento",
+  "warmUpDoneTitle": "Riscaldamento terminato",
+  "warmUpDoneQuestion": "Vuoi partire con la sessione di oggi?",
+  "startWorkout": "Inizia l'allenamento",
+  "endAfterWarmUp": "Non ora, salva il riscaldamento",
+  "alertWarmUpDoneBody": "Apri Stillset per iniziare l'allenamento",
   "exercisesHeader": "Esercizi · {count}",
   "@exercisesHeader": {
     "placeholders": {
