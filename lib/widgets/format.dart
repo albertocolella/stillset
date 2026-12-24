@@ -116,6 +116,7 @@ class Fmt {
         MuscleGroup.core => l10n.groupCore,
         MuscleGroup.chest => l10n.groupChest,
         MuscleGroup.back => l10n.groupBack,
+        MuscleGroup.neck => l10n.muscleNeck,
         MuscleGroup.shoulders => l10n.groupShoulders,
         MuscleGroup.arms => l10n.groupArms,
       };

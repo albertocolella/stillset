@@ -40,6 +40,13 @@ void main() {
     expect(hits.every((e) => e.primaryMuscles.any((m) => m.group == MuscleGroup.chest)), isTrue);
   });
 
+  test('neck exercises have a group of their own, not the shoulders', () {
+    final neck = catalog.search('', group: MuscleGroup.neck).map((e) => e.id);
+    expect(neck, containsAll(['Side_Neck_Stretch', 'Isometric_Neck_Exercise_-_Sides']));
+    final shoulders = catalog.search('', group: MuscleGroup.shoulders).map((e) => e.id);
+    expect(shoulders, isNot(contains('Side_Neck_Stretch')));
+  });
+
   test('every catalog exercise has its own name in every language', () {
     for (final code in ['it', 'es', 'pt', 'de', 'fr']) {
       final names = [for (final e in catalog.all) e.translatedNames[code]];
