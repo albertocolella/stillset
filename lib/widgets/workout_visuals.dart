@@ -115,7 +115,19 @@ class _ProgressRingState extends State<ProgressRing> with SingleTickerProviderSt
           glow: !widget.paused,
           halo: _halo,
         ),
-        child: Center(child: widget.child),
+        // With large text, long times or in a small ring, what it holds
+        // shrinks to stay inside the arc.
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final inner = 2 * _RingPainter.innerRadius(box.biggest);
+            return Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: inner * .84, maxHeight: inner * .8),
+                child: FittedBox(fit: BoxFit.scaleDown, child: widget.child),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -132,14 +144,20 @@ class _RingPainter extends CustomPainter {
   /// How bright the halo around the whole ring is, from 0 to 1.
   final Animation<double> halo;
 
+  /// Room around the arc for its glow.
+  static const _glowRoom = 12.0;
+  static const _strokeShare = 0.075;
+
+  /// From the centre to the inner edge of the arc.
+  static double innerRadius(Size size) => math.max(0, size.shortestSide / 2 * (1 - _strokeShare) - _glowRoom);
+
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final outer = size.shortestSide / 2;
 
-    final stroke = outer * 0.075;
-    // Room around the arc for its glow.
-    final r = outer - 12 - stroke / 2;
+    final stroke = outer * _strokeShare;
+    final r = outer - _glowRoom - stroke / 2;
     final rect = Rect.fromCircle(center: c, radius: r);
 
     if (halo.value > 0) {
