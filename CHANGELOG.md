@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Fix: exercises brought in by a restored copy or an import stayed separate from the same ones in the list, without a picture. They are now linked when their name matches, in any of the app's languages, on import, on restore and when the app opens. Sets, weights, notes, history and records stay. Your own exercises with a photo, or with different equipment, are left alone.
 - While typing a name, the keyboard shows "next" instead of a tick: it leads to the next question, or in a new routine to "Aggiungi esercizio". Searching an exercise, it shows the lens.
 - The permission for notifications, and on newer phones the one for alerts on time, is asked right after the first questions, with a line on what it is for. The first workout starts without interruptions. After "Non ora", Profilo → Allenamento says that alerts are off and opens the settings.
 - The first questions greet: "Ciao!", then with the name as it is typed.

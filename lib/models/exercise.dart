@@ -9,6 +9,7 @@ class Exercise {
     required this.name,
     this.translatedNames = const {},
     this.formerNames = const [],
+    this.otherNames = const [],
     required this.primaryMuscles,
     this.secondaryMuscles = const [],
     this.equipment = const [],
@@ -29,6 +30,10 @@ class Exercise {
   /// Names a catalog exercise had before, in any language. Routines and
   /// history were saved with them.
   final List<String> formerNames;
+
+  /// Other names the same exercise goes by elsewhere, in any language. They
+  /// are never shown: imports and older data are matched with them.
+  final List<String> otherNames;
   final List<Muscle> primaryMuscles;
   final List<Muscle> secondaryMuscles;
 
@@ -49,6 +54,7 @@ class Exercise {
             if (json['name_$code'] case final String name) code: name,
         },
         formerNames: [...?(json['former'] as List?)?.cast<String>()],
+        otherNames: [...?(json['also'] as List?)?.cast<String>()],
         category: json['category'] as String?,
         equipment: _equipment(json['equipment']),
         primaryMuscles: _muscles(json['primary']),
@@ -90,6 +96,7 @@ class Exercise {
         name: name,
         translatedNames: translatedNames,
         formerNames: formerNames,
+        otherNames: otherNames,
         primaryMuscles: primaryMuscles,
         secondaryMuscles: secondaryMuscles,
         equipment: equipment,
