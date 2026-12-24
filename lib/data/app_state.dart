@@ -266,7 +266,7 @@ class AppState extends ChangeNotifier {
   String exerciseName(String exerciseId, String stored, String languageCode) {
     final e = allExercises.byId(exerciseId);
     if (e != null && e.custom) return e.name;
-    if (e == null || (stored != e.name && stored != e.nameIt)) return stored;
+    if (e == null || !e.isNamed(stored)) return stored;
     return e.nameFor(languageCode);
   }
 

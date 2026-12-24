@@ -207,7 +207,7 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
                       ],
                     ),
                     const SizedBox(height: 20),
-                    SectionLabel(l.name),
+                    SectionLabel(l.exerciseNameLabel),
                     const SizedBox(height: 8),
                     TextField(
                       key: const Key('create.name'),

@@ -40,10 +40,32 @@ void main() {
     expect(hits.every((e) => e.primaryMuscles.any((m) => m.group == MuscleGroup.chest)), isTrue);
   });
 
-  test('every catalog exercise has its own Italian name', () {
-    final names = [for (final e in catalog.all) e.nameIt];
-    expect(names.every((n) => n != null && n.isNotEmpty), isTrue);
-    expect(names.toSet(), hasLength(names.length));
+  test('every catalog exercise has its own name in every language', () {
+    for (final code in ['it', 'es', 'pt', 'de', 'fr']) {
+      final names = [for (final e in catalog.all) e.translatedNames[code]];
+      expect(names.every((n) => n != null && n.trim().isNotEmpty), isTrue, reason: code);
+      expect({for (final n in names) n!.toLowerCase()}, hasLength(names.length), reason: code);
+    }
+  });
+
+  test('search works in the new languages, with or without accents', () {
+    final bench = catalog.byId('Dumbbell_Bench_Press')!;
+    for (final code in ['es', 'pt', 'de', 'fr']) {
+      final name = bench.nameFor(code);
+      expect(name, isNot(bench.name));
+      expect(catalog.search(name, languageCode: code).first.id, bench.id, reason: name);
+      expect(catalog.search(name).map((e) => e.id), contains(bench.id), reason: 'also with the app in English');
+    }
+    expect(catalog.search('elevacion', languageCode: 'es').map((e) => e.nameFor('es')), contains(contains('levación')));
+    expect(catalog.search('uberzuge', languageCode: 'de'), isNotEmpty);
+    expect(catalog.search('ubung', languageCode: 'de').length, catalog.search('übung', languageCode: 'de').length);
+  });
+
+  test('names in the shown language or in English come before the other languages', () {
+    final hits = catalog.search('remo', languageCode: 'es');
+    final names = [for (final e in hits) '${e.nameFor('es')} ${e.name}'.toLowerCase().contains('remo')];
+    expect(names.first, isTrue);
+    expect(names.skipWhile((own) => own), everyElement(isFalse));
   });
 
   test('search finds Italian names too, and puts them first in Italian', () {
@@ -60,6 +82,8 @@ void main() {
     final state = AppState(catalog: catalog, store: LocalStore(Directory('unused')));
     expect(state.exerciseName('Dumbbell_Bench_Press', 'Dumbbell Bench Press', 'it'), 'Panca piana con manubri');
     expect(state.exerciseName('Dumbbell_Bench_Press', 'Panca piana con manubri', 'en'), 'Dumbbell Bench Press');
+    final german = catalog.byId('Dumbbell_Bench_Press')!.nameFor('de');
+    expect(state.exerciseName('Dumbbell_Bench_Press', german, 'it'), 'Panca piana con manubri');
     expect(state.exerciseName('Dumbbell_Bench_Press', 'La mia panca', 'en'), 'La mia panca');
     expect(state.exerciseName('custom_1', 'Mio esercizio', 'it'), 'Mio esercizio');
     final added = RoutineExercise.fromExercise(state.exerciseById('Dumbbell_Bench_Press')!, languageCode: 'it');

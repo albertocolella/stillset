@@ -325,6 +325,9 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get exerciseNameLabel => 'Nome';
+
+  @override
   String get newExercise => 'Nuovo esercizio';
 
   @override
@@ -818,6 +821,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get languageEnglish => 'English';
 
   @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languagePortuguese => 'Português (Brasil)';
+
+  @override
+  String get languageGerman => 'Deutsch';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
   String get historyTitle => 'Storico';
 
   @override
@@ -1123,7 +1138,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get creditsExercisesBody =>
-      'Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi italiani sono di Stillset.';
+      'Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi tradotti sono di Stillset.';
 
   @override
   String get creditsFormatTitle => 'Formato dei dati';

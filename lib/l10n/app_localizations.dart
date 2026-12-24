@@ -5,8 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
 import 'app_localizations_it.dart';
+import 'app_localizations_pt.dart';
 
 // ignore_for_file: type=lint
 
@@ -91,8 +95,12 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
     Locale('en'),
+    Locale('es'),
+    Locale('fr'),
     Locale('it'),
+    Locale('pt'),
   ];
 
   /// No description provided for @save.
@@ -622,6 +630,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{Aggiungi 1 esercizio} other{Aggiungi {count} esercizi}}'**
   String addNExercises(int count);
+
+  /// No description provided for @exerciseNameLabel.
+  ///
+  /// In it, this message translates to:
+  /// **'Nome'**
+  String get exerciseNameLabel;
 
   /// No description provided for @newExercise.
   ///
@@ -1391,6 +1405,30 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEnglish;
 
+  /// No description provided for @languageSpanish.
+  ///
+  /// In it, this message translates to:
+  /// **'Español'**
+  String get languageSpanish;
+
+  /// No description provided for @languagePortuguese.
+  ///
+  /// In it, this message translates to:
+  /// **'Português (Brasil)'**
+  String get languagePortuguese;
+
+  /// No description provided for @languageGerman.
+  ///
+  /// In it, this message translates to:
+  /// **'Deutsch'**
+  String get languageGerman;
+
+  /// No description provided for @languageFrench.
+  ///
+  /// In it, this message translates to:
+  /// **'Français'**
+  String get languageFrench;
+
   /// No description provided for @historyTitle.
   ///
   /// In it, this message translates to:
@@ -1856,7 +1894,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditsExercisesBody.
   ///
   /// In it, this message translates to:
-  /// **'Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi italiani sono di Stillset.'**
+  /// **'Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi tradotti sono di Stillset.'**
   String get creditsExercisesBody;
 
   /// No description provided for @creditsFormatTitle.
@@ -2716,8 +2754,14 @@ class _AppLocalizationsDelegate
   }
 
   @override
-  bool isSupported(Locale locale) =>
-      <String>['en', 'it'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>[
+    'de',
+    'en',
+    'es',
+    'fr',
+    'it',
+    'pt',
+  ].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -2726,10 +2770,18 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'de':
+      return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
     case 'it':
       return AppLocalizationsIt();
+    case 'pt':
+      return AppLocalizationsPt();
   }
 
   throw FlutterError(

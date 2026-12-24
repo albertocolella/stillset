@@ -174,6 +174,7 @@
       }
     }
   },
+  "exerciseNameLabel": "Nome",
   "newExercise": "Nuovo esercizio",
   "mainMuscle": "Muscolo principale",
   "equipmentOptional": "Attrezzi (facoltativi)",
@@ -593,6 +594,10 @@
   "languageSystem": "Come il telefono",
   "languageItalian": "Italiano",
   "languageEnglish": "English",
+  "languageSpanish": "Español",
+  "languagePortuguese": "Português (Brasil)",
+  "languageGerman": "Deutsch",
+  "languageFrench": "Français",
   "historyTitle": "Storico",
   "lastWeeks": "Ultime {count} settimane",
   "@lastWeeks": {
@@ -777,7 +782,7 @@
   "privacyContactTitle": "Contatti",
   "privacyContactBody": "Per qualsiasi domanda scrivi all'indirizzo indicato nella pagina di Stillset sul Play Store.",
   "creditsExercisesTitle": "Esercizi",
-  "creditsExercisesBody": "Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi italiani sono di Stillset.",
+  "creditsExercisesBody": "Nomi, muscoli e attrezzi degli esercizi vengono da free-exercise-db di yuhonas, nel pubblico dominio (Unlicense). I nomi tradotti sono di Stillset.",
   "creditsFormatTitle": "Formato dei dati",
   "creditsFormatBody": "Il formato degli allenamenti si basa su OpenSet di Diby (licenza MIT).",
   "creditsFontsTitle": "Caratteri",

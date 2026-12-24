@@ -1,0 +1,272 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:stillset/data/app_state.dart';
+import 'package:stillset/data/exercise_catalog.dart';
+import 'package:stillset/data/local_store.dart';
+import 'package:stillset/history/history_stats.dart';
+import 'package:stillset/l10n/app_localizations.dart';
+import 'package:stillset/models/app_language.dart';
+import 'package:stillset/models/exercise.dart';
+import 'package:stillset/models/profile.dart';
+import 'package:stillset/models/routine.dart';
+import 'package:stillset/models/week_plan.dart';
+import 'package:stillset/pro/pro.dart';
+import 'package:stillset/pro/pro_screen.dart';
+import 'package:stillset/screens/assign_day_screen.dart';
+import 'package:stillset/screens/body_weight_screen.dart';
+import 'package:stillset/screens/exercise_config_screen.dart';
+import 'package:stillset/screens/exercise_detail_screen.dart';
+import 'package:stillset/screens/exercise_picker_screen.dart';
+import 'package:stillset/screens/exercise_sheet.dart';
+import 'package:stillset/screens/home_shell.dart';
+import 'package:stillset/screens/import_screen.dart';
+import 'package:stillset/screens/info_screens.dart';
+import 'package:stillset/screens/onboarding_screen.dart';
+import 'package:stillset/screens/player_screen.dart';
+import 'package:stillset/screens/routine_editor_screen.dart';
+import 'package:stillset/screens/session_detail_screen.dart';
+import 'package:stillset/screens/week_recap_screen.dart';
+import 'package:stillset/theme/stillset_theme.dart';
+import 'package:stillset/workout/rest_alerts.dart';
+import 'package:stillset/workout/session_log.dart';
+
+import 'pro_test.dart' show FakePro;
+import 'routine_flow_test.dart' show MemoryStore;
+
+/// Opens the screens in every language on a small phone, with the app's own
+/// fonts, and fails when a text doesn't fit. To look at them too:
+/// `flutter test test/language_layout_test.dart --dart-define=SHOTS=folder`.
+void main() {
+  const shots = String.fromEnvironment('SHOTS');
+  const profile = Profile(name: 'Alberto', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 76);
+  final now = DateTime(2026, 12, 21, 9);
+  late ExerciseCatalog catalog;
+
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    for (final (family, file) in [('Inter', 'Inter'), ('SpaceGrotesk', 'SpaceGrotesk')]) {
+      final bytes = File('assets/fonts/$file.ttf').readAsBytesSync();
+      await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
+    catalog = await ExerciseCatalog.load(rootBundle);
+  });
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    final code = locale.languageCode;
+    testWidgets('every screen fits in $code', (tester) async {
+      tester.view.devicePixelRatio = 2;
+      tester.view.physicalSize = const Size(720, 1440);
+      addTearDown(tester.view.reset);
+
+      final problems = <String>[];
+      var place = '';
+      final before = FlutterError.onError;
+      FlutterError.onError = (d) => problems.add('$place: ${d.exceptionAsString().split('\n').first}');
+
+      RoutineExercise ex(String id, List<PlannedSet> sets) => RoutineExercise(
+          exerciseId: id, name: catalog.byId(id)!.nameFor(code), kind: sets.first.kind, sets: sets);
+      final legs = Routine(id: 'legs', name: 'Legs and core', exercises: [
+        ex('Goblet_Squat', List.filled(4, const PlannedSet.reps(10, weightKg: 20))),
+        ex('Barbell_Bench_Press_-_Medium_Grip', List.filled(3, const PlannedSet.reps(8, weightKg: 52.5))),
+        ex('Plank', List.filled(3, const PlannedSet.timed(Duration(seconds: 45)))),
+      ]);
+      final mobility = Routine(id: 'mob', name: 'Mobility', exercises: [
+        ex('Plank', const [PlannedSet.timed(Duration(seconds: 60))]),
+      ]);
+      final state = AppState(
+        catalog: catalog,
+        store: MemoryStore(),
+        data: StoredData(
+          weekPlan: WeekPlan()
+              .setWeekday(DateTime.monday, const DayPlan(routineIds: ['legs', 'mob'], linkedToNext: {0}))
+              .setWeekday(DateTime.friday, const DayPlan(routineIds: ['legs'])),
+        ),
+      );
+      await state.saveRoutine(legs);
+      await state.saveRoutine(mobility);
+      for (var w = 5; w >= 1; w--) {
+        for (final d in [0, 4]) {
+          final at = DateTime(2026, 12, 21 - 7 * w + d, 18, 10);
+          await state.saveSession(SessionLog(
+            id: 's$w$d',
+            routineIds: const ['legs'],
+            title: legs.name,
+            startedAt: at,
+            endedAt: at.add(const Duration(minutes: 46)),
+            activeTime: const Duration(minutes: 46),
+            plannedExercises: 3,
+            sets: [
+              for (final e in legs.exercises)
+                for (final (k, s) in e.sets.indexed)
+                  PerformedSet(
+                    exerciseId: e.exerciseId,
+                    name: e.name,
+                    setIndex: k,
+                    reps: s.reps,
+                    duration: s.duration,
+                    weightKg: s.weightKg == null ? null : s.weightKg! + 2.5 * (5 - w) + d,
+                  ),
+            ],
+          ));
+        }
+      }
+      await state.markRecapShown(DateTime(2026, 12, 14));
+
+      final key = GlobalKey();
+      Future<void> pump(Widget home) => tester.pumpWidget(ProScope(
+            pro: FakePro(),
+            child: AppScope(
+              state: state,
+              child: RepaintBoundary(
+                key: key,
+                child: MaterialApp(
+                  key: UniqueKey(),
+                  debugShowCheckedModeBanner: false,
+                  locale: locale,
+                  localizationsDelegates: AppLocalizations.localizationsDelegates,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  theme: buildStillsetTheme(),
+                  home: home,
+                ),
+              ),
+            ),
+          ));
+
+      Future<void> look(String name) async {
+        place = name;
+        await tester.pump(const Duration(milliseconds: 400));
+        if (shots.isEmpty) return;
+        for (final p in tester.allRenderObjects.whereType<RenderParagraph>()) {
+          // Bold icons and long names are meant to be cut; the list helps to
+          // spot a label that isn't.
+          if (p.didExceedMaxLines) debugPrint('$code $name cut: ${p.text.toPlainText()}');
+        }
+        await tester.runAsync(() async {
+          final image = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage(pixelRatio: 1.5);
+          final png = await image.toByteData(format: ui.ImageByteFormat.png);
+          File('$shots/$name-$code.png').writeAsBytesSync(png!.buffer.asUint8List());
+        });
+      }
+
+      Future<void> open(String name, Widget screen, {bool scroll = false}) async {
+        place = name;
+        await pump(screen);
+        await look(name);
+        if (!scroll) return;
+        // Rows below the fold are laid out only once they are reached.
+        for (var i = 2; i < 5; i++) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -520));
+          await look('$name$i');
+        }
+      }
+
+      Widget home() => HomeShell(
+            profile: profile,
+            onProfileChanged: (_) {},
+            language: AppLanguage.values.firstWhere((l) => l.locale == locale),
+            onLanguageChanged: (_) {},
+            clock: () => now,
+          );
+      final l = await AppLocalizations.delegate.load(locale);
+
+      await open('onboarding', OnboardingScreen(onDone: (_) {}), scroll: true);
+      await open('week', home(), scroll: true);
+      for (final (name, tab) in [('routines', l.tabRoutines), ('history', l.tabHistory), ('profile', l.tabProfile)]) {
+        place = name;
+        await pump(home());
+        await tester.pump(const Duration(milliseconds: 400));
+        await tester.tap(find.text(tab).last);
+        await look(name);
+        for (var i = 2; i < 5; i++) {
+          await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, -520));
+          await look('$name$i');
+        }
+      }
+      await tester.ensureVisible(find.byKey(const Key('profile.language'), skipOffstage: false));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('profile.language')));
+      await tester.pumpAndSettle();
+      await look('language');
+
+      await open('assign', AssignDayScreen(date: now, units: UnitSystem.metric), scroll: true);
+      await open('editor', RoutineEditorScreen(routine: legs, units: UnitSystem.metric), scroll: true);
+      await open('newRoutine', const RoutineEditorScreen(units: UnitSystem.metric));
+      await open('config', ExerciseConfigScreen(
+          exercise: legs.exercises.first, units: UnitSystem.metric, routineRest: legs.restBetweenSets, hasNext: true), scroll: true);
+      await open('picker', const ExercisePickerScreen(), scroll: true);
+      await open('detail', ExerciseDetailScreen(
+          exercise: legs.exercises[1], catalogEntry: catalog.byId(legs.exercises[1].exerciseId), header: l.exerciseOf(2, 3)));
+      await open('weight', LogWeightScreen(profile: profile, weights: const [], today: now));
+      await open('import', const ImportScreen(units: UnitSystem.metric));
+      await open('pro', const ProScreen(), scroll: true);
+      await open('privacy', const PrivacyScreen(), scroll: true);
+      await open('credits', const CreditsScreen(), scroll: true);
+      await open('session', SessionDetailScreen(session: state.sessions.last, units: UnitSystem.metric), scroll: true);
+      await open('recap', WeekRecapScreen(
+          summary: HistoryStats(state.sessions, plan: state.weekPlan).week(DateTime(2026, 12, 14)),
+          units: UnitSystem.metric), scroll: true);
+
+      var t = now;
+      Future<void> wait(int seconds, String name) async {
+        t = t.add(Duration(seconds: seconds));
+        await look(name);
+      }
+
+      place = 'player';
+      await pump(PlayerScreen(routines: [legs], units: UnitSystem.metric, alerts: const SilentRestAlerts(), clock: () => t));
+      await look('ready');
+      await wait(6, 'reps');
+      await tester.tap(find.byKey(const Key('player.done')));
+      await tester.pump();
+      await wait(20, 'rest');
+      await tester.tap(find.byKey(const Key('player.main')));
+      await look('paused');
+      // Paused, the ring keeps breathing: nothing ever settles.
+      await tester.tap(find.byKey(const Key('player.stop')));
+      await tester.pump();
+      await look('stop');
+      await tester.tap(find.byKey(const Key('player.saveAndEnd')));
+      await tester.pump(const Duration(seconds: 1));
+      await look('summary');
+      await tester.pumpWidget(const SizedBox());
+
+      place = 'warmUp';
+      t = now;
+      await pump(PlayerScreen(
+          routines: [mobility.copyWith(isWarmUp: true, prependToEveryWorkout: true), legs],
+          units: UnitSystem.metric,
+          alerts: const SilentRestAlerts(),
+          clock: () => t));
+      await wait(6, 'warmUp');
+      await wait(80, 'warmUpDone');
+      expect(find.text(l.warmUpDoneTitle), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await open('warmUpRoutine',
+          RoutineEditorScreen(routine: mobility.copyWith(isWarmUp: true, prependToEveryWorkout: true), units: UnitSystem.metric),
+          scroll: true);
+
+      const own = Exercise(
+          id: 'custom_1', name: 'Bulgarian split squat', custom: true, equipment: ['dumbbell', 'bands'], primaryMuscles: [Muscle.quadriceps]);
+      await open('ownExercise', Builder(
+          builder: (context) => Scaffold(
+              body: TextButton(onPressed: () => showExerciseSheet(context, exercise: own), child: const Text('open')))));
+      await tester.tap(find.text('open'));
+      await tester.pump();
+      await look('ownExercise');
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -520));
+      await look('ownExercise2');
+      await tester.tap(find.byKey(const Key('exercise.delete')));
+      await tester.pump();
+      await look('ownExerciseDelete');
+      await tester.pumpWidget(const SizedBox());
+
+      FlutterError.onError = before;
+      expect(problems, isEmpty);
+    });
+  }
+}

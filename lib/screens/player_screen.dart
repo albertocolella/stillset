@@ -686,7 +686,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
           title: step.kind == StepKind.work || step.kind == StepKind.ready ? _name(e) : l.nextUp(_name(e)),
           detail: step.kind == StepKind.restExercise
               ? _exerciseCounter()
-              : '${_exerciseCounter()} · ${l.setOfLong(step.setIndex + 1, e.sets.length).toLowerCase()}',
+              : '${_exerciseCounter()} · ${Fmt.of(context).midSentence(l.setOfLong(step.setIndex + 1, e.sets.length))}',
           value: isRepWork
               ? '${_engine.currentSet.reps}'
               : _countdown(_engine.remaining(now) ?? Duration.zero),

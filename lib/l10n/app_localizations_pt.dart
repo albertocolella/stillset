@@ -1,0 +1,1643 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Portuguese (`pt`).
+class AppLocalizationsPt extends AppLocalizations {
+  AppLocalizationsPt([String locale = 'pt']) : super(locale);
+
+  @override
+  String get save => 'Salvar';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get delete => 'Excluir';
+
+  @override
+  String get close => 'Fechar';
+
+  @override
+  String get done => 'Feito';
+
+  @override
+  String get start => 'Começar';
+
+  @override
+  String get more => 'Mais';
+
+  @override
+  String get less => 'Menos';
+
+  @override
+  String get moreOptions => 'Mais opções';
+
+  @override
+  String get restDay => 'Descanso';
+
+  @override
+  String get newRoutine => 'Nova rotina';
+
+  @override
+  String get male => 'Homem';
+
+  @override
+  String get female => 'Mulher';
+
+  @override
+  String get nonBinary => 'Não binário / prefiro não dizer';
+
+  @override
+  String get unitsMetric => 'kg · cm';
+
+  @override
+  String get unitsImperial => 'lb · in';
+
+  @override
+  String exerciseCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercícios',
+      one: '1 exercício',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String aboutMinutes(int minutes) {
+    return 'cerca de $minutes min';
+  }
+
+  @override
+  String setsSummary(String sets, String amount) {
+    return '$sets × $amount';
+  }
+
+  @override
+  String everyWeekday(String weekday) {
+    String _temp0 = intl.Intl.selectLogic(weekday, {
+      '1': 'Toda segunda',
+      '2': 'Toda terça',
+      '3': 'Toda quarta',
+      '4': 'Toda quinta',
+      '5': 'Toda sexta',
+      '6': 'Todo sábado',
+      'other': 'Todo domingo',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get tabWeek => 'Semana';
+
+  @override
+  String get tabRoutines => 'Rotinas';
+
+  @override
+  String get tabHistory => 'Histórico';
+
+  @override
+  String get tabProfile => 'Perfil';
+
+  @override
+  String get onboardingTitle => 'Oi! Algumas coisas sobre você';
+
+  @override
+  String get onboardingBody =>
+      'O peso serve para estimar as calorias enquanto você treina. Gênero e altura, por enquanto, ficam só no seu perfil. Você pode atualizar o peso quando quiser no Perfil.';
+
+  @override
+  String get name => 'Nome';
+
+  @override
+  String get gender => 'Gênero';
+
+  @override
+  String get units => 'Unidades';
+
+  @override
+  String get height => 'Altura';
+
+  @override
+  String get weight => 'Peso';
+
+  @override
+  String get weekTitle => 'Semana';
+
+  @override
+  String get thisWeek => 'Esta semana';
+
+  @override
+  String get tapToChange => 'toque para mudar';
+
+  @override
+  String get today => 'Hoje';
+
+  @override
+  String get nothingPlanned =>
+      'Nada planejado. Toque em um dia abaixo para definir uma rotina.';
+
+  @override
+  String get allDone => 'Tudo feito';
+
+  @override
+  String sessionOf(int index, int total) {
+    return '$index de $total';
+  }
+
+  @override
+  String thenSession(String names, String exercises) {
+    return 'Depois: $names · $exercises';
+  }
+
+  @override
+  String get thisWeekOnlyTag => 'só esta semana';
+
+  @override
+  String get assignTitle => 'Definir rotina';
+
+  @override
+  String get assignHint =>
+      'Escolha uma ou mais rotinas, na ordem em que vai fazer';
+
+  @override
+  String get noRoutine => 'sem rotina';
+
+  @override
+  String get sessions => 'Sessões';
+
+  @override
+  String get linkedHint =>
+      'As rotinas ligadas seguem uma após a outra, como um só treino.';
+
+  @override
+  String get linkToNext => 'Ligar à próxima';
+
+  @override
+  String get appliesTo => 'Vale para';
+
+  @override
+  String get thisWeekOnly => 'Só esta semana';
+
+  @override
+  String get routinesTitle => 'Rotinas';
+
+  @override
+  String get noRoutines =>
+      'Nenhuma rotina ainda.\nCrie uma e depois defina os dias da semana.';
+
+  @override
+  String get warmUpTag => 'aquecimento';
+
+  @override
+  String startRoutine(String name) {
+    return 'Começar $name';
+  }
+
+  @override
+  String get editRoutine => 'Editar rotina';
+
+  @override
+  String get deleteRoutine => 'Excluir rotina';
+
+  @override
+  String get deleteRoutineTitle => 'Excluir esta rotina?';
+
+  @override
+  String deleteRoutineBody(String name) {
+    return '“$name” também sai dos dias em que está definida.';
+  }
+
+  @override
+  String get discardTitle => 'Sair sem salvar?';
+
+  @override
+  String get discardBody => 'As mudanças nesta rotina serão perdidas.';
+
+  @override
+  String get stay => 'Ficar';
+
+  @override
+  String get leave => 'Sair';
+
+  @override
+  String get routineName => 'Nome da rotina';
+
+  @override
+  String get routineNameHint => 'Ex.: Pernas e core';
+
+  @override
+  String get restBetweenExercises => 'Descanso entre exercícios';
+
+  @override
+  String get readyBeforeEach => 'Preparação';
+
+  @override
+  String get readyBeforeEachLong =>
+      'Contagem de preparação antes de cada exercício';
+
+  @override
+  String get off => 'Não';
+
+  @override
+  String get warmUpRoutine =>
+      'Usar esta rotina como aquecimento para todos os dias';
+
+  @override
+  String get prependWarmUpHint =>
+      'Começa sozinha antes do primeiro treino do dia';
+
+  @override
+  String get continueAfterWarmUp => 'Seguir direto para o treino';
+
+  @override
+  String get continueAfterWarmUpHint => 'No fim do aquecimento, sem perguntar';
+
+  @override
+  String get lastWarmUpSet => 'Última série do aquecimento';
+
+  @override
+  String get warmUpDoneTitle => 'Aquecimento concluído';
+
+  @override
+  String get warmUpDoneQuestion => 'Vamos começar a sessão de hoje?';
+
+  @override
+  String get startWorkout => 'Começar o treino';
+
+  @override
+  String get endAfterWarmUp => 'Agora não, salvar o aquecimento';
+
+  @override
+  String get alertWarmUpDoneBody => 'Abra o Stillset para começar o treino';
+
+  @override
+  String exercisesHeader(int count) {
+    return 'Exercícios · $count';
+  }
+
+  @override
+  String get dragToReorder => 'arraste para reordenar';
+
+  @override
+  String get addExercise => 'Adicionar exercício';
+
+  @override
+  String get kindRepsShort => 'reps';
+
+  @override
+  String get kindTimeShort => 'tempo';
+
+  @override
+  String get addExercises => 'Adicionar exercícios';
+
+  @override
+  String get searchExercise => 'Buscar exercícios';
+
+  @override
+  String get all => 'Todos';
+
+  @override
+  String createNamed(String name) {
+    return 'Não está aqui? Crie “$name”';
+  }
+
+  @override
+  String get createHint => 'foto, músculo e equipamento';
+
+  @override
+  String get yours => 'seu';
+
+  @override
+  String addNExercises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adicionar $count exercícios',
+      one: 'Adicionar 1 exercício',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get exerciseNameLabel => 'Nome';
+
+  @override
+  String get newExercise => 'Novo exercício';
+
+  @override
+  String get mainMuscle => 'Músculo principal';
+
+  @override
+  String get equipmentOptional => 'Equipamento (opcional)';
+
+  @override
+  String get equipmentBodyOnly => 'Peso do corpo';
+
+  @override
+  String get equipmentDumbbell => 'Halteres';
+
+  @override
+  String get equipmentBarbell => 'Barra';
+
+  @override
+  String get equipmentKettlebells => 'Kettlebell';
+
+  @override
+  String get equipmentBands => 'Elásticos';
+
+  @override
+  String get equipmentCable => 'Cabos';
+
+  @override
+  String get equipmentMachine => 'Máquina';
+
+  @override
+  String get equipmentEzBar => 'Barra W';
+
+  @override
+  String get equipmentMedicineBall => 'Medicine ball';
+
+  @override
+  String get equipmentExerciseBall => 'Bola de exercício';
+
+  @override
+  String get equipmentFoamRoll => 'Rolo de espuma';
+
+  @override
+  String get equipmentTagHint => 'Busque ou digite o equipamento';
+
+  @override
+  String removeTag(String name) {
+    return 'Remover $name';
+  }
+
+  @override
+  String addTag(String name) {
+    return 'Adicionar “$name”';
+  }
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String get swipeOwnHint =>
+      'Deslize para a direita para editar, para a esquerda para excluir';
+
+  @override
+  String get editExercise => 'Editar exercício';
+
+  @override
+  String get deleteExercise => 'Excluir exercício';
+
+  @override
+  String get deleteExerciseTitle => 'Excluir o exercício?';
+
+  @override
+  String deleteExerciseBody(String name) {
+    return '“$name” sai da lista, com a foto. Seu histórico fica.';
+  }
+
+  @override
+  String deleteExerciseInRoutines(String names) {
+    return 'Ele fica nas rotinas que o usam: $names. Remova por lá se não quiser mais.';
+  }
+
+  @override
+  String get photoOptional => 'Foto (opcional)';
+
+  @override
+  String get photoTake => 'Tirar foto';
+
+  @override
+  String get photoChoose => 'Galeria';
+
+  @override
+  String get photoRemove => 'Remover foto';
+
+  @override
+  String get photoFailed => 'Não foi possível abrir a foto';
+
+  @override
+  String photoOf(String name) {
+    return 'Foto de $name';
+  }
+
+  @override
+  String get yourExercises => 'Seus';
+
+  @override
+  String get createExercise => 'Criar exercício';
+
+  @override
+  String get configureExercise => 'Configurar exercício';
+
+  @override
+  String get reps => 'Repetições';
+
+  @override
+  String get timed => 'Tempo';
+
+  @override
+  String get duration => 'Duração';
+
+  @override
+  String weightUnit(String unit) {
+    return 'Peso $unit';
+  }
+
+  @override
+  String repsOfSet(int n) {
+    return 'Repetições, série $n';
+  }
+
+  @override
+  String durationOfSet(int n) {
+    return 'Duração, série $n';
+  }
+
+  @override
+  String weightOfSet(int n) {
+    return 'Peso, série $n';
+  }
+
+  @override
+  String get swipeToRemoveSet =>
+      'Deslize uma série para a esquerda para remover';
+
+  @override
+  String get addSet => 'Adicionar série';
+
+  @override
+  String get restBetweenSets => 'Descanso entre séries';
+
+  @override
+  String restBetweenSetsShort(String time) {
+    return 'descanso $time';
+  }
+
+  @override
+  String get sectionData => 'Dados';
+
+  @override
+  String get importTitle => 'Importar de outro app';
+
+  @override
+  String get importTileHint => 'GymMane, Strong, Hevy, FitNotes ou CSV';
+
+  @override
+  String get importIntro =>
+      'Traga seu histórico e suas rotinas. Exporte os dados do outro app e escolha o arquivo.';
+
+  @override
+  String get importFormats =>
+      'Vale um backup do GymMane (.zip ou .json), um CSV do GymMane, Strong, Hevy ou FitNotes, ou qualquer CSV com data, exercício, repetições e peso.';
+
+  @override
+  String get chooseFile => 'Escolher arquivo';
+
+  @override
+  String get importReading => 'Lendo o arquivo…';
+
+  @override
+  String importFrom(String app) {
+    return 'Dados do $app';
+  }
+
+  @override
+  String importWorkouts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count treinos',
+      one: '1 treino',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importRange(String from, String to) {
+    return 'de $from a $to';
+  }
+
+  @override
+  String importNewExercises(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count exercícios novos entre os seus',
+      one: '1 exercício novo entre os seus',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importRoutines(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rotinas',
+      one: '1 rotina',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importWeekdays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias da semana definidos',
+      one: '1 dia da semana definido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count treinos já estão aqui e serão ignorados',
+      one: '1 treino já está aqui e será ignorado',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importNothing => 'Nada novo para importar neste arquivo.';
+
+  @override
+  String get importButton => 'Importar';
+
+  @override
+  String get importDone => 'Importação concluída';
+
+  @override
+  String get importError =>
+      'Não consigo ler este arquivo. Veja se ele está em um dos formatos acima.';
+
+  @override
+  String get chooseAnother => 'Escolher outro arquivo';
+
+  @override
+  String get sameAsRoutine => 'Igual à rotina';
+
+  @override
+  String useRoutineRest(String time) {
+    return 'Usar o da rotina ($time)';
+  }
+
+  @override
+  String get notes => 'Notas';
+
+  @override
+  String get notesHint => 'Ex.: peso nos calcanhares, costas retas';
+
+  @override
+  String get removeFromRoutine => 'Remover da rotina';
+
+  @override
+  String get imageComing => 'Imagem em breve';
+
+  @override
+  String get yourNotes => 'Suas notas';
+
+  @override
+  String get noNotes => 'Sem notas. Você pode adicionar uma na rotina.';
+
+  @override
+  String get endWorkoutTitle => 'Terminar o treino?';
+
+  @override
+  String endWorkoutBody(String done, int total, String time) {
+    return '$done de $total exercícios feitos · $time';
+  }
+
+  @override
+  String get saveAndEnd => 'Salvar e terminar';
+
+  @override
+  String get continueWorkout => 'Continuar';
+
+  @override
+  String get discardSession => 'Descartar treino';
+
+  @override
+  String exerciseOf(int index, int total) {
+    return 'Exercício $index de $total';
+  }
+
+  @override
+  String nextOf(int index, int total) {
+    return 'Próximo: $index de $total';
+  }
+
+  @override
+  String setOf(int index, int total) {
+    return 'Série $index / $total';
+  }
+
+  @override
+  String setOfLong(int index, int total) {
+    return 'Série $index de $total';
+  }
+
+  @override
+  String get paused => 'Em pausa';
+
+  @override
+  String get ready => 'Prepare-se';
+
+  @override
+  String get work => 'Trabalho';
+
+  @override
+  String get rest => 'Descanso';
+
+  @override
+  String get breathe => 'Respire';
+
+  @override
+  String exerciseCompleted(String name) {
+    return '$name: feito';
+  }
+
+  @override
+  String setDone(String name, int n) {
+    return '$name · série $n feita';
+  }
+
+  @override
+  String lastTime(String sets, String amount) {
+    return 'Última vez: $sets × $amount';
+  }
+
+  @override
+  String lastTimeWeight(String sets, String amount, String weight) {
+    return 'Última vez: $sets × $amount com $weight';
+  }
+
+  @override
+  String get fewerReps => 'Menos repetições';
+
+  @override
+  String get moreReps => 'Mais repetições';
+
+  @override
+  String target(String reps) {
+    return 'meta $reps';
+  }
+
+  @override
+  String ofTime(String time) {
+    return 'de $time';
+  }
+
+  @override
+  String get lessWeight => 'Menos peso';
+
+  @override
+  String get moreWeight => 'Mais peso';
+
+  @override
+  String get tapToResume => 'Toque em ▶ para continuar';
+
+  @override
+  String get startsByItself => 'Começa sozinho';
+
+  @override
+  String get notifyWhenRestEnds =>
+      'Você recebe uma notificação quando terminar';
+
+  @override
+  String get lastSet => 'Última série';
+
+  @override
+  String thenSet(int n) {
+    return 'Depois: série $n';
+  }
+
+  @override
+  String thenExercise(String name) {
+    return 'Depois: $name';
+  }
+
+  @override
+  String automatically(String text) {
+    return '$text · automático';
+  }
+
+  @override
+  String get endSession => 'Terminar treino';
+
+  @override
+  String get next => 'Próximo';
+
+  @override
+  String get addRest => '+15 s';
+
+  @override
+  String get resume => 'Continuar';
+
+  @override
+  String get pause => 'Pausar';
+
+  @override
+  String get back => 'Voltar';
+
+  @override
+  String get skip => 'Pular';
+
+  @override
+  String get tapToAddNote => 'Toque para adicionar uma nota';
+
+  @override
+  String musclesList(String list) {
+    return 'Músculos: $list';
+  }
+
+  @override
+  String get summaryTitle => 'Feito!';
+
+  @override
+  String get statTime => 'tempo';
+
+  @override
+  String get statExercises => 'exercícios';
+
+  @override
+  String get statSets => 'séries';
+
+  @override
+  String get nothingSaved => 'Nenhuma série concluída: o treino não foi salvo.';
+
+  @override
+  String exercisesDone(String done, int total) {
+    return 'Exercícios feitos: $done de $total';
+  }
+
+  @override
+  String get restChannel => 'Avisos do treino';
+
+  @override
+  String get restChannelDescription =>
+      'Com o app em segundo plano, avisa quando começa uma série ou um descanso';
+
+  @override
+  String get restOverTitle => 'Fim do descanso';
+
+  @override
+  String restOverBody(String next) {
+    return 'Agora: $next';
+  }
+
+  @override
+  String nextSetOf(String name, int n) {
+    return '$name · série $n';
+  }
+
+  @override
+  String get profileTitle => 'Perfil e ajustes';
+
+  @override
+  String get sectionApp => 'App';
+
+  @override
+  String get language => 'Idioma';
+
+  @override
+  String get languageSystem => 'O mesmo do celular';
+
+  @override
+  String get languageItalian => 'Italiano';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSpanish => 'Español';
+
+  @override
+  String get languagePortuguese => 'Português (Brasil)';
+
+  @override
+  String get languageGerman => 'Deutsch';
+
+  @override
+  String get languageFrench => 'Français';
+
+  @override
+  String get historyTitle => 'Histórico';
+
+  @override
+  String lastWeeks(int count) {
+    return 'Últimas $count semanas';
+  }
+
+  @override
+  String streakWeeks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semanas seguidas',
+      one: '1 semana seguida',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String weekOf(String range) {
+    return 'Semana $range';
+  }
+
+  @override
+  String get statWorkouts => 'treinos';
+
+  @override
+  String get statVolume => 'volume';
+
+  @override
+  String sessionLine(String duration, String exercises) {
+    return '$duration · $exercises';
+  }
+
+  @override
+  String get noSessions => 'Nenhum treino ainda. O primeiro vai aparecer aqui.';
+
+  @override
+  String get recapHeader => 'Segunda · resumo';
+
+  @override
+  String recapTitle(String range) {
+    return 'Sua semana,\n$range';
+  }
+
+  @override
+  String get workoutsDone => 'treinos feitos';
+
+  @override
+  String get totalTime => 'tempo total';
+
+  @override
+  String volumeChange(String change) {
+    return 'volume, $change';
+  }
+
+  @override
+  String get weeksInARow => 'semanas seguidas';
+
+  @override
+  String improvements(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Melhoras',
+      one: 'Melhora',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String improvementText(String name, String best, String previous) {
+    return '$name: $best (antes $previous)';
+  }
+
+  @override
+  String repCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count repetições',
+      one: '1 repetição',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get progressTitle => 'Progresso';
+
+  @override
+  String get progressHint => 'Gráficos por semana e por exercício';
+
+  @override
+  String get seeNewWeek => 'Ver a nova semana';
+
+  @override
+  String get deleteWorkout => 'Excluir treino';
+
+  @override
+  String get deleteWorkoutTitle => 'Excluir este treino?';
+
+  @override
+  String get deleteWorkoutBody => 'Ele sai do histórico e das estatísticas.';
+
+  @override
+  String setsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count séries',
+      one: '1 série',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get openWeekRecap => 'Abrir o resumo da semana';
+
+  @override
+  String get ongoingChannel => 'Treino em andamento';
+
+  @override
+  String get ongoingChannelDescription =>
+      'Mostra o exercício e o tempo enquanto o app está em segundo plano';
+
+  @override
+  String ongoingThen(String next) {
+    return 'Depois: $next';
+  }
+
+  @override
+  String get resumeTitle => 'Treino interrompido';
+
+  @override
+  String resumeBody(String title) {
+    return '$title ainda estava em andamento quando o app fechou. Continuar de onde parou?';
+  }
+
+  @override
+  String get resumeContinue => 'Continuar';
+
+  @override
+  String get resumeSaved => 'Treino salvo';
+
+  @override
+  String get sectionWorkout => 'Treino';
+
+  @override
+  String get prefSound => 'Sons';
+
+  @override
+  String get prefSoundHint => 'Bipes nos últimos 3 segundos e no fim do tempo';
+
+  @override
+  String get prefVibration => 'Vibração';
+
+  @override
+  String get prefVibrationHint => 'A cada mudança de etapa';
+
+  @override
+  String get prefStartDelay => 'Tempo de início';
+
+  @override
+  String get prefStartDelayHint => 'Antes do primeiro exercício';
+
+  @override
+  String get prefKeepScreenOn => 'Manter a tela ligada';
+
+  @override
+  String get prefKeepScreenOnHint => 'Durante o treino';
+
+  @override
+  String get duplicateRoutine => 'Duplicar rotina';
+
+  @override
+  String copyName(String name) {
+    return '$name (cópia)';
+  }
+
+  @override
+  String get routineDuplicated => 'Rotina duplicada';
+
+  @override
+  String get healthConnect => 'Health Connect';
+
+  @override
+  String get healthConnectHint =>
+      'Envia cada treino concluído para seus apps de saúde';
+
+  @override
+  String healthConnected(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Conectado: $count treinos enviados',
+      one: 'Conectado: 1 treino enviado',
+      zero: 'Conectado ao Health Connect',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get healthInstallTitle => 'É preciso ter o Health Connect';
+
+  @override
+  String get healthInstallBody =>
+      'Instale ou atualize o Health Connect na Play Store e tente de novo.';
+
+  @override
+  String get healthInstall => 'Abrir a Play Store';
+
+  @override
+  String get healthUnavailable =>
+      'O Health Connect não está disponível neste celular.';
+
+  @override
+  String get healthDenied => 'Sem permissão, não dá para enviar os treinos.';
+
+  @override
+  String get sectionInfo => 'Sobre';
+
+  @override
+  String get privacyTitle => 'Política de privacidade';
+
+  @override
+  String get privacyTileHint => 'O que o Stillset faz com seus dados';
+
+  @override
+  String get creditsTitle => 'Créditos';
+
+  @override
+  String get creditsTileHint => 'Dados, fontes e licenças de código aberto';
+
+  @override
+  String get privacyUpdated => 'Atualizada em 23 de dezembro de 2026';
+
+  @override
+  String get privacyShortTitle => 'Em resumo';
+
+  @override
+  String get privacyShortBody =>
+      'O Stillset funciona sem conta e sem internet. Seus dados ficam no seu celular: não coletamos, não vendemos e não compartilhamos com ninguém. Com o Stillset Pro você pode escolher salvar cópias em uma pasta ou no seu Google Drive.';
+
+  @override
+  String get privacyDeviceTitle => 'O que fica no seu celular';
+
+  @override
+  String get privacyDeviceBody =>
+      'Seu perfil (nome, sexo, altura, peso, unidades), as rotinas, o plano semanal, os exercícios que você criou com as fotos deles, o histórico de treinos e o do seu peso. Eles ficam no espaço privado do app e não entram no backup automático do Android. Se você passar para um celular novo com a transferência direta do Android, eles chegam lá sem passar por nós.';
+
+  @override
+  String get privacyHealthTitle => 'Health Connect';
+
+  @override
+  String get privacyHealthBody =>
+      'Só se você ativar no Perfil, o Stillset grava cada treino concluído no Health Connect: o tipo (treino de força), o nome da rotina e a hora de início e de fim. O Stillset não lê nenhum dado do Health Connect. Os dados não são usados para publicidade nem compartilhados com ninguém. Você pode parar o envio no Perfil quando quiser e remover a permissão nos ajustes do Health Connect.';
+
+  @override
+  String get privacyBackupTitle => 'Backup automático';
+
+  @override
+  String get privacyBackupBody =>
+      'Só com o Stillset Pro, e só se você ativar, o app salva cópias dos dados listados acima onde você escolher, e as lê quando você pede para restaurar. Nós não temos acesso às cópias.\n\nEm uma pasta: o Stillset vê só a que você escolher. Quem puder abri-la pode ler as cópias que não estão criptografadas, inclusive apps que a sincronizam em outro lugar.\n\nNo Google Drive: as cópias vão direto do seu celular para o Google e ficam em uma pasta oculta que os outros apps não veem. O Google informa ao app o e-mail da conta que você escolher, que fica no seu celular para mostrar qual está em uso. O Stillset não vê os outros arquivos do seu Drive.\n\nVocê pode criptografar as cópias com uma chave criada no seu celular, que você salva como arquivo: sem a chave ninguém consegue lê-las, nem o Google nem nós. Sem criptografia, no Drive o Google as protege como seus outros arquivos. Se o backup do Android estiver ativado e criptografado de ponta a ponta, ele pode levar a chave para um celular novo; seus dados não vão para lá.\n\nVocê pode desconectar a pasta ou a conta quando quiser.';
+
+  @override
+  String get privacyImportTitle => 'Importar de outros apps';
+
+  @override
+  String get privacyImportBody =>
+      'O arquivo que você escolher é lido só no seu celular e não é enviado a lugar nenhum.';
+
+  @override
+  String get privacyNotificationsTitle => 'Notificações';
+
+  @override
+  String get privacyNotificationsBody =>
+      'As notificações de fim de descanso e a que aparece durante o treino são criadas pelo próprio celular e não passam por nenhum servidor.';
+
+  @override
+  String get privacyNoTrackingTitle => 'Sem anúncios nem rastreamento';
+
+  @override
+  String get privacyNoTrackingBody =>
+      'O app não tem anúncios, análises nem rastreamento. Ele se conecta à internet só para a compra do Stillset Pro, feita pela Play Store, e para o backup no Google Drive, se você o conectar.';
+
+  @override
+  String get privacyDeleteTitle => 'Apagar seus dados';
+
+  @override
+  String get privacyDeleteBody =>
+      'Qualquer treino pode ser excluído no Histórico. Desinstalar o app, ou limpar os dados dele nos ajustes do Android, apaga tudo o que está no celular. As cópias em uma pasta ficam lá até você apagá-las. As do Google Drive podem ser apagadas na tela de backup do app ou nos ajustes do Google Drive.';
+
+  @override
+  String get privacyContactTitle => 'Contato';
+
+  @override
+  String get privacyContactBody =>
+      'Para qualquer dúvida, escreva para o endereço que aparece na página do Stillset na Play Store.';
+
+  @override
+  String get creditsExercisesTitle => 'Exercícios';
+
+  @override
+  String get creditsExercisesBody =>
+      'Os nomes dos exercícios, os músculos e o equipamento vêm do free-exercise-db, de yuhonas, em domínio público (Unlicense). Os nomes traduzidos são do Stillset.';
+
+  @override
+  String get creditsFormatTitle => 'Formato dos dados';
+
+  @override
+  String get creditsFormatBody =>
+      'O formato dos treinos se baseia no OpenSet, da Diby (licença MIT).';
+
+  @override
+  String get creditsFontsTitle => 'Fontes';
+
+  @override
+  String get creditsFontsBody =>
+      'Inter (The Inter Project Authors) e Space Grotesk (The Space Grotesk Project Authors), sob a SIL Open Font License 1.1.';
+
+  @override
+  String get creditsAppTitle => 'Stillset';
+
+  @override
+  String get creditsAppBody =>
+      'O Stillset é de código aberto, sob a licença Apache 2.0.';
+
+  @override
+  String get openSourceLicenses => 'Licenças de código aberto';
+
+  @override
+  String get importNoRoutinesGymMane =>
+      'Este arquivo tem só o histórico. Para trazer também as rotinas, use o backup do GymMane: Settings → Export backup (ZIP).';
+
+  @override
+  String get caloriesEstimated => 'Calorias estimadas';
+
+  @override
+  String get alertWorkBody => 'É a sua vez';
+
+  @override
+  String get alertFinishedTitle => 'Treino concluído';
+
+  @override
+  String get alertFinishedBody => 'Abra o Stillset para salvar';
+
+  @override
+  String get exactAlarmTitle => 'Avisos na hora certa';
+
+  @override
+  String get exactAlarmBody =>
+      'Com o app em segundo plano, o Stillset avisa quando começa uma série ou um descanso. Para fazer isso no segundo exato, o Android pede que você permita “Alarmes e lembretes”.';
+
+  @override
+  String get exactAlarmAllow => 'Permitir';
+
+  @override
+  String get notNow => 'Agora não';
+
+  @override
+  String get lessTime => '15 segundos a menos';
+
+  @override
+  String get moreTime => '15 segundos a mais';
+
+  @override
+  String personalBest(String value) {
+    return 'Recorde: $value';
+  }
+
+  @override
+  String get exportTitle => 'Exportar seus dados';
+
+  @override
+  String get exportHint => 'Rotinas, plano e histórico em um arquivo JSON';
+
+  @override
+  String get exportDone => 'Dados exportados';
+
+  @override
+  String get exportFailed => 'Não foi possível salvar o arquivo';
+
+  @override
+  String get restoreTitle => 'Restaurar de um arquivo';
+
+  @override
+  String get restoreHint => 'De um arquivo exportado pelo Stillset';
+
+  @override
+  String get restoreNotBackup =>
+      'Este arquivo não é uma exportação do Stillset';
+
+  @override
+  String get restoreConfirmTitle => 'Substituir seus dados?';
+
+  @override
+  String restoreConfirmBody(int routines, int sessions) {
+    String _temp0 = intl.Intl.pluralLogic(
+      routines,
+      locale: localeName,
+      other: '$routines rotinas',
+      one: '1 rotina',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      sessions,
+      locale: localeName,
+      other: '$sessions treinos',
+      one: '1 treino',
+    );
+    return 'As rotinas, o plano e o histórico deste celular serão substituídos pelos do arquivo: $_temp0 e $_temp1.';
+  }
+
+  @override
+  String get restoreConfirm => 'Substituir';
+
+  @override
+  String get restoreDone => 'Dados restaurados';
+
+  @override
+  String get backupReminderTitle => 'Guarde bem seus dados';
+
+  @override
+  String get backupReminderBody =>
+      'O backup do Android não inclui o Stillset. Exporte seus dados de vez em quando, para não perdê-los se o celular quebrar.';
+
+  @override
+  String get backupReminderPro => 'Com o Pro, as cópias são automáticas.';
+
+  @override
+  String get backupReminderAction => 'Exportar';
+
+  @override
+  String get later => 'Mais tarde';
+
+  @override
+  String get muscleAbdominals => 'Abdômen';
+
+  @override
+  String get muscleAbductors => 'Abdutores';
+
+  @override
+  String get muscleAdductors => 'Adutores';
+
+  @override
+  String get muscleBiceps => 'Bíceps';
+
+  @override
+  String get muscleCalves => 'Panturrilhas';
+
+  @override
+  String get muscleChest => 'Peito';
+
+  @override
+  String get muscleForearms => 'Antebraços';
+
+  @override
+  String get muscleGlutes => 'Glúteos';
+
+  @override
+  String get muscleHamstrings => 'Posteriores da coxa';
+
+  @override
+  String get muscleLats => 'Dorsais';
+
+  @override
+  String get muscleLowerBack => 'Lombar';
+
+  @override
+  String get muscleMiddleBack => 'Meio das costas';
+
+  @override
+  String get muscleNeck => 'Pescoço';
+
+  @override
+  String get muscleQuadriceps => 'Quadríceps';
+
+  @override
+  String get muscleShoulders => 'Ombros';
+
+  @override
+  String get muscleTraps => 'Trapézio';
+
+  @override
+  String get muscleTriceps => 'Tríceps';
+
+  @override
+  String get groupLegs => 'Pernas';
+
+  @override
+  String get groupCore => 'Core';
+
+  @override
+  String get groupChest => 'Peito';
+
+  @override
+  String get groupBack => 'Costas';
+
+  @override
+  String get groupShoulders => 'Ombros';
+
+  @override
+  String get groupArms => 'Braços';
+
+  @override
+  String get lockScreen => 'Bloquear a tela';
+
+  @override
+  String get holdToUnlock => 'Segure para desbloquear';
+
+  @override
+  String get proIntro =>
+      'Uma única compra, para sempre. O resto do app continua grátis e completo.';
+
+  @override
+  String get proThanks =>
+      'Obrigado! O Pro está ativo na sua conta e vai com você para qualquer celular.';
+
+  @override
+  String get proAutoBackupTitle => 'Backup automático';
+
+  @override
+  String get proAutoBackupHint =>
+      'Uma cópia depois de cada treino, na pasta que você escolher ou no seu Google Drive.';
+
+  @override
+  String get proEncryptedTitle => 'Cópias criptografadas';
+
+  @override
+  String get proEncryptedHint => 'Se você quiser, só abrem com a sua chave.';
+
+  @override
+  String get proStatsTitle => 'Estatísticas avançadas';
+
+  @override
+  String get proStatsHint =>
+      'Gráficos de progresso por exercício e por semana.';
+
+  @override
+  String get proWeightTitle => 'Peso ao longo do tempo';
+
+  @override
+  String get proWeightHint =>
+      'Registre seu peso e veja como ele muda com o tempo.';
+
+  @override
+  String get proFreeNote =>
+      'Rotinas, treinos, histórico, importação e exportação manual continuam grátis.';
+
+  @override
+  String proBuy(String price) {
+    return 'Desbloquear o Pro · $price';
+  }
+
+  @override
+  String get proBuyNoPrice => 'Desbloquear o Pro';
+
+  @override
+  String get proOnce => 'Pagamento único, sem assinatura';
+
+  @override
+  String get proRestore => 'Já tem o Pro? Verificar de novo';
+
+  @override
+  String get proActive => 'Pro ativo';
+
+  @override
+  String get proTileHint => 'Backup automático e estatísticas';
+
+  @override
+  String get contactTitle => 'Fale comigo';
+
+  @override
+  String get contactHint => 'Abre seu app de e-mail';
+
+  @override
+  String get contactProYes => 'Pro: sim, sem número do pedido';
+
+  @override
+  String get contactProNo => 'Pro: não';
+
+  @override
+  String contactProOrder(String id) {
+    return 'Pro: pedido $id';
+  }
+
+  @override
+  String contactNoMailApp(String address) {
+    return 'Nenhum app de e-mail encontrado. Escreva para $address';
+  }
+
+  @override
+  String appVersion(String version, String build) {
+    return 'Versão $version ($build)';
+  }
+
+  @override
+  String get duplicate => 'Duplicar';
+
+  @override
+  String get exerciseRemoved => 'Exercício removido';
+
+  @override
+  String get undo => 'Desfazer';
+
+  @override
+  String get testProOn => 'Pro de teste ativado (só versões de teste)';
+
+  @override
+  String get testProOff => 'Pro de teste desativado';
+
+  @override
+  String get reminderSection => 'Lembrete';
+
+  @override
+  String get reminderRemindAt => 'Lembrar às';
+
+  @override
+  String get reminderHint => 'Só se você ainda não treinou';
+
+  @override
+  String get reminderTitle => 'Hora de treinar';
+
+  @override
+  String get reminderChannel => 'Lembrete de treino';
+
+  @override
+  String get reminderChannelDescription =>
+      'Uma notificação na hora escolhida nos dias com rotina';
+
+  @override
+  String get reminderChangeTime => 'Mudar horário';
+
+  @override
+  String supersetOf(int index, int total) {
+    return 'Supersérie · $index de $total';
+  }
+
+  @override
+  String roundOf(int index, int total) {
+    return 'Volta $index de $total';
+  }
+
+  @override
+  String roundN(int index) {
+    return 'Volta $index';
+  }
+
+  @override
+  String thenNoRest(String name) {
+    return 'Depois: $name · sem descanso';
+  }
+
+  @override
+  String get rounds => 'Voltas';
+
+  @override
+  String get superset => 'Supersérie';
+
+  @override
+  String get supersetHint => 'sem descanso entre os exercícios';
+
+  @override
+  String get linkToNextHint =>
+      'Supersérie: alternam série a série, sem descanso';
+
+  @override
+  String get anotherRoundTitle => 'Mais uma volta?';
+
+  @override
+  String get anotherRoundHint =>
+      'Repita a rotina: as séries se somam a este treino.';
+
+  @override
+  String get anotherRound => 'Fazer mais uma volta';
+
+  @override
+  String get tryIt => 'Testar';
+
+  @override
+  String newRecords(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count novos recordes',
+      one: 'Novo recorde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String andMore(int count) {
+    return 'e mais $count';
+  }
+
+  @override
+  String get setTypeNormal => 'Normal';
+
+  @override
+  String get setTypeWarmUp => 'Aquecimento';
+
+  @override
+  String get setTypeFailure => 'Até a falha';
+
+  @override
+  String get setTypeDrop => 'Drop set';
+
+  @override
+  String get setTypeNormalHint => 'Conta nos recordes e no histórico';
+
+  @override
+  String get setTypeWarmUpHint => 'Não conta nos recordes nem nas séries';
+
+  @override
+  String get setTypeFailureHint =>
+      'Até você não conseguir completar outra repetição';
+
+  @override
+  String get setTypeDropHint =>
+      'Logo depois da anterior, com menos peso e sem descanso';
+
+  @override
+  String get setTypeWarmUpShort => 'A';
+
+  @override
+  String get setTypeFailureShort => 'F';
+
+  @override
+  String get setTypeDropShort => 'D';
+
+  @override
+  String get tapSetNumberHint => 'Toque no número para mudar o tipo de série';
+
+  @override
+  String setN(int n) {
+    return 'Série $n';
+  }
+
+  @override
+  String setTypeOfSet(int n) {
+    return 'Tipo da série $n';
+  }
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get date => 'Data';
+
+  @override
+  String lastNDays(int n) {
+    return 'últimos $n dias';
+  }
+
+  @override
+  String get bodyWeight => 'Peso corporal';
+
+  @override
+  String weightChange(String change, int days) {
+    return '$change em $days dias';
+  }
+
+  @override
+  String get logWeight => 'Registrar peso';
+
+  @override
+  String get updateWeight => 'Atualizar peso';
+
+  @override
+  String get updateWeightHint =>
+      'Serve para estimar as calorias enquanto você treina.';
+
+  @override
+  String get weightWithPro => 'Com o Pro, veja como ele muda com o tempo';
+
+  @override
+  String get logWeightHint =>
+      'Registre seu peso para ver como ele muda com o tempo.';
+
+  @override
+  String todayDate(String date) {
+    return 'Hoje, $date';
+  }
+
+  @override
+  String lastWeighIn(String unit, String weight, String date) {
+    return '$unit · última vez $weight em $date';
+  }
+
+  @override
+  String tapToType(String unit) {
+    return '$unit · toque no número para digitar';
+  }
+
+  @override
+  String get phoneVibrationOff =>
+      'A vibração está desativada nos ajustes do celular, então nenhum app pode vibrar. Ative “Usar vibração e retorno tátil”.';
+
+  @override
+  String get openPhoneSettings => 'Abrir ajustes';
+
+  @override
+  String get minimizeWorkout => 'Minimizar treino';
+
+  @override
+  String nextUp(String name) {
+    return 'Próximo: $name';
+  }
+}
