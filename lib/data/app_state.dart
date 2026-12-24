@@ -14,6 +14,7 @@ import '../models/week_plan.dart';
 import '../models/workout_prefs.dart';
 import '../workout/session_log.dart';
 import 'exercise_catalog.dart';
+import 'exercise_matcher.dart';
 import 'health_sync.dart';
 import 'local_store.dart';
 
@@ -36,14 +37,25 @@ class AppState extends ChangeNotifier {
     required ExerciseCatalog catalog,
     required LocalStore store,
     HealthSync health = const NoHealthSync(),
-  }) async =>
-      AppState(
-        catalog: catalog,
-        store: store,
-        data: await store.load(),
-        pendingWorkout: await store.loadActiveWorkout(),
-        health: health,
-      );
+  }) async {
+    final saved = await store.load();
+    final data = linkToCatalog(saved, catalog);
+    if (!identical(data, saved)) {
+      try {
+        await store.save(data);
+      } catch (e) {
+        // The next change saves it, or the next launch links it again.
+        debugPrint('Could not save the linked exercises: $e');
+      }
+    }
+    return AppState(
+      catalog: catalog,
+      store: store,
+      data: data,
+      pendingWorkout: await store.loadActiveWorkout(),
+      health: health,
+    );
+  }
 
   final HealthSync health;
 
@@ -128,13 +140,14 @@ class AppState extends ChangeNotifier {
   /// Replaces routines, plan, own exercises and history with [data], from a
   /// backup file. The Health Connect switch and the export dates stay as
   /// they are on this phone.
+  /// Exercises the catalog has gained since the backup are linked to it.
   /// [photos] are the exercise photos that came with it, by file name.
   Future<void> restore(StoredData data, {Map<String, Uint8List> photos = const {}}) async {
     final old = {for (final e in customExercises) ?e.photo};
     for (final MapEntry(key: name, value: bytes) in photos.entries) {
       await store.savePhoto(name, bytes);
     }
-    await _update(data.copyWith(
+    await _update(linkToCatalog(data, catalog).copyWith(
       healthConnect: _data.healthConnect,
       lastExport: _data.lastExport,
       lastBackupReminder: _data.lastBackupReminder,

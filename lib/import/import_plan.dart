@@ -1,3 +1,4 @@
+import '../data/exercise_matcher.dart';
 import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../models/week_plan.dart';
@@ -49,20 +50,17 @@ class ImportPlan {
     required WeekPlan weekPlan,
     required String Function(String prefix) newId,
   }) {
+    // The person's own exercises first, then the catalog.
     final byKey = <String, Exercise>{};
     for (final e in known) {
-      byKey.putIfAbsent(exerciseKey(e.name), () => e);
+      if (e.custom) byKey.putIfAbsent(ExerciseMatcher.key(e.name), () => e);
     }
-    for (final e in known) {
-      for (final former in e.formerNames) {
-        byKey.putIfAbsent(exerciseKey(former), () => e);
-      }
-    }
+    final catalog = ExerciseMatcher([for (final e in known) if (!e.custom) e]);
     final newExercises = <Exercise>[];
 
     Exercise exerciseFor(String name, String? muscle, {required bool timed}) {
-      final key = exerciseKey(name);
-      final found = byKey[key];
+      final key = ExerciseMatcher.key(name);
+      final found = byKey[key] ?? catalog.find(name);
       if (found != null) return found;
       final created = Exercise(
         id: newId('custom'),
@@ -92,12 +90,12 @@ class ImportPlan {
       }
       final timedNames = {
         for (final s in w.sets)
-          if (s.reps == null) exerciseKey(s.exercise),
+          if (s.reps == null) ExerciseMatcher.key(s.exercise),
       };
       final perExercise = <String, int>{};
       final sets = <PerformedSet>[];
       for (final s in w.sets) {
-        final e = exerciseFor(s.exercise, s.muscle, timed: timedNames.contains(exerciseKey(s.exercise)));
+        final e = exerciseFor(s.exercise, s.muscle, timed: timedNames.contains(ExerciseMatcher.key(s.exercise)));
         final index = perExercise.update(e.id, (n) => n + 1, ifAbsent: () => 0);
         sets.add(PerformedSet(
           exerciseId: e.id,
@@ -178,21 +176,6 @@ class ImportPlan {
   }
 
   static double? _weight(double? kg) => kg == null || kg <= 0 ? null : kg;
-
-  /// Names that differ only in case, accents, punctuation, word order or
-  /// brackets are the same exercise: "Bench Press (Barbell)" matches
-  /// "Barbell Bench Press".
-  static String exerciseKey(String name) {
-    const from = 'àáâäèéêëìíîïòóôöùúûüç';
-    const to = 'aaaaeeeeiiiioooouuuuc';
-    final buffer = StringBuffer();
-    for (final ch in name.toLowerCase().split('')) {
-      final i = from.indexOf(ch);
-      buffer.write(i >= 0 ? to[i] : (RegExp(r'[a-z0-9]').hasMatch(ch) ? ch : ' '));
-    }
-    final words = buffer.toString().split(' ').where((w) => w.isNotEmpty).toList()..sort();
-    return words.join(' ');
-  }
 
   /// The other app's muscle or category name, when Stillset has one like it.
   static Muscle? muscleFromImport(String? raw) {
