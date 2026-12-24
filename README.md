@@ -1,10 +1,10 @@
 <p align="center">
-  <a href="https://albertocolella.github.io/stillset-site/"><img src="docs/readme/banner.png" width="640" alt="Stillset, the open source Android app that guides you while you train: routines, timer and rests, at the gym or at home."></a>
+  <a href="https://albertocolella.github.io/stillset/"><img src="docs/readme/banner.png" width="640" alt="Stillset, the open source Android app that guides you while you train: routines, timer and rests, at the gym or at home."></a>
 </p>
 
 <p align="center">
-  <b><a href="https://albertocolella.github.io/stillset-site/#demo">Try the demo in your browser</a></b> ·
-  <a href="https://albertocolella.github.io/stillset-site/">Website</a> ·
+  <b><a href="https://albertocolella.github.io/stillset/#demo">Try the demo in your browser</a></b> ·
+  <a href="https://albertocolella.github.io/stillset/">Website</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
