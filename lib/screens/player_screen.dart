@@ -13,6 +13,7 @@ import '../theme/stillset_theme.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/common.dart';
 import '../widgets/confetti.dart';
+import '../widgets/exercise_drawing.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/format.dart';
 import '../widgets/workout_visuals.dart';
@@ -1385,8 +1386,12 @@ class _ImageNoteCard extends StatelessWidget {
                   children: [
                     ExercisePhoto(
                       exercise: catalogEntry,
-                      placeholder: const Center(
-                        child: Icon(Icons.fitness_center_rounded, color: StillsetColors.textTertiary),
+                      placeholder: ExerciseDrawing(
+                        exerciseId: exercise.exerciseId,
+                        sex: AppScope.maybeOf(context)?.profile?.sex,
+                        placeholder: const Center(
+                          child: Icon(Icons.fitness_center_rounded, color: StillsetColors.textTertiary),
+                        ),
                       ),
                     ),
                     const Positioned(
