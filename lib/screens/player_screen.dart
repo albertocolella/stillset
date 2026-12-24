@@ -612,6 +612,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
           state: switch (step.kind) {
             _ when paused => _MiniState.paused,
             StepKind.restSet || StepKind.restExercise => _MiniState.rest,
+            StepKind.ready => _MiniState.ready,
             _ when isRepWork => _MiniState.reps,
             _ => _MiniState.work,
           },
@@ -854,9 +855,9 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
   Widget _ring(WorkoutStep step, DateTime now, bool paused, RoutineExercise e) {
     final colors = paused
         ? RingColors.pause
-        : step.isRest
-        ? RingColors.rest
-        : RingColors.work;
+        : step.kind == StepKind.work
+        ? RingColors.work
+        : RingColors.rest;
     final label = paused
         ? l.paused.toUpperCase()
         : switch (step.kind) {
@@ -1781,7 +1782,7 @@ class _Stat extends StatelessWidget {
   );
 }
 
-enum _MiniState { work, reps, rest, paused }
+enum _MiniState { ready, work, reps, rest, paused }
 
 /// The workout minimized: a bar above the tabs with what is going on, the
 /// time or the reps, one button, and a line along its bottom edge that fills
@@ -1815,14 +1816,14 @@ class _MiniBar extends StatelessWidget {
     final l = context.l10n;
     final (Color color, Gradient line) = switch (state) {
       _MiniState.work || _MiniState.reps => (StillsetColors.work, StillsetGradients.work),
-      _MiniState.rest => (StillsetColors.rest, StillsetGradients.rest),
+      _MiniState.ready || _MiniState.rest => (StillsetColors.rest, StillsetGradients.rest),
       _MiniState.paused => (
           StillsetColors.pause,
           const LinearGradient(colors: [StillsetColors.pause, StillsetColors.pause]),
         ),
     };
     final (IconData icon, String tooltip, Color buttonColor) = switch (state) {
-      _MiniState.work => (Icons.pause_rounded, l.pause, StillsetColors.textPrimary),
+      _MiniState.ready || _MiniState.work => (Icons.pause_rounded, l.pause, StillsetColors.textPrimary),
       _MiniState.reps => (Icons.check_rounded, l.done, StillsetColors.work),
       _MiniState.rest => (Icons.skip_next_rounded, l.skip, StillsetColors.textPrimary),
       _MiniState.paused => (Icons.play_arrow_rounded, l.resume, StillsetColors.pause),
