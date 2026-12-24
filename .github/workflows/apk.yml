@@ -102,4 +102,4 @@ jobs:
             --repo albertocolella/stillset-pro \
             --prerelease \
             --title "Stillset $version, test ${BUILD_NUMBER}" \
-            --notes "Test APK from ${{ github.ref_name }} at albertocolella/stillset@${{ github.sha }}."
+            --notes "Test APK from ${{ github.ref_name }} at albertocolella/stillset-app@${{ github.sha }}."
