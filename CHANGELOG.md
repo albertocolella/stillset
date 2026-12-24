@@ -19,6 +19,8 @@ that section into the GitHub release notes.
 - Fix: during the first-run guide the exercise pictures did not open the exercise, in the list and in the routine.
 - Fix: "Plank laterale" starts as a timed set; "Piegamento e plank laterale", the hang cleans and snatches and what is done hanging from a bar start with reps.
 - Cardio starts as timed: one set of 10 minutes for a run, a bike and the like, 3 sets of 30 seconds for burpees, sprints and the like. From 5 minutes up, + and − change a timed set by a minute.
+- The − and + of a set's time and of the rests get bigger steps the longer it is: 5 minutes from 15 minutes up, 1 minute from 4, 30 seconds from 1, and less under a minute. In the workout they follow the time left (the rest's button too); in the settings, the time chosen. A set can now last up to 3 hours.
+- Fix: with the phone's text at its largest the workout, its summary and the question before ending it did not fit the screen, and in other screens some words were cut or broken. The workout page now grows its text up to 120%, to leave room for the ring; everywhere else it follows the phone.
 - 15 more exercises in the list, mostly with bands and body weight, such as Bird Dog, Pike Push-Up and Banded Row.
 - First-run guide: only one thing is lime at a time. "Riposo" is no longer marked, what is already chosen turns white, and while a name is being typed nothing else lights up. The halo of "Fatto" is no longer cut by the edge of the screen.
 - First questions: gender and units start with nothing chosen, height and weight wait for the units, and the text at the top is shorter.

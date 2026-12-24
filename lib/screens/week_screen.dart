@@ -12,6 +12,7 @@ import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import 'assign_day_screen.dart';
 import 'player_screen.dart';
+import '../widgets/whole_words.dart';
 
 /// The Settimana tab: today's workout at the top, then the seven days of this
 /// week. Tapping a day changes what it holds.
@@ -75,16 +76,14 @@ class WeekScreen extends StatelessWidget {
           _BackupReminder(now: now),
         ],
         const SizedBox(height: 26),
-        Row(
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 2,
           children: [
             SectionLabel(l.thisWeek),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(l.tapToChange,
-                  textAlign: TextAlign.right,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
-            ),
+            Text(l.tapToChange, style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
           ],
         ),
         const SizedBox(height: 10),
@@ -231,7 +230,7 @@ class _DayRow extends StatelessWidget {
               width: 44,
               child: Column(
                 children: [
-                  Text(fmt.weekdayShort(date),
+                  WholeWords(fmt.weekdayShort(date),
                       style: StillsetFonts.label(color: isToday ? StillsetColors.work : null)),
                   Text('${date.day}', style: StillsetFonts.heading(20)),
                 ],

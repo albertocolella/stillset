@@ -69,7 +69,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text(l.editProfile, style: StillsetFonts.heading(20)),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(l.editProfile, style: StillsetFonts.heading(20))),
         actions: [
           TextButton(
             key: const Key('editProfile.save'),

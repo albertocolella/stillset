@@ -9,6 +9,7 @@ import '../widgets/common.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import 'exercise_sheet.dart';
+import '../workout/workout_engine.dart';
 
 /// What the config screen hands back: the changed exercise, or a removal.
 class ExerciseEdit {
@@ -83,18 +84,15 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
     _e = _e.copyWith(sets: sets);
   });
 
+  void _stepRest(int direction) =>
+      _setRest(nextTimeSetting(_rest, direction, small: const Duration(seconds: 15)));
+
   void _amount(int i, int delta) {
     final s = _e.sets[i];
     if (s.reps != null) {
       _setAt(i, PlannedSet.reps((s.reps! + delta).clamp(1, 999), weightKg: s.weightKg, type: s.type));
     } else {
-      // By 5 seconds, and from 5 minutes up by whole minutes.
-      final now = s.duration!.inSeconds;
-      final secs = switch (delta) {
-        > 0 when now >= 300 => (now ~/ 60 + 1) * 60,
-        < 0 when now > 300 => ((now - 1) ~/ 60) * 60,
-        _ => now + delta * 5,
-      }.clamp(5, 3600);
+      final secs = nextTimeSetting(s.duration!, delta, small: const Duration(seconds: 5)).inSeconds.clamp(5, 3 * 3600);
       _setAt(i, PlannedSet.timed(Duration(seconds: secs), weightKg: s.weightKg, type: s.type));
     }
   }
@@ -133,7 +131,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text(l.configureExercise, style: StillsetFonts.heading(20)),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(l.configureExercise, style: StillsetFonts.heading(20))),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -177,8 +175,8 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
           Row(
             children: [
               const SizedBox(width: 48, child: SectionLabel('#')),
-              Expanded(child: Center(child: SectionLabel(reps ? l.reps : l.duration))),
-              Expanded(child: Center(child: SectionLabel(l.weightUnit(Fmt.weightUnit(widget.units))))),
+              Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SectionLabel(reps ? l.reps : l.duration)))),
+              Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SectionLabel(l.weightUnit(Fmt.weightUnit(widget.units)))))),
             ],
           ),
           const SizedBox(height: 6),
@@ -294,8 +292,8 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                   value: Fmt.duration(_rest),
                   semanticLabel: l.restBetweenSets,
                   width: 56,
-                  onMinus: _rest.inSeconds <= 0 ? null : () => _setRest(_rest - const Duration(seconds: 15)),
-                  onPlus: _rest.inMinutes >= 10 ? null : () => _setRest(_rest + const Duration(seconds: 15)),
+                  onMinus: _rest.inSeconds <= 0 ? null : () => _stepRest(-1),
+                  onPlus: _rest.inMinutes >= 10 ? null : () => _stepRest(1),
                 ),
               ],
             ),

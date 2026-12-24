@@ -14,6 +14,8 @@ import '../widgets/format.dart';
 import 'exercise_config_screen.dart';
 import 'exercise_detail_screen.dart';
 import 'exercise_picker_screen.dart';
+import '../widgets/whole_words.dart';
+import '../workout/workout_engine.dart';
 
 /// Create or change a routine: name, rests, the "Pronto" countdown and the
 /// exercises in order. Nothing is saved until "Salva".
@@ -247,7 +249,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: StillsetColors.background,
-          title: Text(_isNew ? l.newRoutine : l.editRoutine, style: StillsetFonts.heading(20)),
+          title: FittedBox(fit: BoxFit.scaleDown, child: Text(_isNew ? l.newRoutine : l.editRoutine, style: StillsetFonts.heading(20))),
           actions: [
             if (!_isNew)
               PopupMenuButton<String>(
@@ -325,12 +327,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                         onMinus: _draft.restBetweenSets.inSeconds <= 0
                             ? null
                             : () => _change(
-                                _draft.copyWith(restBetweenSets: _draft.restBetweenSets - const Duration(seconds: 15)),
+                                _draft.copyWith(restBetweenSets: _nextRest(_draft.restBetweenSets, -1)),
                               ),
                         onPlus: _draft.restBetweenSets.inMinutes >= 10
                             ? null
                             : () => _change(
-                                _draft.copyWith(restBetweenSets: _draft.restBetweenSets + const Duration(seconds: 15)),
+                                _draft.copyWith(restBetweenSets: _nextRest(_draft.restBetweenSets, 1)),
                               ),
                       ),
                     ),
@@ -347,14 +349,14 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                             ? null
                             : () => _change(
                                 _draft.copyWith(
-                                  restBetweenExercises: _draft.restBetweenExercises - const Duration(seconds: 15),
+                                  restBetweenExercises: _nextRest(_draft.restBetweenExercises, -1),
                                 ),
                               ),
                         onPlus: _draft.restBetweenExercises.inMinutes >= 10
                             ? null
                             : () => _change(
                                 _draft.copyWith(
-                                  restBetweenExercises: _draft.restBetweenExercises + const Duration(seconds: 15),
+                                  restBetweenExercises: _nextRest(_draft.restBetweenExercises, 1),
                                 ),
                               ),
                       ),
@@ -424,18 +426,17 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                   onChanged: (v) => _change(_draft.copyWith(continueAfterWarmUp: v)),
                 ),
               const SizedBox(height: 12),
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 2,
                 children: [
                   SectionLabel(l.exercisesHeader(exercises.length)),
-                  const SizedBox(width: 12),
                   if (exercises.length > 1)
-                    Expanded(
-                      child: Text(
-                        l.dragToReorder,
-                        textAlign: TextAlign.right,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
-                      ),
+                    Text(
+                      l.dragToReorder,
+                      style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
                     ),
                 ],
               ),
@@ -598,6 +599,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
   }
 }
 
+Duration _nextRest(Duration rest, int direction) =>
+    nextTimeSetting(rest, direction, small: const Duration(seconds: 15));
+
 class _SettingBlock extends StatelessWidget {
   const _SettingBlock({required this.label, required this.child});
 
@@ -610,7 +614,7 @@ class _SettingBlock extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       child: Column(
         children: [
-          Text(label.toUpperCase(), textAlign: TextAlign.center, style: StillsetFonts.label()),
+          WholeWords(label.toUpperCase(), textAlign: TextAlign.center, style: StillsetFonts.label()),
           const SizedBox(height: 8),
           FittedBox(child: child),
         ],

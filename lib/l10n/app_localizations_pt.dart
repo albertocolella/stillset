@@ -793,9 +793,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get next => 'Próximo';
 
   @override
-  String get addRest => '+15 s';
-
-  @override
   String get resume => 'Continuar';
 
   @override
@@ -1249,10 +1246,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get notNow => 'Agora não';
 
   @override
-  String get lessTime => '15 segundos a menos';
+  String lessTime(String amount) {
+    return '$amount a menos';
+  }
 
   @override
-  String get moreTime => '15 segundos a mais';
+  String moreTime(String amount) {
+    return '$amount a mais';
+  }
 
   @override
   String personalBest(String value) {

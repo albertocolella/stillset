@@ -8,7 +8,7 @@ import 'package:stillset/screens/exercise_config_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 
 void main() {
-  testWidgets('a timed set changes by 5 seconds, and by a minute from 5 minutes up', (tester) async {
+  testWidgets('the longer a timed set, the bigger the steps that change it', (tester) async {
     Future<void> show(Duration duration) => tester.pumpWidget(MaterialApp(
           key: UniqueKey(),
           locale: const Locale('en'),
@@ -34,16 +34,24 @@ void main() {
       expect(find.descendant(of: amount, matching: find.text(shown)), findsOneWidget);
     }
 
-    await show(const Duration(minutes: 10));
-    await tap(Icons.add_rounded, '11:00');
-    await tap(Icons.remove_rounded, '10:00');
-    await show(const Duration(minutes: 5));
-    await tap(Icons.remove_rounded, '4:55');
-    await tap(Icons.add_rounded, '5:00');
-    await tap(Icons.add_rounded, '6:00');
+    await show(const Duration(minutes: 30));
+    for (final shown in ['25:00', '20:00', '15:00', '10:00', '9:00']) {
+      await tap(Icons.remove_rounded, shown);
+    }
+    await tap(Icons.add_rounded, '10:00');
+    await show(const Duration(minutes: 4));
+    for (final shown in ['3:00', '2:30', '2:00']) {
+      await tap(Icons.remove_rounded, shown);
+    }
+    // A time in between goes to the nearest round one.
     await show(const Duration(minutes: 5, seconds: 30));
     await tap(Icons.remove_rounded, '5:00');
+    await show(const Duration(seconds: 55));
+    await tap(Icons.add_rounded, '1:00');
+    await tap(Icons.remove_rounded, '55 s');
     await show(const Duration(seconds: 30));
     await tap(Icons.add_rounded, '35 s');
+    await show(const Duration(minutes: 60));
+    await tap(Icons.add_rounded, '65:00');
   });
 }
