@@ -20,6 +20,7 @@ import '../widgets/format.dart';
 import '../widgets/wordmark.dart';
 import 'import_screen.dart';
 import 'info_screens.dart';
+import '../widgets/whole_words.dart';
 
 /// The Profilo tab: who the person is and the app's settings. More settings
 /// (backup, Health Connect) join as their features land.
@@ -70,7 +71,7 @@ class ProfileScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
       children: [
-        Text(l.profileTitle, style: StillsetFonts.heading(28)),
+        WholeWords(l.profileTitle, style: StillsetFonts.heading(28)),
         const SizedBox(height: 20),
         InkWell(
           key: const Key('profile.edit'),

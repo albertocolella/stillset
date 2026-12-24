@@ -52,6 +52,8 @@ void main() {
         now = now.add(const Duration(milliseconds: 500));
         await tester.pump(const Duration(milliseconds: 500));
       }
+      // An hour changes by five minutes, not by seconds.
+      expect(find.byTooltip('5 min more'), findsOneWidget);
       final ring = tester.getRect(find.byType(ProgressRing).first);
       final time = tester.getRect(find.byKey(const Key('player.time')));
       expect(find.textContaining('59:5'), findsOneWidget);

@@ -649,3 +649,12 @@ class WorkoutEngine {
     if (_pausedAt != null) _pausedAt = at;
   }
 }
+
+/// How much one tap adds to or takes from a set planned to last [planned]:
+/// a change that is felt, without ever being most of the set.
+Duration timeStepFor(Duration planned) => switch (planned.inSeconds) {
+      < 60 => const Duration(seconds: 15),
+      < 5 * 60 => const Duration(seconds: 30),
+      < 30 * 60 => const Duration(minutes: 1),
+      _ => const Duration(minutes: 5),
+    };

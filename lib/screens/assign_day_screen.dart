@@ -112,7 +112,7 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text(l.assignTitle, style: StillsetFonts.heading(20)),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(l.assignTitle, style: StillsetFonts.heading(20))),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),

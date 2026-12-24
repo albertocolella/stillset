@@ -2080,14 +2080,14 @@ abstract class AppLocalizations {
   /// No description provided for @lessTime.
   ///
   /// In it, this message translates to:
-  /// **'15 secondi in meno'**
-  String get lessTime;
+  /// **'{amount} in meno'**
+  String lessTime(String amount);
 
   /// No description provided for @moreTime.
   ///
   /// In it, this message translates to:
-  /// **'15 secondi in più'**
-  String get moreTime;
+  /// **'{amount} in più'**
+  String moreTime(String amount);
 
   /// No description provided for @personalBest.
   ///

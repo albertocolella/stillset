@@ -12,6 +12,7 @@ import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import 'exercise_detail_screen.dart';
 import 'exercise_sheet.dart';
+import '../widgets/whole_words.dart';
 
 /// Search the catalog and the person's own exercises, tick one or more, and
 /// add them in the order they were ticked. Pops with the chosen exercises.
@@ -124,7 +125,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text(l.addExercises, style: StillsetFonts.heading(20)),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(l.addExercises, style: StillsetFonts.heading(20))),
       ),
       body: Column(
         children: [
@@ -340,7 +341,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   Widget _texts(String title, String subtitle) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+          WholeWords(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text(subtitle, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
         ],

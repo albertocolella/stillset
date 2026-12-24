@@ -70,7 +70,7 @@ class _ImportScreenState extends State<ImportScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text(l.importTitle, style: StillsetFonts.heading(20)),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(l.importTitle, style: StillsetFonts.heading(20))),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),

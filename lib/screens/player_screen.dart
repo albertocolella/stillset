@@ -24,6 +24,7 @@ import '../workout/rest_alerts.dart';
 import '../workout/session_log.dart';
 import '../workout/workout_engine.dart';
 import 'exercise_detail_screen.dart';
+import '../widgets/whole_words.dart';
 
 /// Opens the workout screen for [routines] run as one session.
 Future<void> startWorkout(
@@ -308,8 +309,12 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     _act(_engine.startAfterWarmUp);
   }
 
-  /// What the time buttons add or take away.
-  static const _timeStep = Duration(seconds: 15);
+  /// What the time buttons add or take away. It follows the time planned for
+  /// the set, not the one left, so it stays the same until the set ends.
+  Duration get _timeStep {
+    final k = _engine.step!.exerciseIndex;
+    return timeStepFor(_engine.exercises[k].exercise.sets[_engine.step!.setIndex].duration!);
+  }
 
   static const _askedExactKey = 'asked_exact_alarms';
 
@@ -540,8 +545,10 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     final choice = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: StillsetColors.surface,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (context) => SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -635,8 +642,16 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
+  /// How far the phone's text size enlarges the workout. The page doesn't
+  /// scroll, so larger text around the ring would only make smaller the
+  /// number inside it, the one to read from afar.
+  static const _maxTextScale = 1.2;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      MediaQuery.withClampedTextScaling(maxScaleFactor: _maxTextScale, child: Builder(builder: _page));
+
+  Widget _page(BuildContext context) {
     final step = _engine.step;
     if (step == null) return const Scaffold();
     final now = _now;
@@ -898,10 +913,19 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
       const SizedBox(height: 4),
       Row(
         children: [
-          Expanded(child: Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: subtitleStyle)),
+          Expanded(
+            child: Text(
+              subtitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: subtitleStyle,
+              // Beside the record there is no room to grow.
+              textScaler: record == null ? null : TextScaler.noScaling,
+            ),
+          ),
           if (record != null) ...[
             const SizedBox(width: 12),
-            Text(record, key: const Key('player.record'), style: subtitleStyle),
+            Text(record, key: const Key('player.record'), style: subtitleStyle, textScaler: TextScaler.noScaling),
           ],
         ],
       ),
@@ -979,7 +1003,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
                   Container(
                     width: 110,
                     padding: const EdgeInsets.symmetric(horizontal: 6),
-                    height: MediaQuery.textScalerOf(context).scale(72) * 1.1,
+                    height: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTextScale).scale(72) * 1.1,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -1051,21 +1075,25 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
   }
 
   /// Adds or takes away [_timeStep] from the running set.
-  Widget _timeControl({bool compact = false}) => _Pill(
-        compact: compact,
-        minus: _SmallRound(
-          icon: Icons.remove_rounded,
-          tooltip: l.lessTime,
-          onTap: () => _act((now) => _engine.changeTime(-_timeStep, now)),
-        ),
-        plus: _SmallRound(
-          icon: Icons.add_rounded,
-          tooltip: l.moreTime,
-          onTap: () => _act((now) => _engine.changeTime(_timeStep, now)),
-        ),
-        value: '${_timeStep.inSeconds}',
-        unit: 's',
-      );
+  Widget _timeControl({bool compact = false}) {
+    final change = _timeStep;
+    final (value, unit) = change.inSeconds < 60 ? ('${change.inSeconds}', 's') : ('${change.inMinutes}', 'min');
+    return _Pill(
+      compact: compact,
+      minus: _SmallRound(
+        icon: Icons.remove_rounded,
+        tooltip: l.lessTime('$value $unit'),
+        onTap: () => _act((now) => _engine.changeTime(-change, now)),
+      ),
+      plus: _SmallRound(
+        icon: Icons.add_rounded,
+        tooltip: l.moreTime('$value $unit'),
+        onTap: () => _act((now) => _engine.changeTime(change, now)),
+      ),
+      value: value,
+      unit: unit,
+    );
+  }
 
   Widget _weightControl({bool compact = false}) {
     final kg = _engine.currentSet.weightKg;
@@ -1634,7 +1662,7 @@ class _WarmUpDone extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 28),
-            Text(l.warmUpDoneTitle, textAlign: TextAlign.center, style: StillsetFonts.heading(30)),
+            WholeWords(l.warmUpDoneTitle, textAlign: TextAlign.center, style: StillsetFonts.heading(30)),
             const SizedBox(height: 8),
             Text(
               l.warmUpDoneQuestion,
@@ -1689,7 +1717,7 @@ class _WarmUpDoneButtons extends StatelessWidget {
                   key: const Key('player.endAfterWarmUp'),
                   onPressed: onEnd,
                   style: TextButton.styleFrom(foregroundColor: StillsetColors.textSecondary),
-                  child: Text(l.endAfterWarmUp),
+                  child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.endAfterWarmUp)),
                 ),
         ),
       ],
@@ -1832,29 +1860,38 @@ class WorkoutSummaryScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.summaryTitle, style: StillsetFonts.heading(44)),
-                  const SizedBox(height: 6),
-                  Text(log.title, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
-                  const SizedBox(height: 32),
-                  Row(
-                    children: [
-                      _Stat(value: minutes, label: l.statTime),
-                      _Stat(value: '${log.completedExercises}/${log.plannedExercises}', label: l.statExercises),
-                      _Stat(value: '${log.workSetCount}', label: l.statSets),
-                    ],
-                  ),
-                  if (log.sets.isEmpty) ...[
-                    const SizedBox(height: 24),
-                    Text(
-                      l.nothingSaved,
-                      style: const TextStyle(color: StillsetColors.textSecondary),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          WholeWords(l.summaryTitle, style: StillsetFonts.heading(44)),
+                          const SizedBox(height: 6),
+                          Text(log.title, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
+                          const SizedBox(height: 32),
+                          Row(
+                            children: [
+                              _Stat(value: minutes, label: l.statTime),
+                              _Stat(value: '${log.completedExercises}/${log.plannedExercises}', label: l.statExercises),
+                              _Stat(value: '${log.workSetCount}', label: l.statSets),
+                            ],
+                          ),
+                          if (log.sets.isEmpty) ...[
+                            const SizedBox(height: 24),
+                            Text(
+                              l.nothingSaved,
+                              style: const TextStyle(color: StillsetColors.textSecondary),
+                            ),
+                          ],
+                          if (records.isNotEmpty) ...[
+                            const SizedBox(height: 28),
+                            _RecordsCard(records: records, units: units),
+                          ],
+                          const SizedBox(width: double.infinity, height: 16),
+                        ],
+                      ),
                     ),
-                  ],
-                  if (records.isNotEmpty) ...[
-                    const SizedBox(height: 28),
-                    _RecordsCard(records: records, units: units),
-                  ],
-                  const Spacer(),
+                  ),
                   if (onAnotherRound case final again?) ...[
                     Text(l.anotherRoundTitle, style: StillsetFonts.heading(24)),
                     const SizedBox(height: 4),
@@ -1966,12 +2003,15 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(value, style: StillsetFonts.heading(32)),
-        Text(label.toUpperCase(), style: StillsetFonts.label()),
-      ],
+    child: Padding(
+      padding: const EdgeInsets.only(right: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: StillsetFonts.heading(32))),
+          WholeWords(label.toUpperCase(), style: StillsetFonts.label()),
+        ],
+      ),
     ),
   );
 }

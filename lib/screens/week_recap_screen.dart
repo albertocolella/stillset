@@ -7,6 +7,7 @@ import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
 import '../widgets/workout_visuals.dart';
+import '../widgets/whole_words.dart';
 
 /// The Monday recap of the week just ended; also opened from the Storico tab.
 class WeekRecapScreen extends StatelessWidget {
@@ -125,14 +126,17 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Expanded(
-        child: Column(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Column(
           children: [
-            FittedBox(child: Text(value, style: StillsetFonts.heading(24))),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: StillsetFonts.heading(24))),
             const SizedBox(height: 2),
-            Text(label,
+            WholeWords(label,
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary)),
           ],
+        ),
         ),
       );
 }

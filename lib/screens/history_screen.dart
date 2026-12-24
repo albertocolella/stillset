@@ -12,6 +12,7 @@ import '../widgets/format.dart';
 import '../workout/session_log.dart';
 import 'session_detail_screen.dart';
 import 'week_recap_screen.dart';
+import '../widgets/whole_words.dart';
 
 /// The Storico tab: a heatmap of the last weeks, the week's numbers and the
 /// list of workouts.
@@ -48,14 +49,18 @@ class HistoryScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 4,
                 children: [
-                  Expanded(child: Text(l.lastWeeks(weeks).toUpperCase(), style: StillsetFonts.label())),
+                  Text(l.lastWeeks(weeks).toUpperCase(), style: StillsetFonts.label()),
                   if (streak > 0)
                     Text(l.streakWeeks(streak), style: const TextStyle(fontSize: 12, color: StillsetColors.work)),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(width: double.infinity, height: 14),
               _Heatmap(stats: stats, today: now, weeks: weeks),
             ],
           ),
@@ -186,7 +191,7 @@ class _Heatmap extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             SizedBox(
-              height: 14,
+              height: MediaQuery.textScalerOf(context).scale(14),
               child: Stack(
                 children: [
                   for (var w = 0; w < weeks; w++)
@@ -308,10 +313,11 @@ class _Figure extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           FittedBox(
+            fit: BoxFit.scaleDown,
             child: Text(value, style: StillsetFonts.heading(26, color: color)),
           ),
           const SizedBox(height: 2),
-          Text(label, style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary)),
+          WholeWords(label, style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary)),
         ],
       ),
     ),

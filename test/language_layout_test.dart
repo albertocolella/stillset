@@ -57,8 +57,13 @@ void main() {
     catalog = await ExerciseCatalog.load(rootBundle);
   });
 
-  for (final locale in AppLocalizations.supportedLocales) {
-    final code = locale.languageCode;
+  // In Italian and German (long words) also with the largest text Android has.
+  for (final (locale, textScale) in [
+    for (final locale in AppLocalizations.supportedLocales) (locale, 1.0),
+    (const Locale('it'), 2.0),
+    (const Locale('de'), 2.0),
+  ]) {
+    final code = '${locale.languageCode}${textScale == 1 ? '' : '-large'}';
     testWidgets('every screen fits in $code', (tester) async {
       tester.view.devicePixelRatio = 2;
       tester.view.physicalSize = const Size(720, 1440);
@@ -70,7 +75,7 @@ void main() {
       FlutterError.onError = (d) => problems.add('$place: ${d.exceptionAsString().split('\n').first}');
 
       RoutineExercise ex(String id, List<PlannedSet> sets) => RoutineExercise(
-          exerciseId: id, name: catalog.byId(id)!.nameFor(code), kind: sets.first.kind, sets: sets);
+          exerciseId: id, name: catalog.byId(id)!.nameFor(locale.languageCode), kind: sets.first.kind, sets: sets);
       final legs = Routine(id: 'legs', name: 'Legs and core', exercises: [
         ex('Goblet_Squat', List.filled(4, const PlannedSet.reps(10, weightKg: 20))),
         ex('Barbell_Bench_Press_-_Medium_Grip', List.filled(3, const PlannedSet.reps(8, weightKg: 52.5))),
@@ -132,6 +137,10 @@ void main() {
                   localizationsDelegates: AppLocalizations.localizationsDelegates,
                   supportedLocales: AppLocalizations.supportedLocales,
                   theme: buildStillsetTheme(),
+                  builder: (context, child) => MediaQuery(
+                    data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)),
+                    child: child!,
+                  ),
                   home: home,
                 ),
               ),
@@ -192,6 +201,11 @@ void main() {
           await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, -520));
           await look('$name$i');
         }
+      }
+      // Larger text pushes it further down the list.
+      for (var i = 0; i < 10 && find.byKey(const Key('profile.language'), skipOffstage: false).evaluate().isEmpty; i++) {
+        await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, -300));
+        await tester.pump();
       }
       await tester.ensureVisible(find.byKey(const Key('profile.language'), skipOffstage: false));
       await tester.pumpAndSettle();

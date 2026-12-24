@@ -253,7 +253,7 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text(widget.tracks ? l.logWeight : l.updateWeight, style: StillsetFonts.heading(20)),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.tracks ? l.logWeight : l.updateWeight, style: StillsetFonts.heading(20))),
         actions: [
           TextButton(
             key: const Key('weight.save'),
@@ -273,10 +273,14 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Row(
                 children: [
-                  Expanded(child: Text(l.date, style: const TextStyle(fontSize: 15))),
-                  Text(
-                    _day == _today ? l.todayDate(fmt.dayMonth(_day)) : fmt.dayMonth(_day),
-                    style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary),
+                  Text(l.date, style: const TextStyle(fontSize: 15)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      _day == _today ? l.todayDate(fmt.dayMonth(_day)) : fmt.dayMonth(_day),
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary),
+                    ),
                   ),
                 ],
               ),
@@ -294,10 +298,9 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
                 onTap: _type,
                 child: SizedBox(
                   width: 140,
-                  child: Text(
-                    _oneDecimal(context, _kg, _units),
-                    textAlign: TextAlign.center,
-                    style: StillsetFonts.heading(40),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(_oneDecimal(context, _kg, _units), style: StillsetFonts.heading(40)),
                   ),
                 ),
               ),

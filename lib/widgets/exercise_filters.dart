@@ -50,11 +50,14 @@ class FilterButton extends StatelessWidget {
               children: [
                 Flexible(
                   fit: menu ? FlexFit.tight : FlexFit.loose,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontWeight: FontWeight.w600, color: color),
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.4,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontWeight: FontWeight.w600, color: color),
+                    ),
                   ),
                 ),
                 // Apart from the label, so that a long one never cuts it.
@@ -231,15 +234,19 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
                   ),
                   const SizedBox(height: 6),
                 ],
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: on ? accent : StillsetColors.textPrimary,
+                // Three tiles in a row leave little room for larger text.
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.3,
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: on ? accent : StillsetColors.textPrimary,
+                    ),
                   ),
                 ),
               ],

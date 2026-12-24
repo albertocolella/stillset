@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
 import 'format.dart';
+import 'whole_words.dart';
 
 /// The pill-shaped primary action with the work gradient ("Inizia", "Fatto").
 class GradientButton extends StatelessWidget {
@@ -37,12 +38,18 @@ class GradientButton extends StatelessWidget {
               child: SizedBox(
                 height: height,
                 width: double.infinity,
-                child: Center(
-                  child: Text(
-                    label,
-                    style: StillsetFonts.weight(
-                      const TextStyle(fontSize: 18, color: StillsetColors.background),
-                      FontWeight.w600,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        style: StillsetFonts.weight(
+                          const TextStyle(fontSize: 18, color: StillsetColors.background),
+                          FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -92,7 +99,8 @@ class SegmentedChoice<T> extends StatelessWidget {
                   onTap: () => onChanged(entry.key),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 160),
-                    height: 44,
+                    constraints: const BoxConstraints(minHeight: 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: entry.key == selected
@@ -100,8 +108,9 @@ class SegmentedChoice<T> extends StatelessWidget {
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Text(
+                    child: WholeWords(
                       entry.value,
+                      textAlign: TextAlign.center,
                       style: StillsetFonts.weight(
                         TextStyle(
                           fontSize: 15,

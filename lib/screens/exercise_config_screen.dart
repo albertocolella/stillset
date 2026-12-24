@@ -133,7 +133,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text(l.configureExercise, style: StillsetFonts.heading(20)),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(l.configureExercise, style: StillsetFonts.heading(20))),
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
@@ -177,8 +177,8 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
           Row(
             children: [
               const SizedBox(width: 48, child: SectionLabel('#')),
-              Expanded(child: Center(child: SectionLabel(reps ? l.reps : l.duration))),
-              Expanded(child: Center(child: SectionLabel(l.weightUnit(Fmt.weightUnit(widget.units))))),
+              Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SectionLabel(reps ? l.reps : l.duration)))),
+              Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SectionLabel(l.weightUnit(Fmt.weightUnit(widget.units)))))),
             ],
           ),
           const SizedBox(height: 6),

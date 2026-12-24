@@ -834,8 +834,10 @@
   "exactAlarmBody": "Con l'app in background Stillset ti avvisa quando inizia una serie o un recupero. Per farlo al secondo giusto, Android chiede di consentire «Sveglie e promemoria».",
   "exactAlarmAllow": "Consenti",
   "notNow": "Non ora",
-  "lessTime": "15 secondi in meno",
-  "moreTime": "15 secondi in più",
+  "lessTime": "{amount} in meno",
+  "@lessTime": {"placeholders": {"amount": {"type": "String"}}},
+  "moreTime": "{amount} in più",
+  "@moreTime": {"placeholders": {"amount": {"type": "String"}}},
   "personalBest": "Record: {value}",
   "@personalBest": {
     "placeholders": {

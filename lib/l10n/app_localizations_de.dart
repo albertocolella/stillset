@@ -1255,10 +1255,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get notNow => 'Nicht jetzt';
 
   @override
-  String get lessTime => '15 Sekunden weniger';
+  String lessTime(String amount) {
+    return '$amount weniger';
+  }
 
   @override
-  String get moreTime => '15 Sekunden mehr';
+  String moreTime(String amount) {
+    return '$amount mehr';
+  }
 
   @override
   String personalBest(String value) {
