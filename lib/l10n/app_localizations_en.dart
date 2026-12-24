@@ -251,6 +251,31 @@ class AppLocalizationsEn extends AppLocalizations {
       'Starts by itself before the first workout of the day';
 
   @override
+  String get continueAfterWarmUp => 'Go straight on to the workout';
+
+  @override
+  String get continueAfterWarmUpHint =>
+      'At the end of the warm-up, without asking you';
+
+  @override
+  String get lastWarmUpSet => 'Last set of the warm-up';
+
+  @override
+  String get warmUpDoneTitle => 'Warm-up done';
+
+  @override
+  String get warmUpDoneQuestion => 'Ready to start today\'s session?';
+
+  @override
+  String get startWorkout => 'Start the workout';
+
+  @override
+  String get endAfterWarmUp => 'Not now, save the warm-up';
+
+  @override
+  String get alertWarmUpDoneBody => 'Open Stillset to start the workout';
+
+  @override
   String exercisesHeader(int count) {
     return 'Exercises · $count';
   }

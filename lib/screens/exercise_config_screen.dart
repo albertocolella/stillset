@@ -338,7 +338,7 @@ class SetTypeBadge extends StatelessWidget {
 
   static Color colorOf(SetType type) => switch (type) {
         SetType.normal => StillsetColors.textSecondary,
-        SetType.warmUp => StillsetColors.pause,
+        SetType.warmUp => StillsetColors.amber,
         SetType.failure => StillsetColors.danger,
         SetType.drop => StillsetColors.rest,
       };

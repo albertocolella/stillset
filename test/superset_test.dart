@@ -40,6 +40,7 @@ void main() {
     StepKind.restSet => 'rest',
     StepKind.restExercise => 'REST',
     StepKind.ready => 'ready',
+    StepKind.warmUpDone => 'warm-up done',
   };
 
   test('a superset alternates its exercises set by set, resting only after the last one', () {

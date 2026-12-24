@@ -35,6 +35,7 @@ abstract final class OpenSetCodec {
           'ready_countdown_s': routine.readyCountdown.inSeconds,
           'warm_up': routine.isWarmUp,
           'prepend_to_every_workout': routine.prependToEveryWorkout,
+          if (routine.continueAfterWarmUp) 'continue_after_warm_up': true,
           if (routine.rounds != 1) 'rounds': routine.rounds,
           'exercise_names': {
             for (final e in routine.exercises) e.exerciseId: e.name,
@@ -137,6 +138,7 @@ abstract final class OpenSetCodec {
           _readExtSeconds(ext['ready_countdown_s']) ?? const Duration(seconds: 5),
       isWarmUp: ext['warm_up'] as bool? ?? false,
       prependToEveryWorkout: ext['prepend_to_every_workout'] as bool? ?? false,
+      continueAfterWarmUp: ext['continue_after_warm_up'] as bool? ?? false,
       rounds: ((ext['rounds'] as num?)?.round() ?? 1).clamp(1, Routine.maxRounds),
     );
   }

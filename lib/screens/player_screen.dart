@@ -11,6 +11,7 @@ import '../models/routine.dart';
 import '../models/workout_prefs.dart';
 import '../theme/stillset_theme.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/common.dart';
 import '../widgets/confetti.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/format.dart';
@@ -256,7 +257,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
 
   Widget _topBar(DateTime now, {required bool locked}) => _TopBar(
         clock: Fmt.clock(_engine.activeTime(now)),
-        title: _engine.title,
+        title: _engine.currentRoutine.name,
         onStop: _askStop,
         onMinimize: () => setState(() => _minimized = true),
         locked: locked,
@@ -283,19 +284,27 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
               children: [
                 _topBar(now, locked: true),
                 const Spacer(),
-                _Controls(
-                  paused: paused,
-                  repWork: isRepWork,
-                  mainOnly: true,
-                  onPrevious: () {},
-                  onNext: () {},
-                  onMain: () => _onMain(paused, isRepWork),
-                ),
+                if (_engine.isWarmUpDone)
+                  _WarmUpDoneButtons(onStart: _startAfterWarmUp)
+                else
+                  _Controls(
+                    paused: paused,
+                    repWork: isRepWork,
+                    mainOnly: true,
+                    onPrevious: () {},
+                    onNext: () {},
+                    onMain: () => _onMain(paused, isRepWork),
+                  ),
               ],
             ),
           ),
         ),
       ];
+
+  void _startAfterWarmUp() {
+    if (_prefs.vibration) unawaited(widget.beeper.buzzShort());
+    _act(_engine.startAfterWarmUp);
+  }
 
   /// What the time buttons add or take away.
   static const _timeStep = Duration(seconds: 15);
@@ -381,13 +390,16 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
       case StepKind.restExercise:
         title = l.rest;
         body = l.ongoingThen(_name(e));
+      case StepKind.warmUpDone:
+        title = l.warmUpDoneTitle;
+        body = l.warmUpDoneQuestion;
     }
     unawaited(widget.alerts.showOngoing(
       OngoingWorkout(
         title: title,
-        body: paused ? '${l.paused} · $body' : body,
+        body: paused && !_engine.isWarmUpDone ? '${l.paused} · $body' : body,
         countdownTo: countdownTo,
-        countUpFrom: paused || countdownTo != null ? null : now.subtract(_engine.activeTime(now)),
+        countUpFrom: paused || countdownTo != null || _engine.isWarmUpDone ? null : now.subtract(_engine.activeTime(now)),
       ),
       l,
     ));
@@ -472,12 +484,16 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     if (!mounted) return;
     // Another round runs the routines once more (the warm-up that opens the
     // day stays out) and adds its sets to this workout.
-    final again = [
+    final done = [
       for (final r in _engine.routines)
+        if (log.routineIds.contains(r.id)) r,
+    ];
+    final again = [
+      for (final r in done)
         if (!(r.isWarmUp && r.prependToEveryWorkout)) r.copyWith(rounds: 1),
     ];
-    final routines = again.isEmpty ? [for (final r in _engine.routines) r.copyWith(rounds: 1)] : again;
-    final rounds = _engine.roundOffset + _engine.routines.map((r) => r.rounds).reduce((a, b) => a > b ? a : b);
+    final routines = again.isEmpty ? [for (final r in done) r.copyWith(rounds: 1)] : again;
+    final rounds = _engine.roundOffset + done.map((r) => r.rounds).reduce((a, b) => a > b ? a : b);
     final widget = this.widget;
     await navigator.pushReplacement(MaterialPageRoute<void>(
       builder: (context) => WorkoutSummaryScreen(
@@ -602,8 +618,10 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
 
   String _name(RoutineExercise e) => context.exerciseName(e.exerciseId, e.name);
 
-  String _exerciseCounter() =>
-      l.exerciseOf(_engine.exercises[_engine.step?.exerciseIndex ?? 0].number, _engine.exerciseCount);
+  String _exerciseCounter() {
+    final se = _engine.exercises[_engine.step?.exerciseIndex ?? 0];
+    return l.exerciseOf(se.number, se.count);
+  }
 
   /// Remaining time rounded up, so a 45 s set starts at 0:45.
   static String _countdown(Duration d) {
@@ -618,11 +636,31 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     final now = _now;
     final intro = _introRunning;
     // During the lead-in the workout waits, but it is not "paused".
-    final paused = _engine.isPaused && !intro;
+    // At the end of the warm-up it waits anyway.
+    final paused = _engine.isPaused && !intro && !_engine.isWarmUpDone;
     final k = step.exerciseIndex;
     final se = _engine.exercises[k];
     final e = se.exercise;
     final isRepWork = step.kind == StepKind.work && !step.isTimed;
+
+    if (_minimized && _engine.isWarmUpDone) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _expand();
+        },
+        child: _MiniBar(
+          state: _MiniState.warmUpDone,
+          label: l.warmUpDoneTitle,
+          title: l.nextUp(_engine.routinesLeft.map((r) => r.name).join(' + ')),
+          detail: _routinesInfo(_engine.routinesLeft),
+          value: '',
+          progress: 1,
+          onOpen: _expand,
+          onAction: _startAfterWarmUp,
+        ),
+      );
+    }
 
     if (_minimized) {
       return PopScope(
@@ -688,7 +726,16 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
               children: [
                 fade(_topBar(now, locked: false)),
                 const SizedBox(height: 14),
-                fade(ExerciseBars(progress: _engine.exerciseProgress(now))),
+                fade(ExerciseBars(progress: _engine.routineProgress(now))),
+                if (_engine.isWarmUpDone) ...[
+                  Expanded(
+                    child: _WarmUpDone(
+                      name: _engine.routinesLeft.map((r) => r.name).join(' + '),
+                      info: _routinesInfo(_engine.routinesLeft),
+                    ),
+                  ),
+                  _WarmUpDoneButtons(onStart: _startAfterWarmUp, onEnd: () => _finish(save: true)),
+                ] else ...[
                 const SizedBox(height: 10),
                 fade(_CounterRow(engine: _engine, step: step)),
                 const SizedBox(height: 14),
@@ -750,11 +797,13 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
                   onNext: () => _act(_engine.next),
                   onMain: () => _onMain(paused, isRepWork),
                 )),
+                ],
               ],
             ),
           ),
               // Out here, not beside the ring: a tap must reach it at the
               // screen's edge, past the page margin.
+              if (!_engine.isWarmUpDone)
               Positioned(
                 left: 0,
                 top: 0,
@@ -780,6 +829,13 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
         ),
       ),
     );
+  }
+
+  /// "5 esercizi · circa 40 min" for the routines still to do.
+  String _routinesInfo(List<Routine> routines) {
+    final exercises = routines.fold<int>(0, (n, r) => n + r.exercises.length);
+    final duration = routines.fold<Duration>(Duration.zero, (d, r) => d + r.estimatedDuration);
+    return '${fmt.exercises(exercises)} · ${fmt.minutes(duration)}';
   }
 
   /// The lead-in's ring, over the workout's own: blue, it fills, stays while
@@ -825,6 +881,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
         subtitle = l.setDone(_name(e), step.setIndex);
       case StepKind.ready:
       case StepKind.work:
+      case StepKind.warmUpDone: // Has its own screen.
         title = _name(e);
         subtitle = _lastTime(e) ?? '${_muscle(e)}${fmt.sets(e, widget.units)}';
         record = _record(e);
@@ -878,7 +935,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
 
   Widget _ring(WorkoutStep step, DateTime now, bool paused, RoutineExercise e) {
     final colors = paused
-        ? RingColors.pause
+        ? RingColors.rest
         : step.kind == StepKind.work
         ? RingColors.work
         : RingColors.rest;
@@ -889,13 +946,15 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
             StepKind.work => (step.isTimed ? l.work : l.reps).toUpperCase(),
             _ => l.rest.toUpperCase(),
           };
-    final labelStyle = StillsetFonts.label(color: paused ? StillsetColors.pause : StillsetColors.textPrimary);
+    final labelStyle = StillsetFonts.label(color: paused ? StillsetColors.rest : StillsetColors.textPrimary);
 
     if (step.kind == StepKind.work && !step.isTimed) {
       final reps = _engine.currentSet.reps!;
       return ProgressRing(
         progress: (step.setIndex) / e.sets.length,
         colors: colors,
+      // Blue is also the rest's colour: the breathing halo tells a pause.
+      paused: paused,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -949,6 +1008,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     return ProgressRing(
       progress: progress,
       colors: colors,
+      paused: paused,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1029,8 +1089,11 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
       case StepKind.restSet:
       case StepKind.restExercise:
         return l.notifyWhenRestEnds;
+      case StepKind.warmUpDone:
+        return '';
       case StepKind.work:
         if (next == null) return l.lastSet;
+        if (next.kind == StepKind.warmUpDone) return l.lastWarmUpSet;
         String auto(String text) => step.isTimed ? l.automatically(text) : text;
         final after = _name(_engine.exercises[next.exerciseIndex].exercise);
         // In a superset the next set is another exercise's, with no rest.
@@ -1243,8 +1306,8 @@ class _CounterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final n = engine.exerciseCount;
     final se = engine.exercises[step.exerciseIndex];
+    final n = se.count;
     final e = se.exercise;
     final superset = se.inSuperset && step.kind != StepKind.restExercise;
     final left = switch (step.kind) {
@@ -1262,7 +1325,7 @@ class _CounterRow extends StatelessWidget {
       };
       if (type != null) right = '$type · $right';
     }
-    if (engine.hasRounds) {
+    if (engine.hasRounds(step.exerciseIndex)) {
       final (round, rounds) = engine.roundOf(step.exerciseIndex);
       right = '${rounds == null ? l.roundN(round) : l.roundOf(round, rounds)} · $right';
     }
@@ -1532,6 +1595,94 @@ class _SmallRound extends StatelessWidget {
 
 /// Previous, the main button (pause / resume / "Fatto") and next. The main
 /// button never moves.
+/// The end of the warm-up: what was done, and the workout that comes next.
+class _WarmUpDone extends StatelessWidget {
+  const _WarmUpDone({required this.name, required this.info});
+
+  final String name;
+  final String info;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Center(
+      child: SingleChildScrollView(
+        key: const Key('player.warmUpDone'),
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        child: Column(
+          children: [
+            const SizedBox.square(
+              dimension: 132,
+              child: ProgressRing(
+                progress: 1,
+                colors: RingColors.work,
+                child: Icon(Icons.check_rounded, size: 52, color: StillsetColors.work),
+              ),
+            ),
+            const SizedBox(height: 28),
+            Text(l.warmUpDoneTitle, textAlign: TextAlign.center, style: StillsetFonts.heading(30)),
+            const SizedBox(height: 8),
+            Text(
+              l.warmUpDoneQuestion,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary),
+            ),
+            const SizedBox(height: 28),
+            SizedBox(
+              width: double.infinity,
+              child: SurfaceCard(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(name, style: StillsetFonts.heading(22)),
+                    const SizedBox(height: 4),
+                    Text(info, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WarmUpDoneButtons extends StatelessWidget {
+  const _WarmUpDoneButtons({required this.onStart, this.onEnd});
+
+  final VoidCallback onStart;
+
+  /// Saves the warm-up alone. Null on the locked screen, which has only the
+  /// main button, in the same place.
+  final VoidCallback? onEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GradientButton(key: const Key('player.startWorkout'), label: l.startWorkout, onPressed: onStart),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 48,
+          child: onEnd == null
+              ? null
+              : TextButton(
+                  key: const Key('player.endAfterWarmUp'),
+                  onPressed: onEnd,
+                  style: TextButton.styleFrom(foregroundColor: StillsetColors.textSecondary),
+                  child: Text(l.endAfterWarmUp),
+                ),
+        ),
+      ],
+    );
+  }
+}
+
 class _Controls extends StatelessWidget {
   const _Controls({
     required this.paused,
@@ -1560,18 +1711,23 @@ class _Controls extends StatelessWidget {
     );
     final Widget main;
     if (repWork && !paused) {
-      main = FilledButton.icon(
-        key: const Key('player.done'),
-        onPressed: onMain,
-        style: FilledButton.styleFrom(
-          backgroundColor: StillsetColors.textPrimary,
-          foregroundColor: StillsetColors.background,
-          fixedSize: const Size(180, 72),
-          shape: const StadiumBorder(),
-          textStyle: StillsetFonts.weight(const TextStyle(fontFamily: StillsetFonts.body, fontSize: 20), FontWeight.w600),
+      // Lime, like "Inizia": the workout waits for this tap.
+      main = DecoratedBox(
+        decoration: const ShapeDecoration(gradient: StillsetGradients.work, shape: StadiumBorder()),
+        child: FilledButton.icon(
+          key: const Key('player.done'),
+          onPressed: onMain,
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            shadowColor: Colors.transparent,
+            foregroundColor: StillsetColors.background,
+            fixedSize: const Size(180, 72),
+            shape: const StadiumBorder(),
+            textStyle: StillsetFonts.weight(const TextStyle(fontFamily: StillsetFonts.body, fontSize: 20), FontWeight.w600),
+          ),
+          icon: const Icon(Icons.check_rounded),
+          label: Text(l.done),
         ),
-        icon: const Icon(Icons.check_rounded),
-        label: Text(l.done),
       );
     } else {
       main = IconButton(
@@ -1579,7 +1735,7 @@ class _Controls extends StatelessWidget {
         tooltip: paused ? l.resume : l.pause,
         onPressed: onMain,
         style: IconButton.styleFrom(
-          backgroundColor: paused ? StillsetColors.pause : StillsetColors.textPrimary,
+          backgroundColor: paused ? StillsetColors.rest : StillsetColors.textPrimary,
           foregroundColor: StillsetColors.background,
           fixedSize: const Size(84, 84),
         ),
@@ -1806,7 +1962,7 @@ class _Stat extends StatelessWidget {
   );
 }
 
-enum _MiniState { ready, work, reps, rest, paused }
+enum _MiniState { ready, work, reps, rest, paused, warmUpDone }
 
 /// The workout minimized: a bar above the tabs with what is going on, the
 /// time or the reps, one button, and a line along its bottom edge that fills
@@ -1839,18 +1995,15 @@ class _MiniBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final (Color color, Gradient line) = switch (state) {
-      _MiniState.work || _MiniState.reps => (StillsetColors.work, StillsetGradients.work),
-      _MiniState.ready || _MiniState.rest => (StillsetColors.rest, StillsetGradients.rest),
-      _MiniState.paused => (
-          StillsetColors.pause,
-          const LinearGradient(colors: [StillsetColors.pause, StillsetColors.pause]),
-        ),
+      _MiniState.work || _MiniState.reps || _MiniState.warmUpDone => (StillsetColors.work, StillsetGradients.work),
+      _MiniState.ready || _MiniState.rest || _MiniState.paused => (StillsetColors.rest, StillsetGradients.rest),
     };
     final (IconData icon, String tooltip, Color buttonColor) = switch (state) {
       _MiniState.ready || _MiniState.work => (Icons.pause_rounded, l.pause, StillsetColors.textPrimary),
       _MiniState.reps => (Icons.check_rounded, l.done, StillsetColors.work),
       _MiniState.rest => (Icons.skip_next_rounded, l.skip, StillsetColors.textPrimary),
-      _MiniState.paused => (Icons.play_arrow_rounded, l.resume, StillsetColors.pause),
+      _MiniState.paused => (Icons.play_arrow_rounded, l.resume, StillsetColors.rest),
+      _MiniState.warmUpDone => (Icons.play_arrow_rounded, l.start, StillsetColors.work),
     };
     return Align(
       alignment: Alignment.bottomCenter,
@@ -1979,7 +2132,7 @@ class _StatsPanel extends StatelessWidget {
                       key: const Key('player.kcal'),
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.local_fire_department_rounded, size: 18, color: StillsetColors.pause),
+                        const Icon(Icons.local_fire_department_rounded, size: 18, color: StillsetColors.amber),
                         const SizedBox(height: 2),
                         Text('$kcal', style: StillsetFonts.heading(20)),
                         const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),

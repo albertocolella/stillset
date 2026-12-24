@@ -12,6 +12,10 @@ that section into the GitHub release notes.
 - Equipment is a tag field, with the known equipment to tap and any other to type, and is shown in the app's language.
 - Exercise list: rows are cards like in the routine, the chosen filter is lime, and "Tuoi" shows only your own exercises.
 - The ring of "Pronto" is blue, like rest and the ring that opens a workout; lime is only for the exercise itself.
+- At the end of the warm-up the session stops and asks whether to start the day's workout; "Not now" saves the warm-up alone and leaves the workout to do. A switch on the warm-up routine goes straight on instead, as before.
+- The bars at the top, the exercise count and the name in the workout are those of the routine being done, not of the whole session.
+- "Fatto" is lime like "Inizia": lime marks the button the workout waits for. Pause stays white.
+- Paused, the ring, the label and the resume button are blue like the rest, not orange, and the ring breathes slowly instead of glowing (still when the phone's animations are off). The minimized bar follows.
 - First questions: the same pulsing halo as the first-run guide lights up what to fill in next, from the name to "Inizia".
 - Fix: in the first-run guide, tapping the routine's name closed the keyboard at once and took a second tap.
 - The weekly recap lists every exercise that got better that week, by weight, reps or time, not only the heaviest one.
