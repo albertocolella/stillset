@@ -250,13 +250,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTitle.
   ///
   /// In it, this message translates to:
-  /// **'Ciao! Due cose su di te'**
+  /// **'Si comincia!'**
   String get onboardingTitle;
 
   /// No description provided for @onboardingBody.
   ///
   /// In it, this message translates to:
-  /// **'Il peso serve a stimare le calorie. I tuoi dati restano sul telefono e li cambi quando vuoi dal Profilo.'**
+  /// **'I dati servono a stimare le calorie e restano sul tuo telefono.'**
   String get onboardingBody;
 
   /// No description provided for @name.
@@ -270,6 +270,36 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Genere'**
   String get gender;
+
+  /// No description provided for @birthDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Data di nascita'**
+  String get birthDate;
+
+  /// No description provided for @birthDateHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il giorno'**
+  String get birthDateHint;
+
+  /// No description provided for @addBirthDate.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi la data di nascita'**
+  String get addBirthDate;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati'**
+  String get editProfile;
+
+  /// No description provided for @editProfileHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Genere, data di nascita e altezza servono, insieme al peso, a stimare le calorie mentre ti alleni.'**
+  String get editProfileHint;
 
   /// No description provided for @units.
   ///
@@ -1822,7 +1852,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyUpdated.
   ///
   /// In it, this message translates to:
-  /// **'Aggiornata il 23 dicembre 2026'**
+  /// **'Aggiornata il 24 dicembre 2026'**
   String get privacyUpdated;
 
   /// No description provided for @privacyShortTitle.
@@ -1846,7 +1876,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeviceBody.
   ///
   /// In it, this message translates to:
-  /// **'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
+  /// **'Il profilo (nome, sesso, data di nascita, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
   String get privacyDeviceBody;
 
   /// No description provided for @privacyHealthTitle.

@@ -19,6 +19,7 @@ import 'package:stillset/pro/pro.dart';
 import 'package:stillset/pro/pro_screen.dart';
 import 'package:stillset/screens/assign_day_screen.dart';
 import 'package:stillset/screens/body_weight_screen.dart';
+import 'package:stillset/screens/edit_profile_screen.dart';
 import 'package:stillset/screens/exercise_config_screen.dart';
 import 'package:stillset/screens/exercise_detail_screen.dart';
 import 'package:stillset/screens/exercise_picker_screen.dart';
@@ -209,6 +210,12 @@ void main() {
       await open('detail', ExerciseDetailScreen(
           exercise: legs.exercises[1], catalogEntry: catalog.byId(legs.exercises[1].exerciseId), header: l.exerciseOf(2, 3)));
       await open('weight', LogWeightScreen(profile: profile, weights: const [], today: now));
+      await open('editProfile', EditProfileScreen(profile: profile.copyWith(birthDate: DateTime(1990, 9, 27))), scroll: true);
+      await open('birthDate', EditProfileScreen(profile: profile.copyWith(birthDate: DateTime(1990, 9, 27))));
+      await tester.tap(find.byKey(const Key('editProfile.birthDate')));
+      await tester.pump();
+      await look('birthDate');
+      await tester.pumpWidget(const SizedBox());
       await open('import', const ImportScreen(units: UnitSystem.metric));
       await open('pro', const ProScreen(), scroll: true);
       await open('privacy', const PrivacyScreen(), scroll: true);

@@ -105,17 +105,33 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tabProfile => 'Profil';
 
   @override
-  String get onboardingTitle => 'Hallo! Kurz ein paar Dinge über dich';
+  String get onboardingTitle => 'Los geht\'s!';
 
   @override
   String get onboardingBody =>
-      'Mit deinem Gewicht werden die Kalorien geschätzt. Deine Daten bleiben auf deinem Handy, und du kannst sie jederzeit im Profil ändern.';
+      'Mit den Daten werden die Kalorien geschätzt. Sie bleiben auf deinem Handy.';
 
   @override
   String get name => 'Name';
 
   @override
   String get gender => 'Geschlecht';
+
+  @override
+  String get birthDate => 'Geburtsdatum';
+
+  @override
+  String get birthDateHint => 'Tag auswählen';
+
+  @override
+  String get addBirthDate => 'Geburtsdatum hinzufügen';
+
+  @override
+  String get editProfile => 'Deine Daten';
+
+  @override
+  String get editProfileHint =>
+      'Mit Geschlecht, Geburtsdatum und Größe werden zusammen mit dem Gewicht beim Training die Kalorien geschätzt.';
 
   @override
   String get units => 'Maßeinheiten';
@@ -1108,7 +1124,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get creditsTileHint => 'Daten, Schriften und Open-Source-Lizenzen';
 
   @override
-  String get privacyUpdated => 'Aktualisiert am 23. Dezember 2026';
+  String get privacyUpdated => 'Aktualisiert am 24. Dezember 2026';
 
   @override
   String get privacyShortTitle => 'Kurz gesagt';
@@ -1122,7 +1138,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'Dein Profil (Name, Geschlecht, Größe, Gewicht, Einheiten), Routinen, Wochenplan, die von dir erstellten Übungen mit ihren Fotos, dein Trainingsverlauf und dein Gewichtsverlauf. Sie liegen im privaten Speicher der App und sind nicht im automatischen Android-Backup enthalten. Wenn du mit der direkten Übertragung von Android auf ein neues Handy wechselst, kommen sie dort an, ohne über uns zu laufen.';
+      'Dein Profil (Name, Geschlecht, Geburtsdatum, Größe, Gewicht, Einheiten), Routinen, Wochenplan, die von dir erstellten Übungen mit ihren Fotos, dein Trainingsverlauf und dein Gewichtsverlauf. Sie liegen im privaten Speicher der App und sind nicht im automatischen Android-Backup enthalten. Wenn du mit der direkten Übertragung von Android auf ein neues Handy wechselst, kommen sie dort an, ohne über uns zu laufen.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';

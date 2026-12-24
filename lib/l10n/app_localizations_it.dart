@@ -105,17 +105,33 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tabProfile => 'Profilo';
 
   @override
-  String get onboardingTitle => 'Ciao! Due cose su di te';
+  String get onboardingTitle => 'Si comincia!';
 
   @override
   String get onboardingBody =>
-      'Il peso serve a stimare le calorie. I tuoi dati restano sul telefono e li cambi quando vuoi dal Profilo.';
+      'I dati servono a stimare le calorie e restano sul tuo telefono.';
 
   @override
   String get name => 'Nome';
 
   @override
   String get gender => 'Genere';
+
+  @override
+  String get birthDate => 'Data di nascita';
+
+  @override
+  String get birthDateHint => 'Scegli il giorno';
+
+  @override
+  String get addBirthDate => 'Aggiungi la data di nascita';
+
+  @override
+  String get editProfile => 'I tuoi dati';
+
+  @override
+  String get editProfileHint =>
+      'Genere, data di nascita e altezza servono, insieme al peso, a stimare le calorie mentre ti alleni.';
 
   @override
   String get units => 'Unità di misura';
@@ -1103,7 +1119,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get creditsTileHint => 'Dati, caratteri e licenze open source';
 
   @override
-  String get privacyUpdated => 'Aggiornata il 23 dicembre 2026';
+  String get privacyUpdated => 'Aggiornata il 24 dicembre 2026';
 
   @override
   String get privacyShortTitle => 'In breve';
@@ -1117,7 +1133,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'Il profilo (nome, sesso, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.';
+      'Il profilo (nome, sesso, data di nascita, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';

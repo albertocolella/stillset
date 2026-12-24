@@ -8,6 +8,18 @@ import 'package:stillset/widgets/common.dart';
 
 import 'test_locale.dart';
 
+/// Opens the wheels and takes the day they start from, 1 January 30 years ago.
+Future<void> pickBirthDate(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('onboarding.birthDate')));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+  await tester.tap(find.byKey(const Key('birthDate.done')));
+  await tester.pump();
+  await tester.pump(const Duration(seconds: 1));
+}
+
+final birthDate = DateTime(DateTime.now().year - 30);
+
 void main() {
   Future<Profile?> fill(WidgetTester tester, {bool imperial = false, String sex = 'Donna'}) async {
     Profile? result;
@@ -44,6 +56,8 @@ void main() {
     await tester.tap(find.text(imperial ? 'lb · in' : 'kg · cm'));
     await show(find.text(sex));
     await tester.tap(find.text(sex));
+    await show(find.byKey(const Key('onboarding.birthDate')));
+    await pickBirthDate(tester);
     await show(find.byKey(const Key('onboarding.height')));
     await tester.enterText(find.byKey(const Key('onboarding.height')), imperial ? '70' : '178');
     await show(find.byKey(const Key('onboarding.weight')));
@@ -58,9 +72,10 @@ void main() {
     final profile = await fill(tester);
     expect(
       profile,
-      const Profile(
+      Profile(
         name: 'Alberto',
         sex: Sex.female,
+        birthDate: birthDate,
         units: UnitSystem.metric,
         heightCm: 178,
         weightKg: 76.5,
@@ -82,7 +97,7 @@ void main() {
   });
 
   testWidgets('one halo at a time leads from the name to Inizia', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(
@@ -111,6 +126,8 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await lit('gender');
     await tester.tap(find.text('Uomo'));
+    await lit('birthDate');
+    await pickBirthDate(tester);
     await lit('units');
     await tester.tap(find.text('kg · cm'));
     await lit('height');
@@ -129,8 +146,37 @@ void main() {
     await lit('name');
   });
 
+  testWidgets('on a short phone each question scrolls into view when it lights up', (tester) async {
+    tester.view.physicalSize = const Size(720, 1280);
+    tester.view.devicePixelRatio = 2;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: buildStillsetTheme(),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(disableAnimations: true),
+        child: child!,
+      ),
+      home: OnboardingScreen(onDone: (_) {}),
+    ));
+    Finder field(String name) => find.byKey(Key('onboarding.$name'));
+    await tester.enterText(field('name'), 'Alberto');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Uomo').hitTestable());
+    await tester.pumpAndSettle();
+    expect(field('birthDate').hitTestable(), findsOneWidget);
+    await pickBirthDate(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('kg · cm').hitTestable());
+    await tester.pumpAndSettle();
+    expect(field('height').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('nothing is chosen in advance, and gender and units are needed', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3000);
+    tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     Profile? result;
@@ -164,7 +210,12 @@ void main() {
     expect(result, isNull);
     await tester.tap(find.text('Donna'));
     await tester.pump();
+    expect(find.byKey(const Key('onboarding.halo.birthDate')), findsOneWidget);
     await tester.tap(find.text('Inizia'));
+    expect(result, isNull, reason: 'the date of birth is needed too');
+    await pickBirthDate(tester);
+    await tester.tap(find.text('Inizia'));
+    expect(result!.birthDate, birthDate);
     expect(result!.sex, Sex.female);
     expect(result!.units, UnitSystem.imperial);
   });

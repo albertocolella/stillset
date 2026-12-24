@@ -1,7 +1,8 @@
 import '../models/exercise.dart';
+import '../models/profile.dart';
 
 /// Rough energy use from MET values (Compendium of Physical Activities):
-/// kcal = MET × body weight in kg × hours. Rests are counted in the session
+/// kcal = MET × what the body burns at rest in an hour × hours. Rests are counted in the session
 /// time, so the METs are averages over a whole workout, not peaks.
 abstract final class Calories {
   static const _metByCategory = {
@@ -28,6 +29,23 @@ abstract final class Calories {
     return list.map(metOf).reduce((a, b) => a + b) / list.length;
   }
 
-  static double estimate({required Duration active, required double weightKg, required double met}) =>
-      met * weightKg * active.inSeconds / 3600;
+  /// What the person burns in an hour at rest: the Mifflin-St Jeor equation,
+  /// from gender, age, height and weight. [Sex.nonBinary] is halfway between
+  /// its two results.
+  ///
+  /// Without a birth date, or with a height or weight outside what the
+  /// equation is for (such as 1.78 typed for 178), it is the usual average of
+  /// 1 kcal per kg of body weight.
+  static double restingPerHour(Profile? profile, DateTime today) {
+    if (profile == null) return defaultWeightKg;
+    final Profile(:heightCm, :weightKg, :sex) = profile;
+    final age = profile.ageOn(today);
+    final fits = heightCm >= 100 && heightCm <= 250 && weightKg >= 30 && weightKg <= 300;
+    if (age == null || age < 0 || age > 110 || !fits) return weightKg;
+    final offset = switch (sex) { Sex.male => 5, Sex.female => -161, Sex.nonBinary => -78 };
+    return (10 * weightKg + 6.25 * heightCm - 5 * age + offset) / 24;
+  }
+
+  static double estimate({required Duration active, required double restingPerHour, required double met}) =>
+      met * restingPerHour * active.inSeconds / 3600;
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/profile.dart';
@@ -6,14 +6,15 @@ import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
+import '../widgets/profile_fields.dart';
 import '../widgets/wordmark.dart';
 
 /// The questions, in the order their halos light up, then "Inizia".
-enum _Step { name, gender, units, height, weight, start }
+enum _Step { name, gender, birthDate, units, height, weight, start }
 
-/// First launch: name, sex (for exercise images and calories), units, height
-/// and weight. Everything can be changed later from the profile. A pulsing
-/// halo, like the first-run guide's, shows what to fill in next.
+/// First launch: name, gender, date of birth, units, height and weight.
+/// Everything can be changed later from the profile. A pulsing halo, like the
+/// first-run guide's, shows what to fill in next.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onDone});
 
@@ -31,8 +32,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   final _heightFocus = FocusNode();
   final _weightFocus = FocusNode();
 
-  /// Nothing is chosen for the person: both wait for a tap.
+  /// Nothing is chosen for the person: these wait for a tap.
   Sex? _sex;
+  DateTime? _birthDate;
   UnitSystem? _units;
 
   @override
@@ -43,11 +45,40 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     }
   }
 
+  final _scroll = ScrollController();
+  final _stepKeys = {for (final s in _Step.values) s: GlobalKey()};
+  _Step? _shown = _Step.name;
+
+  /// Brings the question that has just lit up into view, if it isn't.
+  void _follow(_Step? step) {
+    if (step == null || step == _shown) return;
+    _shown = step;
+    if (step == _Step.start) return; // Always on screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final box = _stepKeys[step]!.currentContext?.findRenderObject();
+      if (!mounted || box == null || !_scroll.hasClients) return;
+      final viewport = RenderAbstractViewport.of(box);
+      final position = _scroll.position;
+      // Room for the halo below, and for the label above.
+      final lowest = viewport.getOffsetToReveal(box, 1).offset + 20;
+      final highest = viewport.getOffsetToReveal(box, 0).offset - 44;
+      final to = (position.pixels < lowest ? lowest : position.pixels > highest ? highest : position.pixels)
+          .clamp(position.minScrollExtent, position.maxScrollExtent);
+      if (to == position.pixels) return;
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _scroll.jumpTo(to);
+      } else {
+        _scroll.animateTo(to, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      }
+    });
+  }
+
   @override
   List<FocusNode> get typingFields => [_nameFocus, _heightFocus, _weightFocus];
 
   @override
   void dispose() {
+    _scroll.dispose();
     _nameFocus.dispose();
     _heightFocus.dispose();
     _weightFocus.dispose();
@@ -71,6 +102,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     if (_weightFocus.hasFocus) return _filled(_weight) ? null : _Step.weight;
     if (_name.text.trim().isEmpty) return _Step.name;
     if (_sex == null) return _Step.gender;
+    if (_birthDate == null) return _Step.birthDate;
     if (_units == null) return _Step.units;
     if (!_filled(_height)) return _Step.height;
     if (!_filled(_weight)) return _Step.weight;
@@ -91,15 +123,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   Profile? get _profile {
     final name = _name.text.trim();
     final sex = _sex;
+    final birthDate = _birthDate;
     final units = _units;
     final height = _parse(_height);
     final weight = _parse(_weight);
-    if (name.isEmpty || sex == null || units == null) return null;
+    if (name.isEmpty || sex == null || birthDate == null || units == null) return null;
     if (height == null || weight == null || height <= 0 || weight <= 0) return null;
     final metric = units == UnitSystem.metric;
     return Profile(
       name: name,
       sex: sex,
+      birthDate: birthDate,
       units: units,
       heightCm: metric ? height : Units.inchToCm(height),
       weightKg: metric ? weight : Units.lbToKg(weight),
@@ -112,7 +146,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     final units = _units;
     final profile = _profile;
     final step = _step;
+    _follow(step);
     Widget halo(_Step s, Widget child, {double radius = 16}) => PulsingHalo(
+          key: _stepKeys[s],
           lit: step == s,
           radius: radius,
           haloKey: Key('onboarding.halo.${s.name}'),
@@ -123,94 +159,95 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
         child: Column(
           children: [
             Expanded(
-              child: ListView(
+              // Not a lazy list: the next question can be below the fold.
+              child: SingleChildScrollView(
+                controller: _scroll,
                 padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
-                children: [
-                  const Align(alignment: Alignment.centerLeft, child: StillsetWordmark(size: 22)),
-                  const SizedBox(height: 28),
-                  Text(l.onboardingTitle, style: StillsetFonts.heading(32)),
-                  const SizedBox(height: 8),
-                  Text(
-                    l.onboardingBody,
-                    style: const TextStyle(fontSize: 14, height: 1.5, color: StillsetColors.textSecondary),
-                  ),
-                  const SizedBox(height: 26),
-                  SectionLabel(l.name),
-                  const SizedBox(height: 8),
-                  halo(
-                    _Step.name,
-                    TextField(
-                      key: const Key('onboarding.name'),
-                      controller: _name,
-                      focusNode: _nameFocus,
-                      textCapitalization: TextCapitalization.words,
-                      style: const TextStyle(fontSize: 17),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Align(alignment: Alignment.centerLeft, child: StillsetWordmark(size: 22)),
+                    const SizedBox(height: 28),
+                    Text(l.onboardingTitle, style: StillsetFonts.heading(32)),
+                    const SizedBox(height: 8),
+                    Text(
+                      l.onboardingBody,
+                      style: const TextStyle(fontSize: 14, height: 1.5, color: StillsetColors.textSecondary),
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  SectionLabel(l.gender),
-                  const SizedBox(height: 8),
-                  halo(
-                    _Step.gender,
-                    Column(
+                    const SizedBox(height: 26),
+                    SectionLabel(l.name),
+                    const SizedBox(height: 8),
+                    halo(
+                      _Step.name,
+                      TextField(
+                        key: const Key('onboarding.name'),
+                        controller: _name,
+                        focusNode: _nameFocus,
+                        textCapitalization: TextCapitalization.words,
+                        style: const TextStyle(fontSize: 17),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    SectionLabel(l.gender),
+                    const SizedBox(height: 8),
+                    halo(
+                      _Step.gender,
+                      GenderField(selected: _sex, onChanged: _pickSex),
+                    ),
+                    const SizedBox(height: 18),
+                    SectionLabel(l.birthDate),
+                    const SizedBox(height: 8),
+                    halo(
+                      _Step.birthDate,
+                      BirthDateField(
+                        key: const Key('onboarding.birthDate'),
+                        value: _birthDate,
+                        onOpen: stopTyping,
+                        onChanged: (d) => setState(() => _birthDate = d),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    SectionLabel(l.units),
+                    const SizedBox(height: 8),
+                    halo(
+                      _Step.units,
+                      SegmentedChoice<UnitSystem>(
+                        options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
+                        selected: _units,
+                        onChanged: _pickUnits,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Row(
                       children: [
-                        SegmentedChoice<Sex>(
-                          options: {Sex.male: l.male, Sex.female: l.female},
-                          selected: _sex,
-                          onChanged: _pickSex,
+                        Expanded(
+                          child: NumberField(
+                            fieldKey: const Key('onboarding.height'),
+                            label: l.height,
+                            suffix: switch (units) { null => null, UnitSystem.metric => 'cm', UnitSystem.imperial => 'in' },
+                            controller: _height,
+                            focusNode: _heightFocus,
+                            // On to the weight, with the keyboard still open.
+                            action: TextInputAction.next,
+                            halo: (field) => halo(_Step.height, field),
+                          ),
                         ),
-                        const SizedBox(height: 8),
-                        // The third choice is too long to share the row.
-                        SegmentedChoice<Sex>(
-                          key: const Key('onboarding.nonBinary'),
-                          options: {Sex.nonBinary: l.nonBinary},
-                          selected: _sex,
-                          onChanged: _pickSex,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: NumberField(
+                            fieldKey: const Key('onboarding.weight'),
+                            label: l.weight,
+                            suffix: switch (units) { null => null, UnitSystem.metric => 'kg', UnitSystem.imperial => 'lb' },
+                            controller: _weight,
+                            focusNode: _weightFocus,
+                            action: TextInputAction.done,
+                            halo: (field) => halo(_Step.weight, field),
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  SectionLabel(l.units),
-                  const SizedBox(height: 8),
-                  halo(
-                    _Step.units,
-                    SegmentedChoice<UnitSystem>(
-                      options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
-                      selected: _units,
-                      onChanged: _pickUnits,
-                    ),
-                  ),
-                  const SizedBox(height: 18),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _NumberField(
-                          fieldKey: const Key('onboarding.height'),
-                          label: l.height,
-                          suffix: switch (units) { null => null, UnitSystem.metric => 'cm', UnitSystem.imperial => 'in' },
-                          controller: _height,
-                          focusNode: _heightFocus,
-                          // On to the weight, with the keyboard still open.
-                          action: TextInputAction.next,
-                          halo: (field) => halo(_Step.height, field),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _NumberField(
-                          fieldKey: const Key('onboarding.weight'),
-                          label: l.weight,
-                          suffix: switch (units) { null => null, UnitSystem.metric => 'kg', UnitSystem.imperial => 'lb' },
-                          controller: _weight,
-                          focusNode: _weightFocus,
-                          action: TextInputAction.done,
-                          halo: (field) => halo(_Step.weight, field),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
             Padding(
@@ -227,61 +264,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
           ],
         ),
       ),
-    );
-  }
-}
-
-class _NumberField extends StatelessWidget {
-  const _NumberField({
-    required this.fieldKey,
-    required this.label,
-    required this.suffix,
-    required this.controller,
-    required this.focusNode,
-    required this.action,
-    required this.halo,
-  });
-
-  final Key fieldKey;
-  final String label;
-
-  /// The unit, or null while it isn't chosen: a number would mean nothing
-  /// yet, so the field waits.
-  final String? suffix;
-  final TextEditingController controller;
-  final FocusNode focusNode;
-  final TextInputAction action;
-
-  /// Puts the halo around the field alone, not its label.
-  final Widget Function(Widget field) halo;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionLabel(label),
-        const SizedBox(height: 8),
-        halo(
-          Opacity(
-            opacity: suffix == null ? 0.4 : 1,
-            child: TextField(
-              key: fieldKey,
-              enabled: suffix != null,
-              controller: controller,
-              focusNode: focusNode,
-              textInputAction: action,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-              style: StillsetFonts.heading(22),
-              decoration: InputDecoration(
-                suffixText: suffix,
-                suffixStyle: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
-              ),
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

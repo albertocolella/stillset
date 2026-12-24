@@ -105,17 +105,33 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabProfile => 'Perfil';
 
   @override
-  String get onboardingTitle => 'Oi! Algumas coisas sobre você';
+  String get onboardingTitle => 'Vamos começar!';
 
   @override
   String get onboardingBody =>
-      'O peso serve para estimar as calorias. Seus dados ficam no celular e você pode mudá-los quando quiser no Perfil.';
+      'Os dados servem para estimar as calorias e ficam no seu celular.';
 
   @override
   String get name => 'Nome';
 
   @override
   String get gender => 'Gênero';
+
+  @override
+  String get birthDate => 'Data de nascimento';
+
+  @override
+  String get birthDateHint => 'Escolha o dia';
+
+  @override
+  String get addBirthDate => 'Adicione sua data de nascimento';
+
+  @override
+  String get editProfile => 'Seus dados';
+
+  @override
+  String get editProfileHint =>
+      'Gênero, data de nascimento e altura servem, junto com o peso, para estimar as calorias enquanto você treina.';
 
   @override
   String get units => 'Unidades';
@@ -1102,7 +1118,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get creditsTileHint => 'Dados, fontes e licenças de código aberto';
 
   @override
-  String get privacyUpdated => 'Atualizada em 23 de dezembro de 2026';
+  String get privacyUpdated => 'Atualizada em 24 de dezembro de 2026';
 
   @override
   String get privacyShortTitle => 'Em resumo';
@@ -1116,7 +1132,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'Seu perfil (nome, sexo, altura, peso, unidades), as rotinas, o plano semanal, os exercícios que você criou com as fotos deles, o histórico de treinos e o do seu peso. Eles ficam no espaço privado do app e não entram no backup automático do Android. Se você passar para um celular novo com a transferência direta do Android, eles chegam lá sem passar por nós.';
+      'Seu perfil (nome, sexo, data de nascimento, altura, peso, unidades), as rotinas, o plano semanal, os exercícios que você criou com as fotos deles, o histórico de treinos e o do seu peso. Eles ficam no espaço privado do app e não entram no backup automático do Android. Se você passar para um celular novo com a transferência direta do Android, eles chegam lá sem passar por nós.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';
