@@ -48,6 +48,13 @@ void main() {
     }
   });
 
+  test('a renamed exercise shows its new name where the old one was saved', () {
+    final state = AppState(catalog: catalog, store: LocalStore(Directory.systemTemp));
+    expect(state.exerciseName('Thigh_Abductor', 'Abduttori alla macchina', 'it'), 'Abduttori (apertura)');
+    expect(state.exerciseName('Thigh_Abductor', 'Thigh Abductor', 'it'), 'Abduttori (apertura)');
+    expect(state.exerciseName('Thigh_Abductor', 'Hip machine', 'it'), 'Hip machine');
+  });
+
   test('search works in the new languages, with or without accents', () {
     final bench = catalog.byId('Dumbbell_Bench_Press')!;
     for (final code in ['es', 'pt', 'de', 'fr']) {

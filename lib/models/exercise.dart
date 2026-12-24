@@ -8,6 +8,7 @@ class Exercise {
     required this.id,
     required this.name,
     this.translatedNames = const {},
+    this.formerNames = const [],
     required this.primaryMuscles,
     this.secondaryMuscles = const [],
     this.equipment = const [],
@@ -24,6 +25,10 @@ class Exercise {
   /// The names of a catalog exercise in the app's other languages, by
   /// language code; custom ones have only [name].
   final Map<String, String> translatedNames;
+
+  /// Names a catalog exercise had before, in any language. Routines and
+  /// history were saved with them.
+  final List<String> formerNames;
   final List<Muscle> primaryMuscles;
   final List<Muscle> secondaryMuscles;
 
@@ -43,6 +48,7 @@ class Exercise {
           for (final code in _translations)
             if (json['name_$code'] case final String name) code: name,
         },
+        formerNames: [...?(json['former'] as List?)?.cast<String>()],
         category: json['category'] as String?,
         equipment: _equipment(json['equipment']),
         primaryMuscles: _muscles(json['primary']),
@@ -54,8 +60,10 @@ class Exercise {
   /// The name to show in [languageCode] ("it", "en").
   String nameFor(String languageCode) => translatedNames[languageCode] ?? name;
 
-  /// Whether [text] is this exercise's name in any of the app's languages.
-  bool isNamed(String text) => text == name || translatedNames.containsValue(text);
+  /// Whether [text] is this exercise's name, now or before, in any of the
+  /// app's languages.
+  bool isNamed(String text) =>
+      text == name || translatedNames.containsValue(text) || formerNames.contains(text);
 
   /// Stretches and holds start as timed sets, everything else as reps.
   ExerciseKind get defaultKind {
@@ -69,6 +77,7 @@ class Exercise {
         id: id,
         name: name,
         translatedNames: translatedNames,
+        formerNames: formerNames,
         primaryMuscles: primaryMuscles,
         secondaryMuscles: secondaryMuscles,
         equipment: equipment,
