@@ -331,6 +331,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dragToReorder => 'trascina per riordinare';
 
   @override
+  String get swipeToDelete => 'scorri a sinistra per eliminare';
+
+  @override
   String get addExercise => 'Aggiungi esercizio';
 
   @override

@@ -138,7 +138,8 @@ class AppState extends ChangeNotifier {
   StoredData get storedData => _data;
 
   /// Replaces routines, plan, own exercises and history with [data], from a
-  /// backup file. The Health Connect switch and the export dates stay as
+  /// backup file. The Health Connect switch, the export dates and what the
+  /// person has learned to swipe stay as
   /// they are on this phone.
   /// Exercises the catalog has gained since the backup are linked to it.
   /// [photos] are the exercise photos that came with it, by file name.
@@ -151,6 +152,7 @@ class AppState extends ChangeNotifier {
       healthConnect: _data.healthConnect,
       lastExport: _data.lastExport,
       lastBackupReminder: _data.lastBackupReminder,
+      swipeLearned: _data.swipeLearned,
     ));
     for (final name in old.difference({for (final e in customExercises) ?e.photo})) {
       await store.deletePhoto(name);
@@ -188,6 +190,14 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> markExported(DateTime now) => _update(_data.copyWith(lastExport: now));
+
+  /// See [StoredData.swipeLearned].
+  bool get swipeLearned => _data.swipeLearned;
+
+  /// Something was deleted with a swipe.
+  Future<void> markSwipeLearned() async {
+    if (!swipeLearned) await _update(_data.copyWith(swipeLearned: true));
+  }
 
   static const backupReminderEvery = Duration(days: 30);
 
