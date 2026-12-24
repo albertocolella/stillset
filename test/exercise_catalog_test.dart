@@ -81,6 +81,10 @@ void main() {
     expect(state.exerciseName('Thigh_Abductor', 'Abduttori alla macchina', 'it'), 'Abduttori (apertura)');
     expect(state.exerciseName('Thigh_Abductor', 'Thigh Abductor', 'it'), 'Abduttori (apertura)');
     expect(state.exerciseName('Thigh_Abductor', 'Hip machine', 'it'), 'Hip machine');
+    expect(
+      state.exerciseName('Wide_Stance_Stiff_Legs', 'Stretching a gambe larghe e tese', 'it'),
+      'Stacco a gambe tese e larghe con bilanciere',
+    );
   });
 
   test('search works in the new languages, with or without accents', () {
