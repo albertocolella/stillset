@@ -18,6 +18,7 @@ that section into the GitHub release notes.
 - The two thigh machines are easier to tell apart: "Abduttori (apertura)" and "Adduttori (chiusura)", and the same in the other languages. Routines and history show the new names too.
 - Fix: during the first-run guide the exercise pictures did not open the exercise, in the list and in the routine.
 - Fix: "Plank laterale" starts as a timed set; "Piegamento e plank laterale", the hang cleans and snatches and what is done hanging from a bar start with reps.
+- Cardio starts as timed: one set of 10 minutes for a run, a bike and the like, 3 sets of 30 seconds for burpees, sprints and the like. From 5 minutes up, + and − change a timed set by a minute.
 - 15 more exercises in the list, mostly with bands and body weight, such as Bird Dog, Pike Push-Up and Banded Row.
 - First-run guide: only one thing is lime at a time. "Riposo" is no longer marked, what is already chosen turns white, and while a name is being typed nothing else lights up. The halo of "Fatto" is no longer cut by the edge of the screen.
 - First questions: gender and units start with nothing chosen, height and weight wait for the units, and the text at the top is shorter.

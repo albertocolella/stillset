@@ -60,6 +60,15 @@ void main() {
     expect(own.defaultKind, ExerciseKind.time);
   });
 
+  test('a run starts with one long set, sprints with short ones', () {
+    List<PlannedSet> sets(String id) => RoutineExercise.fromExercise(catalog.byId(id)!).sets;
+    expect(sets('Running_Outdoor'), [const PlannedSet.timed(Duration(minutes: 10))]);
+    expect(sets('Bicycling_Stationary'), hasLength(1));
+    expect(sets('Burpees'), List.filled(3, const PlannedSet.timed(Duration(seconds: 30))));
+    // The bursts are named by id.
+    expect(catalog.all.where((e) => e.category == 'cardio' && !e.isEndurance), hasLength(10));
+  });
+
   test('a renamed exercise shows its new name where the old one was saved', () {
     final state = AppState(catalog: catalog, store: LocalStore(Directory.systemTemp));
     expect(state.exerciseName('Thigh_Abductor', 'Abduttori alla macchina', 'it'), 'Abduttori (apertura)');

@@ -65,9 +65,9 @@ class Exercise {
   bool isNamed(String text) =>
       text == name || translatedNames.containsValue(text) || formerNames.contains(text);
 
-  /// Stretches and holds start as timed sets, everything else as reps.
+  /// Stretches, cardio and holds start as timed sets, everything else as reps.
   ExerciseKind get defaultKind =>
-      category == 'stretching' || _hold.hasMatch(name) && !_movement.hasMatch(name)
+      category == 'stretching' || category == 'cardio' || _hold.hasMatch(name) && !_movement.hasMatch(name)
           ? ExerciseKind.time
           : ExerciseKind.reps;
 
@@ -76,6 +76,14 @@ class Exercise {
 
   /// "Push Up to Side Plank" goes through the hold.
   static final _movement = RegExp(r'push[ -]?up', caseSensitive: false);
+
+  /// Cardio done in one long go, like a run, rather than in short bursts.
+  bool get isEndurance => category == 'cardio' && !_bursts.contains(id);
+
+  static const _bursts = {
+    'Burpees', 'Butt_Kicks', 'High_Knees', 'Hill_Sprints', 'Jumping_Jacks', 'Prowler_Sprint', //
+    'Rope_Jumping', 'Shadow_Boxing', 'Shuttle_Runs', 'Sprints',
+  };
 
   Exercise withPhoto(String? photo) => Exercise(
         id: id,
