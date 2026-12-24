@@ -306,9 +306,12 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         unawaited(_edit(e));
         return false;
       },
-      onDismissed: (_) {
+      onDismissed: (_) async {
         setState(() => _picked.removeWhere((p) => p.id == e.id));
-        AppScope.of(context).deleteCustomExercise(e);
+        // One save after the other: both write the same file.
+        final state = AppScope.of(context);
+        await state.deleteCustomExercise(e);
+        await state.markSwipeLearned();
       },
       background: SwipeBackground(
         alignment: Alignment.centerLeft,

@@ -331,6 +331,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dragToReorder => 'arraste para reordenar';
 
   @override
+  String get swipeToDelete => 'deslize para a esquerda para excluir';
+
+  @override
   String get addExercise => 'Adicionar exercício';
 
   @override

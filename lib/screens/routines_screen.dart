@@ -155,7 +155,12 @@ class _Swipeable extends StatelessWidget {
     return Dismissible(
       key: ValueKey('routine-${routine.id}'),
       confirmDismiss: (direction) => _confirm(context, direction),
-      onDismissed: (_) => AppScope.of(context).deleteRoutine(routine.id),
+      onDismissed: (_) async {
+        // One save after the other: both write the same file.
+        final state = AppScope.of(context);
+        await state.deleteRoutine(routine.id);
+        await state.markSwipeLearned();
+      },
       background: SwipeBackground(
         alignment: Alignment.centerLeft,
         color: StillsetColors.work,

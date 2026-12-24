@@ -8,6 +8,7 @@ import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
+import '../widgets/swipe_peek.dart';
 import 'exercise_sheet.dart';
 import '../workout/workout_engine.dart';
 
@@ -106,6 +107,11 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
     _setAt(i, s.withWeight(steps <= 0 ? null : steps * _weightStepKg));
   }
 
+  void _removeSet(int i) {
+    setState(() => _e = _e.copyWith(sets: [..._e.sets]..removeAt(i)));
+    AppScope.maybeOf(context)?.markSwipeLearned();
+  }
+
   /// Normal sets are numbered among themselves: R, 1, 2, C, D.
   int _normalNumber(int i) => [for (final s in _e.sets.take(i + 1)) if (s.type == SetType.normal) s].length;
 
@@ -128,6 +134,12 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final reps = _e.kind == ExerciseKind.reps;
+    final removeBackground = SwipeBackground(
+      alignment: Alignment.centerRight,
+      color: StillsetColors.danger,
+      icon: Icons.delete_outline_rounded,
+      label: l.delete,
+    );
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
@@ -181,67 +193,68 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
           ),
           const SizedBox(height: 6),
           for (var i = 0; i < _e.sets.length; i++)
-            Dismissible(
-              // Keys change with the count, so a removed row never reappears.
-              key: ValueKey('set$i-${_e.sets.length}'),
-              direction: _e.sets.length > 1 ? DismissDirection.endToStart : DismissDirection.none,
-              background: Container(
-                alignment: Alignment.centerRight,
-                padding: const EdgeInsets.only(right: 16),
-                child: const Icon(Icons.delete_outline_rounded, color: StillsetColors.danger),
-              ),
-              onDismissed: (_) => setState(() => _e = _e.copyWith(sets: [..._e.sets]..removeAt(i))),
-              child: GuideHalo(
-                step: GuideStep.setRow,
-                enabled: i == 0,
-                radius: 12,
-                child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 48,
-                      child: SetTypeBadge(
-                        key: Key('config.type.$i'),
-                        type: _e.sets[i].type,
-                        number: _normalNumber(i),
-                        semanticLabel: l.setTypeOfSet(i + 1),
-                        onTap: () => _pickType(i),
+            SwipePeek(
+              key: ValueKey('peek$i'),
+              enabled: i == 0 && _e.sets.length > 1,
+              background: removeBackground,
+              child: Dismissible(
+                // Keys change with the count, so a removed row never reappears.
+                key: ValueKey('set$i-${_e.sets.length}'),
+                direction: _e.sets.length > 1 ? DismissDirection.endToStart : DismissDirection.none,
+                background: removeBackground,
+                onDismissed: (_) => _removeSet(i),
+                child: GuideHalo(
+                  step: GuideStep.setRow,
+                  enabled: i == 0,
+                  radius: 12,
+                  child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 48,
+                        child: SetTypeBadge(
+                          key: Key('config.type.$i'),
+                          type: _e.sets[i].type,
+                          number: _normalNumber(i),
+                          semanticLabel: l.setTypeOfSet(i + 1),
+                          onTap: () => _pickType(i),
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: Center(
-                        child: FittedBox(
-                          child: ValueStepper(
-                            key: Key('config.amount.$i'),
-                            value: reps ? '${_e.sets[i].reps}' : Fmt.duration(_e.sets[i].duration!),
-                            semanticLabel: reps ? l.repsOfSet(i + 1) : l.durationOfSet(i + 1),
-                            width: 52,
-                            onMinus: () => _amount(i, -1),
-                            onPlus: () => _amount(i, 1),
+                      Expanded(
+                        child: Center(
+                          child: FittedBox(
+                            child: ValueStepper(
+                              key: Key('config.amount.$i'),
+                              value: reps ? '${_e.sets[i].reps}' : Fmt.duration(_e.sets[i].duration!),
+                              semanticLabel: reps ? l.repsOfSet(i + 1) : l.durationOfSet(i + 1),
+                              width: 52,
+                              onMinus: () => _amount(i, -1),
+                              onPlus: () => _amount(i, 1),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    Expanded(
-                      child: Center(
-                        child: FittedBox(
-                          child: ValueStepper(
-                            key: Key('config.weight.$i'),
-                            value: _e.sets[i].weightKg == null
-                                ? '—'
-                                : fmt.number(Fmt.weightValue(_e.sets[i].weightKg!, widget.units)),
-                            semanticLabel: l.weightOfSet(i + 1),
-                            width: 56,
-                            onMinus: _e.sets[i].weightKg == null ? null : () => _weight(i, -1),
-                            onPlus: () => _weight(i, 1),
+                      Expanded(
+                        child: Center(
+                          child: FittedBox(
+                            child: ValueStepper(
+                              key: Key('config.weight.$i'),
+                              value: _e.sets[i].weightKg == null
+                                  ? '—'
+                                  : fmt.number(Fmt.weightValue(_e.sets[i].weightKg!, widget.units)),
+                              semanticLabel: l.weightOfSet(i + 1),
+                              width: 56,
+                              onMinus: _e.sets[i].weightKg == null ? null : () => _weight(i, -1),
+                              onPlus: () => _weight(i, 1),
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+                ),
               ),
             ),
           Padding(

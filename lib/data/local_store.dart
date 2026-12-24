@@ -23,6 +23,7 @@ class StoredData {
     this.lastExport,
     this.lastBackupReminder,
     this.weights = const [],
+    this.swipeLearned = false,
   }) : weekPlan = weekPlan ?? WeekPlan();
 
   final List<Routine> routines;
@@ -48,6 +49,10 @@ class StoredData {
   /// Body weigh-ins, oldest first.
   final List<WeightEntry> weights;
 
+  /// Something was deleted with a swipe, so rows no longer show that they
+  /// can be swiped.
+  final bool swipeLearned;
+
   StoredData copyWith({
     List<Routine>? routines,
     WeekPlan? weekPlan,
@@ -59,6 +64,7 @@ class StoredData {
     DateTime? lastExport,
     DateTime? lastBackupReminder,
     List<WeightEntry>? weights,
+    bool? swipeLearned,
   }) =>
       StoredData(
         routines: routines ?? this.routines,
@@ -71,6 +77,7 @@ class StoredData {
         lastExport: lastExport ?? this.lastExport,
         lastBackupReminder: lastBackupReminder ?? this.lastBackupReminder,
         weights: weights ?? this.weights,
+        swipeLearned: swipeLearned ?? this.swipeLearned,
       );
 
   static const formatVersion = 1;
@@ -83,6 +90,7 @@ class StoredData {
         'sessions': [for (final s in sessions) s.toJson()],
         'workout_prefs': workoutPrefs.toJson(),
         if (weights.isNotEmpty) 'body_weights': [for (final w in weights) w.toJson()],
+        if (swipeLearned) 'swipe_learned': true,
         if (healthConnect) 'health_connect': true,
         if (lastExport != null) 'last_export': lastExport!.toUtc().toIso8601String(),
         if (lastBackupReminder != null) 'last_backup_reminder': lastBackupReminder!.toUtc().toIso8601String(),
@@ -111,6 +119,7 @@ class StoredData {
         workoutPrefs: json['workout_prefs'] == null
             ? const WorkoutPrefs()
             : WorkoutPrefs.fromJson((json['workout_prefs'] as Map).cast<String, Object?>()),
+        swipeLearned: json['swipe_learned'] == true,
         healthConnect: json['health_connect'] == true,
         lastExport: DateTime.tryParse(json['last_export'] as String? ?? '')?.toLocal(),
         lastBackupReminder: DateTime.tryParse(json['last_backup_reminder'] as String? ?? '')?.toLocal(),

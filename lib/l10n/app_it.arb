@@ -170,6 +170,7 @@
     }
   },
   "dragToReorder": "trascina per riordinare",
+  "swipeToDelete": "scorri a sinistra per eliminare",
   "addExercise": "Aggiungi esercizio",
   "removeExercise": "Togli esercizio",
   "viewExercise": "Vedi {name}",

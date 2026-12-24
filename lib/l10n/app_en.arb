@@ -91,6 +91,7 @@
   "alertWarmUpDoneBody": "Open Stillset to start the workout",
   "exercisesHeader": "Exercises · {count}",
   "dragToReorder": "drag to reorder",
+  "swipeToDelete": "swipe left to delete",
   "addExercise": "Add exercise",
   "removeExercise": "Remove exercise",
   "viewExercise": "View {name}",
