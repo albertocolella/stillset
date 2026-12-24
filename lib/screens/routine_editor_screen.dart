@@ -11,6 +11,7 @@ import '../widgets/common.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
+import '../widgets/swipe_peek.dart';
 import 'exercise_config_screen.dart';
 import 'exercise_detail_screen.dart';
 import 'exercise_picker_screen.dart';
@@ -74,6 +75,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
   }
 
   bool _dirty = false;
+
+  /// The first row has shown that it can be swiped, even if another one has
+  /// taken its place since.
+  bool _peeked = false;
 
   /// A stable key for each exercise row, so swiping one away doesn't
   /// confuse it with a copy of the same exercise next to it.
@@ -272,6 +277,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
     final fmt = Fmt.of(context);
     final exercises = _draft.exercises;
     final groups = _draft.groups;
+    // Without animations the row can't show it, so it is written.
+    final tellSwipe = MediaQuery.disableAnimationsOf(context) && !AppScope.of(context).swipeLearned;
     return PopScope(
       canPop: !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
@@ -471,9 +478,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                 runSpacing: 2,
                 children: [
                   SectionLabel(l.exercisesHeader(exercises.length)),
-                  if (exercises.length > 1)
+                  if (exercises.length > 1 || tellSwipe && exercises.isNotEmpty)
                     Text(
-                      l.dragToReorder,
+                      [if (exercises.length > 1) l.dragToReorder, if (tellSwipe) l.swipeToDelete].join(' · '),
                       style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
                     ),
                 ],
@@ -559,6 +566,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                 ),
               );
             }
+            final deleteBackground = SwipeBackground(
+              alignment: Alignment.centerRight,
+              color: StillsetColors.danger,
+              icon: Icons.delete_outline_rounded,
+              label: l.delete,
+            );
             final swipeable = Dismissible(
               key: ValueKey('swipe-${_rowIds[i]}'),
               confirmDismiss: (direction) async {
@@ -568,19 +581,17 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                 }
                 return true;
               },
-              onDismissed: (_) => _removeExercise(i),
+              onDismissed: (_) {
+                _removeExercise(i);
+                AppScope.of(context).markSwipeLearned();
+              },
               background: SwipeBackground(
                 alignment: Alignment.centerLeft,
                 color: StillsetColors.work,
                 icon: Icons.copy_rounded,
                 label: l.duplicate,
               ),
-              secondaryBackground: SwipeBackground(
-                alignment: Alignment.centerRight,
-                color: StillsetColors.danger,
-                icon: Icons.delete_outline_rounded,
-                label: l.delete,
-              ),
+              secondaryBackground: deleteBackground,
               child: card,
             );
             return Padding(
@@ -611,7 +622,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                         ],
                       ),
                     ),
-                  swipeable,
+                  SwipePeek(
+                    enabled: i == 0 && !_peeked,
+                    onShown: () => _peeked = true,
+                    background: deleteBackground,
+                    child: swipeable,
+                  ),
                 ],
               ),
             );

@@ -91,6 +91,7 @@
   "alertWarmUpDoneBody": "Ouvre Stillset pour commencer l'entraînement",
   "exercisesHeader": "Exercices · {count}",
   "dragToReorder": "glisse pour réordonner",
+  "swipeToDelete": "glisse vers la gauche pour supprimer",
   "addExercise": "Ajouter un exercice",
   "removeExercise": "Retirer l'exercice",
   "viewExercise": "Voir {name}",

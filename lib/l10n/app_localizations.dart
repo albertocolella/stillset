@@ -649,6 +649,12 @@ abstract class AppLocalizations {
   /// **'trascina per riordinare'**
   String get dragToReorder;
 
+  /// No description provided for @swipeToDelete.
+  ///
+  /// In it, this message translates to:
+  /// **'scorri a sinistra per eliminare'**
+  String get swipeToDelete;
+
   /// No description provided for @addExercise.
   ///
   /// In it, this message translates to:
