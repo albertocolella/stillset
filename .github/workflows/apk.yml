@@ -51,12 +51,6 @@ jobs:
           token: ${{ secrets.STILLSET_IMG_TOKEN }}
           path: .img
           persist-credentials: false
-      - name: Add the exercise drawings
-        if: env.IMG_TOKEN != ''
-        run: |
-          mkdir -p .img/svg
-          find .img/svg -maxdepth 1 -name '*.svg' -exec cp -t assets/exercises {} +
-          echo "Drawings added: $(find assets/exercises -name '*.svg' | wc -l)"
       - name: Build with Stillset Pro
         if: env.PRO_TOKEN != ''
         run: |
@@ -75,6 +69,11 @@ jobs:
       - run: flutter pub get
       - if: env.PRO_DEP != ''
         run: flutter pub add "$PRO_DEP"
+      - name: Add the exercise drawings
+        if: env.IMG_TOKEN != ''
+        run: |
+          flutter pub add 'stillset_drawings:{"path":".img"}'
+          echo "Drawings added: $(ls .img/drawings/*.json | wc -l)"
       - name: Restore test signing key
         env:
           KEYSTORE_B64: ${{ secrets.STILLSET_KEYSTORE }}

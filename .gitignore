@@ -49,6 +49,3 @@ app.*.map.json
 .pro/
 lib/main_pro.dart
 .img/
-# The exercise drawings are private: never in this repository.
-/assets/exercises/*
-!/assets/exercises/.gitkeep

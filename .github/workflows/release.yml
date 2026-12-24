@@ -68,9 +68,8 @@ jobs:
       - name: Add the exercise drawings
         if: env.IMG_TOKEN != ''
         run: |
-          mkdir -p .img/svg
-          find .img/svg -maxdepth 1 -name '*.svg' -exec cp -t assets/exercises {} +
-          echo "Drawings added: $(find assets/exercises -name '*.svg' | wc -l)"
+          flutter pub add 'stillset_drawings:{"path":".img"}'
+          echo "Drawings added: $(ls .img/drawings/*.json | wc -l)"
       - name: Restore signing key
         env:
           KEYSTORE_B64: ${{ secrets.STILLSET_KEYSTORE }}

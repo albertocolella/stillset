@@ -5,6 +5,7 @@ import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/exercise_drawing.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/format.dart';
 
@@ -51,14 +52,18 @@ class ExerciseDetailScreen extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: ExercisePhoto(
                 exercise: catalogEntry,
-                placeholder: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.fitness_center_rounded, size: 48, color: StillsetColors.textTertiary),
-                  const SizedBox(height: 8),
-                  Text(l.imageComing, style: const TextStyle(color: StillsetColors.textTertiary)),
-                ],
-              ),
+                placeholder: ExerciseDrawing(
+                  exerciseId: exercise.exerciseId,
+                  sex: AppScope.maybeOf(context)?.profile?.sex,
+                  placeholder: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.fitness_center_rounded, size: 48, color: StillsetColors.textTertiary),
+                      const SizedBox(height: 8),
+                      Text(l.imageComing, style: const TextStyle(color: StillsetColors.textTertiary)),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
