@@ -44,6 +44,17 @@ void main() {
     expect(profile.toJson().containsKey('drawings'), isFalse);
   });
 
+  test('the birth date is saved as a day, and older profiles have none', () {
+    final born = profile.copyWith(birthDate: DateTime(1990, 5, 7));
+    expect(born.toJson()['birth_date'], '1990-05-07');
+    expect(Profile.fromJson(born.toJson()), born);
+    expect(profile.toJson().containsKey('birth_date'), isFalse);
+    expect(Profile.fromJson(profile.toJson()).birthDate, isNull);
+    expect(profile.ageOn(DateTime(2026, 5, 7)), isNull);
+    expect(born.ageOn(DateTime(2026, 5, 6)), 35);
+    expect(born.ageOn(DateTime(2026, 5, 7, 8)), 36);
+  });
+
   test('a profile saved before the file existed gets one on load', () async {
     await ProfileStore(SharedPreferencesAsync()).save(profile);
     final store = open();

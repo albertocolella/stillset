@@ -611,10 +611,14 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     for (final se in _engine.exercises) AppScope.of(context).exerciseById(se.exercise.exerciseId),
   ]);
 
-  /// Estimated calories so far, from the active time and the body weight.
+  /// What the person burns at rest, from the profile; it does not change
+  /// while the session runs.
+  late final double _restingPerHour = Calories.restingPerHour(AppScope.of(context).profile, DateTime.now());
+
+  /// Estimated calories so far, from the active time and the profile.
   int _kcal(DateTime now) => Calories.estimate(
         active: _engine.activeTime(now),
-        weightKg: AppScope.of(context).bodyWeightKg ?? Calories.defaultWeightKg,
+        restingPerHour: _restingPerHour,
         met: _met,
       ).round();
 

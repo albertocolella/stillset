@@ -11,6 +11,7 @@ import '../pro/pro.dart';
 import '../pro/pro_features.dart';
 import '../pro/pro_screen.dart';
 import 'body_weight_screen.dart';
+import 'edit_profile_screen.dart';
 import '../theme/stillset_theme.dart';
 import '../workout/beeper.dart';
 import '../widgets/backup_actions.dart';
@@ -71,33 +72,57 @@ class ProfileScreen extends StatelessWidget {
       children: [
         Text(l.profileTitle, style: StillsetFonts.heading(28)),
         const SizedBox(height: 20),
-        Row(
-          children: [
-            Container(
-              width: 56,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(shape: BoxShape.circle, gradient: StillsetGradients.work),
-              child: Text(
-                profile.name.isEmpty ? '?' : profile.name.characters.first.toUpperCase(),
-                style: StillsetFonts.heading(24, color: StillsetColors.background),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(profile.name, style: StillsetFonts.heading(22)),
-                  const SizedBox(height: 2),
-                  Text(
-                    [?sex, height, fmt.weight(profile.weightKg, profile.units)].join(' · '),
-                    style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+        InkWell(
+          key: const Key('profile.edit'),
+          borderRadius: BorderRadius.circular(16),
+          onTap: () async {
+            final edited = await Navigator.of(context).push(
+              MaterialPageRoute<Profile>(builder: (_) => EditProfileScreen(profile: profile)),
+            );
+            if (edited != null) onProfileChanged(edited);
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: StillsetGradients.work),
+                  child: Text(
+                    profile.name.isEmpty ? '?' : profile.name.characters.first.toUpperCase(),
+                    style: StillsetFonts.heading(24, color: StillsetColors.background),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(profile.name, style: StillsetFonts.heading(22)),
+                      const SizedBox(height: 2),
+                      Text(
+                        [?sex, height, fmt.weight(profile.weightKg, profile.units)].join(' · '),
+                        style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+                      ),
+                      // Profiles made before the date was asked.
+                      if (profile.birthDate == null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          l.addBirthDate,
+                          key: const Key('profile.addBirthDate'),
+                          style: const TextStyle(fontSize: 14, color: StillsetColors.work),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.edit_outlined, size: 20, color: StillsetColors.textSecondary, semanticLabel: l.editProfile),
+              ],
             ),
-          ],
+          ),
         ),
         if (ProScope.of(context).available) ...[
           const SizedBox(height: 20),

@@ -2,7 +2,7 @@
 
 # Stillset — Política de privacidad
 
-_Actualizada el 23 de diciembre de 2026_
+_Actualizada el 24 de diciembre de 2026_
 
 [English version](privacy.md) · [Versione italiana](privacy-it.md) · [Versão em português](privacy-pt.md) · [Deutsche Fassung](privacy-de.md) · [Version française](privacy-fr.md)
 
@@ -12,7 +12,7 @@ Stillset funciona sin cuenta y sin internet. Tus datos se quedan en tu teléfono
 
 ## Lo que se queda en tu teléfono
 
-Tu perfil (nombre, sexo, altura, peso, unidades), las rutinas, el plan semanal, los ejercicios que has creado con sus fotos, el historial de entrenamientos y el de tu peso. Se guardan en el espacio privado de la app y no se incluyen en la copia de seguridad automática de Android. Si pasas a un teléfono nuevo con la transferencia directa de Android, llegan allí sin pasar por nosotros.
+Tu perfil (nombre, sexo, fecha de nacimiento, altura, peso, unidades), las rutinas, el plan semanal, los ejercicios que has creado con sus fotos, el historial de entrenamientos y el de tu peso. Se guardan en el espacio privado de la app y no se incluyen en la copia de seguridad automática de Android. Si pasas a un teléfono nuevo con la transferencia directa de Android, llegan allí sin pasar por nosotros.
 
 ## Health Connect
 

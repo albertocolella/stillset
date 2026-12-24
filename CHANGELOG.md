@@ -7,6 +7,9 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The estimated calories use gender, age, height and weight, not only the weight (Mifflin-St Jeor equation). Without a date of birth they stay as before.
+- The first questions ask the date of birth too, and say what each answer is for. The question that lights up scrolls into view.
+- Profilo: tapping your name opens "I tuoi dati", to change name, gender, date of birth and height, which could not be changed before.
 - Exercise details show a moving line drawing of the exercise, for the body chosen in the profile. Exercises without a drawing keep the placeholder, and your own photo comes first. The drawings are not in this repository.
 - The drawing also moves in the small box of the workout. When choosing what to add to a routine every exercise has its picture: photo, still drawing, or its equipment in outline. Tapping it opens the exercise, with the moving drawing, the notes from your routines and a button to add it; the rest of the row adds it at once, as before. The exercises of a routine have the picture too, while editing it.
 - The filters of the exercise list are two menus, muscle and equipment, with more than one choice each. "Tuoi" stays beside them.

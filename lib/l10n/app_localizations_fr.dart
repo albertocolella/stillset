@@ -109,13 +109,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Ton poids sert à estimer les calories. Tes données restent sur ton téléphone et tu peux les modifier quand tu veux dans Profil.';
+      'Le genre, la date de naissance, la taille et le poids servent à estimer les calories. Le genre détermine aussi la silhouette dans les dessins des exercices. Ton prénom n\'apparaît que dans ton Profil.\n\nTes données restent sur ton téléphone et tu peux les modifier quand tu veux dans Profil.';
 
   @override
   String get name => 'Prénom';
 
   @override
   String get gender => 'Genre';
+
+  @override
+  String get birthDate => 'Date de naissance';
+
+  @override
+  String get birthDateHint => 'Choisis le jour';
+
+  @override
+  String get addBirthDate => 'Ajoute ta date de naissance';
+
+  @override
+  String get editProfile => 'Tes données';
+
+  @override
+  String get editProfileHint =>
+      'Le genre, la date de naissance et la taille servent, avec le poids, à estimer les calories pendant l\'entraînement.';
 
   @override
   String get units => 'Unités';
@@ -1111,7 +1127,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get creditsTileHint => 'Données, polices et licences open source';
 
   @override
-  String get privacyUpdated => 'Mise à jour le 23 décembre 2026';
+  String get privacyUpdated => 'Mise à jour le 24 décembre 2026';
 
   @override
   String get privacyShortTitle => 'En bref';
@@ -1125,7 +1141,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'Ton profil (prénom, sexe, taille, poids, unités), tes routines, ton plan de la semaine, les exercices que tu as créés avec leurs photos, l\'historique de tes entraînements et celui de ton poids. Ils sont enregistrés dans l\'espace privé de l\'app et ne sont pas inclus dans la sauvegarde automatique d\'Android. Si tu passes à un nouveau téléphone avec le transfert direct d\'Android, ils y arrivent sans passer par nous.';
+      'Ton profil (prénom, sexe, date de naissance, taille, poids, unités), tes routines, ton plan de la semaine, les exercices que tu as créés avec leurs photos, l\'historique de tes entraînements et celui de ton poids. Ils sont enregistrés dans l\'espace privé de l\'app et ne sont pas inclus dans la sauvegarde automatique d\'Android. Si tu passes à un nouveau téléphone avec le transfert direct d\'Android, ils y arrivent sans passer par nous.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';

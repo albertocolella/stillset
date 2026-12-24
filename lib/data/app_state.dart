@@ -105,10 +105,6 @@ class AppState extends ChangeNotifier {
 
   WorkoutPrefs get workoutPrefs => _data.workoutPrefs;
 
-  /// The profile's body weight, for calorie estimates. Set by the app when
-  /// the profile loads or changes; kept here so every screen can reach it.
-  double? bodyWeightKg;
-
   Future<void> saveWorkoutPrefs(WorkoutPrefs prefs) => _update(_data.copyWith(workoutPrefs: prefs));
 
   List<Routine> get routines => _data.routines;
@@ -159,7 +155,8 @@ class AppState extends ChangeNotifier {
     return photos;
   }
 
-  /// The person's profile, set by the app; goes into exported files.
+  /// The person's profile, set by the app: for calorie estimates, the
+  /// drawings and exported files.
   Profile? profile;
 
   /// Body weigh-ins, oldest first.

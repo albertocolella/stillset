@@ -28,6 +28,8 @@ class Fmt {
   String dayMonth(DateTime d) => DateFormat.MMMMd(locale).format(d);
 
   /// "3 gen 2025" / "Jan 3, 2025".
+  String fullDate(DateTime d) => DateFormat.yMMMMd(locale).format(d);
+
   String shortDate(DateTime d) => DateFormat.yMMMd(locale).format(d).replaceAll('.', '');
 
   /// "LUN" / "MON".

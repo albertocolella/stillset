@@ -109,13 +109,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBody =>
-      'Your weight is used to estimate calories. Your data stays on your phone, and you can change it any time in Profile.';
+      'Your gender, date of birth, height and weight are used to estimate calories. Your gender also sets the figure in the exercise drawings. Your name only appears in your Profile.\n\nYour data stays on your phone, and you can change it any time in Profile.';
 
   @override
   String get name => 'Name';
 
   @override
   String get gender => 'Gender';
+
+  @override
+  String get birthDate => 'Date of birth';
+
+  @override
+  String get birthDateHint => 'Choose the day';
+
+  @override
+  String get addBirthDate => 'Add your date of birth';
+
+  @override
+  String get editProfile => 'Your details';
+
+  @override
+  String get editProfileHint =>
+      'Together with your weight, your gender, date of birth and height are used to estimate calories while you train.';
 
   @override
   String get units => 'Units';
@@ -1099,7 +1115,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get creditsTileHint => 'Data, fonts and open source licences';
 
   @override
-  String get privacyUpdated => 'Updated on 23 December 2026';
+  String get privacyUpdated => 'Updated on 24 December 2026';
 
   @override
   String get privacyShortTitle => 'In short';
@@ -1113,7 +1129,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'Your profile (name, sex, height, weight, units), routines, weekly plan, the exercises you created with their photos, your workout history and your body weight history. They are saved in the app\'s private storage and are not included in Android\'s automatic backup. If you move to a new phone with Android\'s direct transfer, they arrive there without going through us.';
+      'Your profile (name, sex, date of birth, height, weight, units), routines, weekly plan, the exercises you created with their photos, your workout history and your body weight history. They are saved in the app\'s private storage and are not included in Android\'s automatic backup. If you move to a new phone with Android\'s direct transfer, they arrive there without going through us.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';
