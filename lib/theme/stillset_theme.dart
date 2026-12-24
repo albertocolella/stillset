@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Colours and type from the Stillset mockups: near-black ground, lime-to-green
-/// gradient for work and progress, blue-to-violet for rest, amber for pause.
+/// gradient for work and progress, blue-to-violet for rest and "Pronto", amber for pause.
 abstract final class StillsetColors {
   static const background = Color(0xFF0B0B0C);
   static const surface = Color(0xFF141416);

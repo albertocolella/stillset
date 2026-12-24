@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The ring of "Pronto" is blue, like rest and the ring that opens a workout; lime is only for the exercise itself.
 - First questions: the same pulsing halo as the first-run guide lights up what to fill in next, from the name to "Inizia".
 - Fix: in the first-run guide, tapping the routine's name closed the keyboard at once and took a second tap.
 - The weekly recap lists every exercise that got better that week, by weight, reps or time, not only the heaviest one.

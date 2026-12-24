@@ -9,6 +9,7 @@ import 'package:stillset/models/routine.dart';
 import 'package:stillset/screens/player_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/launch_ring.dart';
+import 'package:stillset/widgets/workout_visuals.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 import 'package:stillset/workout/workout_engine.dart';
 
@@ -86,6 +87,34 @@ void main() {
     now = now.add(const Duration(seconds: 10));
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('0:30'), findsOneWidget);
+  });
+
+  testWidgets('"Pronto" has the blue ring, the exercise the lime one', (tester) async {
+    var now = DateTime(2026, 12, 23, 18);
+    final state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore());
+    await tester.pumpWidget(AppScope(
+      state: state,
+      child: MaterialApp(
+        locale: testLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: PlayerScreen(
+          routines: [routine],
+          units: UnitSystem.metric,
+          alerts: const SilentRestAlerts(),
+          clock: () => now,
+        ),
+      ),
+    ));
+    List<Color> ring() => tester.widget<ProgressRing>(find.byType(ProgressRing)).colors;
+    expect(find.text('PRONTO'), findsOneWidget);
+    expect(ring(), RingColors.rest);
+
+    now = now.add(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.text('LAVORO'), findsOneWidget);
+    expect(ring(), RingColors.work);
   });
 
   testWidgets('the launch ring fills, waits for the app, then goes', (tester) async {
