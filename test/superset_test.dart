@@ -167,7 +167,8 @@ void main() {
     Future<void> fatto() async {
       now = now.add(const Duration(seconds: 20));
       await tester.tap(find.byKey(const Key('player.done')));
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 650));
     }
 
     await fatto();

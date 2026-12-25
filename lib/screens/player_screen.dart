@@ -146,7 +146,7 @@ class PlayerScreen extends StatefulWidget {
   State<PlayerScreen> createState() => _PlayerScreenState();
 }
 
-class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderStateMixin {
+class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMixin {
   /// Null when the workout is not a new one.
   late final Duration? _startDelay =
       widget.restored == null && widget.earlier == null ? widget.startDelay : null;
@@ -177,6 +177,33 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     final fade = delay >= 3000 ? 1000 : delay / 3;
     return (delay - fade) / _intro.duration!.inMilliseconds;
   }();
+
+  /// After "Fatto": the ring quickly fills with green and stays full for a
+  /// moment, then the workout moves on. The page takes no touches meanwhile,
+  /// so a double tap counts one set.
+  late final _fill = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
+  static const _filled = Interval(0, 0.75, curve: Curves.easeInOut);
+
+  bool get _filling => _fill.isAnimating;
+
+  void _fillThenDone() {
+    if (_filling) return;
+    if (MediaQuery.disableAnimationsOf(context)) return _act(_engine.done);
+    _fill.forward(from: 0);
+    setState(() {});
+  }
+
+  /// The set counts now, without waiting for the ring.
+  void _endFill() {
+    if (!_filling) return;
+    _fill.stop();
+    _setDone();
+  }
+
+  void _setDone() {
+    _fill.value = 0;
+    _act(_engine.done);
+  }
 
   bool get _introRunning => _withIntro && !_intro.isCompleted;
   Timer? _timer;
@@ -225,6 +252,11 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
         })
         ..forward();
     }
+    _fill
+      ..addListener(() => setState(() {}))
+      ..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) _setDone();
+      });
     _timer = Timer.periodic(const Duration(milliseconds: 200), (_) => _tick());
     _lifecycle = AppLifecycleListener(onHide: _onHide, onShow: _onShow);
     unawaited(_prepareAlerts());
@@ -246,6 +278,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
   void dispose() {
     if (identical(_current, this)) _current = null;
     if (_withIntro) _intro.dispose();
+    _fill.dispose();
     _timer?.cancel();
     _lifecycle.dispose();
     if (_wakelock) unawaited(WakelockPlus.disable().catchError((_) {}));
@@ -260,11 +293,13 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
   bool _locked = false;
 
   void _onMain(bool paused, bool isRepWork) {
+    if (_filling) return;
     if (paused) {
       _act(_engine.resume);
     } else if (isRepWork) {
       if (_prefs.vibration) unawaited(widget.beeper.buzzShort());
-      _act(_engine.done);
+      // Minimized there is no ring to fill.
+      _minimized ? _act(_engine.done) : _fillThenDone();
     } else {
       _act(_engine.pause);
     }
@@ -372,6 +407,8 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
   }
 
   void _onHide() {
+    _endFill();
+    if (_closing) return;
     _hidden = true;
     _save();
     _showInBackground();
@@ -397,6 +434,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
 
   /// A button on one of the workout's notifications.
   void _onNotificationTap(WorkoutTap tap) {
+    _endFill();
     _notificationTaps++;
     // The timers may have slept: first what has ended by itself.
     _tick();
@@ -775,12 +813,12 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_locked) _askStop();
+        if (!didPop && !_locked && !_filling) _askStop();
       },
       child: Scaffold(
         body: SafeArea(
           child: IgnorePointer(
-            ignoring: intro,
+            ignoring: intro || _filling,
             child: Stack(
             children: [
           Padding(
@@ -1026,7 +1064,9 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     if (step.kind == StepKind.work && !step.isTimed) {
       final reps = _engine.currentSet.reps!;
       return ProgressRing(
-        progress: (step.setIndex) / e.sets.length,
+        // Empty until "Fatto", like a timed set that has just started: the
+        // sets done are in the bars and the counter above.
+        progress: _filled.transform(_fill.value),
         colors: colors,
       // Blue is also the rest's colour: the breathing halo tells a pause.
       paused: paused,
@@ -1807,20 +1847,16 @@ class _Controls extends StatelessWidget {
     if (repWork && !paused) {
       // Lime, like "Inizia": the workout waits for this tap.
       main = DecoratedBox(
-        decoration: const ShapeDecoration(gradient: StillsetGradients.work, shape: StadiumBorder()),
-        child: FilledButton.icon(
+        decoration: const ShapeDecoration(gradient: StillsetGradients.work, shape: CircleBorder()),
+        child: IconButton(
           key: const Key('player.done'),
+          tooltip: l.done,
           onPressed: onMain,
-          style: FilledButton.styleFrom(
-            backgroundColor: Colors.transparent,
-            shadowColor: Colors.transparent,
+          style: IconButton.styleFrom(
             foregroundColor: StillsetColors.background,
-            fixedSize: const Size(180, 72),
-            shape: const StadiumBorder(),
-            textStyle: StillsetFonts.weight(const TextStyle(fontFamily: StillsetFonts.body, fontSize: 20), FontWeight.w600),
+            fixedSize: const Size(84, 84),
           ),
-          icon: const Icon(Icons.check_rounded),
-          label: Text(l.done),
+          icon: const Icon(Icons.check_rounded, size: 40),
         ),
       );
     } else {

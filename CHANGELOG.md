@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- In a set with reps, "Fatto" quickly fills the ring with green, then the workout moves on by itself. The ring is empty until then, as in a timed set. The button is a tick, round like pause and resume; screen readers still say "Fatto".
 - The first questions can be skipped. What is not given is never made up: without a weight there is no calorie estimate, and a tap on its place offers to add it. The units follow the phone's country. Everything can be added in "I tuoi dati", where a field can now also be left empty.
 - The workout's notifications have buttons: "Pausa" in a timed set, "Fatto" in a set with reps, "Pausa" and "Salta" in a rest, "Riprendi" while paused, "Inizia" at the end of the warm-up. They work with the screen off and after Android has closed the app, and timer, alerts and notification stay together. Opened again after that, the app goes back to the workout where it is.
 - The reminder "È ora di allenarti" has "Inizia", which opens the app and starts the workout of the day.

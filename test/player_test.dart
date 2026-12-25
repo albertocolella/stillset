@@ -10,6 +10,7 @@ import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 
 import 'test_locale.dart';
+import 'package:stillset/widgets/workout_visuals.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 import 'package:stillset/workout/workout_engine.dart';
 
@@ -132,6 +133,7 @@ void main() {
     expect(find.text('9'), findsOneWidget);
     await tester.tap(find.byKey(const Key('player.done')));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 650));
     expect(find.text('RECUPERO'), findsOneWidget);
     expect(find.text('1:00'), findsOneWidget);
 
@@ -144,6 +146,7 @@ void main() {
     expect(find.text('obiettivo 10'), findsOneWidget);
     await tester.tap(find.byKey(const Key('player.done')));
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 650));
 
     // Rest between exercises (1:00), countdown (5 s), plank 45 s.
     await wait(tester, 65);
@@ -167,6 +170,64 @@ void main() {
     expect(log.sets[1].weightKg, 22.5, reason: 'the new weight carries to the next set');
     expect(log.sets.last.duration, const Duration(seconds: 30));
     expect(state.lastPerformance('Squat'), hasLength(2));
+  });
+
+  group('the ring after Fatto', () {
+    final done = find.byKey(const Key('player.done'));
+    double ring(WidgetTester tester) => tester.widget<ProgressRing>(find.byType(ProgressRing)).progress;
+
+    testWidgets('fills quickly, then the workout moves on; a double tap counts one set', (tester) async {
+      await open(tester);
+      await wait(tester, 5);
+      expect(ring(tester), 0);
+      expect(find.byTooltip('Fatto'), findsOneWidget);
+      expect(find.text('Fatto'), findsNothing);
+      await tester.tap(done);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(ring(tester), inExclusiveRange(0, 1));
+      await tester.tap(done, warnIfMissed: false);
+      await tester.tap(find.byKey(const Key('player.next')), warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(ring(tester), 1);
+      expect(find.text('RIPETIZIONI'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('RECUPERO'), findsOneWidget);
+      expect(find.text('1:00'), findsOneWidget);
+      // The second set starts from an empty ring.
+      await wait(tester, 60);
+      expect(find.text('SERIE 2 / 2'), findsOneWidget);
+      expect(ring(tester), 0);
+    });
+
+    testWidgets('leaving the app while it fills keeps the set', (tester) async {
+      await open(tester);
+      await wait(tester, 5);
+      await tester.tap(done);
+      await tester.pump(const Duration(milliseconds: 100));
+      for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+      }
+      await tester.idle();
+      final saved = WorkoutEngine.fromJson((state.store as MemoryStore).activeWorkout!);
+      expect(saved.performedSets, hasLength(1));
+      for (final s in [AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+      }
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('RECUPERO'), findsOneWidget);
+    });
+
+    testWidgets('with animations off the workout moves on at once', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      await open(tester);
+      await wait(tester, 5);
+      await tester.tap(done);
+      await tester.pump();
+      expect(find.text('RECUPERO'), findsOneWidget);
+    });
   });
 
   testWidgets('three-digit reps stay on one line and the buttons do not move', (tester) async {
@@ -261,6 +322,7 @@ void main() {
     // The main button still works.
     await tester.tap(find.byKey(const Key('player.done')).last);
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 650));
     expect(find.text('RECUPERO'), findsOneWidget);
 
     // Holding for 0.7 s unlocks.

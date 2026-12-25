@@ -278,6 +278,7 @@ void main() {
       await wait(6, 'reps');
       await tester.tap(find.byKey(const Key('player.done')));
       await tester.pump();
+      await tester.pump(const Duration(milliseconds: 650));
       await wait(20, 'rest');
       await tester.tap(find.byKey(const Key('player.main')));
       await look('paused');

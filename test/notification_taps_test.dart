@@ -317,6 +317,7 @@ void main() {
         now = at(20);
         await tester.tap(find.byKey(const Key('player.done')));
         await tester.pump();
+        await tester.pump(const Duration(milliseconds: 650));
         now = at(30);
         await tester.tap(find.byKey(const Key('player.stats')));
         await settle(tester);
