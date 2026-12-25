@@ -30,6 +30,7 @@ that section into the GitHub release notes.
 - The − and + of a set's time and of the rests get bigger steps the longer it is: 5 minutes from 15 minutes up, 1 minute from 4, 30 seconds from 1, and less under a minute. In the workout they follow the time left (the rest's button too); in the settings, the time chosen. A set can now last up to 3 hours.
 - Fix: with the phone's text at its largest the workout, its summary and the question before ending it did not fit the screen, and in other screens some words were cut or broken. The workout page now grows its text up to 120%, to leave room for the ring; everywhere else it follows the phone.
 - 18 more exercises in the list, mostly with bands and body weight, such as Bird Dog, Pike Push-Up, Banded Row, Banded Lateral Walk, Doorway Chest Stretch and McGill Curl-Up.
+- 15 more stretches for the back and the legs, such as Supine Spinal Twist, Downward Dog, Pigeon and Butterfly. A few stretches already there are now found by their common names too, such as Figure Four.
 - First-run guide: only one thing is lime at a time. "Riposo" is no longer marked, what is already chosen turns white, and while a name is being typed nothing else lights up. The halo of "Fatto" is no longer cut by the edge of the screen.
 - First questions: gender and units start with nothing chosen, height and weight wait for the units, and the text at the top is shorter.
 - Fix: from 100 reps up, the number in the workout ring broke onto two lines. Long weights and times while editing a routine did the same with large system text.
