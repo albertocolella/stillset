@@ -124,6 +124,7 @@ class Demo extends Page {
     };
     document.addEventListener('scroll', this.draw, true);
     document.addEventListener('click', (e) => {
+      this.origin = null; // un tocco su un link del menu può saltare più tappe
       this.shutMenus(e.target);
       // Il primo tocco sulla demo, di solito Inizia, prepara i bip, se nessuno li ha tolti.
       if (this.state.sound && !this.audio && e.target.closest('#demo')) this.setSound(true);
@@ -198,10 +199,11 @@ class Demo extends Page {
   native() {
     return this.still || this.state.full || (window.visualViewport && visualViewport.scale > 1.05);
   }
-  glide(to) {
+  glide(to, then) {
     const el = document.scrollingElement,
       from = el.scrollTop;
-    if (this.moving || to === null || Math.abs(to - from) < 1) return;
+    if (this.moving || to === null) return;
+    if (Math.abs(to - from) < 1) return then?.();
     if (this.still) {
       el.scrollTop = to;
       return;
@@ -216,6 +218,7 @@ class Demo extends Page {
       else {
         this.moving = false;
         this.landed = now;
+        then?.();
       }
     };
     requestAnimationFrame(step);
@@ -228,6 +231,9 @@ class Demo extends Page {
   touch(e) {
     const t = e.touches[0];
     this.finger = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+    // La tappa da cui parte il gesto, vedi arrive().
+    const y = document.scrollingElement.scrollTop;
+    this.origin = this.moving ? null : this.stops().findLastIndex((s) => s.from <= y + 2);
   }
   drag(e) {
     const inside = this.inside(e.target);
@@ -289,11 +295,25 @@ class Demo extends Page {
     e.preventDefault();
     this.glide(to);
   }
+  // In una tappa più alta dello schermo il dito scorre libero, ma il suo slancio non salta la
+  // tappa dopo: appena passa il confine si ferma lì, all'inizio della tappa nuova.
+  arrive(y) {
+    if (!(this.origin >= 0) || this.origin === null || this.moving || this.native()) return;
+    const all = this.stops(),
+      s = all[this.origin],
+      to = y > s.to + 2 ? all[this.origin + 1]?.from : y < s.from - 2 ? all[this.origin - 1]?.to : undefined;
+    if (to === undefined) return;
+    this.origin = null;
+    const html = document.documentElement;
+    html.style.overflow = 'hidden'; // ferma lo slancio del browser
+    this.glide(to, () => (html.style.overflow = ''));
+  }
   // Se lo scorrimento si ferma tra due tappe (barra laterale, inerzia), si completa da solo.
   settle() {
     const y = document.scrollingElement.scrollTop;
     if (y !== this.y) this.down = y > (this.y || 0);
     this.y = y;
+    this.arrive(y);
     clearTimeout(this.idle);
     if (this.moving) return;
     this.idle = setTimeout(() => {
