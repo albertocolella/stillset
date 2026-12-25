@@ -16,9 +16,9 @@ end on their own; after a set of reps, you tap **Done**.
 No account, no ads, no tracking. It works in airplane mode.
 
 <p align="center">
-  <img src="docs/readme/timed-set.png" width="24%" alt="A timed set of planks, with the countdown in a ring">
+  <img src="docs/readme/timed-set.png" width="24%" alt="A timed treadmill run, with a line drawing of the exercise and the countdown in a ring">
   <img src="docs/readme/rest.png" width="24%" alt="A rest that counts down by itself, with the next set above">
-  <img src="docs/readme/rep-set.png" width="24%" alt="A set of ten goblet squats, with reps and weight to adjust and a Done button">
+  <img src="docs/readme/rep-set.png" width="24%" alt="A set of ten barbell squats, with reps and weight to adjust and a Done button">
   <img src="docs/readme/week.png" width="24%" alt="The week, with a routine for each day">
 </p>
 
