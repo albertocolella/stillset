@@ -5,6 +5,10 @@ name: APK
 on:
   push:
     branches: [main]
+    # The website has its own workflow, site.yml.
+    paths-ignore:
+      - 'site/**'
+      - '.github/workflows/site.yml'
   workflow_dispatch:
 
 # A newer commit on the same branch replaces a build still running.
@@ -101,4 +105,4 @@ jobs:
             --repo albertocolella/stillset-pro \
             --prerelease \
             --title "Stillset $version, test ${BUILD_NUMBER}" \
-            --notes "Test APK from ${{ github.ref_name }} at albertocolella/stillset-app@${{ github.sha }}."
+            --notes "Test APK from ${{ github.ref_name }} at ${{ github.repository }}@${{ github.sha }}."

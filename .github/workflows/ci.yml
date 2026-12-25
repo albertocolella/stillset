@@ -3,6 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+    # The website has its own workflow, site.yml.
+    paths-ignore:
+      - 'site/**'
+      - '.github/workflows/site.yml'
   pull_request:
 
 # A newer commit on a pull request replaces a run still going; every commit
@@ -18,10 +22,27 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+          fetch-depth: 2
+      # main requires this job, so a pull request that only touches the website
+      # has to run it too: it passes without testing the app. When in doubt the
+      # tests run.
+      - name: Does the app change?
+        id: app
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
+             git diff --quiet HEAD^1 HEAD -- . ':!site' ':!.github/workflows/site.yml'; then
+            echo "Only the website changes: no app tests."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.app.outputs.changed
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           cache: true
-      - run: flutter pub get
-      - run: flutter analyze
-      - run: flutter test
+      - if: steps.app.outputs.changed
+        run: flutter pub get
+      - if: steps.app.outputs.changed
+        run: flutter analyze
+      - if: steps.app.outputs.changed
+        run: flutter test

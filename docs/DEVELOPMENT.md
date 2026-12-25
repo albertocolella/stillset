@@ -25,6 +25,12 @@ To add a language, copy `app_en.arb` and translate it, add the language to
 `assets/data/exercises.json` a `name_<code>` (and list the code in
 `Exercise`), and write `docs/privacy-<code>.md`.
 
+## Website
+
+The site is in `site/` and has its own [README](../site/README.md). A change to
+`site/` alone publishes the site and builds no APK; its pull requests skip the
+app's tests. The privacy pages come from `docs/privacy*.md`.
+
 ## Data format
 
 Routines are exchanged as [OpenSet](https://github.com/getdiby/openset)
