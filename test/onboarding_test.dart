@@ -8,6 +8,7 @@ import 'package:stillset/screens/onboarding_screen.dart';
 import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/common.dart';
+import 'package:stillset/widgets/guide_veil.dart';
 
 import 'test_locale.dart';
 
@@ -227,6 +228,40 @@ void main() {
       await fieldAfter('');
       expect(shown(), 'Ciao!');
     }
+  });
+
+  testWidgets('answers given stay in the light, questions to come do not', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3600);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: buildStillsetTheme(),
+      home: OnboardingScreen(onDone: (_) {}),
+    ));
+    bool answered(Finder f) =>
+        tester.widget<GuideSpot>(find.ancestor(of: f, matching: find.byType(GuideSpot)).last).on;
+    final name = find.byKey(const Key('onboarding.name'));
+    final height = find.byKey(const Key('onboarding.height'));
+    expect(answered(find.byKey(const Key('onboarding.greeting'))), isTrue);
+    expect(answered(find.text('Salta')), isTrue);
+    for (final f in [name, find.text('Donna'), height]) {
+      expect(answered(f), isFalse);
+    }
+    await tester.enterText(name, 'Alberto');
+    await tester.tap(find.text('Donna'));
+    await tester.pump();
+    expect(answered(name), isTrue);
+    expect(answered(find.text('Donna')), isTrue);
+    expect(answered(height), isFalse);
+    // The height waits for the units.
+    await tester.tap(find.text('kg · cm'));
+    await tester.pump();
+    await tester.enterText(height, '178');
+    await tester.pump();
+    expect(answered(height), isTrue);
   });
 
   testWidgets('nothing is chosen in advance, and gender and units are needed', (tester) async {

@@ -9,14 +9,14 @@ import '../theme/stillset_theme.dart';
 /// what is in the shade can be read, tapped and scrolled as ever. With no
 /// spot in sight there is no shade.
 class GuideVeil extends StatefulWidget {
-  const GuideVeil({super.key, required this.active, required this.child});
+  const GuideVeil({super.key, required this.active, this.shade = 0.68, required this.child});
 
   /// Whether the first launch is leading through [child].
   final bool active;
   final Widget child;
 
   /// How much of the screen's own light the shade takes away.
-  static const shade = 0.68;
+  final double shade;
 
   @override
   State<GuideVeil> createState() => _GuideVeilState();
@@ -236,7 +236,7 @@ class _VeilPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final shade = GuideVeil.shade * veil._fade.value;
+    final shade = veil.widget.shade * veil._fade.value;
     if (shade == 0) return;
     final screen = Offset.zero & size;
     canvas.saveLayer(screen, Paint());

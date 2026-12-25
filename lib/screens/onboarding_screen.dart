@@ -146,14 +146,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   @override
-  Widget build(BuildContext context) => GuideVeil(active: true, child: _screen(context));
+  Widget build(BuildContext context) => GuideVeil(
+        active: true,
+        // Lighter than in the guide: these are questions of one form.
+        shade: 0.45,
+        child: _screen(context),
+      );
 
   Widget _screen(BuildContext context) {
     final l = context.l10n;
     final units = _units;
     final step = _step;
     _follow(step);
-    final naming = step == _Step.name || _nameFocus.hasFocus;
     Widget halo(_Step s, Widget child, {double radius = 16}) => PulsingHalo(
           key: _stepKeys[s],
           lit: step == s,
@@ -173,10 +177,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Only the questions to come are in the shade: an answer
+                    // that went dark would look lost.
+                    GuideSpot(on: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     const Align(alignment: Alignment.centerLeft, child: StillsetWordmark(size: 22)),
                     const SizedBox(height: 28),
-                    // In the light while the name goes into it.
-                    GuideSpot(on: naming, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     _Greeting(name: _name.text.trim()),
                     const SizedBox(height: 8),
                     Text(
@@ -185,7 +190,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     ),
                     ])),
                     const SizedBox(height: 26),
-                    GuideSpot(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    GuideSpot(on: _name.text.trim().isNotEmpty, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SectionLabel(l.name),
                     const SizedBox(height: 8),
                     halo(
@@ -204,7 +209,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     ),
                     ])),
                     const SizedBox(height: 18),
-                    GuideSpot(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    GuideSpot(on: _sex != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SectionLabel(l.gender),
                     const SizedBox(height: 8),
                     halo(
@@ -213,7 +218,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     ),
                     ])),
                     const SizedBox(height: 18),
-                    GuideSpot(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    GuideSpot(on: _birthDate != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SectionLabel(l.birthDate),
                     const SizedBox(height: 8),
                     halo(
@@ -227,7 +232,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     ),
                     ])),
                     const SizedBox(height: 18),
-                    GuideSpot(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    GuideSpot(on: units != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SectionLabel(l.units),
                     const SizedBox(height: 8),
                     halo(
@@ -243,7 +248,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     Row(
                       children: [
                         Expanded(
-                          child: GuideSpot(child: NumberField(
+                          child: GuideSpot(on: _filled(_height), child: NumberField(
                             fieldKey: const Key('onboarding.height'),
                             label: l.height,
                             suffix: switch (units) { null => null, UnitSystem.metric => 'cm', UnitSystem.imperial => 'in' },
@@ -256,7 +261,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: GuideSpot(child: NumberField(
+                          child: GuideSpot(on: _filled(_weight), child: NumberField(
                             fieldKey: const Key('onboarding.weight'),
                             label: l.weight,
                             suffix: switch (units) { null => null, UnitSystem.metric => 'kg', UnitSystem.imperial => 'lb' },
