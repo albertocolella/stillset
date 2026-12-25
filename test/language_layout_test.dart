@@ -177,8 +177,9 @@ void main() {
         }
       }
 
-      Widget home() => HomeShell(
-            profile: profile,
+      const skipped = Profile(units: UnitSystem.metric);
+      Widget home([Profile shown = profile]) => HomeShell(
+            profile: shown,
             onProfileChanged: (_) {},
             language: AppLanguage.values.firstWhere((l) => l.locale == locale),
             onLanguageChanged: (_) {},
@@ -207,6 +208,15 @@ void main() {
           await look('$name$i');
         }
       }
+      place = 'profileSkipped';
+      await pump(home(skipped));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text(l.tabProfile).last);
+      await look('profileSkipped');
+      await pump(home());
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.text(l.tabProfile).last);
+      await tester.pump(const Duration(milliseconds: 400));
       // Larger text pushes it further down the list.
       for (var i = 0; i < 10 && find.byKey(const Key('profile.language'), skipOffstage: false).evaluate().isEmpty; i++) {
         await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, -300));
@@ -235,6 +245,7 @@ void main() {
           exercise: legs.exercises[1], catalogEntry: catalog.byId(legs.exercises[1].exerciseId), header: l.exerciseOf(2, 3)));
       await open('weight', LogWeightScreen(profile: profile, weights: const [], today: now));
       await open('editProfile', EditProfileScreen(profile: profile.copyWith(birthDate: DateTime(1990, 9, 27))), scroll: true);
+      await open('editSkipped', const EditProfileScreen(profile: skipped, startAtWeight: true));
       await open('birthDate', EditProfileScreen(profile: profile.copyWith(birthDate: DateTime(1990, 9, 27))));
       await tester.tap(find.byKey(const Key('editProfile.birthDate')));
       await tester.pump();
@@ -258,6 +269,12 @@ void main() {
       place = 'player';
       await pump(PlayerScreen(routines: [legs], units: UnitSystem.metric, alerts: const SilentRestAlerts(), clock: () => t));
       await look('ready');
+      await tester.tap(find.byKey(const Key('player.stats')));
+      await tester.pump();
+      await look('addWeight');
+      await tester.tap(find.text(l.notNow));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       await wait(6, 'reps');
       await tester.tap(find.byKey(const Key('player.done')));
       await tester.pump();

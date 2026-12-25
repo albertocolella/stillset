@@ -13,7 +13,7 @@ import '../widgets/wordmark.dart';
 enum _Step { name, gender, birthDate, units, height, weight, start }
 
 /// First launch: name, gender, date of birth, units, height and weight.
-/// Everything can be changed later from the profile. A pulsing halo, like the
+/// Everything can be skipped, and changed later from the profile. A pulsing halo, like the
 /// first-run guide's, shows what to fill in next.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.onDone});
@@ -119,24 +119,28 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     setState(() => _units = units);
   }
 
-  /// The profile typed so far, in metric, or null while something is missing.
-  Profile? get _profile {
-    final name = _name.text.trim();
-    final sex = _sex;
-    final birthDate = _birthDate;
-    final units = _units;
-    final height = _parse(_height);
-    final weight = _parse(_weight);
-    if (name.isEmpty || sex == null || birthDate == null || units == null) return null;
-    if (height == null || weight == null || height <= 0 || weight <= 0) return null;
+  bool get _complete =>
+      _name.text.trim().isNotEmpty &&
+      _sex != null &&
+      _birthDate != null &&
+      _units != null &&
+      _filled(_height) &&
+      _filled(_weight);
+
+  /// The answers given so far, in metric. "Salta" keeps them too; the units
+  /// not chosen are the usual ones of the phone's country.
+  Profile get _profile {
+    final units = _units ?? UnitSystem.of(View.of(context).platformDispatcher.locale.countryCode);
     final metric = units == UnitSystem.metric;
+    final height = _filled(_height) ? _parse(_height) : null;
+    final weight = _filled(_weight) ? _parse(_weight) : null;
     return Profile(
-      name: name,
-      sex: sex,
-      birthDate: birthDate,
+      name: _name.text.trim(),
+      sex: _sex,
+      birthDate: _birthDate,
       units: units,
-      heightCm: metric ? height : Units.inchToCm(height),
-      weightKg: metric ? weight : Units.lbToKg(weight),
+      heightCm: height == null || metric ? height : Units.inchToCm(height),
+      weightKg: weight == null || metric ? weight : Units.lbToKg(weight),
     );
   }
 
@@ -144,7 +148,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   Widget build(BuildContext context) {
     final l = context.l10n;
     final units = _units;
-    final profile = _profile;
     final step = _step;
     _follow(step);
     Widget halo(_Step s, Widget child, {double radius = 16}) => PulsingHalo(
@@ -255,14 +258,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
               child: halo(
                 _Step.start,
                 GradientButton(
                   label: l.start,
-                  onPressed: profile == null ? null : () => widget.onDone(profile),
+                  onPressed: _complete ? () => widget.onDone(_profile) : null,
                 ),
                 radius: 30,
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              child: TextButton(
+                key: const Key('onboarding.skip'),
+                onPressed: () => widget.onDone(_profile),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Text(l.skip, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
+                ),
               ),
             ),
           ],

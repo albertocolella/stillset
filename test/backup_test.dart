@@ -54,6 +54,17 @@ void main() {
     expect(BackupFile.fileName(now), 'stillset-2026-12-21.json');
   });
 
+  test('a profile with skipped questions reads back as it was, and so does an old one', () async {
+    final data = (await filled()).storedData;
+    const skipped = Profile(units: UnitSystem.metric);
+    expect(BackupFile.decode(BackupFile.encode(data, profile: skipped, now: now)).profile, skipped);
+    // Written before the questions could be skipped.
+    expect(
+      Profile.fromJson(const {'name': 'Alberto', 'sex': 'male', 'units': 'metric', 'height_cm': 180, 'weight_kg': 78}),
+      profile,
+    );
+  });
+
   test('other files are refused', () {
     expect(() => BackupFile.decode(Uint8List.fromList('hello'.codeUnits)), throwsFormatException);
     expect(() => BackupFile.decode(Uint8List.fromList('{"format":"x"}'.codeUnits)), throwsFormatException);

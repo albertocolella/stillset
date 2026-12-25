@@ -14,9 +14,6 @@ abstract final class Calories {
     'powerlifting': 6.0,
   };
 
-  /// Used when no profile weight is known.
-  static const defaultWeightKg = 70.0;
-
   /// Resistance training, moderate effort with rests.
   static const strengthMet = 3.5;
 
@@ -33,12 +30,15 @@ abstract final class Calories {
   /// from gender, age, height and weight. [Sex.nonBinary] is halfway between
   /// its two results.
   ///
-  /// Without a birth date, or with a height or weight outside what the
+  /// Null without a weight: there is no estimate then. Without a gender, a
+  /// birth date or a height, or with a height or weight outside what the
   /// equation is for (such as 1.78 typed for 178), it is the usual average of
   /// 1 kcal per kg of body weight.
-  static double restingPerHour(Profile? profile, DateTime today) {
-    if (profile == null) return defaultWeightKg;
+  static double? restingPerHour(Profile? profile, DateTime today) {
+    if (profile == null) return null;
     final Profile(:heightCm, :weightKg, :sex) = profile;
+    if (weightKg == null) return null;
+    if (sex == null || heightCm == null) return weightKg;
     final age = profile.ageOn(today);
     final fits = heightCm >= 100 && heightCm <= 250 && weightKg >= 30 && weightKg <= 300;
     if (age == null || age < 0 || age > 110 || !fits) return weightKg;

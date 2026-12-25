@@ -67,12 +67,52 @@ void main() {
     ));
   }
 
+  testWidgets('without a weight the calories ask for it, and pause meanwhile', (tester) async {
+    state.profile = const Profile(units: UnitSystem.metric);
+    Profile? saved;
+    state.onProfileChanged = (p) async => saved = p;
+    await open(tester);
+    now = now.add(const Duration(seconds: 6));
+    await tester.pump(const Duration(milliseconds: 250));
+    Future<void> settle() => tester.pump(const Duration(seconds: 1));
+
+    await tester.tap(find.byKey(const Key('player.stats')));
+    await tester.pump();
+    expect(find.text('Aggiungi il peso per stimare le calorie.'), findsOneWidget);
+    await tester.tap(find.text('Non ora'));
+    await tester.pump();
+    await settle();
+    expect(find.byKey(const Key('player.kcal')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('player.stats')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('player.addWeight')));
+    await tester.pump();
+    await settle();
+    final weight = find.byKey(const Key('editProfile.weight'));
+    expect(tester.widget<TextField>(weight).focusNode!.hasFocus, isTrue);
+    await tester.enterText(weight, '80');
+    await tester.pump();
+    // Ten minutes on the form are not workout time.
+    now = now.add(const Duration(minutes: 10));
+    await tester.tap(find.byKey(const Key('editProfile.save')));
+    await tester.pump();
+    await settle();
+    expect(saved, const Profile(units: UnitSystem.metric, weightKg: 80));
+    expect(find.descendant(of: find.byKey(const Key('player.kcal')), matching: find.text('0')), findsOneWidget);
+    expect(find.text('PAUSA'), findsNothing);
+    // Closed again: the panel is remembered from one workout to the next.
+    await tester.tap(find.byKey(const Key('player.stats')));
+    await tester.pump();
+  });
+
   Future<void> wait(WidgetTester tester, int seconds) async {
     now = now.add(Duration(seconds: seconds));
     await tester.pump(const Duration(milliseconds: 250));
   }
 
   testWidgets('countdown, rep set with Fatto, rest, then a timed set that ends by itself', (tester) async {
+    state.profile = const Profile(units: UnitSystem.metric, weightKg: 76);
     await open(tester);
     expect(find.text('PRONTO'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);

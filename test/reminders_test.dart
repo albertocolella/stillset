@@ -16,7 +16,7 @@ import 'history_stats_test.dart' show session;
 import 'routine_flow_test.dart' show MemoryStore;
 import 'test_locale.dart';
 
-class RecordingReminders implements WorkoutReminders {
+class RecordingReminders extends NoReminders {
   int asked = 0;
   @override
   Future<void> askPermission() async => asked++;
