@@ -111,6 +111,13 @@ class Fmt {
         Muscle.triceps => l10n.muscleTriceps,
       };
 
+  String type(ExerciseType t) => switch (t) {
+        ExerciseType.strength => l10n.typeStrength,
+        ExerciseType.stretching => l10n.typeStretching,
+        ExerciseType.cardio => l10n.typeCardio,
+        ExerciseType.plyometrics => l10n.typePlyometrics,
+      };
+
   String group(MuscleGroup g) => switch (g) {
         MuscleGroup.legs => l10n.groupLegs,
         MuscleGroup.core => l10n.groupCore,

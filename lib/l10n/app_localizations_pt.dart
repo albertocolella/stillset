@@ -366,6 +366,21 @@ class AppLocalizationsPt extends AppLocalizations {
   String get filterClear => 'Limpar';
 
   @override
+  String get filterType => 'Tipo';
+
+  @override
+  String get typeStrength => 'Força';
+
+  @override
+  String get typeStretching => 'Alongamento';
+
+  @override
+  String get typeCardio => 'Cardio';
+
+  @override
+  String get typePlyometrics => 'Pliometria';
+
+  @override
   String showNExercises(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

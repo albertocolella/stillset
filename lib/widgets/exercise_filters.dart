@@ -7,28 +7,38 @@ import 'exercise_placeholder.dart';
 import 'first_run_guide.dart';
 import 'format.dart';
 
-/// A filter of the exercise list: its name, or the one thing chosen in it, or
-/// its name and how many are. Opens its choices when [menu] is true, else
-/// switches on and off.
-class FilterButton extends StatelessWidget {
-  const FilterButton({super.key, required this.label, required this.active, required this.onTap})
-      : count = 0,
-        menu = false;
+/// The filters of the exercise list, side by side. Each is as wide as its
+/// label asks, so that short names leave room to the long ones.
+class FilterRow extends StatelessWidget {
+  const FilterRow(this.filters, {super.key});
 
-  FilterButton.menu({super.key, required String name, required List<String> chosen, required this.onTap})
+  final List<FilterButton> filters;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          for (final (i, f) in filters.indexed) ...[
+            if (i > 0) const SizedBox(width: 8),
+            Expanded(flex: f.label.length + (f.count > 1 ? 9 : 7), child: f),
+          ],
+        ],
+      );
+}
+
+/// A filter of the exercise list: its name, or the one thing chosen in it, or
+/// its name and how many are. Opens its choices.
+class FilterButton extends StatelessWidget {
+  FilterButton({super.key, required String name, required List<String> chosen, required this.onTap})
       : label = chosen.length == 1 ? chosen.single : name,
-        count = chosen.length,
-        active = chosen.isNotEmpty,
-        menu = true;
+        count = chosen.length;
 
   final String label;
   final int count;
-  final bool active;
-  final bool menu;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final active = count > 0;
     final color = active ? GuideScope.chosen(context) : StillsetColors.textPrimary;
     return Semantics(
       button: true,
@@ -44,30 +54,25 @@ class FilterButton extends StatelessWidget {
           onTap: onTap,
           child: Container(
             constraints: const BoxConstraints(minHeight: 46),
-            padding: EdgeInsets.fromLTRB(16, 8, menu ? 10 : 16, 8),
+            padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
             child: Row(
-              mainAxisSize: menu ? MainAxisSize.max : MainAxisSize.min,
               children: [
-                Flexible(
-                  fit: menu ? FlexFit.tight : FlexFit.loose,
-                  child: MediaQuery.withClampedTextScaling(
-                    maxScaleFactor: 1.4,
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontWeight: FontWeight.w600, color: color),
+                Expanded(
+                  // Three in a row: a long word shrinks rather than being cut.
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.4,
+                      child: Text(
+                        count > 1 ? '$label  $count' : label,
+                        maxLines: 1,
+                        style: TextStyle(fontWeight: FontWeight.w600, color: color),
+                      ),
                     ),
                   ),
                 ),
-                // Apart from the label, so that a long one never cuts it.
-                if (count > 1)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Text('$count', style: TextStyle(fontWeight: FontWeight.w700, color: color)),
-                  ),
-                if (menu)
-                  Icon(Icons.expand_more_rounded, size: 20, color: active ? color : StillsetColors.textSecondary),
+                Icon(Icons.expand_more_rounded, size: 18, color: active ? color : StillsetColors.textSecondary),
               ],
             ),
           ),
@@ -237,15 +242,18 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
                 // Three tiles in a row leave little room for larger text.
                 MediaQuery.withClampedTextScaling(
                   maxScaleFactor: 1.3,
-                  child: Text(
+                  child: _wholeWord(
                     label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: on ? accent : StillsetColors.textPrimary,
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                        color: on ? accent : StillsetColors.textPrimary,
+                      ),
                     ),
                   ),
                 ),
@@ -256,4 +264,8 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
       ),
     );
   }
+
+  /// A single word shrinks to its tile rather than breaking in two.
+  Widget _wholeWord(String label, Widget text) =>
+      label.contains(' ') ? text : FittedBox(fit: BoxFit.scaleDown, child: text);
 }

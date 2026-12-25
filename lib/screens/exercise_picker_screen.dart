@@ -26,11 +26,12 @@ class ExercisePickerScreen extends StatefulWidget {
 class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   final _query = TextEditingController();
 
+  /// The types to show; empty shows all. Null stands for the person's own
+  /// exercises, whatever their type.
+  Set<ExerciseType?> _types = {};
+
   /// The muscles to show; empty shows all.
   Set<MuscleGroup> _groups = {};
-
-  /// Only the person's own exercises.
-  bool _own = false;
 
   /// The equipment to show, by catalog name or as typed; empty shows all.
   Set<String> _equipment = {};
@@ -64,17 +65,26 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   /// What the search and the filters leave.
   List<Exercise> _results() {
     final state = AppScope.of(context);
-    final own = _own && state.customExercises.isNotEmpty;
+    final types = _typesIn(state);
     final equipment = _equipmentIn(state);
     return [
       for (final e
           in state.allExercises.search(_query.text, languageCode: Localizations.localeOf(context).languageCode))
-        if ((!own || e.custom) &&
+        if ((types.isEmpty || types.contains(e.type) || e.custom && types.contains(null)) &&
             (_groups.isEmpty || e.primaryMuscles.any((m) => _groups.contains(m.group))) &&
             (equipment.isEmpty || e.equipment.any(equipment.contains)))
           e,
     ];
   }
+
+  /// The chosen types; the person's own exercises may be gone.
+  Set<ExerciseType?> _typesIn(AppState state) =>
+      state.customExercises.isEmpty ? _types.difference({null}) : _types;
+
+  Map<ExerciseType?, String> _typeNames(AppState state) => {
+        for (final t in ExerciseType.values) t: Fmt.of(context).type(t),
+        if (state.customExercises.isNotEmpty) null: context.l10n.yourExercises,
+      };
 
   static List<String> _knownEquipment(AppState state) =>
       [for (final q in Equipment.values) q.catalogName, ...state.ownEquipment];
@@ -82,6 +92,19 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   /// The chosen equipment; a typed one may be gone, with the exercise that
   /// had it.
   Set<String> _equipmentIn(AppState state) => _equipment.intersection(_knownEquipment(state).toSet());
+
+  void _filterTypes() {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final state = AppScope.of(context);
+    showFilterSheet<ExerciseType?>(
+      context,
+      title: context.l10n.filterType,
+      options: _typeNames(state),
+      chosen: _typesIn(state),
+      count: () => _results().length,
+      onChanged: (chosen) => setState(() => _types = chosen),
+    );
+  }
 
   void _filterMuscles() {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -116,8 +139,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final state = AppScope.of(context);
-    final hasOwn = state.customExercises.isNotEmpty;
-    final own = _own && hasOwn;
+    final types = _typesIn(state);
+    final own = types.length == 1 && types.single == null;
     final equipment = _equipmentIn(state);
     final results = _results();
     final query = _query.text.trim();
@@ -145,42 +168,35 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              children: [
-                Expanded(
-                  child: FilterButton.menu(
-                    key: const Key('picker.muscle'),
-                    name: l.filterMuscle,
-                    chosen: [
-                      for (final g in MuscleGroup.values)
-                        if (_groups.contains(g)) fmt.group(g),
-                    ],
-                    onTap: _filterMuscles,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: FilterButton.menu(
-                    key: const Key('picker.equipment'),
-                    name: l.filterEquipment,
-                    chosen: [
-                      for (final q in _knownEquipment(state))
-                        if (equipment.contains(q)) fmt.equipment(q),
-                    ],
-                    onTap: _filterEquipment,
-                  ),
-                ),
-                if (hasOwn) ...[
-                  const SizedBox(width: 10),
-                  FilterButton(
-                    key: const Key('picker.own'),
-                    label: l.yourExercises,
-                    active: own,
-                    onTap: () => setState(() => _own = !own),
-                  ),
+            child: FilterRow([
+              FilterButton(
+                key: const Key('picker.type'),
+                name: l.filterType,
+                chosen: [
+                  for (final MapEntry(:key, :value) in _typeNames(state).entries)
+                    if (types.contains(key)) value,
                 ],
-              ],
-            ),
+                onTap: _filterTypes,
+              ),
+              FilterButton(
+                key: const Key('picker.muscle'),
+                name: l.filterMuscle,
+                chosen: [
+                  for (final g in MuscleGroup.values)
+                    if (_groups.contains(g)) fmt.group(g),
+                ],
+                onTap: _filterMuscles,
+              ),
+              FilterButton(
+                key: const Key('picker.equipment'),
+                name: l.filterEquipment,
+                chosen: [
+                  for (final q in _knownEquipment(state))
+                    if (equipment.contains(q)) fmt.equipment(q),
+                ],
+                onTap: _filterEquipment,
+              ),
+            ]),
           ),
           const SizedBox(height: 8),
           if (own)
@@ -191,7 +207,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
               ),
             ),
-          if (results.isEmpty && (own || _groups.isNotEmpty || equipment.isNotEmpty))
+          if (results.isEmpty && (types.isNotEmpty || _groups.isNotEmpty || equipment.isNotEmpty))
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: Text(l.noExercisesFound, style: const TextStyle(color: StillsetColors.textSecondary)),
