@@ -54,8 +54,8 @@ has its own. Profile → Info shows both.
   features, which are not in the public app. They share the signing key, the
   build number and the data on the phone, so each installs over the other. Both
   are published in a private repository.
-- To publish a release: bump `version` in `pubspec.yaml`, move the
+- To publish a release (always the public app): bump `version` in `pubspec.yaml`, move the
   "Unreleased" notes in [CHANGELOG.md](../CHANGELOG.md) under the new version,
   merge, then push a tag `vX.Y.Z` on main. `release.yml` checks the tag
-  against `pubspec.yaml`, runs the tests and publishes the APK of the public
-  app with the changelog section as notes.
+  against `pubspec.yaml`, runs the tests and publishes the APK with the
+  changelog section as notes.
