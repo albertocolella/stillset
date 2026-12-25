@@ -86,7 +86,7 @@ void main() {
     expect(ExerciseMatcher.key('Жим лёжа'), isNot(ExerciseMatcher.key('Приседания')));
   });
 
-  test('names from older routines find the catalog; doubtful ones do not', () {
+  test('names from older routines find the catalog; others do not', () {
     final matcher = ExerciseMatcher(catalog.all);
     const names = {
       'Banded Row': 'Banded_Row',
@@ -102,8 +102,12 @@ void main() {
       'Cobra': 'Cobra_Stretch',
       // The catalog's id "Split_Squats" is a jump.
       'Split Squats': 'Bodyweight_Split_Squat',
-      'Circonduzioni delle anche': null,
-      'Allungamento laterale da sdraiato': null,
+      'Inclinazioni della testa': 'Side_Neck_Stretch',
+      'Circonduzioni delle anche': 'Standing_Hip_Circles',
+      'Allungamento laterale da sdraiato': 'Side-Lying_Floor_Stretch',
+      'Stretching a gambe aperte': 'The_Straddle',
+      'Band Overhead Triceps Extension': 'Speed_Band_Overhead_Triceps',
+      'Circonduzioni delle ginocchia': null,
     };
     for (final MapEntry(key: name, value: id) in names.entries) {
       expect(matcher.find(name)?.id, id, reason: name);
