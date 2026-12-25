@@ -143,25 +143,28 @@ class EquipmentFieldState extends State<EquipmentField> {
           ),
         ),
         const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          children: [
-            if (isNew)
-              ActionChip(
-                key: const Key('equipment.addTyped'),
-                avatar: const Icon(Icons.add_rounded, size: 18, color: StillsetColors.work),
-                label: Text(l.addTag(typed)),
-                side: const BorderSide(color: StillsetColors.work),
-                onPressed: () => _add(typed),
-              ),
-            for (final t in offered)
-              ActionChip(
-                key: Key('equipment.offer.$t'),
-                label: Text(fmt.equipment(t)),
-                labelStyle: const TextStyle(color: Color(0xFFD4D4D8)),
-                onPressed: () => _add(t),
-              ),
-          ],
+        // Part of the field: picking a tag leaves it ready for another.
+        TextFieldTapRegion(
+          child: Wrap(
+            spacing: 8,
+            children: [
+              if (isNew)
+                ActionChip(
+                  key: const Key('equipment.addTyped'),
+                  avatar: const Icon(Icons.add_rounded, size: 18, color: StillsetColors.work),
+                  label: Text(l.addTag(typed)),
+                  side: const BorderSide(color: StillsetColors.work),
+                  onPressed: () => _add(typed),
+                ),
+              for (final t in offered)
+                ActionChip(
+                  key: Key('equipment.offer.$t'),
+                  label: Text(fmt.equipment(t)),
+                  labelStyle: const TextStyle(color: Color(0xFFD4D4D8)),
+                  onPressed: () => _add(t),
+                ),
+            ],
+          ),
         ),
       ],
     );

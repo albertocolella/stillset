@@ -21,7 +21,7 @@ phone, or English when it doesn't have the phone's language. Every new text
 goes in all the files: `test/l10n_test.dart` checks it.
 
 To add a language, copy `app_en.arb` and translate it, add the language to
-`AppLanguage` and to Profilo, give the exercises in
+`AppLanguage` and to the Profile screen, give the exercises in
 `assets/data/exercises.json` a `name_<code>` (and list the code in
 `Exercise`), and write `docs/privacy-<code>.md`.
 
