@@ -20,9 +20,11 @@ import '../widgets/workout_visuals.dart';
 import '../workout/beeper.dart';
 import '../workout/calories.dart';
 import '../workout/alert_permissions.dart';
+import '../workout/notification_taps.dart' show notificationWords;
 import '../workout/rest_alerts.dart';
 import '../workout/session_log.dart';
 import '../workout/workout_engine.dart';
+import '../workout/workout_taps.dart';
 import 'exercise_detail_screen.dart';
 import '../widgets/whole_words.dart';
 
@@ -82,15 +84,22 @@ class _PlayerRoute extends PageRouteBuilder<void> {
 
 /// Opens the workout screen on a session saved when the app was closed. It
 /// starts paused where it stopped.
-Future<void> resumeWorkout(BuildContext context, {required WorkoutEngine engine, required UnitSystem units}) =>
+Future<void> resumeWorkout(
+  BuildContext context, {
+  required WorkoutEngine engine,
+  required UnitSystem units,
+  required RestAlerts alerts,
+  DateTime Function() clock = DateTime.now,
+}) =>
     Navigator.of(context, rootNavigator: true).push(
       playerRoute(
         (_) => PlayerScreen(
           routines: engine.routines,
           restored: engine,
           units: units,
-          alerts: LocalRestAlerts(),
+          alerts: alerts,
           beeper: AudioBeeper(),
+          clock: clock,
         ),
       ),
     );
@@ -218,6 +227,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     _timer = Timer.periodic(const Duration(milliseconds: 200), (_) => _tick());
     _lifecycle = AppLifecycleListener(onHide: _onHide, onShow: _onShow);
     unawaited(_prepareAlerts());
+    widget.alerts.listen(_onNotificationTap);
     WidgetsBinding.instance.addPostFrameCallback((_) => _save());
   }
 
@@ -238,6 +248,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     _timer?.cancel();
     _lifecycle.dispose();
     if (_wakelock) unawaited(WakelockPlus.disable().catchError((_) {}));
+    widget.alerts.stopListening(_onNotificationTap);
     unawaited(widget.alerts.cancelAll());
     unawaited(widget.beeper.dispose());
     super.dispose();
@@ -349,14 +360,20 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     if (!mounted || _closing || _engine.isFinished) return;
     final now = _now;
     _lastSaved = now;
-    unawaited(AppScope.of(context).saveActiveWorkout(_engine.toJson(now)));
+    // With the words for its notification: if Android closes the app, the
+    // buttons go on without it.
+    unawaited(AppScope.of(context).saveActiveWorkout({
+      ..._engine.toJson(now),
+      ...notificationWords(l, {
+        for (final se in _engine.exercises) se.exercise.exerciseId: _name(se.exercise),
+      }),
+    }));
   }
 
   void _onHide() {
     _hidden = true;
     _save();
-    unawaited(widget.alerts.schedule(_engine.upcomingAlerts(_now), l));
-    _showOngoing();
+    _showInBackground();
   }
 
   void _onShow() {
@@ -365,43 +382,25 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     _tick();
   }
 
-  /// The notification that shows the current step while the app is away.
-  void _showOngoing() {
-    final step = _engine.step;
-    if (step == null) return;
-    final now = _now;
-    final e = _engine.exercises[step.exerciseIndex].exercise;
-    final left = _engine.remaining(now);
-    final paused = _engine.isPaused;
-    final countdownTo = paused || left == null ? null : now.add(left);
-    final String title;
-    final String body;
-    switch (step.kind) {
-      case StepKind.ready:
-        title = _name(e);
-        body = l.ready;
-      case StepKind.work:
-        title = _name(e);
-        body = l.setOfLong(step.setIndex + 1, e.sets.length);
-      case StepKind.restSet:
-        title = l.rest;
-        body = l.ongoingThen(l.nextSetOf(_name(e), step.setIndex + 1));
-      case StepKind.restExercise:
-        title = l.rest;
-        body = l.ongoingThen(_name(e));
-      case StepKind.warmUpDone:
-        title = l.warmUpDoneTitle;
-        body = l.warmUpDoneQuestion;
-    }
-    unawaited(widget.alerts.showOngoing(
-      OngoingWorkout(
-        title: title,
-        body: paused && !_engine.isWarmUpDone ? '${l.paused} · $body' : body,
-        countdownTo: countdownTo,
-        countUpFrom: paused || countdownTo != null || _engine.isWarmUpDone ? null : now.subtract(_engine.activeTime(now)),
-      ),
-      l,
-    ));
+  /// Everything the phone shows while the app is away: the alerts to come
+  /// and the notification of the current step.
+  void _showInBackground() {
+    if (_engine.isFinished) return;
+    unawaited(widget.alerts.schedule(_engine.upcomingAlerts(_now, name: _name), l));
+    _showOngoing();
+  }
+
+  void _showOngoing() => unawaited(widget.alerts.showOngoing(ongoingWorkout(_engine, _now, l, _name), l));
+
+  /// A button on one of the workout's notifications.
+  void _onNotificationTap(WorkoutTap tap) {
+    // The timers may have slept: first what has ended by itself.
+    _tick();
+    if (!mounted || _closing) return;
+    // Left during the lead-in, the workout starts now.
+    if (_introRunning && tap.action == WorkoutAction.resume) _intro.value = 1;
+    _act((now) => tap.apply(_engine, now), fromNotification: true);
+    if (_hidden && !_closing) _showInBackground();
   }
 
   void _tick() {
@@ -451,24 +450,30 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     }
   }
 
-  void _act(void Function(DateTime now) action) {
+  void _act(void Function(DateTime now) action, {bool fromNotification = false}) {
     final now = _now;
     final before = _engine.stepIndex;
     action(now);
     if (_engine.stepIndex != before) _lastBeepSecond = null;
     if (_engine.isFinished) {
-      _finish(save: true);
+      _finish(save: true, fromNotification: fromNotification);
       return;
     }
     _save();
     setState(() {});
   }
 
-  Future<void> _finish({required bool save}) async {
+  Future<void> _finish({required bool save, bool fromNotification = false}) async {
     if (_closing) return;
     _closing = true;
     _timer?.cancel();
-    final now = _now;
+    // Ended by a timer while the phone slept: then, not now.
+    final now = _engine.finishedAt ?? _now;
+    if (_hidden) {
+      final alerts = this.widget.alerts;
+      // Ended by a timer, its own alert says so.
+      unawaited(fromNotification ? alerts.showFinished(l) : alerts.cancelOngoing());
+    }
     final state = AppScope.of(context);
     final navigator = Navigator.of(context);
     await state.saveActiveWorkout(null);

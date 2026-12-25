@@ -104,10 +104,18 @@ class UpcomingAlert {
     this.setNumber,
     this.setCount,
     this.restLength,
+    this.stepKey,
+    this.lasts,
   });
 
   final DateTime at;
   final AlertKind kind;
+
+  /// The step that starts (see [WorkoutEngine.stepKey]), and how long until
+  /// it ends by itself: null for a set with reps, the end of the warm-up and
+  /// the end of the workout.
+  final String? stepKey;
+  final Duration? lasts;
 
   /// For [AlertKind.work], the exercise; for [AlertKind.rest], the exercise
   /// that comes after the rest.
@@ -261,6 +269,16 @@ class WorkoutEngine {
   // ---- State ----
 
   bool get isFinished => _index >= steps.length;
+
+  /// Names one step of this very workout, so a button on an old notification
+  /// can't act on another step.
+  String stepKey(int index) => '${_resumedAt.millisecondsSinceEpoch}/$index';
+
+  /// When the last step ended, also if nobody was looking.
+  DateTime? get finishedAt => isFinished ? _stepStartedAt : null;
+
+  /// When the current step started, moved ahead by the pauses.
+  DateTime get stepStartedAt => _stepStartedAt;
   bool get isPaused => _pausedAt != null;
   int get stepIndex => _index;
   WorkoutStep? get step => isFinished ? null : steps[_index];
@@ -509,8 +527,9 @@ class WorkoutEngine {
 
   /// Every step change that will happen from [now] if the phone is left
   /// alone: the timeline runs by itself until the next rep set, which waits
-  /// for "Fatto", or the end of the warm-up.
-  List<UpcomingAlert> upcomingAlerts(DateTime now) {
+  /// for "Fatto", or the end of the warm-up. [name] is what to call an
+  /// exercise in the app's language.
+  List<UpcomingAlert> upcomingAlerts(DateTime now, {String Function(RoutineExercise e)? name}) {
     if (isFinished || isPaused) return const [];
     final alerts = <UpcomingAlert>[];
     var at = now.add(remaining(now) ?? Duration.zero);
@@ -528,23 +547,29 @@ class WorkoutEngine {
       if (s.kind == StepKind.ready && i > _index) continue;
       final e = exercises[next.exerciseIndex].exercise;
       if (next.kind == StepKind.warmUpDone) {
-        alerts.add(UpcomingAlert(at: at, kind: AlertKind.warmUpDone));
+        alerts.add(UpcomingAlert(at: at, kind: AlertKind.warmUpDone, stepKey: stepKey(i + 1)));
       } else if (next.isRest) {
         alerts.add(UpcomingAlert(
           at: at,
           kind: AlertKind.rest,
-          exerciseName: e.name,
+          exerciseName: name?.call(e) ?? e.name,
           setNumber: next.kind == StepKind.restSet ? next.setIndex + 1 : null,
           setCount: e.sets.length,
           restLength: next.duration,
+          stepKey: stepKey(i + 1),
+          lasts: next.duration,
         ));
       } else {
+        // A "Pronto" and the set after it share this alert.
+        final set = next.kind == StepKind.ready ? steps[i + 2] : next;
         alerts.add(UpcomingAlert(
           at: at,
           kind: AlertKind.work,
-          exerciseName: e.name,
+          exerciseName: name?.call(e) ?? e.name,
           setNumber: next.setIndex + 1,
           setCount: e.sets.length,
+          stepKey: stepKey(identical(set, next) ? i + 1 : i + 2),
+          lasts: set.isTimed && next.kind == StepKind.ready ? next.duration! + set.duration! : set.duration,
         ));
       }
     }
@@ -585,7 +610,8 @@ class WorkoutEngine {
 
   /// Rebuilds a session saved with [toJson]. One that was running is paused
   /// at the moment it was saved, so nothing moves on while the app was gone.
-  factory WorkoutEngine.fromJson(Map<String, Object?> json) {
+  /// With [running] it goes on instead, as if the app had always been there.
+  factory WorkoutEngine.fromJson(Map<String, Object?> json, {bool running = false}) {
     DateTime time(String key) => DateTime.parse(json[key] as String).toLocal();
     final engine = WorkoutEngine(
       routines: [
@@ -618,7 +644,11 @@ class WorkoutEngine {
     engine._stepStartedAt = time('step_started_at');
     engine._extra = Duration(milliseconds: json['extra_ms'] as int? ?? 0);
     engine._pausedTotal = Duration(milliseconds: json['paused_total_ms'] as int? ?? 0);
-    engine._pausedAt = json['paused_at'] == null ? time('saved_at') : time('paused_at');
+    engine._pausedAt = json['paused_at'] != null
+        ? time('paused_at')
+        : running
+        ? null
+        : time('saved_at');
     return engine;
   }
 

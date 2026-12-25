@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +10,9 @@ import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
+import '../workout/notification_taps.dart' show goesOnFromNotification;
 import '../workout/reminders.dart';
+import '../workout/rest_alerts.dart';
 import '../workout/workout_engine.dart';
 import 'history_screen.dart';
 import 'player_screen.dart';
@@ -28,6 +32,7 @@ class HomeShell extends StatefulWidget {
     required this.onLanguageChanged,
     this.clock = DateTime.now,
     this.reminders,
+    this.alerts,
   });
 
   final Profile profile;
@@ -40,6 +45,9 @@ class HomeShell extends StatefulWidget {
 
   /// "Ricordamelo alle" notifications; null uses the phone's.
   final WorkoutReminders? reminders;
+
+  /// The workout's notifications; null uses the phone's.
+  final RestAlerts? alerts;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -92,6 +100,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
+    _reminders.onStart = null;
     _guide?.removeListener(_followGuide);
     _state
       ?..removeListener(_syncReminders)
@@ -121,10 +130,36 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
+    _reminders.onStart = _startFromReminder;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (await _maybeResume()) return;
+      if (await _reminders.takeStart() case final day?) return _startFromReminder(day);
       await _maybeShowRecap();
     });
+  }
+
+  /// "Inizia" on a reminder. One of another day, tapped late, only opens the
+  /// app on today.
+  void _startFromReminder(DateTime day) {
+    if (!mounted) return;
+    setState(() => _tab = 0);
+    if (!DateUtils.isSameDay(day, widget.clock())) return;
+    startPlannedWorkout(context, day: day, units: widget.profile.units);
+  }
+
+  /// How long a set may wait for "Fatto", in a workout that goes on from its
+  /// notification, before the app asks what to do with it.
+  static const _stillTraining = Duration(minutes: 15);
+
+  /// The workout in [json] where it is now, if it was going on from its
+  /// notification while the app was closed; null to ask.
+  WorkoutEngine? _goingOn(Map<String, Object?> json) {
+    if (!goesOnFromNotification(json)) return null;
+    final now = widget.clock();
+    final engine = WorkoutEngine.fromJson(json, running: true)..tick(now);
+    if (engine.isFinished) return engine;
+    final waits = engine.remaining(now) == null && now.difference(engine.stepStartedAt) > _stillTraining;
+    return engine.isPaused || waits ? null : engine;
   }
 
   /// A workout still running when the app was closed: resume it, save it as
@@ -134,14 +169,25 @@ class _HomeShellState extends State<HomeShell> {
     final state = AppScope.of(context);
     final json = state.pendingWorkout;
     if (json == null) return false;
+    // Its notifications belong to the closed app: from here on the screen
+    // decides.
+    final alerts = widget.alerts ?? LocalRestAlerts();
+    unawaited(alerts.prepare(ask: false).then((_) => alerts.cancelAll()));
+    final WorkoutEngine? goingOn;
     final WorkoutEngine engine;
     try {
+      goingOn = _goingOn(json);
       engine = WorkoutEngine.fromJson(json);
     } catch (_) {
       await state.saveActiveWorkout(null);
       return false;
     }
     if (!mounted) return false;
+    if (goingOn != null) {
+      state.pendingWorkout = null;
+      await resumeWorkout(context, engine: goingOn, units: widget.profile.units, alerts: alerts, clock: widget.clock);
+      return true;
+    }
     final l = context.l10n;
     final choice = await showDialog<String>(
       context: context,
@@ -176,7 +222,7 @@ class _HomeShellState extends State<HomeShell> {
     switch (choice) {
       case 'resume':
         state.pendingWorkout = null;
-        await resumeWorkout(context, engine: engine, units: widget.profile.units);
+        await resumeWorkout(context, engine: engine, units: widget.profile.units, alerts: alerts, clock: widget.clock);
         return true;
       case 'save':
         // Ends where it stopped, not now: the time away is not workout time.
