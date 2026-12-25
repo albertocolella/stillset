@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
@@ -146,5 +148,50 @@ void main() {
     expect(find.text('Aggiorna peso'), findsOneWidget);
     expect(find.text('Registra peso'), findsNothing);
     expect(find.byKey(const Key('weight.discoverPro')), findsNothing);
+  });
+
+  // Test APKs with and without Pro install over each other.
+  testWidgets('a build without Pro keeps the weigh-ins made with Pro, and Pro finds them again', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    final dir = Directory.systemTemp.createTempSync('stillset_weights');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    Future<AppState> open() async {
+      final store = LocalStore(dir);
+      return AppState(catalog: ExerciseCatalog(const []), store: store, data: await store.load());
+    }
+
+    final day = DateTime(2026, 12, 10);
+    await tester.runAsync(() async => (await open()).logWeight(day, 72.4));
+
+    final free = (await tester.runAsync(open))!;
+    var profile = const Profile(name: 'A', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 72.4);
+    await tester.pumpWidget(ProScope(
+      pro: NoPro(),
+      child: AppScope(
+        state: free,
+        child: MaterialApp(
+          locale: testLocale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildStillsetTheme(),
+          home: Scaffold(body: WeightCard(profile: profile, today: today, onProfileChanged: (p) => profile = p)),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Aggiorna peso'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('weight.plus')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('weight.save')));
+    await tester.pumpAndSettle();
+    expect(profile.weightKg, closeTo(72.5, 1e-9));
+    // Something else is saved by the free build.
+    await tester.runAsync(() => free.markExported(DateTime(2026, 12, 20)));
+
+    final again = (await tester.runAsync(open))!;
+    expect(again.weights.single.day, day);
+    expect(again.weights.single.kg, 72.4);
   });
 }

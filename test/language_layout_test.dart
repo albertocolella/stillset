@@ -254,6 +254,7 @@ void main() {
       await open('import', const ImportScreen(units: UnitSystem.metric));
       await open('pro', const ProScreen(), scroll: true);
       await open('privacy', const PrivacyScreen(), scroll: true);
+      await open('privacy_free', ProScope(pro: NoPro(), child: const PrivacyScreen()), scroll: true);
       await open('credits', const CreditsScreen(), scroll: true);
       await open('session', SessionDetailScreen(session: state.sessions.last, units: UnitSystem.metric), scroll: true);
       await open('recap', WeekRecapScreen(

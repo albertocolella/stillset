@@ -52,7 +52,7 @@ class ProfileScreen extends StatelessWidget {
     final pro = Contact.proLine(ProScope.of(context), yes: l.contactProYes, no: l.contactProNo, order: l.contactProOrder);
     final info = await PackageInfo.fromPlatform();
     final device = await Contact.device();
-    final details = [l.appVersion(info.version, info.buildNumber), pro, if (device.isNotEmpty) device].join(' · ');
+    final details = [l.appVersion(info.version, info.buildNumber), ?pro, if (device.isNotEmpty) device].join(' · ');
     final opened = await Contact.compose(to: contactAddress, subject: 'Stillset', body: '\n\n--\n$details');
     if (!opened) messenger.showSnackBar(SnackBar(content: Text(l.contactNoMailApp(contactAddress))));
   }

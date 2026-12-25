@@ -1,28 +1,37 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../pro/pro.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/format.dart';
 
 /// The privacy policy. Also opened by Health Connect from its permission
 /// screen, so it must work without a profile or data.
+///
+/// The published policy (docs/privacy*.md) is the one of the public app, which
+/// has no Pro. A build with Pro says what its backup and its store do too.
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final pro = ProScope.of(context);
+    final withPro = pro.available || pro.unlocked;
     return _TextPage(
       title: l.privacyTitle,
       subtitle: l.privacyUpdated,
       sections: [
-        (l.privacyShortTitle, l.privacyShortBody),
-        (l.privacyDeviceTitle, l.privacyDeviceBody),
+        (l.privacyShortTitle, withPro ? l.proPrivacyShortBody : l.privacyShortBody),
+        (l.privacyDeviceTitle, withPro ? l.proPrivacyDeviceBody : l.privacyDeviceBody),
         (l.privacyHealthTitle, l.privacyHealthBody),
-        (l.privacyBackupTitle, l.privacyBackupBody),
+        if (withPro)
+          (l.proPrivacyBackupTitle, l.proPrivacyBackupBody)
+        else
+          (l.privacyBackupTitle, l.privacyBackupBody),
         (l.privacyImportTitle, l.privacyImportBody),
         (l.privacyNotificationsTitle, l.privacyNotificationsBody),
-        (l.privacyNoTrackingTitle, l.privacyNoTrackingBody),
-        (l.privacyDeleteTitle, l.privacyDeleteBody),
+        (l.privacyNoTrackingTitle, withPro ? l.proPrivacyNoTrackingBody : l.privacyNoTrackingBody),
+        (l.privacyDeleteTitle, withPro ? l.proPrivacyDeleteBody : l.privacyDeleteBody),
         (l.privacyContactTitle, l.privacyContactBody),
       ],
     );

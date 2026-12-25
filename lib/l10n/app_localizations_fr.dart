@@ -1211,21 +1211,21 @@ class AppLocalizationsFr extends AppLocalizations {
   String get creditsTileHint => 'Données, polices et licences open source';
 
   @override
-  String get privacyUpdated => 'Mise à jour le 24 décembre 2026';
+  String get privacyUpdated => 'Mise à jour le 25 décembre 2026';
 
   @override
   String get privacyShortTitle => 'En bref';
 
   @override
   String get privacyShortBody =>
-      'Stillset fonctionne sans compte et sans internet. Tes données restent sur ton téléphone : nous ne les collectons pas, ne les vendons pas et ne les partageons avec personne. Avec Stillset Pro, tu peux choisir d\'enregistrer des copies dans un dossier ou sur ton propre Google Drive.';
+      'Stillset fonctionne sans compte et sans internet. Tes données restent sur ton téléphone : nous ne les collectons pas, ne les vendons pas et ne les partageons avec personne.';
 
   @override
   String get privacyDeviceTitle => 'Ce qui reste sur ton téléphone';
 
   @override
   String get privacyDeviceBody =>
-      'Ton profil (prénom, sexe, date de naissance, taille, poids, unités), tes routines, ton plan de la semaine, les exercices que tu as créés avec leurs photos, l\'historique de tes entraînements et celui de ton poids. Ils sont enregistrés dans l\'espace privé de l\'app et ne sont pas inclus dans la sauvegarde automatique d\'Android. Si tu passes à un nouveau téléphone avec le transfert direct d\'Android, ils y arrivent sans passer par nous.';
+      'Ton profil (prénom, sexe, date de naissance, taille, poids, unités), tes routines, ton plan de la semaine, les exercices que tu as créés avec leurs photos et l\'historique de tes entraînements. Ils sont enregistrés dans l\'espace privé de l\'app et ne sont pas inclus dans la sauvegarde automatique d\'Android. Si tu passes à un nouveau téléphone avec le transfert direct d\'Android, ils y arrivent sans passer par nous.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';
@@ -1235,11 +1235,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Seulement si tu l\'actives dans Profil, Stillset écrit chaque entraînement terminé dans Health Connect : son type (musculation), le nom de la routine et les heures de début et de fin. Stillset ne lit aucune donnée de Health Connect. Les données ne servent pas à la publicité et ne sont partagées avec personne. Tu peux arrêter l\'envoi dans Profil à tout moment et retirer l\'autorisation dans les réglages de Health Connect.';
 
   @override
-  String get privacyBackupTitle => 'Sauvegarde automatique';
+  String get privacyBackupTitle => 'Copies que tu exportes';
 
   @override
   String get privacyBackupBody =>
-      'Seulement avec Stillset Pro, et seulement si tu l\'actives, l\'app enregistre des copies des données indiquées ci-dessus là où tu le choisis, et les lit quand tu demandes à les restaurer. Nous n\'avons pas accès aux copies.\n\nDans un dossier : Stillset ne voit que celui que tu choisis. Toute personne qui peut l\'ouvrir peut lire les copies non chiffrées, y compris les apps qui le synchronisent ailleurs.\n\nSur Google Drive : les copies vont directement de ton téléphone à Google et restent dans un dossier caché que les autres apps ne voient pas. Google donne à l\'app l\'adresse e-mail du compte que tu choisis ; elle reste sur ton téléphone pour t\'indiquer lequel est utilisé. Stillset ne peut pas voir les autres fichiers de ton Drive.\n\nTu peux chiffrer les copies avec une clé créée sur ton téléphone, que tu enregistres dans un fichier : sans la clé, personne ne peut les lire, ni Google ni nous. Sans chiffrement, sur Drive, Google les protège comme tes autres fichiers. Si la sauvegarde d\'Android est activée et chiffrée de bout en bout, elle peut emporter la clé sur un nouveau téléphone ; tes données n\'y vont pas.\n\nTu peux déconnecter le dossier ou le compte à tout moment.';
+      'L\'app ne fait pas de copies toute seule. Quand tu exportes tes données, le fichier va où tu le choisis et contient tout ce qui est indiqué ci-dessus. Il n\'est pas chiffré : toute personne qui peut l\'ouvrir peut le lire.';
 
   @override
   String get privacyImportTitle => 'Importer d\'autres apps';
@@ -1260,14 +1260,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get privacyNoTrackingBody =>
-      'L\'app ne contient ni publicité, ni outil d\'analyse, ni suivi. Elle se connecte à internet uniquement pour l\'achat de Stillset Pro, géré par le Play Store, et pour la sauvegarde sur Google Drive, si tu la connectes.';
+      'L\'app ne contient ni publicité, ni outil d\'analyse, ni suivi, et ne se connecte pas à internet.';
 
   @override
   String get privacyDeleteTitle => 'Supprimer tes données';
 
   @override
   String get privacyDeleteBody =>
-      'Chaque entraînement peut être supprimé depuis Historique. Désinstaller l\'app, ou effacer ses données dans les réglages d\'Android, supprime tout ce qui est sur le téléphone. Les copies dans un dossier y restent jusqu\'à ce que tu les supprimes. Celles sur Google Drive peuvent être supprimées depuis l\'écran de sauvegarde de l\'app ou depuis les réglages de Google Drive.';
+      'Chaque entraînement peut être supprimé depuis Historique. Désinstaller l\'app, ou effacer ses données dans les réglages d\'Android, supprime tout ce qui est sur le téléphone. Les fichiers que tu as exportés restent là où tu les as enregistrés jusqu\'à ce que tu les supprimes.';
 
   @override
   String get privacyContactTitle => 'Contact';
@@ -1545,6 +1545,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get proActive => 'Pro actif';
+
+  @override
+  String get proPrivacyShortBody =>
+      'Stillset fonctionne sans compte et sans internet. Tes données restent sur ton téléphone : nous ne les collectons pas, ne les vendons pas et ne les partageons avec personne. Avec Stillset Pro, tu peux choisir d\'enregistrer des copies dans un dossier ou sur ton propre Google Drive.';
+
+  @override
+  String get proPrivacyDeviceBody =>
+      'Ton profil (prénom, sexe, date de naissance, taille, poids, unités), tes routines, ton plan de la semaine, les exercices que tu as créés avec leurs photos, l\'historique de tes entraînements et celui de ton poids. Ils sont enregistrés dans l\'espace privé de l\'app et ne sont pas inclus dans la sauvegarde automatique d\'Android. Si tu passes à un nouveau téléphone avec le transfert direct d\'Android, ils y arrivent sans passer par nous.';
+
+  @override
+  String get proPrivacyBackupTitle => 'Sauvegarde automatique';
+
+  @override
+  String get proPrivacyBackupBody =>
+      'Seulement avec Stillset Pro, et seulement si tu l\'actives, l\'app enregistre des copies des données indiquées ci-dessus là où tu le choisis, et les lit quand tu demandes à les restaurer. Nous n\'avons pas accès aux copies.\n\nDans un dossier : Stillset ne voit que celui que tu choisis. Toute personne qui peut l\'ouvrir peut lire les copies non chiffrées, y compris les apps qui le synchronisent ailleurs.\n\nSur Google Drive : les copies vont directement de ton téléphone à Google et restent dans un dossier caché que les autres apps ne voient pas. Google donne à l\'app l\'adresse e-mail du compte que tu choisis ; elle reste sur ton téléphone pour t\'indiquer lequel est utilisé. Stillset ne peut pas voir les autres fichiers de ton Drive.\n\nTu peux chiffrer les copies avec une clé créée sur ton téléphone, que tu enregistres dans un fichier : sans la clé, personne ne peut les lire, ni Google ni nous. Sans chiffrement, sur Drive, Google les protège comme tes autres fichiers. Si la sauvegarde d\'Android est activée et chiffrée de bout en bout, elle peut emporter la clé sur un nouveau téléphone ; tes données n\'y vont pas.\n\nTu peux déconnecter le dossier ou le compte à tout moment.';
+
+  @override
+  String get proPrivacyNoTrackingBody =>
+      'L\'app ne contient ni publicité, ni outil d\'analyse, ni suivi. Elle se connecte à internet uniquement pour l\'achat de Stillset Pro, géré par le Play Store, et pour la sauvegarde sur Google Drive, si tu la connectes.';
+
+  @override
+  String get proPrivacyDeleteBody =>
+      'Chaque entraînement peut être supprimé depuis Historique. Désinstaller l\'app, ou effacer ses données dans les réglages d\'Android, supprime tout ce qui est sur le téléphone. Les copies dans un dossier y restent jusqu\'à ce que tu les supprimes. Celles sur Google Drive peuvent être supprimées depuis l\'écran de sauvegarde de l\'app ou depuis les réglages de Google Drive.';
 
   @override
   String get proTileHint => 'Sauvegarde automatique et statistiques';

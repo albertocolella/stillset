@@ -2,6 +2,10 @@ name: APK
 
 # The build takes about 12 minutes, so pull requests only run the tests in
 # ci.yml. To build a branch before merging it, start this workflow by hand.
+#
+# Every run makes two test APKs: "base", the public app, and "pro", with
+# Stillset Pro. They have the same key and the same build number, so each
+# installs over the other and keeps the phone's data.
 on:
   push:
     branches: [main]
@@ -21,14 +25,21 @@ permissions:
 
 jobs:
   build:
+    name: ${{ matrix.variant }}
     runs-on: ubuntu-latest
+    strategy:
+      # An error in Pro must not stop the base APK.
+      fail-fast: false
+      matrix:
+        variant: [base, pro]
     env:
       # Build numbers never go back: this repository continues the counter of
       # an earlier one, and Android refuses to install a lower number.
       BUILD_OFFSET: 2000
-      # Contents read and write on the private stillset-pro repository: its
-      # code goes into the build and the test APK goes into its releases.
-      # Without it the APK is the free build and is not published.
+      VARIANT: ${{ matrix.variant }}
+      # Contents read and write on the private stillset-pro repository: both
+      # test APKs go into its releases, and its code into the pro one. Without
+      # it there is no pro APK and the base one is not published.
       PRO_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
       # Contents read-only on the private stillset-img repository: its drawings
       # go into the build. Without it exercises keep the placeholder.
@@ -36,11 +47,16 @@ jobs:
     # Actions are pinned to a commit and leave no token on disk: they run next
     # to the private Pro code and a token that can write to its repository.
     steps:
+      - name: Check that Pro can be read
+        if: env.VARIANT == 'pro' && env.PRO_TOKEN == ''
+        run: |
+          echo "::error::The pro APK needs the secret STILLSET_PRO_TOKEN"
+          exit 1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Check out Stillset Pro
-        if: env.PRO_TOKEN != ''
+        if: env.VARIANT == 'pro'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           repository: albertocolella/stillset-pro
@@ -56,7 +72,7 @@ jobs:
           path: .img
           persist-credentials: false
       - name: Build with Stillset Pro
-        if: env.PRO_TOKEN != ''
+        if: env.VARIANT == 'pro'
         run: |
           flutter_pub_add='stillset_pro:{"path":".pro"}'
           echo "PRO_DEP=$flutter_pub_add" >> "$GITHUB_ENV"
@@ -91,7 +107,7 @@ jobs:
           STILLSET_KEYSTORE_PASSWORD: ${{ secrets.STILLSET_KEYSTORE_PASSWORD }}
           # Empty until the variable exists: then Profilo shows "Scrivimi".
           STILLSET_CONTACT: ${{ vars.STILLSET_CONTACT }}
-      # Test builds can turn a pretend Pro on, so their APK never goes in this
+      # The pro APK can turn a pretend Pro on, so test APKs never go in this
       # repository's artifacts or releases, which anyone can download.
       - name: Publish test release
         if: env.PRO_TOKEN != ''
@@ -99,10 +115,10 @@ jobs:
           GH_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
         run: |
           version=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
-          tag="v$version-test.${BUILD_NUMBER}"
-          cp build/app/outputs/flutter-apk/app-release.apk "stillset-$version-test.${BUILD_NUMBER}.apk"
-          gh release create "$tag" "stillset-$version-test.${BUILD_NUMBER}.apk" \
+          name="$version-test.${BUILD_NUMBER}-$VARIANT"
+          cp build/app/outputs/flutter-apk/app-release.apk "stillset-$name.apk"
+          gh release create "v$name" "stillset-$name.apk" \
             --repo albertocolella/stillset-pro \
             --prerelease \
-            --title "Stillset $version, test ${BUILD_NUMBER}" \
+            --title "Stillset $version, test ${BUILD_NUMBER} $VARIANT" \
             --notes "Test APK from ${{ github.ref_name }} at ${{ github.repository }}@${{ github.sha }}."

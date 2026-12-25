@@ -1209,21 +1209,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get creditsTileHint => 'Datos, fuentes y licencias de código abierto';
 
   @override
-  String get privacyUpdated => 'Actualizada el 24 de diciembre de 2026';
+  String get privacyUpdated => 'Actualizada el 25 de diciembre de 2026';
 
   @override
   String get privacyShortTitle => 'En resumen';
 
   @override
   String get privacyShortBody =>
-      'Stillset funciona sin cuenta y sin internet. Tus datos se quedan en tu teléfono: no los recogemos, no los vendemos y no los compartimos con nadie. Con Stillset Pro puedes elegir guardar copias en una carpeta o en tu Google Drive.';
+      'Stillset funciona sin cuenta y sin internet. Tus datos se quedan en tu teléfono: no los recogemos, no los vendemos y no los compartimos con nadie.';
 
   @override
   String get privacyDeviceTitle => 'Lo que se queda en tu teléfono';
 
   @override
   String get privacyDeviceBody =>
-      'Tu perfil (nombre, sexo, fecha de nacimiento, altura, peso, unidades), las rutinas, el plan semanal, los ejercicios que has creado con sus fotos, el historial de entrenamientos y el de tu peso. Se guardan en el espacio privado de la app y no se incluyen en la copia de seguridad automática de Android. Si pasas a un teléfono nuevo con la transferencia directa de Android, llegan allí sin pasar por nosotros.';
+      'Tu perfil (nombre, sexo, fecha de nacimiento, altura, peso, unidades), las rutinas, el plan semanal, los ejercicios que has creado con sus fotos y el historial de entrenamientos. Se guardan en el espacio privado de la app y no se incluyen en la copia de seguridad automática de Android. Si pasas a un teléfono nuevo con la transferencia directa de Android, llegan allí sin pasar por nosotros.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';
@@ -1233,11 +1233,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Solo si lo activas en Perfil, Stillset escribe en Health Connect cada entrenamiento terminado: el tipo (entrenamiento de fuerza), el nombre de la rutina y la hora de inicio y de fin. Stillset no lee ningún dato de Health Connect. Los datos no se usan para publicidad ni se comparten con nadie. Puedes dejar de enviarlos en Perfil cuando quieras y quitar el permiso en los ajustes de Health Connect.';
 
   @override
-  String get privacyBackupTitle => 'Copia de seguridad automática';
+  String get privacyBackupTitle => 'Copias que exportas';
 
   @override
   String get privacyBackupBody =>
-      'Solo con Stillset Pro, y solo si la activas, la app guarda copias de los datos indicados arriba donde tú elijas, y las lee cuando pides restaurarlas. Nosotros no tenemos acceso a las copias.\n\nEn una carpeta: Stillset solo ve la que elijas. Quien pueda abrirla puede leer las copias que no estén cifradas, incluidas las apps que la sincronizan en otro sitio.\n\nEn Google Drive: las copias van directamente de tu teléfono a Google y se quedan en una carpeta oculta que las demás apps no ven. Google da a la app la dirección de correo de la cuenta que elijas, que se queda en tu teléfono para mostrarte cuál se está usando. Stillset no puede ver los demás archivos de tu Drive.\n\nPuedes cifrar las copias con una clave creada en tu teléfono, que guardas como archivo: sin la clave nadie puede leerlas, ni Google ni nosotros. Sin cifrado, en Drive Google las protege como el resto de tus archivos. Si la copia de seguridad de Android está activada y cifrada de extremo a extremo, puede llevar la clave a un teléfono nuevo; tus datos no pasan por ahí.\n\nPuedes desconectar la carpeta o la cuenta cuando quieras.';
+      'La app no hace copias por sí sola. Cuando exportas tus datos, el archivo va donde tú elijas y contiene todo lo indicado arriba. No está cifrado: quien pueda abrirlo puede leerlo.';
 
   @override
   String get privacyImportTitle => 'Importar de otras apps';
@@ -1258,14 +1258,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyNoTrackingBody =>
-      'La app no contiene publicidad, analíticas ni rastreo. Se conecta a internet solo para la compra de Stillset Pro, gestionada por Play Store, y para la copia en Google Drive, si la conectas.';
+      'La app no contiene publicidad, analíticas ni rastreo, y no se conecta a internet.';
 
   @override
   String get privacyDeleteTitle => 'Borrar tus datos';
 
   @override
   String get privacyDeleteBody =>
-      'Puedes eliminar cualquier entrenamiento desde Historial. Si desinstalas la app, o borras sus datos en los ajustes de Android, se borra todo lo que hay en el teléfono. Las copias en una carpeta se quedan ahí hasta que las borres. Las de Google Drive se pueden borrar desde la pantalla de copias de la app o desde los ajustes de Google Drive.';
+      'Puedes eliminar cualquier entrenamiento desde Historial. Si desinstalas la app, o borras sus datos en los ajustes de Android, se borra todo lo que hay en el teléfono. Los archivos que has exportado se quedan donde los guardaste hasta que los borres.';
 
   @override
   String get privacyContactTitle => 'Contacto';
@@ -1542,6 +1542,29 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proActive => 'Pro activo';
+
+  @override
+  String get proPrivacyShortBody =>
+      'Stillset funciona sin cuenta y sin internet. Tus datos se quedan en tu teléfono: no los recogemos, no los vendemos y no los compartimos con nadie. Con Stillset Pro puedes elegir guardar copias en una carpeta o en tu Google Drive.';
+
+  @override
+  String get proPrivacyDeviceBody =>
+      'Tu perfil (nombre, sexo, fecha de nacimiento, altura, peso, unidades), las rutinas, el plan semanal, los ejercicios que has creado con sus fotos, el historial de entrenamientos y el de tu peso. Se guardan en el espacio privado de la app y no se incluyen en la copia de seguridad automática de Android. Si pasas a un teléfono nuevo con la transferencia directa de Android, llegan allí sin pasar por nosotros.';
+
+  @override
+  String get proPrivacyBackupTitle => 'Copia de seguridad automática';
+
+  @override
+  String get proPrivacyBackupBody =>
+      'Solo con Stillset Pro, y solo si la activas, la app guarda copias de los datos indicados arriba donde tú elijas, y las lee cuando pides restaurarlas. Nosotros no tenemos acceso a las copias.\n\nEn una carpeta: Stillset solo ve la que elijas. Quien pueda abrirla puede leer las copias que no estén cifradas, incluidas las apps que la sincronizan en otro sitio.\n\nEn Google Drive: las copias van directamente de tu teléfono a Google y se quedan en una carpeta oculta que las demás apps no ven. Google da a la app la dirección de correo de la cuenta que elijas, que se queda en tu teléfono para mostrarte cuál se está usando. Stillset no puede ver los demás archivos de tu Drive.\n\nPuedes cifrar las copias con una clave creada en tu teléfono, que guardas como archivo: sin la clave nadie puede leerlas, ni Google ni nosotros. Sin cifrado, en Drive Google las protege como el resto de tus archivos. Si la copia de seguridad de Android está activada y cifrada de extremo a extremo, puede llevar la clave a un teléfono nuevo; tus datos no pasan por ahí.\n\nPuedes desconectar la carpeta o la cuenta cuando quieras.';
+
+  @override
+  String get proPrivacyNoTrackingBody =>
+      'La app no contiene publicidad, analíticas ni rastreo. Se conecta a internet solo para la compra de Stillset Pro, gestionada por Play Store, y para la copia en Google Drive, si la conectas.';
+
+  @override
+  String get proPrivacyDeleteBody =>
+      'Puedes eliminar cualquier entrenamiento desde Historial. Si desinstalas la app, o borras sus datos en los ajustes de Android, se borra todo lo que hay en el teléfono. Las copias en una carpeta se quedan ahí hasta que las borres. Las de Google Drive se pueden borrar desde la pantalla de copias de la app o desde los ajustes de Google Drive.';
 
   @override
   String get proTileHint => 'Copia automática y estadísticas';

@@ -8,10 +8,12 @@ import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/models/app_language.dart';
 import 'package:stillset/models/profile.dart';
+import 'package:stillset/pro/pro.dart';
 import 'package:stillset/screens/info_screens.dart';
 import 'package:stillset/screens/profile_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 
+import 'pro_test.dart' show FakePro;
 import 'routine_flow_test.dart' show MemoryStore;
 import 'test_locale.dart';
 
@@ -29,6 +31,40 @@ void main() {
         }
       }
     }
+  });
+
+  test('only the texts of Pro, hidden in a build without it, mention Pro or its backup', () {
+    final allowed = RegExp(r'^(pro[A-Z]|testPro|contactPro|backupReminderPro$|weightWithPro$)');
+    for (final code in ['en', 'it', 'es', 'pt', 'de', 'fr']) {
+      final texts = (jsonDecode(File('lib/l10n/app_$code.arb').readAsStringSync()) as Map).cast<String, Object?>();
+      for (final e in texts.entries) {
+        if (e.key.startsWith('@') || allowed.hasMatch(e.key)) continue;
+        expect(e.value, isNot(matches(RegExp(r'\bPro\b|PRO\b|Google Drive'))), reason: '${e.key} in $code');
+      }
+    }
+  });
+
+  testWidgets('the policy talks about the store and Drive only in a build with Pro', (tester) async {
+    Future<void> show(Pro pro) => tester.pumpWidget(ProScope(
+          pro: pro,
+          child: MaterialApp(
+            key: UniqueKey(),
+            locale: testLocale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: buildStillsetTheme(),
+            home: const PrivacyScreen(),
+          ),
+        ));
+    final view = TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.physicalSize = const Size(1080, 12000);
+    view.devicePixelRatio = 3;
+    await show(NoPro());
+    expect(find.textContaining(RegExp(r'\bPro\b|Drive')), findsNothing);
+    expect(find.text('Copie che esporti'), findsOneWidget);
+    await show(FakePro());
+    expect(find.textContaining('Google Drive'), findsWidgets);
+    expect(find.text('Copie che esporti'), findsNothing);
   });
 
   testWidgets('Profilo opens the privacy policy and the credits', (tester) async {
