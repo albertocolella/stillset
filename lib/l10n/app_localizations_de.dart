@@ -747,8 +747,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get yourNotes => 'Deine Notizen';
 
   @override
-  String get noNotes =>
-      'Keine Notizen. Du kannst in der Routine eine hinzufügen.';
+  String get howTo => 'So geht’s';
+
+  @override
+  String get addNote => 'Notiz hinzufügen';
 
   @override
   String get endWorkoutTitle => 'Training beenden?';

@@ -1291,11 +1291,17 @@ abstract class AppLocalizations {
   /// **'Le tue note'**
   String get yourNotes;
 
-  /// No description provided for @noNotes.
+  /// No description provided for @howTo.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna nota. Puoi aggiungerla dalla routine.'**
-  String get noNotes;
+  /// **'Come si fa'**
+  String get howTo;
+
+  /// No description provided for @addNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi una nota'**
+  String get addNote;
 
   /// No description provided for @endWorkoutTitle.
   ///

@@ -8,7 +8,9 @@ import '../widgets/common.dart';
 import '../widgets/exercise_drawing.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/exercise_placeholder.dart';
+import '../widgets/exercise_steps.dart';
 import '../widgets/format.dart';
+import '../widgets/note_sheet.dart';
 
 /// The exercise image and notes at full size. The workout stays paused while
 /// it is open.
@@ -17,12 +19,13 @@ import '../widgets/format.dart';
 /// list: also its equipment, the notes from the routines that have it, and a
 /// button that adds it, or takes it away again. It pops with true when that
 /// is tapped.
-class ExerciseDetailScreen extends StatelessWidget {
-  const ExerciseDetailScreen({super.key, required this.exercise, required this.catalogEntry, required this.header})
+class ExerciseDetailScreen extends StatefulWidget {
+  const ExerciseDetailScreen({super.key, required this.exercise, required this.catalogEntry, required this.header, this.onNote})
       : picked = null;
 
   const ExerciseDetailScreen.choosing({super.key, required Exercise this.catalogEntry, required bool this.picked})
       : exercise = null,
+        onNote = null,
         header = '';
 
   final RoutineExercise? exercise;
@@ -32,18 +35,40 @@ class ExerciseDetailScreen extends StatelessWidget {
   /// Whether it is already chosen in the list; null in the workout.
   final bool? picked;
 
+  /// Saves the note written here, null when it was taken away. Without it the
+  /// note can only be read.
+  final ValueChanged<String?>? onNote;
+
+  @override
+  State<ExerciseDetailScreen> createState() => _ExerciseDetailScreenState();
+}
+
+class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
+  late String? _note = widget.exercise?.note;
+
+  Future<void> _editNote() async {
+    final text = await showNoteSheet(context, note: _note);
+    if (text == null || !mounted) return;
+    final note = text.isEmpty ? null : text;
+    if (note == _note) return;
+    setState(() => _note = note);
+    widget.onNote!(note);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final fmt = Fmt.of(context);
-    final exercise = this.exercise;
-    final picked = this.picked;
+    final exercise = widget.exercise;
+    final catalogEntry = widget.catalogEntry;
+    final picked = widget.picked;
+    final canWrite = widget.onNote != null;
     final id = exercise?.exerciseId ?? catalogEntry!.id;
     // From the list: what was noted in the routines that already have it.
     final notes = [
-      if (exercise != null)
-        (routine: null, text: exercise.note ?? l.noNotes)
-      else
+      if (exercise != null) ...[
+        if ((_note ?? '').isNotEmpty) (routine: null, text: _note!),
+      ] else
         for (final r in AppScope.of(context).routines)
           for (final e in r.exercises)
             if (e.exerciseId == id && (e.note ?? '').isNotEmpty) (routine: r.name, text: e.note!),
@@ -59,7 +84,7 @@ class ExerciseDetailScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text(header, style: StillsetFonts.label()),
+        title: Text(widget.header, style: StillsetFonts.label()),
         centerTitle: true,
         leading: IconButton(
           tooltip: l.close,
@@ -113,13 +138,47 @@ class ExerciseDetailScreen extends StatelessWidget {
           ],
           for (final note in notes) ...[
             const SizedBox(height: 24),
-            SectionLabel(note.routine == null ? l.yourNotes : '${l.yourNotes} · ${note.routine}'),
-            const SizedBox(height: 8),
-            Text(
-              note.text,
-              style: const TextStyle(fontSize: 16, height: 1.5, color: Color(0xFFD4D4D8)),
+            InkWell(
+              key: canWrite ? const Key('detail.note') : null,
+              onTap: canWrite ? _editNote : null,
+              borderRadius: BorderRadius.circular(8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SectionLabel(note.routine == null ? l.yourNotes : '${l.yourNotes} · ${note.routine}'),
+                        const SizedBox(height: 8),
+                        Text(
+                          note.text,
+                          style: const TextStyle(fontSize: 16, height: 1.5, color: Color(0xFFD4D4D8)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (canWrite) ...[
+                    const SizedBox(width: 12),
+                    Icon(Icons.edit_outlined, size: 20, color: StillsetColors.textSecondary, semanticLabel: l.edit),
+                  ],
+                ],
+              ),
             ),
           ],
+          if (canWrite && notes.isEmpty) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const Key('detail.addNote'),
+                onPressed: _editNote,
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l.addNote),
+              ),
+            ),
+          ],
+          ExerciseSteps(exerciseId: id),
         ],
       ),
       bottomNavigationBar: picked == null

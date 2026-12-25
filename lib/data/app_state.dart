@@ -331,6 +331,19 @@ class AppState extends ChangeNotifier {
     return _update(_data.copyWith(routines: list));
   }
 
+  /// Saves the note written during a workout on the exercise at [index] of
+  /// the routine. If the routine was changed meanwhile, the note goes to the
+  /// same exercise where it is now; if it is gone, nowhere.
+  Future<void> saveNote(String routineId, int index, String exerciseId, String? note) async {
+    final routine = routineById(routineId);
+    if (routine == null) return;
+    final list = routine.exercises;
+    final i = index < list.length && list[index].exerciseId == exerciseId
+        ? index
+        : list.indexWhere((e) => e.exerciseId == exerciseId);
+    if (i >= 0) await saveRoutine(routine.withNote(i, note));
+  }
+
   /// Adds a copy of [routine] named [name] right after it. A copied warm-up
   /// is not added before every workout, so it never runs twice.
   Future<Routine> duplicateRoutine(Routine routine, {required String name}) async {

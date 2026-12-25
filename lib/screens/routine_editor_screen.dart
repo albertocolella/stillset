@@ -185,7 +185,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
     );
   }
 
-  void _view(RoutineExercise e) {
+  void _view(int index) {
+    final e = _draft.exercises[index];
     FocusManager.instance.primaryFocus?.unfocus();
     unawaited(Navigator.of(context).push(
       MaterialPageRoute<void>(
@@ -193,6 +194,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
           exercise: e,
           catalogEntry: AppScope.of(context).exerciseById(e.exerciseId),
           header: '',
+          onNote: (note) => _change(_draft.withNote(index, note)),
         ),
       ),
     ));
@@ -510,7 +512,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                       key: Key('routine.view.$i'),
                       exercise: AppScope.of(context).exerciseById(e.exerciseId),
                       size: 56,
-                      onTap: () => _view(e),
+                      onTap: () => _view(i),
                     ),
                   ),
                   const SizedBox(width: 12),
