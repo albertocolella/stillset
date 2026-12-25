@@ -337,6 +337,30 @@ abstract class AppLocalizations {
   /// **'Aggiungi la data di nascita'**
   String get addBirthDate;
 
+  /// No description provided for @addName.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi il tuo nome'**
+  String get addName;
+
+  /// No description provided for @completeYourData.
+  ///
+  /// In it, this message translates to:
+  /// **'Completa i tuoi dati'**
+  String get completeYourData;
+
+  /// No description provided for @addWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi il peso'**
+  String get addWeight;
+
+  /// No description provided for @addWeightHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi il peso per stimare le calorie.'**
+  String get addWeightHint;
+
   /// No description provided for @editProfile.
   ///
   /// In it, this message translates to:

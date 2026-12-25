@@ -7,6 +7,10 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The first questions can be skipped. What is not given is never made up: without a weight there is no calorie estimate, and a tap on its place offers to add it. The units follow the phone's country. Everything can be added in "I tuoi dati", where a field can now also be left empty.
+- The workout's notifications have buttons: "Pausa" in a timed set, "Fatto" in a set with reps, "Pausa" and "Salta" in a rest, "Riprendi" while paused, "Inizia" at the end of the warm-up. They work with the screen off and after Android has closed the app, and timer, alerts and notification stay together. Opened again after that, the app goes back to the workout where it is.
+- The reminder "È ora di allenarti" has "Inizia", which opens the app and starts the workout of the day.
+- An alert goes away when the step it announced ends, and alerts call the exercises by their name in the app's language.
 - Searching an exercise, an X on the right clears the text.
 - The notification that stays during a workout has Stillset's lime too, like the others. On phones with the light theme Android turns it into a dark green, so it stays readable.
 - Before Android 12, with the phone's light theme, the window behind the app is black instead of white, so it cannot flash while the app opens or the keyboard appears.
@@ -31,6 +35,7 @@ that section into the GitHub release notes.
 - The − and + of a set's time and of the rests get bigger steps the longer it is: 5 minutes from 15 minutes up, 1 minute from 4, 30 seconds from 1, and less under a minute. In the workout they follow the time left (the rest's button too); in the settings, the time chosen. A set can now last up to 3 hours.
 - Fix: with the phone's text at its largest the workout, its summary and the question before ending it did not fit the screen, and in other screens some words were cut or broken. The workout page now grows its text up to 120%, to leave room for the ring; everywhere else it follows the phone.
 - 18 more exercises in the list, mostly with bands and body weight, such as Bird Dog, Pike Push-Up, Banded Row, Banded Lateral Walk, Doorway Chest Stretch and McGill Curl-Up.
+- 15 more stretches for the back and the legs, such as Supine Spinal Twist, Downward Dog, Pigeon and Butterfly. A few stretches already there are now found by their common names too, such as Figure Four.
 - First-run guide: only one thing is lime at a time. "Riposo" is no longer marked, what is already chosen turns white, and while a name is being typed nothing else lights up. The halo of "Fatto" is no longer cut by the edge of the screen.
 - First questions: gender and units start with nothing chosen, height and weight wait for the units, and the text at the top is shorter.
 - Fix: from 100 reps up, the number in the workout ring broke onto two lines. Long weights and times while editing a routine did the same with large system text.

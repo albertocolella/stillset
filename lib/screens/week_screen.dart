@@ -10,6 +10,7 @@ import '../widgets/backup_actions.dart';
 import '../widgets/common.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
+import '../workout/session_log.dart';
 import 'assign_day_screen.dart';
 import 'player_screen.dart';
 import '../widgets/whole_words.dart';
@@ -32,20 +33,7 @@ class WeekScreen extends StatelessWidget {
     final now = today ?? DateTime.now();
     final day = DateTime(now.year, now.month, now.day);
     final monday = day.subtract(Duration(days: day.weekday - 1));
-    final sessions = [
-      for (final s in state.weekPlan.forDate(day).sessions)
-        [for (final id in s) ?state.routineById(id)],
-    ].where((s) => s.isNotEmpty).toList();
-    // Sessions already done today, matched by their routines.
-    final doneToday = [
-      for (final log in state.sessions)
-        if (DateUtils.isSameDay(log.startedAt, day)) log.routineIds.toSet(),
-    ];
-    var nextIndex = 0;
-    while (nextIndex < sessions.length &&
-        doneToday.any((ids) => sessions[nextIndex].every((r) => ids.contains(r.id)))) {
-      nextIndex++;
-    }
+    final (sessions, nextIndex) = _sessionsOf(state, day);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
@@ -62,14 +50,7 @@ class WeekScreen extends StatelessWidget {
         _TodayCard(
           sessions: sessions,
           nextIndex: nextIndex,
-          onStart: (session) {
-            // Warm-ups marked "in testa a ogni allenamento" open the first
-            // workout of the day.
-            final warmUps = doneToday.isEmpty
-                ? [for (final w in state.prependedWarmUps) if (!session.contains(w)) w]
-                : const <Routine>[];
-            startWorkout(context, routines: [...warmUps, ...session], units: units);
-          },
+          onStart: (session) => _startSession(context, session, day: day, units: units),
         ),
         if (state.backupReminderDue(now)) ...[
           const SizedBox(height: 12),
@@ -96,6 +77,48 @@ class WeekScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The sessions planned for [day], each one or more linked routines, and the
+/// first one not done yet; equal to the length when all are.
+(List<List<Routine>>, int) _sessionsOf(AppState state, DateTime day) {
+  final sessions = [
+    for (final s in state.weekPlan.forDate(day).sessions)
+      [for (final id in s) ?state.routineById(id)],
+  ].where((s) => s.isNotEmpty).toList();
+  // Sessions already done, matched by their routines.
+  final done = [for (final log in _logsOf(state, day)) log.routineIds.toSet()];
+  var next = 0;
+  while (next < sessions.length && done.any((ids) => sessions[next].every((r) => ids.contains(r.id)))) {
+    next++;
+  }
+  return (sessions, next);
+}
+
+Iterable<SessionLog> _logsOf(AppState state, DateTime day) =>
+    state.sessions.where((log) => DateUtils.isSameDay(log.startedAt, day));
+
+Future<void> _startSession(
+  BuildContext context,
+  List<Routine> session, {
+  required DateTime day,
+  required UnitSystem units,
+}) {
+  final state = AppScope.of(context);
+  // Warm-ups marked "in testa a ogni allenamento" open the first workout of
+  // the day.
+  final warmUps = _logsOf(state, day).isEmpty
+      ? [for (final w in state.prependedWarmUps) if (!session.contains(w)) w]
+      : const <Routine>[];
+  return startWorkout(context, routines: [...warmUps, ...session], units: units);
+}
+
+/// Starts the next workout planned for [day], as its "Inizia" button does.
+/// Nothing when they are all done.
+Future<void> startPlannedWorkout(BuildContext context, {required DateTime day, required UnitSystem units}) {
+  final (sessions, next) = _sessionsOf(AppScope.of(context), day);
+  if (next == sessions.length) return Future.value();
+  return _startSession(context, sessions[next], day: day, units: units);
 }
 
 class _TodayCard extends StatelessWidget {

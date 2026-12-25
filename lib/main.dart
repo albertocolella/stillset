@@ -165,6 +165,7 @@ class _StillsetAppState extends State<StillsetApp> {
         final profile = _profile ?? (loaded ? snapshot.requireData.$1 : null);
         final language = _language ?? (loaded ? snapshot.requireData.$3 : AppLanguage.system);
         state?.profile = profile;
+        state?.onProfileChanged = _saveProfile;
 
         final Widget home;
         if (widget.showPrivacyOnly) {

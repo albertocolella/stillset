@@ -7,29 +7,35 @@ enum UnitSystem {
   metric,
 
   /// lb and ft/in.
-  imperial,
+  imperial;
+
+  /// The usual one in a country (an ISO code, such as "US").
+  static UnitSystem of(String? country) => const {'US', 'LR', 'MM'}.contains(country) ? imperial : metric;
 }
 
 /// The person using the app, asked once on first launch.
+///
+/// The questions can be skipped: an empty [name] and the nulls are answers
+/// not given.
 ///
 /// Height and weight are always stored in metric; [units] only changes how
 /// they are shown and typed.
 class Profile {
   const Profile({
-    required this.name,
-    required this.sex,
+    this.name = '',
+    this.sex,
     required this.units,
-    required this.heightCm,
-    required this.weightKg,
+    this.heightCm,
+    this.weightKg,
     this.birthDate,
     this.drawingsChoice,
   });
 
   final String name;
-  final Sex sex;
+  final Sex? sex;
   final UnitSystem units;
-  final double heightCm;
-  final double weightKg;
+  final double? heightCm;
+  final double? weightKg;
 
   /// The day of birth, at midnight. Null in profiles made before it was asked.
   final DateTime? birthDate;
@@ -46,7 +52,7 @@ class Profile {
   final Sex? drawingsChoice;
 
   /// The body of the exercise drawings, [Sex.male] or [Sex.female]: the one
-  /// chosen, else by gender, with the male one for [Sex.nonBinary].
+  /// chosen, else by gender, with the male one for [Sex.nonBinary] or none.
   Sex get drawings => drawingsChoice ?? (sex == Sex.female ? Sex.female : Sex.male);
 
   Profile copyWith({
@@ -70,10 +76,10 @@ class Profile {
 
   Map<String, Object?> toJson() => {
         'name': name,
-        'sex': sex.name,
+        'sex': ?sex?.name,
         'units': units.name,
-        'height_cm': heightCm,
-        'weight_kg': weightKg,
+        'height_cm': ?heightCm,
+        'weight_kg': ?weightKg,
         'birth_date': ?_day(birthDate),
         'drawings': ?drawingsChoice?.name,
       };
@@ -84,11 +90,11 @@ class Profile {
       : '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   factory Profile.fromJson(Map<String, Object?> json) => Profile(
-        name: json['name'] as String,
-        sex: Sex.values.byName(json['sex'] as String),
+        name: json['name'] as String? ?? '',
+        sex: Sex.values.asNameMap()[json['sex']],
         units: UnitSystem.values.byName(json['units'] as String),
-        heightCm: (json['height_cm'] as num).toDouble(),
-        weightKg: (json['weight_kg'] as num).toDouble(),
+        heightCm: (json['height_cm'] as num?)?.toDouble(),
+        weightKg: (json['weight_kg'] as num?)?.toDouble(),
         birthDate: switch (json['birth_date']) { final String day => DateTime.tryParse(day), _ => null },
         drawingsChoice: Sex.values.asNameMap()[json['drawings']],
       );

@@ -66,17 +66,57 @@ void main() {
     expect(find.byKey(const Key('profile.addBirthDate')), findsNothing);
   });
 
-  testWidgets('a height left alone is not rounded, and an empty one cannot be saved', (tester) async {
+  testWidgets('a height left alone is not rounded, and an empty one is unknown', (tester) async {
     const old = Profile(name: 'Al', sex: Sex.male, units: UnitSystem.imperial, heightCm: 178, weightKg: 76);
     final profile = await open(tester, old);
-    await tester.enterText(field('height'), '');
+    await tester.enterText(field('height'), '0');
     await tester.pump();
     expect(tester.widget<TextButton>(field('save')).onPressed, isNull);
+    expect(field('weight'), findsNothing, reason: 'it has its own card');
     await tester.enterText(field('height'), '70.1');
     await tester.pump();
     await tester.tap(field('save'));
     await tester.pumpAndSettle();
     expect(profile(), old);
     expect(find.byKey(const Key('profile.addBirthDate')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('profile.edit')));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('height'), '');
+    await tester.pump();
+    await tester.tap(field('save'));
+    await tester.pumpAndSettle();
+    expect(profile(), const Profile(name: 'Al', sex: Sex.male, units: UnitSystem.imperial, weightKg: 76));
+  });
+
+  testWidgets('after skipping, Profilo invites to add what is missing', (tester) async {
+    final profile = await open(tester, const Profile(units: UnitSystem.imperial));
+    await tester.enterText(field('weight'), '165');
+    await tester.pump();
+    await tester.tap(field('save'));
+    await tester.pumpAndSettle();
+    expect(profile().weightKg, closeTo(74.84, 0.01));
+    expect(profile().heightCm, isNull);
+    expect(profile().sex, isNull);
+    expect(find.text('Aggiungi il tuo nome'), findsOneWidget);
+    expect(find.byKey(const Key('profile.complete')), findsOneWidget);
+    expect(find.byKey(const Key('weight.latest')), findsOneWidget);
+  });
+
+  testWidgets('the weight card opens the weight field while there is none', (tester) async {
+    final profile = await open(tester, const Profile(units: UnitSystem.metric));
+    Navigator.of(tester.element(field('name'))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('weight.latest')), findsNothing);
+    expect(find.text('Aggiungi il peso per stimare le calorie.'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('weight.log')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(field('weight')).focusNode!.hasFocus, isTrue);
+    await tester.enterText(field('weight'), '76,5');
+    await tester.pump();
+    await tester.tap(field('save'));
+    await tester.pumpAndSettle();
+    expect(profile().weightKg, 76.5);
+    expect(find.text('Aggiorna peso'), findsOneWidget);
   });
 }
