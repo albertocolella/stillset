@@ -16,6 +16,7 @@ import 'package:stillset/screens/home_shell.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/common.dart';
 import 'package:stillset/widgets/first_run_guide.dart';
+import 'package:stillset/widgets/guide_veil.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
 import 'test_locale.dart';
@@ -303,6 +304,102 @@ void main() {
     await tester.pumpAndSettle();
     expect(halo(GuideStep.addExercise), findsOneWidget, reason: 'closing the keyboard ends the typing');
     expect(halos(), 1);
+  });
+
+  group('the shade', () {
+    final veil = find.byKey(const Key('guide.veil'));
+
+    /// The shade is over the screen, open around [spots] and nowhere else.
+    void expectLit(WidgetTester tester, List<Finder> spots) {
+      final holes = <Rect>[];
+      expect(
+        veil,
+        paints
+          ..everything((method, args) {
+            if (method == #drawRRect) holes.add((args.first as RRect).outerRect);
+            return true;
+          }),
+      );
+      expect(holes, hasLength(spots.length));
+      for (final s in spots) {
+        final spot = tester.getRect(s).inflate(9);
+        expect(
+          holes.any((h) => (h.topLeft - spot.topLeft).distance < 1 && (h.bottomRight - spot.bottomRight).distance < 1),
+          isTrue,
+          reason: '$s at $spot is in the light, not $holes',
+        );
+      }
+    }
+
+    testWidgets('leaves only the lit target in the light, and follows it', (tester) async {
+      final guide = FirstRunGuide()..begin();
+      await tester.pumpWidget(app(AppState(catalog: catalog, store: MemoryStore()), guide));
+      await tester.pumpAndSettle();
+      expectLit(tester, [today]);
+
+      tester.view.physicalSize = const Size(1080, 1500);
+      await tester.pumpAndSettle();
+      await tester.dragUntilVisible(today, find.byType(ListView), const Offset(0, -60));
+      await tester.pumpAndSettle();
+      final before = tester.getRect(today);
+      await tester.drag(find.byType(ListView), const Offset(0, -40));
+      await tester.pump();
+      expect(tester.getRect(today), isNot(before));
+      expectLit(tester, [today]);
+
+      guide.finish();
+      await tester.pumpAndSettle();
+      expect(veil, paintsNothing);
+    });
+
+    testWidgets('is not there on a tab with nothing to tap', (tester) async {
+      await tester.pumpWidget(app(AppState(catalog: catalog, store: MemoryStore()), FirstRunGuide()..begin()));
+      await tester.pumpAndSettle();
+      await tap(tester, find.text('Storico'));
+      expect(veil, paintsNothing);
+      await tap(tester, find.text('Settimana'));
+      expectLit(tester, [today]);
+    });
+
+    testWidgets('leaves in the light what there is to fill in or choose from', (tester) async {
+      await tester.pumpWidget(app(AppState(catalog: catalog, store: MemoryStore()), FirstRunGuide()..begin()));
+      await tester.pumpAndSettle();
+      await tap(tester, today);
+      expectLit(tester, [newRoutine]);
+      await tap(tester, newRoutine);
+
+      // The name with its label, also while it is typed without a halo.
+      Finder spotOf(Finder inside) => find.ancestor(of: inside, matching: find.byType(GuideSpot)).last;
+      final name = find.byKey(const Key('routine.name'));
+      expect(tester.getRect(spotOf(name)).top, lessThan(tester.getRect(name).top - 10));
+      expectLit(tester, [spotOf(name)]);
+      await tester.enterText(name, 'Gambe');
+      await tester.pumpAndSettle();
+      expect(halos(), 0);
+      expectLit(tester, [spotOf(name)]);
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+
+      // The search and the list, then the button too.
+      final addExercise = find.byKey(const Key('routine.addExercise'));
+      if (addExercise.evaluate().isNotEmpty) await tap(tester, addExercise);
+      final search = find.byKey(const Key('picker.search'));
+      final list = find.byType(ListView);
+      expectLit(tester, [search, list]);
+      await tap(tester, find.text('Goblet Squat'));
+      expectLit(tester, [search, list, find.widgetWithText(GradientButton, 'Aggiungi 1 esercizio')]);
+      await tap(tester, find.text('Aggiungi 1 esercizio'));
+
+      // The sets, also once "Fatto" is lit; a note while it is typed.
+      await tap(tester, find.text('Goblet Squat'));
+      final sets = spotOf(find.byKey(const Key('config.amount.0')));
+      expectLit(tester, [sets]);
+      await tap(tester, find.descendant(of: find.byKey(const Key('config.amount.0')), matching: find.byIcon(Icons.add_rounded)));
+      final done = find.byKey(const Key('config.done'));
+      expectLit(tester, [done, sets]);
+      await tap(tester, find.byType(TextField));
+      expectLit(tester, [done, sets, find.byType(TextField)]);
+    });
   });
 
   testWidgets('without the guide a day of rest is marked in lime', (tester) async {

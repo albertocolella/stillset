@@ -9,6 +9,7 @@ import '../widgets/common.dart';
 import '../widgets/exercise_filters.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/first_run_guide.dart';
+import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
 import 'exercise_detail_screen.dart';
 import 'exercise_sheet.dart';
@@ -135,7 +136,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GuideVeil(active: GuideScope.running(context), child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final state = AppScope.of(context);
@@ -145,6 +148,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     final results = _results();
     final query = _query.text.trim();
     final n = _picked.length;
+    // The guide leaves the search and the list in the light also once
+    // something is picked: a routine has more than one exercise.
+    final choosing = GuideScope.maybeOf(context)?.step == GuideStep.pickExercises;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
@@ -154,7 +160,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
-            child: TextField(
+            child: GuideSpot(on: choosing, child: TextField(
               key: const Key('picker.search'),
               controller: _query,
               autofocus: false,
@@ -173,7 +179,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                       ),
               ),
               onChanged: (_) => setState(() {}),
-            ),
+            )),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -222,7 +228,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               child: Text(l.noExercisesFound, style: const TextStyle(color: StillsetColors.textSecondary)),
             ),
           Expanded(
-            child: ListView.builder(
+            child: GuideSpot(on: choosing, radius: 0, child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
               itemCount: results.length + (query.isEmpty ? 0 : 1),
               itemBuilder: (context, i) {
@@ -252,7 +258,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                   child: _row(e, fmt),
                 );
               },
-            ),
+            )),
           ),
           if (n > 0)
             BottomAction(
