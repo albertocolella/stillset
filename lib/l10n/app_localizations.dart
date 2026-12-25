@@ -2008,7 +2008,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyUpdated.
   ///
   /// In it, this message translates to:
-  /// **'Aggiornata il 24 dicembre 2026'**
+  /// **'Aggiornata il 25 dicembre 2026'**
   String get privacyUpdated;
 
   /// No description provided for @privacyShortTitle.
@@ -2020,7 +2020,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyShortBody.
   ///
   /// In it, this message translates to:
-  /// **'Stillset funziona senza account e senza internet. I tuoi dati restano sul telefono: non li raccogliamo, non li vendiamo e non li condividiamo con nessuno. Con Stillset Pro puoi scegliere di salvarne copie in una cartella o sul tuo Google Drive.'**
+  /// **'Stillset funziona senza account e senza internet. I tuoi dati restano sul telefono: non li raccogliamo, non li vendiamo e non li condividiamo con nessuno.'**
   String get privacyShortBody;
 
   /// No description provided for @privacyDeviceTitle.
@@ -2032,7 +2032,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeviceBody.
   ///
   /// In it, this message translates to:
-  /// **'Il profilo (nome, sesso, data di nascita, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
+  /// **'Il profilo (nome, sesso, data di nascita, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, e lo storico degli allenamenti. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
   String get privacyDeviceBody;
 
   /// No description provided for @privacyHealthTitle.
@@ -2050,13 +2050,13 @@ abstract class AppLocalizations {
   /// No description provided for @privacyBackupTitle.
   ///
   /// In it, this message translates to:
-  /// **'Backup automatico'**
+  /// **'Copie che esporti'**
   String get privacyBackupTitle;
 
   /// No description provided for @privacyBackupBody.
   ///
   /// In it, this message translates to:
-  /// **'Solo con Stillset Pro e solo se lo attivi, l\'app salva copie dei dati elencati sopra dove scegli tu, e le legge quando chiedi di ripristinarle. Noi non abbiamo accesso alle copie.\n\nIn una cartella: Stillset vede solo quella che scegli. Chi può aprirla può leggere le copie non cifrate, comprese le app che la sincronizzano altrove.\n\nSu Google Drive: le copie passano direttamente dal telefono a Google e stanno in una cartella nascosta, che le altre app non vedono. Google comunica all\'app l\'indirizzo email dell\'account scelto, che resta sul telefono per mostrarti quale stai usando. Stillset non può vedere gli altri file del tuo Drive.\n\nPuoi cifrare le copie con una chiave creata sul telefono, che salvi in un file: senza la chiave nessuno può leggerle, nemmeno Google o noi. Senza cifratura, su Drive le protegge Google come gli altri tuoi file. Se il backup di Android è attivo e cifrato end-to-end, può portare la chiave su un telefono nuovo; i tuoi dati non ci finiscono.\n\nPuoi scollegare la cartella o l\'account quando vuoi.'**
+  /// **'L\'app non fa copie da sola. Quando esporti i dati, il file va dove scegli tu e contiene tutto quello elencato sopra. Non è cifrato: chi può aprirlo può leggerlo.'**
   String get privacyBackupBody;
 
   /// No description provided for @privacyImportTitle.
@@ -2092,7 +2092,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyNoTrackingBody.
   ///
   /// In it, this message translates to:
-  /// **'L\'app non contiene pubblicità, strumenti di analisi o tracciamento. Si collega a internet solo per l\'acquisto di Stillset Pro, gestito dal Play Store, e per il backup su Google Drive, se lo colleghi.'**
+  /// **'L\'app non contiene pubblicità, strumenti di analisi o tracciamento, e non si collega a internet.'**
   String get privacyNoTrackingBody;
 
   /// No description provided for @privacyDeleteTitle.
@@ -2104,7 +2104,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeleteBody.
   ///
   /// In it, this message translates to:
-  /// **'Ogni allenamento si può cancellare dallo Storico. Disinstallando l\'app, o cancellandone i dati dalle impostazioni di Android, viene eliminato tutto ciò che è sul telefono. Le copie in una cartella restano lì finché non le cancelli tu. Quelle su Google Drive si cancellano dalla schermata del backup nell\'app o dalle impostazioni di Google Drive.'**
+  /// **'Ogni allenamento si può cancellare dallo Storico. Disinstallando l\'app, o cancellandone i dati dalle impostazioni di Android, viene eliminato tutto ciò che è sul telefono. I file che hai esportato restano dove li hai salvati finché non li cancelli tu.'**
   String get privacyDeleteBody;
 
   /// No description provided for @privacyContactTitle.
@@ -2586,6 +2586,42 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Pro attivo'**
   String get proActive;
+
+  /// No description provided for @proPrivacyShortBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Stillset funziona senza account e senza internet. I tuoi dati restano sul telefono: non li raccogliamo, non li vendiamo e non li condividiamo con nessuno. Con Stillset Pro puoi scegliere di salvarne copie in una cartella o sul tuo Google Drive.'**
+  String get proPrivacyShortBody;
+
+  /// No description provided for @proPrivacyDeviceBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Il profilo (nome, sesso, data di nascita, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
+  String get proPrivacyDeviceBody;
+
+  /// No description provided for @proPrivacyBackupTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Backup automatico'**
+  String get proPrivacyBackupTitle;
+
+  /// No description provided for @proPrivacyBackupBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo con Stillset Pro e solo se lo attivi, l\'app salva copie dei dati elencati sopra dove scegli tu, e le legge quando chiedi di ripristinarle. Noi non abbiamo accesso alle copie.\n\nIn una cartella: Stillset vede solo quella che scegli. Chi può aprirla può leggere le copie non cifrate, comprese le app che la sincronizzano altrove.\n\nSu Google Drive: le copie passano direttamente dal telefono a Google e stanno in una cartella nascosta, che le altre app non vedono. Google comunica all\'app l\'indirizzo email dell\'account scelto, che resta sul telefono per mostrarti quale stai usando. Stillset non può vedere gli altri file del tuo Drive.\n\nPuoi cifrare le copie con una chiave creata sul telefono, che salvi in un file: senza la chiave nessuno può leggerle, nemmeno Google o noi. Senza cifratura, su Drive le protegge Google come gli altri tuoi file. Se il backup di Android è attivo e cifrato end-to-end, può portare la chiave su un telefono nuovo; i tuoi dati non ci finiscono.\n\nPuoi scollegare la cartella o l\'account quando vuoi.'**
+  String get proPrivacyBackupBody;
+
+  /// No description provided for @proPrivacyNoTrackingBody.
+  ///
+  /// In it, this message translates to:
+  /// **'L\'app non contiene pubblicità, strumenti di analisi o tracciamento. Si collega a internet solo per l\'acquisto di Stillset Pro, gestito dal Play Store, e per il backup su Google Drive, se lo colleghi.'**
+  String get proPrivacyNoTrackingBody;
+
+  /// No description provided for @proPrivacyDeleteBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni allenamento si può cancellare dallo Storico. Disinstallando l\'app, o cancellandone i dati dalle impostazioni di Android, viene eliminato tutto ciò che è sul telefono. Le copie in una cartella restano lì finché non le cancelli tu. Quelle su Google Drive si cancellano dalla schermata del backup nell\'app o dalle impostazioni di Google Drive.'**
+  String get proPrivacyDeleteBody;
 
   /// No description provided for @proTileHint.
   ///

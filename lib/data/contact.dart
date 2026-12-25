@@ -34,9 +34,10 @@ abstract final class Contact {
   }
 
   /// The order number instead of a plain yes: a yes can be typed by anyone,
-  /// an order number can be looked up in Play Console.
-  static String proLine(Pro pro, {required String yes, required String no, required String Function(String) order}) {
-    if (!pro.unlocked) return no;
+  /// an order number can be looked up in Play Console. Null in a build without
+  /// Pro, whose messages don't mention it.
+  static String? proLine(Pro pro, {required String yes, required String no, required String Function(String) order}) {
+    if (!pro.unlocked) return pro.available ? no : null;
     final id = pro.orderId;
     return id == null ? yes : order(id);
   }

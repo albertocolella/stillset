@@ -35,7 +35,7 @@ No account, no ads, no tracking. It works in airplane mode.
 - **Shows how it's going.** Last time and personal best while you train, a
   calendar of your workouts and a recap every Monday.
 - **Lets you in and out.** Import from GymMane, Strong, Hevy, FitNotes or CSV.
-  Export everything to a file, for free, whenever you like.
+  Export everything to a file, whenever you like.
 
 Stillset doesn't give you a training plan: you bring the routine, it gets you
 through it.
@@ -43,18 +43,14 @@ through it.
 ## Your data
 
 Nothing leaves your phone unless you choose it, and you always know where it
-goes. The app goes online only to buy Pro and to back up to Google Drive, if
-you connect it. Workouts reach Health Connect only if you turn it on. Read the
-[privacy policy](docs/privacy.md).
+goes. The app doesn't connect to the internet. Workouts reach Health Connect
+only if you turn it on. To keep a copy safe, or to move to a new phone, export
+a file and restore it. Read the [privacy policy](docs/privacy.md).
 
-## Free and Pro
+## Free forever
 
-Everything you need to train is free, forever. **Stillset Pro** is a
-one-time purchase, no subscription, for automatic backups (in a folder or on
-Google Drive), progress charts and body weight over time.
-
-The app in this repository is open source and works without Pro. The code of
-the Pro backup, of the charts and of the purchase is closed, in a separate module.
+The whole app is free: no subscription, no purchases, no ads. Its code is all
+here, open source.
 
 ## Build it yourself
 

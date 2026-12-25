@@ -2,6 +2,7 @@ name: Release
 
 # Push a tag like v1.0.0 to publish a release. The tag must match the
 # version in pubspec.yaml; the build number is this workflow's run number.
+# The APK is public, so it is the app of this repository, without Pro.
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
@@ -16,23 +17,14 @@ jobs:
       # Build numbers never go back: this repository continues the counter of
       # an earlier one, and Android refuses to install a lower number.
       BUILD_OFFSET: 2000
-      PRO_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
       # Contents read-only on the private stillset-img repository: its drawings
       # go into the build. Without it exercises keep the placeholder.
       IMG_TOKEN: ${{ secrets.STILLSET_IMG_TOKEN }}
     # Actions are pinned to a commit and leave no token on disk: they run next
-    # to the private Pro code and a token that can write to its repository.
+    # to the private drawings and the signing key.
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          persist-credentials: false
-      - name: Check out Stillset Pro
-        if: env.PRO_TOKEN != ''
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          repository: albertocolella/stillset-pro
-          token: ${{ secrets.STILLSET_PRO_TOKEN }}
-          path: .pro
           persist-credentials: false
       - name: Check the tag against pubspec.yaml
         run: |
@@ -51,12 +43,6 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test
-      - name: Add Stillset Pro
-        if: env.PRO_TOKEN != ''
-        run: |
-          flutter pub add 'stillset_pro:{"path":".pro"}'
-          cp .pro/entry/main_pro.dart lib/main_pro.dart
-          echo "TARGET=lib/main_pro.dart" >> "$GITHUB_ENV"
       - name: Check out the exercise drawings
         if: env.IMG_TOKEN != ''
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -78,7 +64,7 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stillset.jks"
           echo "STILLSET_KEYSTORE_PATH=$RUNNER_TEMP/stillset.jks" >> "$GITHUB_ENV"
       - run: echo "BUILD_NUMBER=$((BUILD_OFFSET + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
-      - run: flutter build apk --release --build-number="$BUILD_NUMBER" -t ${TARGET:-lib/main.dart} --dart-define=STILLSET_CONTACT="$STILLSET_CONTACT"
+      - run: flutter build apk --release --build-number="$BUILD_NUMBER" --dart-define=STILLSET_CONTACT="$STILLSET_CONTACT"
         env:
           STILLSET_KEYSTORE_PASSWORD: ${{ secrets.STILLSET_KEYSTORE_PASSWORD }}
           # Empty until the variable exists: then Profilo shows "Scrivimi".

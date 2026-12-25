@@ -45,13 +45,17 @@ The version lives in `pubspec.yaml` as `MAJOR.MINOR.PATCH`:
 - **MINOR** changes with breaking changes or important features;
 - **PATCH** changes with small features and fixes.
 
-The build number after `+` is set by CI (workflow run plus 1000), so every APK
+The build number after `+` is set by CI (workflow run plus 2000), so every APK
 has its own. Profile → Info shows both.
 
-- Every merge into `main` builds a test APK, `vX.Y.Z-test.N` (`apk.yml`). It
-  includes Pro, so it is published in the private Pro repository.
+- Every merge into `main` builds two test APKs (`apk.yml`):
+  `vX.Y.Z-test.N-base` is the public app, from this repository, plus the
+  exercise drawings; `vX.Y.Z-test.N-pro` adds the author's private extra
+  features, which are not in the public app. They share the signing key, the
+  build number and the data on the phone, so each installs over the other. Both
+  are published in a private repository.
 - To publish a release: bump `version` in `pubspec.yaml`, move the
   "Unreleased" notes in [CHANGELOG.md](../CHANGELOG.md) under the new version,
   merge, then push a tag `vX.Y.Z` on main. `release.yml` checks the tag
-  against `pubspec.yaml`, runs the tests and publishes the APK with the
-  changelog section as notes.
+  against `pubspec.yaml`, runs the tests and publishes the APK of the public
+  app with the changelog section as notes.

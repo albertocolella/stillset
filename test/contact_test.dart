@@ -55,8 +55,14 @@ void main() {
 
     await tapRow(tester, FakePro(unlocked: true));
     expect(sent!['body'], contains("Pro: sì, senza numero d'ordine"));
-    await tapRow(tester, NoPro());
+    await tapRow(tester, FakePro());
     expect(sent!['body'], contains('Pro: no'));
+  });
+
+  testWidgets('a build without Pro does not mention it in the message', (tester) async {
+    phone(hasMailApp: true);
+    await tapRow(tester, NoPro());
+    expect(sent!['body'], '\n\n--\nVersione 1.0.0 (2001) · Android 16, asus AI2302');
   });
 
   testWidgets('without a mail app the address is shown', (tester) async {

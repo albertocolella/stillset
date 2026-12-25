@@ -1209,21 +1209,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get creditsTileHint => 'Daten, Schriften und Open-Source-Lizenzen';
 
   @override
-  String get privacyUpdated => 'Aktualisiert am 24. Dezember 2026';
+  String get privacyUpdated => 'Aktualisiert am 25. Dezember 2026';
 
   @override
   String get privacyShortTitle => 'Kurz gesagt';
 
   @override
   String get privacyShortBody =>
-      'Stillset funktioniert ohne Konto und ohne Internet. Deine Daten bleiben auf deinem Handy: Wir erheben, verkaufen und teilen sie mit niemandem. Mit Stillset Pro kannst du Kopien in einem Ordner oder in deinem eigenen Google Drive speichern, wenn du das möchtest.';
+      'Stillset funktioniert ohne Konto und ohne Internet. Deine Daten bleiben auf deinem Handy: Wir erheben, verkaufen und teilen sie mit niemandem.';
 
   @override
   String get privacyDeviceTitle => 'Was auf deinem Handy bleibt';
 
   @override
   String get privacyDeviceBody =>
-      'Dein Profil (Name, Geschlecht, Geburtsdatum, Größe, Gewicht, Einheiten), Routinen, Wochenplan, die von dir erstellten Übungen mit ihren Fotos, dein Trainingsverlauf und dein Gewichtsverlauf. Sie liegen im privaten Speicher der App und sind nicht im automatischen Android-Backup enthalten. Wenn du mit der direkten Übertragung von Android auf ein neues Handy wechselst, kommen sie dort an, ohne über uns zu laufen.';
+      'Dein Profil (Name, Geschlecht, Geburtsdatum, Größe, Gewicht, Einheiten), Routinen, Wochenplan, die von dir erstellten Übungen mit ihren Fotos und dein Trainingsverlauf. Sie liegen im privaten Speicher der App und sind nicht im automatischen Android-Backup enthalten. Wenn du mit der direkten Übertragung von Android auf ein neues Handy wechselst, kommen sie dort an, ohne über uns zu laufen.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';
@@ -1233,11 +1233,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nur wenn du es im Profil einschaltest, schreibt Stillset jedes beendete Training in Health Connect: die Art (Krafttraining), den Namen der Routine sowie Beginn und Ende. Stillset liest keine Daten aus Health Connect. Die Daten werden weder für Werbung verwendet noch mit jemandem geteilt. Du kannst das Senden jederzeit im Profil beenden und die Berechtigung in den Einstellungen von Health Connect entfernen.';
 
   @override
-  String get privacyBackupTitle => 'Automatisches Backup';
+  String get privacyBackupTitle => 'Kopien, die du exportierst';
 
   @override
   String get privacyBackupBody =>
-      'Nur mit Stillset Pro und nur wenn du es einschaltest, speichert die App Kopien der oben genannten Daten dort, wo du es möchtest, und liest sie, wenn du sie wiederherstellen willst. Wir haben keinen Zugriff auf die Kopien.\n\nIn einem Ordner: Stillset sieht nur den, den du auswählst. Wer ihn öffnen kann, kann die nicht verschlüsselten Kopien lesen, auch Apps, die ihn anderswohin synchronisieren.\n\nIn Google Drive: Die Kopien gehen direkt von deinem Handy zu Google und bleiben in einem versteckten Ordner, den andere Apps nicht sehen. Google gibt der App die E-Mail-Adresse des Kontos, das du auswählst. Sie bleibt auf deinem Handy, damit du siehst, welches Konto verwendet wird. Stillset kann die anderen Dateien in deinem Drive nicht sehen.\n\nDu kannst die Kopien mit einem Schlüssel verschlüsseln, der auf deinem Handy erstellt wird und den du als Datei speicherst: Ohne den Schlüssel kann sie niemand lesen, auch nicht Google oder wir. Ohne Verschlüsselung schützt Google sie in Drive wie deine anderen Dateien. Ist das Android-Backup eingeschaltet und Ende-zu-Ende-verschlüsselt, kann es den Schlüssel auf ein neues Handy mitnehmen; deine Daten gehen nicht dorthin.\n\nDu kannst den Ordner oder das Konto jederzeit trennen.';
+      'Die App macht von sich aus keine Kopien. Wenn du deine Daten exportierst, landet die Datei dort, wo du es möchtest, und enthält alles oben Genannte. Sie ist nicht verschlüsselt: Wer sie öffnen kann, kann sie lesen.';
 
   @override
   String get privacyImportTitle => 'Import aus anderen Apps';
@@ -1258,14 +1258,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyNoTrackingBody =>
-      'Die App enthält keine Werbung, keine Analysedienste und kein Tracking. Sie verbindet sich nur für den Kauf von Stillset Pro, den der Play Store abwickelt, und für das Google-Drive-Backup mit dem Internet, falls du es verbindest.';
+      'Die App enthält keine Werbung, keine Analysedienste und kein Tracking und verbindet sich nicht mit dem Internet.';
 
   @override
   String get privacyDeleteTitle => 'Deine Daten löschen';
 
   @override
   String get privacyDeleteBody =>
-      'Jedes Training lässt sich im Verlauf löschen. Wenn du die App deinstallierst oder ihre Daten in den Android-Einstellungen löschst, wird alles auf dem Handy gelöscht. Kopien in einem Ordner bleiben dort, bis du sie löschst. Die in Google Drive kannst du auf dem Backup-Bildschirm der App oder in den Einstellungen von Google Drive löschen.';
+      'Jedes Training lässt sich im Verlauf löschen. Wenn du die App deinstallierst oder ihre Daten in den Android-Einstellungen löschst, wird alles auf dem Handy gelöscht. Dateien, die du exportiert hast, bleiben dort, wo du sie gespeichert hast, bis du sie löschst.';
 
   @override
   String get privacyContactTitle => 'Kontakt';
@@ -1542,6 +1542,29 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get proActive => 'Pro aktiv';
+
+  @override
+  String get proPrivacyShortBody =>
+      'Stillset funktioniert ohne Konto und ohne Internet. Deine Daten bleiben auf deinem Handy: Wir erheben, verkaufen und teilen sie mit niemandem. Mit Stillset Pro kannst du Kopien in einem Ordner oder in deinem eigenen Google Drive speichern, wenn du das möchtest.';
+
+  @override
+  String get proPrivacyDeviceBody =>
+      'Dein Profil (Name, Geschlecht, Geburtsdatum, Größe, Gewicht, Einheiten), Routinen, Wochenplan, die von dir erstellten Übungen mit ihren Fotos, dein Trainingsverlauf und dein Gewichtsverlauf. Sie liegen im privaten Speicher der App und sind nicht im automatischen Android-Backup enthalten. Wenn du mit der direkten Übertragung von Android auf ein neues Handy wechselst, kommen sie dort an, ohne über uns zu laufen.';
+
+  @override
+  String get proPrivacyBackupTitle => 'Automatisches Backup';
+
+  @override
+  String get proPrivacyBackupBody =>
+      'Nur mit Stillset Pro und nur wenn du es einschaltest, speichert die App Kopien der oben genannten Daten dort, wo du es möchtest, und liest sie, wenn du sie wiederherstellen willst. Wir haben keinen Zugriff auf die Kopien.\n\nIn einem Ordner: Stillset sieht nur den, den du auswählst. Wer ihn öffnen kann, kann die nicht verschlüsselten Kopien lesen, auch Apps, die ihn anderswohin synchronisieren.\n\nIn Google Drive: Die Kopien gehen direkt von deinem Handy zu Google und bleiben in einem versteckten Ordner, den andere Apps nicht sehen. Google gibt der App die E-Mail-Adresse des Kontos, das du auswählst. Sie bleibt auf deinem Handy, damit du siehst, welches Konto verwendet wird. Stillset kann die anderen Dateien in deinem Drive nicht sehen.\n\nDu kannst die Kopien mit einem Schlüssel verschlüsseln, der auf deinem Handy erstellt wird und den du als Datei speicherst: Ohne den Schlüssel kann sie niemand lesen, auch nicht Google oder wir. Ohne Verschlüsselung schützt Google sie in Drive wie deine anderen Dateien. Ist das Android-Backup eingeschaltet und Ende-zu-Ende-verschlüsselt, kann es den Schlüssel auf ein neues Handy mitnehmen; deine Daten gehen nicht dorthin.\n\nDu kannst den Ordner oder das Konto jederzeit trennen.';
+
+  @override
+  String get proPrivacyNoTrackingBody =>
+      'Die App enthält keine Werbung, keine Analysedienste und kein Tracking. Sie verbindet sich nur für den Kauf von Stillset Pro, den der Play Store abwickelt, und für das Google-Drive-Backup mit dem Internet, falls du es verbindest.';
+
+  @override
+  String get proPrivacyDeleteBody =>
+      'Jedes Training lässt sich im Verlauf löschen. Wenn du die App deinstallierst oder ihre Daten in den Android-Einstellungen löschst, wird alles auf dem Handy gelöscht. Kopien in einem Ordner bleiben dort, bis du sie löschst. Die in Google Drive kannst du auf dem Backup-Bildschirm der App oder in den Einstellungen von Google Drive löschen.';
 
   @override
   String get proTileHint => 'Automatisches Backup und Statistik';

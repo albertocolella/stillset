@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The app is free and complete: nothing is sold in it, and it does not connect to the internet. The privacy policy says so.
 - In a set with reps, "Fatto" quickly fills the ring with green, then the workout moves on by itself. The ring is empty until then, as in a timed set. The button is a tick, round like pause and resume; screen readers still say "Fatto".
 - The first questions can be skipped. What is not given is never made up: without a weight there is no calorie estimate, and a tap on its place offers to add it. The units follow the phone's country. Everything can be added in "I tuoi dati", where a field can now also be left empty.
 - The workout's notifications have buttons: "Pausa" in a timed set, "Fatto" in a set with reps, "Pausa" and "Salta" in a rest, "Riprendi" while paused, "Inizia" at the end of the warm-up. They work with the screen off and after Android has closed the app, and timer, alerts and notification stay together. Opened again after that, the app goes back to the workout where it is.
@@ -41,7 +42,7 @@ that section into the GitHub release notes.
 - First-run guide: only one thing is lime at a time. "Riposo" is no longer marked, what is already chosen turns white, and while a name is being typed nothing else lights up. The halo of "Fatto" is no longer cut by the edge of the screen.
 - First questions: gender and units start with nothing chosen, height and weight wait for the units, and the text at the top is shorter.
 - Fix: from 100 reps up, the number in the workout ring broke onto two lines. Long weights and times while editing a routine did the same with large system text.
-- Your own exercises can have a photo, and can be changed or deleted: in the exercise list, swipe right to change and left to delete, or use the pencil beside the name in the routine. Deleting one leaves routines and history as they are. Photos go into exports and Pro copies.
+- Your own exercises can have a photo, and can be changed or deleted: in the exercise list, swipe right to change and left to delete, or use the pencil beside the name in the routine. Deleting one leaves routines and history as they are. Photos go into exports.
 - Equipment is a tag field, with the known equipment to tap and any other to type, and is shown in the app's language.
 - Exercise list: rows are cards like in the routine, the chosen filter is lime, and "Tuoi" shows only your own exercises.
 - The ring of "Pronto" is blue, like rest and the ring that opens a workout; lime is only for the exercise itself.
@@ -54,7 +55,6 @@ that section into the GitHub release notes.
 - First questions: the same pulsing halo as the first-run guide lights up what to fill in next, from the name to "Inizia".
 - Fix: in the first-run guide, tapping the routine's name closed the keyboard at once and took a second tap.
 - The weekly recap lists every exercise that got better that week, by weight, reps or time, not only the heaviest one.
-- With Pro, "Progressi" in Storico opens the progress charts, by week and by exercise.
 - Fix: warm-up sets no longer count in the week's volume.
 - Fix: in the Storico calendar, workouts from before the clocks last changed were missing.
 - Launch ring: sharper edge, with a fainter and wider glow like the workout ring's.
@@ -63,7 +63,7 @@ that section into the GitHub release notes.
 - "Tempo di avvio" in Profilo → Allenamento sets how long a workout takes to start after "Inizia", from 0 to 10 seconds, for every routine. It is 5 seconds unless changed.
 - The lead-in waits while the question about ending the workout is on screen.
 - Starting a routine: the screen stays dark while a blue ring fills, the workout fades in, then the ring empties and the first set starts. It takes the place of the first "Pronto"; the ones between exercises stay as they were.
-- The name "Stillset" now looks as on the site, "Still" white and "set" lime, with the icon's ring: on the first questions, the Pro screen and at the bottom of Profilo.
+- The name "Stillset" now looks as on the site, "Still" white and "set" lime, with the icon's ring: on the first questions and at the bottom of Profilo.
 - Fix: "Esercizio tolto · Annulla" in the routine editor no longer stays on screen forever; it goes away after a few seconds and when the editor closes.
 - Minimize a workout: the arrow at the top shrinks it to a bar above the tabs, with the time, one button (pause, skip the rest, resume or Fatto) and a line that fills as the exercise goes on. Tap the bar to open it again.
 - Calories moved from the top bar to a side panel beside the ring, opened with a tap on its tab. The set count is aligned right.
@@ -71,19 +71,15 @@ that section into the GitHub release notes.
 - Rounds: run a routine more than once ("Giri"), or add one more round from the summary.
 - Set types: warm-up, to failure and drop set. Warm-ups count neither in records nor in sets; drop sets follow with no rest.
 - Vibration goes through the app's own Android code with the media vibration setting, so silent mode and the alarm vibration setting don't mute it.
-- With Pro, a PRO badge next to the Settimana title.
-- Body weight: a card in Profile with the latest weight, its change and the last 90 days; "Registra peso" logs one weight per day and updates the profile weight. Following it over time is part of Pro; without Pro the card updates the current weight.
-- The other body measurements and progress photos, announced as Pro, are no longer planned.
+- Body weight: a card in Profile shows the current weight and updates it.
 - First-run guide: after the first-launch questions a slowly pulsing halo lights up, one at a time, what to tap to make the first routine, put it on today and start it. Each halo stays until tapped; nothing is blocked.
 - Profile warns when the phone's own vibration switch is off, with a button to its settings.
 - Confetti on the summary of a finished workout, a bigger burst with a "New record" card.
 - A build can plug in extra features (`ProFeatures`), with rows in Profilo → Dati.
-- Privacy policy and Pro screen: automatic backup in a chosen folder or on Google Drive, and encrypted copies.
-- Android's backup, when it is end-to-end encrypted, carries the key of the encrypted copies to a new phone, and nothing else (Android 12 and later).
-- Moving to a new phone with Android's direct transfer (Android 12 and later) brings the data and the profile along, for free. Cloud backup stays off without Pro.
+- Moving to a new phone with Android's direct transfer (Android 12 and later) brings the data and the profile along. Android's cloud backup stays off.
 - Profile and the monthly reminder say that Android's backup does not include Stillset.
-- Privacy policy and first-launch texts say more exactly what the data is for and who can read the Drive copies.
-- "Scrivimi" in Profile, in the official builds only: opens the mail app with version, phone and, for Pro, the Google order number already written.
+- Privacy policy and first-launch texts say more exactly what the data is for.
+- "Scrivimi" in Profile, in the official builds only: opens the mail app with version and phone already written.
 - Softer sound when a timer ends: a chord that fades out, in tune with the countdown beeps.
 
 ## 0.9.0
