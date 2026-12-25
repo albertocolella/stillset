@@ -128,8 +128,11 @@ void main() {
             if (find.text(name).evaluate().isNotEmpty) name,
         }, names);
 
+    String? count() => tester.widgetList<Text>(find.byKey(const Key('picker.count'))).firstOrNull?.data;
+    expect(count(), '4 exercises');
     await choose('equipment', ['Dumbbells']);
     shows({'Goblet squat'});
+    expect(count(), '1 of 4 exercises');
     await choose('equipment', ['Bands']);
     shows({'Goblet squat', 'Band row'});
     expect(find.descendant(of: find.byKey(const Key('picker.equipment')), matching: find.text('Equipment  2')), findsOneWidget);
@@ -138,6 +141,7 @@ void main() {
     await choose('equipment', ['Dumbbells']);
     shows({});
     expect(find.text('No exercises match these filters.'), findsOneWidget);
+    expect(count(), isNull);
     // Cleared, everything for the legs is back; typed equipment is there too.
     await choose('equipment', ['Clear']);
     shows({'Goblet squat', 'Leg press', 'Bag carry'});
@@ -146,6 +150,12 @@ void main() {
     await choose('equipment', ['Clear']);
     await choose('type', ['Yours']);
     shows({'Bag carry'});
+    await choose('type', ['Clear']);
+    await choose('muscle', ['Clear']);
+    expect(count(), '4 exercises');
+    await tester.enterText(find.byKey(const Key('picker.search')), 'leg');
+    await tester.pump();
+    expect(count(), '1 of 4 exercises');
   });
 
   testWidgets('the list can be filtered by type, with the own exercises beside', (tester) async {

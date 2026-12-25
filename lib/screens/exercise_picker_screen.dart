@@ -146,6 +146,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     final own = types.length == 1 && types.single == null;
     final equipment = _equipmentIn(state);
     final results = _results();
+    final total = state.allExercises.all.length;
+    final nothing = results.isEmpty && (types.isNotEmpty || _groups.isNotEmpty || equipment.isNotEmpty);
     final query = _query.text.trim();
     final n = _picked.length;
     // The guide leaves the search and the list in the light also once
@@ -213,6 +215,17 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               ),
             ]),
           ),
+          // How many there are, and how many the search and the filters leave.
+          if (!nothing)
+            Container(
+              alignment: AlignmentDirectional.centerStart,
+              padding: const EdgeInsets.fromLTRB(24, 10, 20, 0),
+              child: Text(
+                results.length == total ? l.exerciseCount(total) : l.exerciseCountOf(results.length, total),
+                key: const Key('picker.count'),
+                style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+              ),
+            ),
           const SizedBox(height: 8),
           if (own)
             Padding(
@@ -222,7 +235,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
               ),
             ),
-          if (results.isEmpty && (types.isNotEmpty || _groups.isNotEmpty || equipment.isNotEmpty))
+          if (nothing)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
               child: Text(l.noExercisesFound, style: const TextStyle(color: StillsetColors.textSecondary)),

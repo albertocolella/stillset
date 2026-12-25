@@ -120,6 +120,7 @@
   "typeStretching": "Alongamento",
   "typeCardio": "Cardio",
   "typePlyometrics": "Pliometria",
+  "exerciseCountOf": "{count} de {total} exercícios",
   "showNExercises": "{count, plural, =0{Nenhum exercício} =1{Ver 1 exercício} other{Ver {count} exercícios}}",
   "noExercisesFound": "Nenhum exercício com estes filtros.",
   "all": "Todos",
