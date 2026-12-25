@@ -57,10 +57,16 @@ void main() {
 
   test('holds start timed, movements start with reps', () {
     ExerciseKind kind(String id) => catalog.byId(id)!.defaultKind;
-    for (final id in ['Plank', 'Side_Bridge', 'Plank_Shoulder_Tap', 'Childs_Pose', 'One_Handed_Hang']) {
+    for (final id in [
+      'Plank', 'Side_Bridge', 'Plank_Shoulder_Tap', 'Childs_Pose', 'One_Handed_Hang', //
+      'Handstand', 'L-Sit', 'V-Sit', 'Front_Lever', 'Full_Planche', 'Human_Flag',
+    ]) {
       expect(kind(id), ExerciseKind.time, reason: id);
     }
-    for (final id in ['Push_Up_to_Side_Plank', 'Hang_Clean', 'Hanging_Leg_Raise', 'Pushups']) {
+    for (final id in [
+      'Push_Up_to_Side_Plank', 'Hang_Clean', 'Hanging_Leg_Raise', 'Pushups', //
+      'Handstand_Push-Ups', 'Skin_the_Cat', 'Leverage_Shrug',
+    ]) {
       expect(kind(id), ExerciseKind.reps, reason: id);
     }
     const own = Exercise(id: 'custom_1', name: 'Dead hang', primaryMuscles: [Muscle.forearms], custom: true);
@@ -71,9 +77,10 @@ void main() {
     List<PlannedSet> sets(String id) => RoutineExercise.fromExercise(catalog.byId(id)!).sets;
     expect(sets('Running_Outdoor'), [const PlannedSet.timed(Duration(minutes: 10))]);
     expect(sets('Bicycling_Stationary'), hasLength(1));
+    expect(sets('Ski_Ergometer'), hasLength(1));
     expect(sets('Burpees'), List.filled(3, const PlannedSet.timed(Duration(seconds: 30))));
     // The bursts are named by id.
-    expect(catalog.all.where((e) => e.category == 'cardio' && !e.isEndurance), hasLength(10));
+    expect(catalog.all.where((e) => e.category == 'cardio' && !e.isEndurance), hasLength(11));
   });
 
   test('a renamed exercise shows its new name where the old one was saved', () {
