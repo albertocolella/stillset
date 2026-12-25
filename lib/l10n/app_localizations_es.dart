@@ -359,6 +359,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchExercise => 'Buscar ejercicios';
 
   @override
+  String get clearSearch => 'Borrar la búsqueda';
+
+  @override
   String get filterMuscle => 'Músculo';
 
   @override

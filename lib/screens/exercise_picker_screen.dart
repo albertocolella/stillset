@@ -162,6 +162,15 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               decoration: InputDecoration(
                 hintText: l.searchExercise,
                 prefixIcon: const Icon(Icons.search_rounded),
+                // The keyboard stays as it is, and so do the filters.
+                suffixIcon: _query.text.isEmpty
+                    ? null
+                    : IconButton(
+                        key: const Key('picker.clearSearch'),
+                        tooltip: l.clearSearch,
+                        onPressed: () => setState(_query.clear),
+                        icon: const Icon(Icons.close_rounded, color: StillsetColors.textSecondary),
+                      ),
               ),
               onChanged: (_) => setState(() {}),
             ),

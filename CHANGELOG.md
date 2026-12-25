@@ -10,6 +10,7 @@ that section into the GitHub release notes.
 - The workout's notifications have buttons: "Pausa" in a timed set, "Fatto" in a set with reps, "Pausa" and "Salta" in a rest, "Riprendi" while paused, "Inizia" at the end of the warm-up. They work with the screen off and after Android has closed the app, and timer, alerts and notification stay together. Opened again after that, the app goes back to the workout where it is.
 - The reminder "È ora di allenarti" has "Inizia", which opens the app and starts the workout of the day.
 - An alert goes away when the step it announced ends, and alerts call the exercises by their name in the app's language.
+- Searching an exercise, an X on the right clears the text.
 - The notification that stays during a workout has Stillset's lime too, like the others. On phones with the light theme Android turns it into a dark green, so it stays readable.
 - Before Android 12, with the phone's light theme, the window behind the app is black instead of white, so it cannot flash while the app opens or the keyboard appears.
 - Fix: exercises brought in by a restored copy or an import stayed separate from the same ones in the list, without a picture. They are now linked when their name matches, in any of the app's languages, on import, on restore and when the app opens. Sets, weights, notes, history and records stay. Your own exercises with a photo, or with different equipment, are left alone.
