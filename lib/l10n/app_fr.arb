@@ -99,6 +99,7 @@
   "kindTimeShort": "temps",
   "addExercises": "Ajouter des exercices",
   "searchExercise": "Chercher un exercice",
+  "clearSearch": "Effacer la recherche",
   "filterMuscle": "Muscle",
   "filterEquipment": "Matériel",
   "filterClear": "Effacer",

@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Searching an exercise, an X on the right clears the text.
 - The notification that stays during a workout has Stillset's lime too, like the others. On phones with the light theme Android turns it into a dark green, so it stays readable.
 - Before Android 12, with the phone's light theme, the window behind the app is black instead of white, so it cannot flash while the app opens or the keyboard appears.
 - Fix: exercises brought in by a restored copy or an import stayed separate from the same ones in the list, without a picture. They are now linked when their name matches, in any of the app's languages, on import, on restore and when the app opens. Sets, weights, notes, history and records stay. Your own exercises with a photo, or with different equipment, are left alone.

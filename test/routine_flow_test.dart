@@ -8,6 +8,7 @@ import 'package:stillset/data/local_store.dart';
 import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
+import 'package:stillset/screens/exercise_picker_screen.dart';
 import 'package:stillset/screens/routine_editor_screen.dart';
 import 'package:stillset/screens/routines_screen.dart';
 import 'package:stillset/screens/week_screen.dart';
@@ -58,6 +59,32 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildStillsetTheme(), home: Scaffold(body: child)),
       );
+
+  testWidgets('the X clears the search and nothing else', (tester) async {
+    final state = AppState(catalog: catalog, store: MemoryStore());
+    await tester.pumpWidget(app(state, const ExercisePickerScreen()));
+    final search = find.byKey(const Key('picker.search'));
+    final clear = find.byKey(const Key('picker.clearSearch'));
+    // A filter on the abdominals leaves only the plank.
+    await tester.tap(find.byKey(const Key('picker.muscle')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Core').last);
+    await tester.pumpAndSettle();
+    Navigator.of(tester.element(search)).pop();
+    await tester.pumpAndSettle();
+    expect(clear, findsNothing);
+
+    await tester.enterText(search, 'squat');
+    await tester.pump();
+    expect(find.text('Plank'), findsNothing);
+    await tester.tap(clear);
+    await tester.pump();
+    expect(tester.widget<TextField>(search).controller!.text, isEmpty);
+    expect(tester.testTextInput.isVisible, isTrue, reason: 'ready to type again');
+    expect(find.text('Plank'), findsOneWidget);
+    expect(find.text('Pushups'), findsNothing, reason: 'the filter stays');
+    expect(clear, findsNothing);
+  });
 
   testWidgets('from the name, "next" leads to the button to add an exercise', (tester) async {
     final add = find.byKey(const Key('routine.addExercise'));

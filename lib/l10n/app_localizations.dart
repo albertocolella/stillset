@@ -697,6 +697,12 @@ abstract class AppLocalizations {
   /// **'Cerca un esercizio'**
   String get searchExercise;
 
+  /// No description provided for @clearSearch.
+  ///
+  /// In it, this message translates to:
+  /// **'Cancella la ricerca'**
+  String get clearSearch;
+
   /// No description provided for @filterMuscle.
   ///
   /// In it, this message translates to:
