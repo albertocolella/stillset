@@ -18,10 +18,10 @@ class ExerciseDrawingData {
   /// The canvas the paths are drawn on.
   static const canvas = 512.0;
 
-  final List<Path> female;
-  final List<Path> male;
+  final List<DrawingPose> female;
+  final List<DrawingPose> male;
 
-  List<Path> framesFor(Sex? sex) => sex == Sex.female ? female : male;
+  List<DrawingPose> framesFor(Sex? sex) => sex == Sex.female ? female : male;
 
   static String assetFor(String exerciseId) => 'packages/stillset_drawings/drawings/$exerciseId.json';
 
@@ -34,7 +34,7 @@ class ExerciseDrawingData {
       return null; // not in this build
     }
     final json = jsonDecode(raw) as Map<String, Object?>;
-    List<Path> frames(String key) => [for (final d in json[key]! as List) parsePath(d as String)];
+    List<DrawingPose> frames(String key) => [for (final d in json[key]! as List) DrawingPose(d as String)];
     return ExerciseDrawingData(female: frames('female'), male: frames('male'));
   }
 
@@ -61,6 +61,16 @@ class ExerciseDrawingData {
   }
 }
 
+/// One pose of a drawing. Its path is read only when it is shown: a picture in
+/// a list needs one pose out of all those of both bodies.
+class DrawingPose {
+  DrawingPose(this._source);
+
+  final String _source;
+
+  late final Path path = ExerciseDrawingData.parsePath(_source);
+}
+
 /// The drawing of an exercise, moving back and forth between its poses, or
 /// [placeholder] without one. Still when the phone's animations are off, or
 /// with [still], which shows the end of the movement.
@@ -78,15 +88,20 @@ class ExerciseDrawing extends StatefulWidget {
   final Widget placeholder;
   final bool still;
 
-  /// How long each pose stays.
-  static const poseTime = Duration(milliseconds: 600);
+  /// From the first pose to the last and back, however many there are.
+  static const cycle = Duration(milliseconds: 2400);
+
+  /// The pose shown at [t], from 0 to 1 along the [cycle]. The movement slows
+  /// down at both ends, like a real one.
+  static int poseAt(double t, int poses) =>
+      ((1 - math.cos(t * 2 * math.pi)) / 2 * (poses - 1)).round();
 
   @override
   State<ExerciseDrawing> createState() => _ExerciseDrawingState();
 }
 
 class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProviderStateMixin {
-  late final _controller = AnimationController(vsync: this);
+  late final _controller = AnimationController(vsync: this, duration: ExerciseDrawing.cycle);
   ExerciseDrawingData? _data;
 
   /// Whether the drawing was looked for: until then the box stays empty, so
@@ -122,12 +137,6 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
     _animate();
   }
 
-  /// Poses in the order they are shown: 0 1 2 1, then again.
-  List<int> _order(int frames) => [
-        for (var i = 0; i < frames; i++) i,
-        for (var i = frames - 2; i > 0; i--) i,
-      ];
-
   void _animate() {
     final frames = _data?.framesFor(widget.sex).length ?? 0;
     if (frames < 2 || widget.still || MediaQuery.disableAnimationsOf(context)) {
@@ -135,11 +144,7 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
       _controller.value = 0;
       return;
     }
-    final duration = ExerciseDrawing.poseTime * _order(frames).length;
-    if (_controller.isAnimating && _controller.duration == duration) return;
-    _controller
-      ..duration = duration
-      ..repeat();
+    if (!_controller.isAnimating) _controller.repeat();
   }
 
   @override
@@ -153,7 +158,6 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
     if (!_looked) return const SizedBox.expand();
     final frames = _data?.framesFor(widget.sex);
     if (frames == null || frames.isEmpty) return widget.placeholder;
-    final order = _order(frames.length);
     return ExcludeSemantics(
       child: RepaintBoundary(
         child: AnimatedBuilder(
@@ -162,8 +166,8 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
             size: Size.infinite,
             painter: DrawingPainter(
               widget.still
-                  ? frames.last
-                  : frames[order[(_controller.value * order.length).floor() % order.length]],
+                  ? frames.last.path
+                  : frames[ExerciseDrawing.poseAt(_controller.value, frames.length)].path,
               fill: widget.still,
             ),
           ),

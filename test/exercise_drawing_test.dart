@@ -53,10 +53,18 @@ void main() {
     await show(tester, 'Squat', sex: Sex.female);
     final seen = [width(tester)];
     for (var i = 0; i < 4; i++) {
-      await tester.pump(ExerciseDrawing.poseTime + const Duration(milliseconds: 1));
+      await tester.pump(ExerciseDrawing.cycle * .25);
       seen.add(width(tester));
     }
     expect(seen, [10, 20, 30, 20, 10]);
+  });
+
+  test('every pose is shown, one after the other, whatever their number', () {
+    for (final poses in [2, 3, 13]) {
+      final there = <int>{for (var i = 0; i <= 500; i++) ExerciseDrawing.poseAt(i / 1000, poses)};
+      expect(there.toList(), [for (var i = 0; i < poses; i++) i]);
+      expect(ExerciseDrawing.poseAt(1, poses), 0);
+    }
   });
 
   testWidgets('male drawings for male, non binary and no profile', (tester) async {
@@ -68,7 +76,7 @@ void main() {
 
   testWidgets('still when animations are off', (tester) async {
     await show(tester, 'Squat', sex: Sex.female, still: true);
-    await tester.pump(ExerciseDrawing.poseTime * 1.5);
+    await tester.pump(ExerciseDrawing.cycle * .4);
     expect(width(tester), 10);
     expect(tester.hasRunningAnimations, isFalse);
   });
@@ -82,7 +90,7 @@ void main() {
   testWidgets('thumbnails stand still at the end of the movement', (tester) async {
     await show(tester, 'Squat', sex: Sex.female, thumbnail: true);
     expect(width(tester), 30);
-    await tester.pump(ExerciseDrawing.poseTime * 1.5);
+    await tester.pump(ExerciseDrawing.cycle * .4);
     expect(width(tester), 30);
     expect(tester.hasRunningAnimations, isFalse);
   });
