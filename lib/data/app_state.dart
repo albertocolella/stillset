@@ -174,6 +174,15 @@ class AppState extends ChangeNotifier {
   /// drawings and exported files.
   Profile? profile;
 
+  /// Keeps a changed profile, set by the app.
+  Future<void> Function(Profile)? onProfileChanged;
+
+  /// Changes the profile from a screen above the tabs, such as the workout.
+  Future<void> saveProfile(Profile changed) async {
+    profile = changed;
+    await onProfileChanged?.call(changed);
+  }
+
   /// Body weigh-ins, oldest first.
   List<WeightEntry> get weights => _data.weights;
 

@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The first questions can be skipped. What is not given is never made up: without a weight there is no calorie estimate, and a tap on its place offers to add it. The units follow the phone's country. Everything can be added in "I tuoi dati", where a field can now also be left empty.
 - Searching an exercise, an X on the right clears the text.
 - The notification that stays during a workout has Stillset's lime too, like the others. On phones with the light theme Android turns it into a dark green, so it stays readable.
 - Before Android 12, with the phone's light theme, the window behind the app is black instead of white, so it cannot flash while the app opens or the keyboard appears.

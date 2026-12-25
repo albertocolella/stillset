@@ -62,15 +62,20 @@ class ProfileScreen extends StatelessWidget {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final metric = profile.units == UnitSystem.metric;
-    final height = metric
-        ? '${profile.heightCm.round()} cm'
-        : '${Units.cmToInch(profile.heightCm).round()} in';
+    final height = switch (profile.heightCm) {
+      null => null,
+      final cm => metric ? '${cm.round()} cm' : '${Units.cmToInch(cm).round()} in',
+    };
+    final weight = switch (profile.weightKg) { null => null, final kg => fmt.weight(kg, profile.units) };
     final sex = switch (profile.sex) {
       Sex.male => l.male,
       Sex.female => l.female,
       // Not repeated in the summary: the person chose not to say.
-      Sex.nonBinary => null,
+      Sex.nonBinary || null => null,
     };
+    final summary = [?sex, ?height, ?weight].join(' · ');
+    // The weight has its own card, with its own invitation.
+    final skipped = profile.sex == null || profile.heightCm == null;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
@@ -81,9 +86,7 @@ class ProfileScreen extends StatelessWidget {
           key: const Key('profile.edit'),
           borderRadius: BorderRadius.circular(16),
           onTap: () async {
-            final edited = await Navigator.of(context).push(
-              MaterialPageRoute<Profile>(builder: (_) => EditProfileScreen(profile: profile)),
-            );
+            final edited = await EditProfileScreen.open(context, profile);
             if (edited != null) onProfileChanged(edited);
           },
           child: Padding(
@@ -95,28 +98,33 @@ class ProfileScreen extends StatelessWidget {
                   height: 56,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(shape: BoxShape.circle, gradient: StillsetGradients.work),
-                  child: Text(
-                    profile.name.isEmpty ? '?' : profile.name.characters.first.toUpperCase(),
-                    style: StillsetFonts.heading(24, color: StillsetColors.background),
-                  ),
+                  child: profile.name.isEmpty
+                      ? const Icon(Icons.person_rounded, size: 30, color: StillsetColors.background)
+                      : Text(
+                          profile.name.characters.first.toUpperCase(),
+                          style: StillsetFonts.heading(24, color: StillsetColors.background),
+                        ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(profile.name, style: StillsetFonts.heading(22)),
-                      const SizedBox(height: 2),
-                      Text(
-                        [?sex, height, fmt.weight(profile.weightKg, profile.units)].join(' · '),
-                        style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
-                      ),
-                      // Profiles made before the date was asked.
-                      if (profile.birthDate == null) ...[
+                      Text(profile.name.isEmpty ? l.addName : profile.name, style: StillsetFonts.heading(22)),
+                      if (summary.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
-                          l.addBirthDate,
-                          key: const Key('profile.addBirthDate'),
+                          summary,
+                          style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+                        ),
+                      ],
+                      // Skipped on first launch, or a profile made before the
+                      // date was asked.
+                      if (skipped || profile.birthDate == null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          skipped ? l.completeYourData : l.addBirthDate,
+                          key: Key(skipped ? 'profile.complete' : 'profile.addBirthDate'),
                           style: const TextStyle(fontSize: 14, color: StillsetColors.work),
                         ),
                       ],

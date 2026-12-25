@@ -23,6 +23,7 @@ import '../workout/alert_permissions.dart';
 import '../workout/rest_alerts.dart';
 import '../workout/session_log.dart';
 import '../workout/workout_engine.dart';
+import 'edit_profile_screen.dart';
 import 'exercise_detail_screen.dart';
 import '../widgets/whole_words.dart';
 
@@ -610,16 +611,52 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
     for (final se in _engine.exercises) AppScope.of(context).exerciseById(se.exercise.exerciseId),
   ]);
 
-  /// What the person burns at rest, from the profile; it does not change
-  /// while the session runs.
-  late final double _restingPerHour = Calories.restingPerHour(AppScope.of(context).profile, DateTime.now());
+  /// What the person burns at rest, from the profile; null until there is a
+  /// weight, which can be added from here.
+  late double? _restingPerHour = Calories.restingPerHour(AppScope.of(context).profile, DateTime.now());
 
-  /// Estimated calories so far, from the active time and the profile.
-  int _kcal(DateTime now) => Calories.estimate(
-        active: _engine.activeTime(now),
-        restingPerHour: _restingPerHour,
-        met: _met,
-      ).round();
+  /// Estimated calories so far, from the active time and the profile; null
+  /// without a weight.
+  int? _kcal(DateTime now) => switch (_restingPerHour) {
+        null => null,
+        final resting =>
+          Calories.estimate(active: _engine.activeTime(now), restingPerHour: resting, met: _met).round(),
+      };
+
+  /// In place of the calories when the weight is unknown.
+  Future<void> _askWeight() async {
+    final state = AppScope.of(context);
+    final add = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.caloriesEstimated),
+        content: Text(l.addWeightHint),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.notNow)),
+          FilledButton(
+            key: const Key('player.addWeight'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.addWeight),
+          ),
+        ],
+      ),
+    );
+    if (add != true || !mounted) return;
+    final wasPaused = _engine.isPaused;
+    _act(_engine.pause);
+    final edited = await EditProfileScreen.open(
+      context,
+      state.profile ?? Profile(units: widget.units),
+      startAtWeight: true,
+    );
+    if (edited != null) await state.saveProfile(edited);
+    if (!mounted) return;
+    setState(() {
+      _restingPerHour = Calories.restingPerHour(state.profile, DateTime.now());
+      _statsOpen = _restingPerHour != null;
+    });
+    if (!wasPaused) _act(_engine.resume);
+  }
 
   String _name(RoutineExercise e) => context.exerciseName(e.exerciseId, e.name);
 
@@ -833,7 +870,7 @@ class _PlayerScreenState extends State<PlayerScreen> with SingleTickerProviderSt
                   child: fade(_StatsPanel(
                     open: _statsOpen,
                     kcal: _kcal(now),
-                    onToggle: () => setState(() => _statsOpen = !_statsOpen),
+                    onToggle: () => _restingPerHour == null ? _askWeight() : setState(() => _statsOpen = !_statsOpen),
                   )),
                 ),
               ),
@@ -2153,7 +2190,9 @@ class _StatsPanel extends StatelessWidget {
   const _StatsPanel({required this.open, required this.kcal, required this.onToggle});
 
   final bool open;
-  final int kcal;
+
+  /// Null without an estimate: the panel then stays closed.
+  final int? kcal;
   final VoidCallback onToggle;
 
   static const tabHeight = 76.0;
@@ -2163,6 +2202,7 @@ class _StatsPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     const radius = BorderRadius.horizontal(left: Radius.circular(16));
+    final open = this.open && kcal != null;
     return Material(
       color: open ? StillsetColors.surface : StillsetColors.surfaceRaised,
       shape: const RoundedRectangleBorder(

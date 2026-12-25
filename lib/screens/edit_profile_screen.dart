@@ -6,13 +6,23 @@ import '../widgets/common.dart';
 import '../widgets/format.dart';
 import '../widgets/profile_fields.dart';
 
-/// Changes the answers of the first launch: name, gender, date of birth and
-/// height. The weight and the units have their own places in Profilo. Pops
-/// the [Profile] to save.
+/// Changes the answers of the first launch, or gives the ones skipped then:
+/// name, gender, date of birth and height, and the weight until there is one.
+/// After that the weight has its own place in Profilo, like the units. What
+/// is left empty stays unknown. Pops the [Profile] to save.
 class EditProfileScreen extends StatefulWidget {
-  const EditProfileScreen({super.key, required this.profile});
+  const EditProfileScreen({super.key, required this.profile, this.startAtWeight = false});
 
   final Profile profile;
+
+  /// Opened to give the weight: its field is ready to type in.
+  final bool startAtWeight;
+
+  /// Opens the screen; null when nothing was saved.
+  static Future<Profile?> open(BuildContext context, Profile profile, {bool startAtWeight = false}) =>
+      Navigator.of(context).push(MaterialPageRoute<Profile>(
+        builder: (_) => EditProfileScreen(profile: profile, startAtWeight: startAtWeight),
+      ));
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -23,20 +33,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   late final _name = TextEditingController(text: widget.profile.name);
   late final String _heightBefore = () {
-    final shown = _metric ? widget.profile.heightCm : Units.cmToInch(widget.profile.heightCm);
+    final cm = widget.profile.heightCm;
+    if (cm == null) return '';
+    final shown = _metric ? cm : Units.cmToInch(cm);
     final text = shown.toStringAsFixed(1);
     return text.endsWith('.0') ? text.substring(0, text.length - 2) : text;
   }();
   late final _height = TextEditingController(text: _heightBefore);
+  final _weight = TextEditingController();
   final _heightFocus = FocusNode();
-  late Sex _sex = widget.profile.sex;
+  final _weightFocus = FocusNode();
+  late final bool _asksWeight = widget.profile.weightKg == null;
+  late Sex? _sex = widget.profile.sex;
   late DateTime? _birthDate = widget.profile.birthDate;
 
   @override
   void initState() {
     super.initState();
-    for (final c in [_name, _height]) {
+    for (final c in [_name, _height, _weight]) {
       c.addListener(() => setState(() {}));
+    }
+    if (widget.startAtWeight && _asksWeight) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _weightFocus.requestFocus());
     }
   }
 
@@ -44,21 +62,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void dispose() {
     _name.dispose();
     _height.dispose();
+    _weight.dispose();
     _heightFocus.dispose();
+    _weightFocus.dispose();
     super.dispose();
   }
 
-  /// The profile as edited, or null while the name or the height is missing.
+  /// The number typed, null when the field is empty; [ok] is false when it
+  /// is not a number above zero.
+  static ({double? value, bool ok}) _read(TextEditingController c) {
+    final text = c.text.trim();
+    if (text.isEmpty) return (value: null, ok: true);
+    final value = double.tryParse(text.replaceAll(',', '.'));
+    return (value: value, ok: value != null && value > 0);
+  }
+
+  /// The profile as edited, or null while a number makes no sense.
   Profile? get _edited {
-    final name = _name.text.trim();
-    final height = double.tryParse(_height.text.trim().replaceAll(',', '.'));
-    if (name.isEmpty || height == null || height <= 0) return null;
-    return widget.profile.copyWith(
-      name: name,
+    final old = widget.profile;
+    final height = _read(_height);
+    final weight = _read(_weight);
+    if (!height.ok || !weight.ok) return null;
+    double? metric(double? v, double Function(double) convert) => v == null || _metric ? v : convert(v);
+    return Profile(
+      name: _name.text.trim(),
       sex: _sex,
+      units: old.units,
       birthDate: _birthDate,
       // Left alone, the height keeps its decimals.
-      heightCm: _height.text == _heightBefore ? null : (_metric ? height : Units.inchToCm(height)),
+      heightCm: _height.text == _heightBefore ? old.heightCm : metric(height.value, Units.inchToCm),
+      weightKg: _asksWeight ? metric(weight.value, Units.lbToKg) : old.weightKg,
+      drawingsChoice: old.drawingsChoice,
     );
   }
 
@@ -78,16 +112,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
         ],
       ),
-      body: ListView(
+      // Not a lazy list: the weight can be asked for while below the fold.
+      body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-        children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SectionLabel(l.name),
           const SizedBox(height: 8),
           TextField(
             key: const Key('editProfile.name'),
             controller: _name,
             textCapitalization: TextCapitalization.words,
-            // The height is the only other field to type in.
+            // The height is the next field to type in.
             textInputAction: TextInputAction.next,
             onEditingComplete: _heightFocus.requestFocus,
             style: const TextStyle(fontSize: 17),
@@ -112,14 +147,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             suffix: _metric ? 'cm' : 'in',
             controller: _height,
             focusNode: _heightFocus,
-            action: TextInputAction.done,
+            action: _asksWeight ? TextInputAction.next : TextInputAction.done,
           ),
+          if (_asksWeight) ...[
+            const SizedBox(height: 18),
+            NumberField(
+              fieldKey: const Key('editProfile.weight'),
+              label: l.weight,
+              suffix: _metric ? 'kg' : 'lb',
+              controller: _weight,
+              focusNode: _weightFocus,
+              action: TextInputAction.done,
+            ),
+          ],
           const SizedBox(height: 18),
           Text(
             l.editProfileHint,
             style: const TextStyle(fontSize: 14, height: 1.5, color: StillsetColors.textSecondary),
           ),
-        ],
+        ]),
       ),
     );
   }

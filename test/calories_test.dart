@@ -13,7 +13,7 @@ void main() {
     final today = DateTime(2026, 12, 24);
     final man = Profile(
         name: 'A', sex: Sex.male, units: UnitSystem.metric, heightCm: 180, weightKg: 80, birthDate: DateTime(1986, 5, 7));
-    double perDay(Profile? p) => Calories.restingPerHour(p, today) * 24;
+    double perDay(Profile? p) => Calories.restingPerHour(p, today)! * 24;
 
     test('Mifflin-St Jeor from gender, age, height and weight', () {
       expect(perDay(man), closeTo(800 + 1125 - 200 + 5, 1e-9));
@@ -30,7 +30,14 @@ void main() {
       const old = Profile(name: 'A', sex: Sex.female, units: UnitSystem.metric, heightCm: 165, weightKg: 60);
       expect(Calories.restingPerHour(old, today), 60);
       expect(Calories.restingPerHour(man.copyWith(heightCm: 1.8), today), 80);
-      expect(Calories.restingPerHour(null, today), Calories.defaultWeightKg);
+      const weightOnly = Profile(units: UnitSystem.metric, weightKg: 60);
+      expect(Calories.restingPerHour(weightOnly, today), 60);
+    });
+
+    test('nothing without a weight: no estimate from a made up one', () {
+      expect(Calories.restingPerHour(null, today), isNull);
+      final json = man.toJson()..remove('weight_kg');
+      expect(Calories.restingPerHour(Profile.fromJson(json), today), isNull);
     });
   });
 

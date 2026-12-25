@@ -9,6 +9,7 @@ import '../pro/pro_screen.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
+import 'edit_profile_screen.dart';
 
 /// "72,0": body weight always with one decimal, in the person's unit.
 String _oneDecimal(BuildContext context, double kg, UnitSystem units) =>
@@ -24,6 +25,11 @@ class WeightCard extends StatelessWidget {
 
   /// Fixed in tests; the real date otherwise.
   final DateTime? today;
+
+  Future<void> _add(BuildContext context) async {
+    final edited = await EditProfileScreen.open(context, profile, startAtWeight: true);
+    if (edited != null) onProfileChanged(edited);
+  }
 
   Future<void> _log(BuildContext context) async {
     final state = AppScope.of(context);
@@ -53,6 +59,8 @@ class WeightCard extends StatelessWidget {
     final tracks = pro.unlocked;
     final trend = WeightTrend(tracks ? AppScope.of(context).weights : const [], today ?? DateTime.now());
     final change = trend.change;
+    // Null when the first questions were skipped.
+    final kg = trend.latest?.kg ?? profile.weightKg;
     return SurfaceCard(
       key: const Key('profile.weight'),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -68,12 +76,13 @@ class WeightCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          Row(
+          if (kg != null)
+            Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
-                _oneDecimal(context, trend.latest?.kg ?? profile.weightKg, units),
+                _oneDecimal(context, kg, units),
                 key: const Key('weight.latest'),
                 style: StillsetFonts.heading(36),
               ),
@@ -103,20 +112,20 @@ class WeightCard extends StatelessWidget {
             ),
           ] else ...[
             const SizedBox(height: 4),
-            Text(tracks ? l.logWeightHint : l.updateWeightHint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+            Text(kg == null ? l.addWeightHint : tracks ? l.logWeightHint : l.updateWeightHint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
           ],
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
               key: const Key('weight.log'),
-              onPressed: () => _log(context),
+              onPressed: () => kg == null ? _add(context) : _log(context),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(46),
                 side: const BorderSide(color: StillsetColors.border),
               ),
-              icon: Icon(tracks ? Icons.add_rounded : Icons.edit_rounded),
-              label: Text(tracks ? l.logWeight : l.updateWeight),
+              icon: Icon(tracks || kg == null ? Icons.add_rounded : Icons.edit_rounded),
+              label: Text(kg == null ? l.addWeight : tracks ? l.logWeight : l.updateWeight),
             ),
           ),
           // Only where Pro can be bought.
@@ -183,6 +192,7 @@ class WeightLinePainter extends CustomPainter {
 class LogWeightScreen extends StatefulWidget {
   const LogWeightScreen({super.key, required this.profile, required this.weights, this.tracks = true, this.today});
 
+  /// With a weight, here or in [weights]: the first one is asked elsewhere.
   final Profile profile;
   final List<WeightEntry> weights;
   final bool tracks;
@@ -198,7 +208,7 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
     return DateTime(t.year, t.month, t.day);
   }();
   late DateTime _day = _today;
-  late double _kg = widget.weights.lastOrNull?.kg ?? widget.profile.weightKg;
+  late double _kg = widget.weights.lastOrNull?.kg ?? widget.profile.weightKg!;
 
   UnitSystem get _units => widget.profile.units;
 

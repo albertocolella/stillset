@@ -157,6 +157,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get addBirthDate => 'Aggiungi la data di nascita';
 
   @override
+  String get addName => 'Aggiungi il tuo nome';
+
+  @override
+  String get completeYourData => 'Completa i tuoi dati';
+
+  @override
+  String get addWeight => 'Aggiungi il peso';
+
+  @override
+  String get addWeightHint => 'Aggiungi il peso per stimare le calorie.';
+
+  @override
   String get editProfile => 'I tuoi dati';
 
   @override

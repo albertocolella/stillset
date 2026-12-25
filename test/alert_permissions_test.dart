@@ -78,7 +78,7 @@ void main() {
 
   setUp(() => SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty());
 
-  Future<void> answerQuestions(WidgetTester tester, FakePermissions permissions) async {
+  Future<void> answerQuestions(WidgetTester tester, FakePermissions permissions, {bool skip = false}) async {
     tester.view.physicalSize = const Size(1080, 3000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -91,7 +91,11 @@ void main() {
       alertPermissions: permissions,
     ));
     await tester.pumpAndSettle();
-    tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).onDone(profile);
+    if (skip) {
+      await tester.tap(find.byKey(const Key('onboarding.skip')));
+    } else {
+      tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).onDone(profile);
+    }
     await tester.pumpAndSettle();
   }
 
@@ -140,6 +144,22 @@ void main() {
 
   testWidgets('with nothing to allow the questions lead straight to Settimana', (tester) async {
     await answerQuestions(tester, FakePermissions({}));
+    expect(find.byType(HomeShell), findsOneWidget);
+  });
+
+  testWidgets('"Salta" leads on in the same way, and the questions do not come back', (tester) async {
+    await answerQuestions(tester, FakePermissions({...both}), skip: true);
+    expect(find.byType(AlertsIntroScreen), findsOneWidget);
+    await tester.tap(skip);
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeShell), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(StillsetApp(
+      profileStore: ProfileStore(SharedPreferencesAsync()),
+      loadState: () async => AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+      alertPermissions: FakePermissions({}),
+    ));
+    await tester.pumpAndSettle();
     expect(find.byType(HomeShell), findsOneWidget);
   });
 

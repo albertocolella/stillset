@@ -273,4 +273,32 @@ void main() {
     expect(result!.sex, Sex.female);
     expect(result!.units, UnitSystem.imperial);
   });
+
+  for (final (country, units) in [('IT', UnitSystem.metric), ('US', UnitSystem.imperial)]) {
+    testWidgets('Salta in $country: nothing is made up, answers given are kept', (tester) async {
+      tester.view.physicalSize = const Size(1080, 3600);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.localeTestValue = Locale('en', country);
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      Profile? result;
+      await tester.pumpWidget(MaterialApp(
+        locale: testLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: OnboardingScreen(onDone: (p) => result = p),
+      ));
+      await tester.tap(find.text('Salta'));
+      expect(result, Profile(units: units));
+      expect(result!.drawings, Sex.male);
+      expect(Profile.fromJson(result!.toJson()), result);
+
+      await tester.enterText(find.byKey(const Key('onboarding.name')), 'Alberto');
+      await tester.tap(find.text('Donna'));
+      await tester.pump();
+      await tester.tap(find.text('Salta'));
+      expect(result, Profile(name: 'Alberto', sex: Sex.female, units: units));
+    });
+  }
 }
