@@ -55,3 +55,8 @@ has its own. Profile → Info shows both.
   merge, then push a tag `vX.Y.Z` on main. `release.yml` checks the tag
   against `pubspec.yaml`, runs the tests and publishes the APK with the
   changelog section as notes.
+- For Google Play: start `play.yml` by hand on main. It builds the signed AAB
+  with Pro and the drawings and publishes it in the private Pro repository, to
+  upload to Play Console. It needs the secrets `STILLSET_UPLOAD_KEYSTORE` (the
+  upload key's keystore in base64, alias `stillset-upload`) and
+  `STILLSET_UPLOAD_KEYSTORE_PASSWORD`. Test APKs keep the test key.
