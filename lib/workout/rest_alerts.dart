@@ -1,11 +1,15 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../l10n/app_localizations.dart';
+import '../theme/stillset_theme.dart';
 import 'workout_engine.dart';
+
+/// The lime of every notification's icon. One colour is enough: on a light
+/// background Android darkens it by itself until it stands out.
+const notificationColor = StillsetColors.work;
 
 /// Tells the person the workout moved on while the app is in the
 /// background: a set starts, a rest starts, or the workout ends. Alerts are
@@ -140,7 +144,7 @@ class LocalRestAlerts implements RestAlerts {
         importance: Importance.high,
         priority: Priority.high,
         category: AndroidNotificationCategory.alarm,
-        color: const Color(0xFFB5F23D),
+        color: notificationColor,
       ),
       iOS: const DarwinNotificationDetails(),
     );
@@ -209,6 +213,7 @@ class LocalRestAlerts implements RestAlerts {
             importance: Importance.low,
             priority: Priority.low,
             category: AndroidNotificationCategory.workout,
+            color: notificationColor,
             ongoing: true,
             autoCancel: false,
             onlyAlertOnce: true,
