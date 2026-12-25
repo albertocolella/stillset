@@ -47,7 +47,7 @@ goes. The app doesn't connect to the internet. Workouts reach Health Connect
 only if you turn it on. To keep a copy safe, or to move to a new phone, export
 a file and restore it. Read the [privacy policy](docs/privacy.md).
 
-## Free forever
+## Free
 
 The whole app is free: no subscription, no purchases, no ads. Its code is all
 here, open source.
