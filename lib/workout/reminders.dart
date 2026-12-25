@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../l10n/app_localizations.dart';
 import '../models/week_plan.dart';
+import 'rest_alerts.dart' show notificationColor;
 import 'session_log.dart';
 
 /// One "È ora di allenarti" notification: when, and the day's routines.
@@ -128,7 +128,7 @@ class LocalWorkoutReminders implements WorkoutReminders {
           l10n.reminderChannel,
           channelDescription: l10n.reminderChannelDescription,
           importance: Importance.defaultImportance,
-          color: const Color(0xFFB5F23D),
+          color: notificationColor,
         ),
         iOS: const DarwinNotificationDetails(),
       );
