@@ -43,6 +43,9 @@ android {
     // secrets, so a newer APK installs over an older one. Without it (local
     // builds, forks) the debug key is used.
     val testKeystore = System.getenv("STILLSET_KEYSTORE_PATH")
+    // Bundles for Google Play (play.yml) are signed with the upload key;
+    // Google then signs the app itself with its own key.
+    val uploadKeystore = System.getenv("STILLSET_UPLOAD_KEYSTORE_PATH")
     signingConfigs {
         if (testKeystore != null) {
             create("test") {
@@ -52,11 +55,25 @@ android {
                 keyPassword = System.getenv("STILLSET_KEYSTORE_PASSWORD")
             }
         }
+        if (uploadKeystore != null) {
+            create("upload") {
+                storeFile = file(uploadKeystore)
+                storePassword = System.getenv("STILLSET_UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = "stillset-upload"
+                keyPassword = System.getenv("STILLSET_UPLOAD_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName(if (testKeystore != null) "test" else "debug")
+            signingConfig = signingConfigs.getByName(
+                when {
+                    uploadKeystore != null -> "upload"
+                    testKeystore != null -> "test"
+                    else -> "debug"
+                }
+            )
         }
     }
 }
