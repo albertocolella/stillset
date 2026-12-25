@@ -1,8 +1,8 @@
 name: Play Store bundle
 
-# Started by hand, on main: builds the AAB to upload to Play Console, with Pro
-# and the exercise drawings, signed with the upload key. Test APKs (apk.yml)
-# keep their own key and are not affected.
+# Started by hand, on main: builds the AAB to upload to Play Console, with the
+# exercise drawings and without Pro, signed with the upload key. Test APKs
+# (apk.yml) keep their own key and are not affected.
 on:
   workflow_dispatch:
 
@@ -21,7 +21,7 @@ jobs:
       # own counter, apart from the test APKs' one.
       BUILD_OFFSET: 10000
     # Actions are pinned to a commit and leave no token on disk: they run next
-    # to the private Pro code and a token that can write to its repository.
+    # to the private drawings and a token that can write to a private repository.
     steps:
       # A store build with a piece missing must stop here, not reach Play.
       - name: Check the secrets
@@ -46,13 +46,6 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Check out Stillset Pro
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          repository: albertocolella/stillset-pro
-          token: ${{ secrets.STILLSET_PRO_TOKEN }}
-          path: .pro
-          persist-credentials: false
       - name: Check out the exercise drawings
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -70,10 +63,8 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter test
-      - name: Add Stillset Pro and the exercise drawings
+      - name: Add the exercise drawings
         run: |
-          flutter pub add 'stillset_pro:{"path":".pro"}'
-          cp .pro/entry/main_pro.dart lib/main_pro.dart
           flutter pub add 'stillset_drawings:{"path":".img"}'
           echo "Drawings added: $(ls .img/drawings/*.json | wc -l)"
       - name: Restore the upload key
@@ -83,12 +74,11 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stillset-upload.jks"
           echo "STILLSET_UPLOAD_KEYSTORE_PATH=$RUNNER_TEMP/stillset-upload.jks" >> "$GITHUB_ENV"
       - run: echo "BUILD_NUMBER=$((BUILD_OFFSET + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
-      # No STILLSET_TEST_BUILD here: the pretend Pro is for test APKs only.
-      - run: flutter build appbundle --release --build-number="$BUILD_NUMBER" -t lib/main_pro.dart --dart-define=STILLSET_CONTACT="$STILLSET_CONTACT"
+      - run: flutter build appbundle --release --build-number="$BUILD_NUMBER" --dart-define=STILLSET_CONTACT="$STILLSET_CONTACT"
         env:
           STILLSET_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.STILLSET_UPLOAD_KEYSTORE_PASSWORD }}
           STILLSET_CONTACT: ${{ vars.STILLSET_CONTACT }}
-      # The bundle holds the compiled Pro code, so it goes in the private
+      # The bundle holds the private drawings, so it goes in the private
       # repository, not in this one's artifacts, which anyone can download.
       - name: Publish in the private repository
         env:
