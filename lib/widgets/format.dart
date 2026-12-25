@@ -113,9 +113,16 @@ class Fmt {
 
   String type(ExerciseType t) => switch (t) {
         ExerciseType.strength => l10n.typeStrength,
-        ExerciseType.stretching => l10n.typeStretching,
+        ExerciseType.powerlifting => l10n.typePowerlifting,
+        ExerciseType.olympicLifting => l10n.typeOlympicLifting,
+        ExerciseType.calisthenics => l10n.typeCalisthenics,
+        ExerciseType.functional => l10n.typeFunctional,
         ExerciseType.cardio => l10n.typeCardio,
         ExerciseType.plyometrics => l10n.typePlyometrics,
+        ExerciseType.stretching => l10n.typeStretching,
+        ExerciseType.yoga => l10n.typeYoga,
+        ExerciseType.pilates => l10n.typePilates,
+        ExerciseType.selfMassage => l10n.typeSelfMassage,
       };
 
   String group(MuscleGroup g) => switch (g) {

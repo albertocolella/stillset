@@ -70,7 +70,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     return [
       for (final e
           in state.allExercises.search(_query.text, languageCode: Localizations.localeOf(context).languageCode))
-        if ((types.isEmpty || types.contains(e.type) || e.custom && types.contains(null)) &&
+        if ((types.isEmpty || e.types.any(types.contains) || e.custom && types.contains(null)) &&
             (_groups.isEmpty || e.primaryMuscles.any((m) => _groups.contains(m.group))) &&
             (equipment.isEmpty || e.equipment.any(equipment.contains)))
           e,

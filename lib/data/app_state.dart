@@ -369,6 +369,7 @@ class AppState extends ChangeNotifier {
     required String name,
     required Muscle muscle,
     List<String> equipment = const [],
+    List<ExerciseType> types = const [],
     Uint8List? photo,
   }) async {
     final exercise = Exercise(
@@ -376,6 +377,8 @@ class AppState extends ChangeNotifier {
       name: name.trim(),
       primaryMuscles: [muscle],
       equipment: equipment,
+      category: Exercise.categoryFor(types),
+      ownTypes: types,
       custom: true,
       photo: await _storePhoto(photo),
     );

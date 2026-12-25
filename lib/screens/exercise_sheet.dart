@@ -68,6 +68,13 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
   final _equipment = GlobalKey<EquipmentFieldState>();
   late Muscle _muscle = widget.exercise?.primaryMuscles.firstOrNull ?? Muscle.quadriceps;
 
+  /// None on a new one: it counts as strength.
+  late final Set<ExerciseType> _types = switch (widget.exercise) {
+    final e? when e.ownTypes.isNotEmpty || e.category != null => {...e.types},
+    _ => {},
+  };
+  bool _typesChanged = false;
+
   /// The photo saved with the exercise, until it is taken off.
   late String? _savedPhoto = widget.exercise?.photo;
 
@@ -98,6 +105,7 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
     setState(() => _saving = true);
     final state = AppScope.of(context);
     final equipment = _equipment.currentState!.value;
+    final types = [for (final t in ExerciseType.values) if (_types.contains(t)) t];
     final old = widget.exercise;
     final Exercise saved;
     if (old == null) {
@@ -105,6 +113,7 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
         name: _name.text,
         muscle: _muscle,
         equipment: equipment,
+        types: types,
         photo: _newPhoto,
       );
     } else {
@@ -112,7 +121,8 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
         Exercise(
           id: old.id,
           name: _name.text.trim(),
-          category: old.category,
+          category: _typesChanged ? Exercise.categoryFor(types) : old.category,
+          ownTypes: _typesChanged ? types : old.ownTypes,
           equipment: equipment,
           // Imported exercises can have more than the main muscle.
           primaryMuscles: [_muscle, ...old.primaryMuscles.skip(1).where((m) => m != _muscle)],
@@ -230,6 +240,13 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
                       onChanged: (m) => setState(() => _muscle = m ?? _muscle),
                     ),
                     const SizedBox(height: 16),
+                    SectionLabel(l.typeOptional),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [for (final t in ExerciseType.values) _typeChip(t, fmt.type(t))],
+                    ),
+                    const SizedBox(height: 16),
                     SectionLabel(l.equipmentOptional),
                     const SizedBox(height: 8),
                     EquipmentField(
@@ -251,6 +268,24 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _typeChip(ExerciseType type, String label) {
+    final on = _types.contains(type);
+    const accent = StillsetColors.work;
+    return FilterChip(
+      key: Key('create.type.${type.name}'),
+      label: Text(label),
+      labelStyle: TextStyle(color: on ? accent : const Color(0xFFD4D4D8), fontWeight: on ? FontWeight.w600 : null),
+      selected: on,
+      showCheckmark: false,
+      selectedColor: accent.withValues(alpha: 0.14),
+      side: on ? BorderSide(color: accent.withValues(alpha: 0.4)) : null,
+      onSelected: (_) => setState(() {
+        _typesChanged = true;
+        if (!_types.remove(type)) _types.add(type);
+      }),
     );
   }
 

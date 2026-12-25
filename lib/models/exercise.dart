@@ -1,3 +1,5 @@
+import 'exercise_types.dart';
+
 /// How a set of an exercise ends: the person taps "Fatto" after a number of
 /// reps, or a timer runs out by itself.
 enum ExerciseKind { reps, time }
@@ -14,6 +16,7 @@ class Exercise {
     this.secondaryMuscles = const [],
     this.equipment = const [],
     this.category,
+    this.ownTypes = const [],
     this.custom = false,
     this.photo,
   });
@@ -41,6 +44,10 @@ class Exercise {
   /// [Equipment]) or, on custom exercises, also free text.
   final List<String> equipment;
   final String? category;
+
+  /// The types chosen for one of the person's own exercises; when empty,
+  /// [types] goes by [category].
+  final List<ExerciseType> ownTypes;
   final bool custom;
 
   /// The file name of the person's photo, in the app's private folder.
@@ -86,14 +93,35 @@ class Exercise {
   /// "Push Up to Side Plank" and "Handstand Push-Ups" go through the hold.
   static final _movement = RegExp(r'push[ -]?up', caseSensitive: false);
 
-  /// Weightlifting and strongman are strength too, and so is what has no
-  /// category, like the exercises created in the app.
-  ExerciseType get type => switch (category) {
-        'stretching' => ExerciseType.stretching,
-        'cardio' => ExerciseType.cardio,
-        'plyometrics' => ExerciseType.plyometrics,
-        _ => ExerciseType.strength,
+  /// Every type the filter finds it under. Weightlifting and strongman are
+  /// strength too, and so is what has no category.
+  Set<ExerciseType> get types => ownTypes.isNotEmpty
+      ? ownTypes.toSet()
+      : {
+          ...switch (category) {
+            'stretching' => {isSelfMassage(id) ? ExerciseType.selfMassage : ExerciseType.stretching},
+            'cardio' => {ExerciseType.cardio},
+            'plyometrics' => {ExerciseType.plyometrics},
+            'powerlifting' => {ExerciseType.strength, ExerciseType.powerlifting},
+            'olympic weightlifting' => {ExerciseType.strength, ExerciseType.olympicLifting},
+            _ => {ExerciseType.strength},
+          },
+          if (!custom)
+            for (final MapEntry(:key, :value) in extraTypes.entries)
+              if (value.contains(id)) key,
+        };
+
+  /// The catalog category nearest to [types]: calories and how a new set
+  /// starts follow it.
+  static String? categoryFor(Iterable<ExerciseType> types) => switch (types) {
+        _ when types.isEmpty || types.contains(ExerciseType.strength) => null,
+        _ when types.contains(ExerciseType.cardio) => 'cardio',
+        _ when types.contains(ExerciseType.plyometrics) => 'plyometrics',
+        _ when types.every(_still.contains) => 'stretching',
+        _ => null,
       };
+
+  static const _still = {ExerciseType.stretching, ExerciseType.yoga, ExerciseType.selfMassage};
 
   /// Cardio done in one long go, like a run, rather than in short bursts.
   bool get isEndurance => category == 'cardio' && !_bursts.contains(id);
@@ -113,6 +141,7 @@ class Exercise {
         secondaryMuscles: secondaryMuscles,
         equipment: equipment,
         category: category,
+        ownTypes: ownTypes,
         custom: custom,
         photo: photo,
       );
@@ -122,6 +151,7 @@ class Exercise {
         'name': name,
         for (final MapEntry(:key, :value) in translatedNames.entries) 'name_$key': value,
         if (category != null) 'category': category,
+        if (ownTypes.isNotEmpty) 'types': [for (final t in ownTypes) t.name],
         if (equipment.isNotEmpty) 'equipment': equipment.length == 1 ? equipment.single : equipment,
         'primary': [for (final m in primaryMuscles) m.catalogName],
         'secondary': [for (final m in secondaryMuscles) m.catalogName],
@@ -136,6 +166,10 @@ class Exercise {
       id: e.id,
       name: e.name,
       category: e.category,
+      ownTypes: [
+        // One this version does not know is left out.
+        for (final t in json['types'] as List? ?? const []) ?ExerciseType.values.asNameMap()[t],
+      ],
       equipment: e.equipment,
       primaryMuscles: e.primaryMuscles,
       secondaryMuscles: e.secondaryMuscles,
@@ -216,8 +250,20 @@ enum Muscle {
 }
 
 /// What kind of training an exercise is, as in the filter of the exercise
-/// search.
-enum ExerciseType { strength, stretching, cardio, plyometrics }
+/// search. Files name them: keep the names.
+enum ExerciseType {
+  strength,
+  powerlifting,
+  olympicLifting,
+  calisthenics,
+  functional,
+  cardio,
+  plyometrics,
+  stretching,
+  yoga,
+  pilates,
+  selfMassage,
+}
 
 /// The muscle filter of the exercise search. Labels come from the
 /// translations.
