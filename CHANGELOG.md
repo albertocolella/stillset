@@ -8,6 +8,9 @@ that section into the GitHub release notes.
 ## Unreleased
 
 - The first questions can be skipped. What is not given is never made up: without a weight there is no calorie estimate, and a tap on its place offers to add it. The units follow the phone's country. Everything can be added in "I tuoi dati", where a field can now also be left empty.
+- The workout's notifications have buttons: "Pausa" in a timed set, "Fatto" in a set with reps, "Pausa" and "Salta" in a rest, "Riprendi" while paused, "Inizia" at the end of the warm-up. They work with the screen off and after Android has closed the app, and timer, alerts and notification stay together. Opened again after that, the app goes back to the workout where it is.
+- The reminder "È ora di allenarti" has "Inizia", which opens the app and starts the workout of the day.
+- An alert goes away when the step it announced ends, and alerts call the exercises by their name in the app's language.
 - Searching an exercise, an X on the right clears the text.
 - The notification that stays during a workout has Stillset's lime too, like the others. On phones with the light theme Android turns it into a dark green, so it stays readable.
 - Before Android 12, with the phone's light theme, the window behind the app is black instead of white, so it cannot flash while the app opens or the keyboard appears.

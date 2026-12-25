@@ -5,6 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../l10n/app_localizations.dart';
 import '../models/week_plan.dart';
+import 'notification_taps.dart';
 import 'rest_alerts.dart' show notificationColor;
 import 'session_log.dart';
 
@@ -65,6 +66,14 @@ abstract class WorkoutReminders {
 
   /// Asks for the notification permission; called when a reminder is set.
   Future<void> askPermission();
+
+  /// The day whose reminder opened the app with "Inizia", if one did. Told
+  /// only once.
+  Future<DateTime?> takeStart();
+
+  /// Called with the day when "Inizia" brings back an app already open; null
+  /// to stop.
+  set onStart(void Function(DateTime day)? onStart);
 }
 
 class NoReminders implements WorkoutReminders {
@@ -73,6 +82,10 @@ class NoReminders implements WorkoutReminders {
   Future<void> sync(List<PlannedReminder> reminders, AppLocalizations l10n) async {}
   @override
   Future<void> askPermission() async {}
+  @override
+  Future<DateTime?> takeStart() async => null;
+  @override
+  set onStart(void Function(DateTime day)? onStart) {}
 }
 
 class LocalWorkoutReminders implements WorkoutReminders {
@@ -87,11 +100,7 @@ class LocalWorkoutReminders implements WorkoutReminders {
     if (_ready) return true;
     try {
       tzdata.initializeTimeZones();
-      try {
-        await _init('@drawable/ic_stat_stillset');
-      } catch (_) {
-        await _init('@mipmap/ic_launcher');
-      }
+      await initNotifications(_plugin, askOnIos: false);
       _ready = true;
     } catch (e) {
       debugPrint('Workout reminders unavailable: $e');
@@ -99,12 +108,33 @@ class LocalWorkoutReminders implements WorkoutReminders {
     return _ready;
   }
 
-  Future<void> _init(String icon) => _plugin.initialize(
-        settings: InitializationSettings(
-          android: AndroidInitializationSettings(icon),
-          iOS: const DarwinInitializationSettings(requestAlertPermission: false),
-        ),
-      );
+  static const _startAction = 'startDay';
+
+  /// The app may build its screens again while the tap that opened it is
+  /// still the same.
+  static bool _startTaken = false;
+
+  static DateTime? _dayToStart(NotificationResponse? response) =>
+      response?.actionId == _startAction ? DateTime.tryParse(response?.payload ?? '') : null;
+
+  @override
+  Future<DateTime?> takeStart() async {
+    if (_startTaken) return null;
+    _startTaken = true;
+    try {
+      return _dayToStart((await _plugin.getNotificationAppLaunchDetails())?.notificationResponse);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  @override
+  set onStart(void Function(DateTime day)? onStart) => onAppOpenedByTap = onStart == null
+      ? null
+      : (response) {
+          final day = _dayToStart(response);
+          if (day != null) onStart(day);
+        };
 
   @override
   Future<void> askPermission() async {
@@ -129,6 +159,7 @@ class LocalWorkoutReminders implements WorkoutReminders {
           channelDescription: l10n.reminderChannelDescription,
           importance: Importance.defaultImportance,
           color: notificationColor,
+          actions: [AndroidNotificationAction(_startAction, l10n.start, showsUserInterface: true)],
         ),
         iOS: const DarwinNotificationDetails(),
       );
@@ -138,6 +169,7 @@ class LocalWorkoutReminders implements WorkoutReminders {
           id: id++,
           title: l10n.reminderTitle,
           body: r.routineNames.join(' · '),
+          payload: DateTime(r.at.year, r.at.month, r.at.day).toIso8601String(),
           scheduledDate: tz.TZDateTime.from(r.at.toUtc(), tz.UTC),
           notificationDetails: details,
           // A few minutes late is fine for a reminder; no exact alarm needed.
