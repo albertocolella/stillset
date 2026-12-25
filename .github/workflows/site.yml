@@ -1,0 +1,44 @@
+name: Site
+
+# Publishes the site/ folder on GitHub Pages. It has no access to the app's
+# secrets. Settings > Pages > Source has to be "GitHub Actions".
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/**'
+      - 'docs/privacy*.md'
+      - '.github/workflows/site.yml'
+  workflow_dispatch:
+
+# One at a time, and a publication under way is never cut short.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Privacy pages from docs/
+        run: python3 site/build.py
+      - name: Leave out what only builds the pages
+        run: rm site/*.py site/lingue.txt site/README.md
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

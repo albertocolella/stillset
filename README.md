@@ -78,5 +78,6 @@ the principles in [CONTRIBUTING.md](CONTRIBUTING.md) before you write code.
 ## Licence
 
 The code is under the [Apache License 2.0](LICENSE). Fonts and exercise data
-keep their own licences, listed in [NOTICE](NOTICE). The Stillset name and logo
+keep their own licences, listed in [NOTICE](NOTICE). The exercise drawings, on
+the website and in the pictures, are © Alberto Colella, all rights reserved. The Stillset name and logo
 are not covered: see [TRADEMARK.md](TRADEMARK.md).
