@@ -188,6 +188,11 @@
   "filterMuscle": "Muscolo",
   "filterEquipment": "Attrezzo",
   "filterClear": "Azzera",
+  "filterType": "Tipo",
+  "typeStrength": "Forza",
+  "typeStretching": "Stretching",
+  "typeCardio": "Cardio",
+  "typePlyometrics": "Pliometria",
   "showNExercises": "{count, plural, =0{Nessun esercizio} =1{Mostra 1 esercizio} other{Mostra {count} esercizi}}",
   "@showNExercises": {
     "placeholders": {
