@@ -85,6 +85,7 @@ class ExerciseDetailScreen extends StatelessWidget {
                 placeholder: ExerciseDrawing(
                   exerciseId: id,
                   sex: AppScope.maybeOf(context)?.profile?.drawings,
+                  bodyMap: catalogEntry,
                   placeholder: Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(
