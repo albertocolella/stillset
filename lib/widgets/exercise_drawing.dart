@@ -3,23 +3,33 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../models/exercise.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
+import 'body_muscles.dart';
 
 /// The line drawings of an exercise: a few poses from start to end, for each
-/// body.
+/// body, with the muscles at work.
 ///
 /// The drawings are not in this repository. They live in the private
 /// stillset_drawings package, which the Play Store build adds; a build from
 /// this repository alone finds none and shows the placeholders.
 class ExerciseDrawingData {
-  ExerciseDrawingData({required this.female, required this.male});
+  ExerciseDrawingData({required this.female, required this.male, this.mapCorner = Alignment.topRight, this.mapSize = 1});
 
   /// The canvas the paths are drawn on.
   static const canvas = 512.0;
 
+  /// How strong the muscles that help are, next to the ones that work most.
+  static const secondaryOpacity = .36;
+
   final List<DrawingPose> female;
   final List<DrawingPose> male;
+
+  /// The corner that no pose reaches, where [BodyMuscles] goes, and how large
+  /// it can be there: 1 is the usual size.
+  final Alignment mapCorner;
+  final double mapSize;
 
   List<DrawingPose> framesFor(Sex? sex) => sex == Sex.female ? female : male;
 
@@ -34,16 +44,35 @@ class ExerciseDrawingData {
       return null; // not in this build
     }
     final json = jsonDecode(raw) as Map<String, Object?>;
-    List<DrawingPose> frames(String key) => [for (final d in json[key]! as List) DrawingPose(d as String)];
-    return ExerciseDrawingData(female: frames('female'), male: frames('male'));
+    final muscles = json['muscles'] as Map<String, Object?>?; // missing in the first drawings
+    List<DrawingPose> frames(String key) {
+      final fills = muscles?[key] as List?;
+      return [
+        for (final (i, d) in (json[key]! as List).indexed)
+          DrawingPose(d as String, (fills?[i] as List?)?[0] as String?, (fills?[i] as List?)?[1] as String?),
+      ];
+    }
+
+    final [corner, size] = json['map'] as List? ?? const ['tr', 1];
+    return ExerciseDrawingData(
+      female: frames('female'),
+      male: frames('male'),
+      mapCorner: switch (corner) {
+        'tl' => Alignment.topLeft,
+        'bl' => Alignment.bottomLeft,
+        'br' => Alignment.bottomRight,
+        _ => Alignment.topRight,
+      },
+      mapSize: (size as num).toDouble(),
+    );
   }
 
   static final _command = RegExp(r'([Mlc])([^Mlc]*)');
   static final _number = RegExp(r'-?(?:\d+\.?\d*|\.\d+)');
 
   /// Reads the only three SVG commands the drawings use: M (move to), l and
-  /// c (line and curve, relative).
-  @visibleForTesting
+  /// c (line and curve, relative). The z that ends a muscle is skipped: filling
+  /// closes the shape anyway.
   static Path parsePath(String d) {
     final path = Path();
     for (final m in _command.allMatches(d)) {
@@ -61,14 +90,23 @@ class ExerciseDrawingData {
   }
 }
 
-/// One pose of a drawing. Its path is read only when it is shown: a picture in
+/// One pose of a drawing. Its paths are read only when it is shown: a picture in
 /// a list needs one pose out of all those of both bodies.
 class DrawingPose {
-  DrawingPose(this._source);
+  DrawingPose(this._source, [this._primary, this._secondary]);
 
   final String _source;
+  final String? _primary;
+  final String? _secondary;
 
+  /// The white lines.
   late final Path path = ExerciseDrawingData.parsePath(_source);
+
+  /// The muscles that work most and the ones that help, as shapes to fill.
+  late final Path primary = _area(_primary);
+  late final Path secondary = _area(_secondary);
+
+  static Path _area(String? d) => ExerciseDrawingData.parsePath(d ?? '')..fillType = PathFillType.evenOdd;
 }
 
 /// The drawing of an exercise, moving back and forth between its poses, or
@@ -81,12 +119,17 @@ class ExerciseDrawing extends StatefulWidget {
     required this.sex,
     required this.placeholder,
     this.still = false,
+    this.bodyMap,
   });
 
   final String exerciseId;
   final Sex? sex;
   final Widget placeholder;
   final bool still;
+
+  /// The exercise whose muscles a small figure in a corner sums up; null for
+  /// none.
+  final Exercise? bodyMap;
 
   /// From the first pose to the last and back, however many there are.
   static const cycle = Duration(milliseconds: 2400);
@@ -158,7 +201,8 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
     if (!_looked) return const SizedBox.expand();
     final frames = _data?.framesFor(widget.sex);
     if (frames == null || frames.isEmpty) return widget.placeholder;
-    return ExcludeSemantics(
+    final map = widget.bodyMap;
+    final drawing = ExcludeSemantics(
       child: RepaintBoundary(
         child: AnimatedBuilder(
           animation: _controller,
@@ -166,13 +210,29 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
             size: Size.infinite,
             painter: DrawingPainter(
               widget.still
-                  ? frames.last.path
-                  : frames[ExerciseDrawing.poseAt(_controller.value, frames.length)].path,
+                  ? frames.last
+                  : frames[ExerciseDrawing.poseAt(_controller.value, frames.length)],
               fill: widget.still,
             ),
           ),
         ),
       ),
+    );
+    if (map == null) return drawing;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        drawing,
+        Align(
+          alignment: _data!.mapCorner,
+          child: BodyMuscles(
+            primary: [for (final m in map.primaryMuscles) m.catalogName],
+            secondary: [for (final m in map.secondaryMuscles) m.catalogName],
+            sex: widget.sex,
+            size: _data!.mapSize,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -181,7 +241,7 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
 class DrawingPainter extends CustomPainter {
   DrawingPainter(this.pose, {this.fill = false});
 
-  final Path pose;
+  final DrawingPose pose;
 
   /// Enlarges the pose until it fills the box, for the smallest ones. Not for
   /// moving drawings: each pose would get its own size.
@@ -195,15 +255,17 @@ class DrawingPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     const canvasBox = Rect.fromLTWH(0, 0, ExerciseDrawingData.canvas, ExerciseDrawingData.canvas);
-    final box = fill ? pose.getBounds() : canvasBox;
+    final box = fill ? pose.path.getBounds() : canvasBox;
     final room = fill ? size.shortestSide * .86 : size.shortestSide;
     final scale = room / math.max(box.longestSide, 1);
     canvas
       ..translate(size.width / 2, size.height / 2)
       ..scale(scale)
       ..translate(-box.center.dx, -box.center.dy)
+      ..drawPath(pose.secondary, Paint()..color = StillsetColors.work.withValues(alpha: ExerciseDrawingData.secondaryOpacity))
+      ..drawPath(pose.primary, Paint()..color = StillsetColors.work)
       ..drawPath(
-        pose,
+        pose.path,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = math.max(3.4, minLine / scale)
