@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Searching an exercise, an X on the right clears the text.
 - Fix: exercises brought in by a restored copy or an import stayed separate from the same ones in the list, without a picture. They are now linked when their name matches, in any of the app's languages, on import, on restore and when the app opens. Sets, weights, notes, history and records stay. Your own exercises with a photo, or with different equipment, are left alone.
 - In a routine and in the sets of an exercise, the first row slides a little to the left and shows the bin behind it, to tell that a swipe deletes it. It stops once something has been deleted that way.
 - While typing a name, the keyboard shows "next" instead of a tick: it leads to the next question, or in a new routine to "Aggiungi esercizio". Searching an exercise, it shows the lens.
