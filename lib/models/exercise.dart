@@ -83,6 +83,15 @@ class Exercise {
   /// "Push Up to Side Plank" goes through the hold.
   static final _movement = RegExp(r'push[ -]?up', caseSensitive: false);
 
+  /// Weightlifting and strongman are strength too, and so is what has no
+  /// category, like the exercises created in the app.
+  ExerciseType get type => switch (category) {
+        'stretching' => ExerciseType.stretching,
+        'cardio' => ExerciseType.cardio,
+        'plyometrics' => ExerciseType.plyometrics,
+        _ => ExerciseType.strength,
+      };
+
   /// Cardio done in one long go, like a run, rather than in short bursts.
   bool get isEndurance => category == 'cardio' && !_bursts.contains(id);
 
@@ -203,6 +212,10 @@ enum Muscle {
   }
 }
 
-/// The filter chips of the exercise search. Labels come from the
+/// What kind of training an exercise is, as in the filter of the exercise
+/// search.
+enum ExerciseType { strength, stretching, cardio, plyometrics }
+
+/// The muscle filter of the exercise search. Labels come from the
 /// translations.
 enum MuscleGroup { legs, core, chest, back, neck, shoulders, arms }

@@ -356,6 +356,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchExercise => 'Search exercises';
 
   @override
+  String get filterType => 'Type';
+
+  @override
+  String get typeStrength => 'Strength';
+
+  @override
+  String get typeStretching => 'Stretching';
+
+  @override
+  String get typeCardio => 'Cardio';
+
+  @override
+  String get typePlyometrics => 'Plyometrics';
+
+  @override
   String get filterMuscle => 'Muscle';
 
   @override

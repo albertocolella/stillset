@@ -697,6 +697,36 @@ abstract class AppLocalizations {
   /// **'Cerca un esercizio'**
   String get searchExercise;
 
+  /// No description provided for @filterType.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipo'**
+  String get filterType;
+
+  /// No description provided for @typeStrength.
+  ///
+  /// In it, this message translates to:
+  /// **'Forza'**
+  String get typeStrength;
+
+  /// No description provided for @typeStretching.
+  ///
+  /// In it, this message translates to:
+  /// **'Stretching'**
+  String get typeStretching;
+
+  /// No description provided for @typeCardio.
+  ///
+  /// In it, this message translates to:
+  /// **'Cardio'**
+  String get typeCardio;
+
+  /// No description provided for @typePlyometrics.
+  ///
+  /// In it, this message translates to:
+  /// **'Pliometria'**
+  String get typePlyometrics;
+
   /// No description provided for @filterMuscle.
   ///
   /// In it, this message translates to:

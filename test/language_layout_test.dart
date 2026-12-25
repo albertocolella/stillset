@@ -224,7 +224,7 @@ void main() {
       await open('config', ExerciseConfigScreen(
           exercise: legs.exercises.first, units: UnitSystem.metric, routineRest: legs.restBetweenSets, hasNext: true), scroll: true);
       await open('picker', const ExercisePickerScreen(), scroll: true);
-      for (final filter in ['muscle', 'equipment']) {
+      for (final filter in ['type', 'muscle', 'equipment']) {
         await open('filter.$filter', const ExercisePickerScreen());
         await tester.tap(find.byKey(Key('picker.$filter')));
         await tester.pump();

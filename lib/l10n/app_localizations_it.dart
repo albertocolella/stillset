@@ -357,6 +357,21 @@ class AppLocalizationsIt extends AppLocalizations {
   String get searchExercise => 'Cerca un esercizio';
 
   @override
+  String get filterType => 'Tipo';
+
+  @override
+  String get typeStrength => 'Forza';
+
+  @override
+  String get typeStretching => 'Stretching';
+
+  @override
+  String get typeCardio => 'Cardio';
+
+  @override
+  String get typePlyometrics => 'Pliometria';
+
+  @override
   String get filterMuscle => 'Muscolo';
 
   @override

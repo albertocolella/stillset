@@ -132,7 +132,7 @@ void main() {
     shows({'Goblet squat'});
     await choose('equipment', ['Bands']);
     shows({'Goblet squat', 'Band row'});
-    expect(find.descendant(of: find.byKey(const Key('picker.equipment')), matching: find.text('2')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('picker.equipment')), matching: find.text('Equipment  2')), findsOneWidget);
     await choose('muscle', ['Legs']);
     shows({'Goblet squat'});
     await choose('equipment', ['Dumbbells']);
@@ -144,9 +144,60 @@ void main() {
     await choose('equipment', ['Sandbag']);
     shows({'Bag carry'});
     await choose('equipment', ['Clear']);
-    await tester.tap(find.text('Yours'));
-    await tester.pumpAndSettle();
+    await choose('type', ['Yours']);
     shows({'Bag carry'});
+  });
+
+  testWidgets('the list can be filtered by type, with the own exercises beside', (tester) async {
+    Exercise exercise(String name, String? category, {bool custom = false}) =>
+        Exercise(id: name, name: name, primaryMuscles: const [Muscle.hamstrings], category: category, custom: custom);
+    Future<void> open({required bool own}) async {
+      await tester.pumpWidget(AppScope(
+        key: UniqueKey(),
+        state: AppState(
+          catalog: ExerciseCatalog([
+            exercise('Clean', 'olympic weightlifting'),
+            exercise('Toe touch', 'stretching'),
+            exercise('Bike', 'cardio'),
+          ]),
+          store: MemoryStore(),
+          data: StoredData(customExercises: [if (own) exercise('Bag carry', null, custom: true)]),
+        ),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildStillsetTheme(),
+          home: const ExercisePickerScreen(),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('picker.type')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> choose(String tile) async {
+      await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text(tile)));
+      await tester.pumpAndSettle();
+    }
+
+    void shows(Set<String> names) => expect({
+          for (final name in ['Clean', 'Toe touch', 'Bike', 'Bag carry'])
+            if (find.text(name).evaluate().isNotEmpty) name,
+        }, names);
+
+    await open(own: true);
+    await choose('Stretching');
+    shows({'Toe touch'});
+    await choose('Yours');
+    shows({'Toe touch', 'Bag carry'});
+    await choose('Clear');
+    // Weightlifting is strength, and so is an exercise without a type.
+    await choose('Strength');
+    shows({'Clean', 'Bag carry'});
+
+    await open(own: false);
+    expect(find.text('Yours'), findsNothing);
   });
 
   testWidgets('while editing a routine the picture opens the exercise, the row its sets', (tester) async {
