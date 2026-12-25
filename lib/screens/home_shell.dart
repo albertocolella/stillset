@@ -9,6 +9,7 @@ import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/first_run_guide.dart';
+import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
 import '../workout/notification_taps.dart' show goesOnFromNotification;
 import '../workout/reminders.dart';
@@ -263,7 +264,9 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GuideVeil(active: GuideScope.running(context), child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     final pages = [
       WeekScreen(units: widget.profile.units),
       RoutinesScreen(units: widget.profile.units),

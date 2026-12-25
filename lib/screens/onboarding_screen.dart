@@ -5,6 +5,7 @@ import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/first_run_guide.dart';
+import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
 import '../widgets/profile_fields.dart';
 import '../widgets/wordmark.dart';
@@ -145,7 +146,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GuideVeil(
+        active: true,
+        // Lighter than in the guide: these are questions of one form.
+        shade: 0.45,
+        child: _screen(context),
+      );
+
+  Widget _screen(BuildContext context) {
     final l = context.l10n;
     final units = _units;
     final step = _step;
@@ -169,6 +177,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // Only the questions to come are in the shade: an answer
+                    // that went dark would look lost.
+                    GuideSpot(on: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     const Align(alignment: Alignment.centerLeft, child: StillsetWordmark(size: 22)),
                     const SizedBox(height: 28),
                     _Greeting(name: _name.text.trim()),
@@ -177,7 +188,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                       l.onboardingBody,
                       style: const TextStyle(fontSize: 14, height: 1.5, color: StillsetColors.textSecondary),
                     ),
+                    ])),
                     const SizedBox(height: 26),
+                    GuideSpot(on: _name.text.trim().isNotEmpty, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SectionLabel(l.name),
                     const SizedBox(height: 8),
                     halo(
@@ -194,14 +207,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                         style: const TextStyle(fontSize: 17),
                       ),
                     ),
+                    ])),
                     const SizedBox(height: 18),
+                    GuideSpot(on: _sex != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SectionLabel(l.gender),
                     const SizedBox(height: 8),
                     halo(
                       _Step.gender,
                       GenderField(selected: _sex, onChanged: _pickSex),
                     ),
+                    ])),
                     const SizedBox(height: 18),
+                    GuideSpot(on: _birthDate != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SectionLabel(l.birthDate),
                     const SizedBox(height: 8),
                     halo(
@@ -213,7 +230,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                         onChanged: (d) => setState(() => _birthDate = d),
                       ),
                     ),
+                    ])),
                     const SizedBox(height: 18),
+                    GuideSpot(on: units != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SectionLabel(l.units),
                     const SizedBox(height: 8),
                     halo(
@@ -224,11 +243,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                         onChanged: _pickUnits,
                       ),
                     ),
+                    ])),
                     const SizedBox(height: 18),
                     Row(
                       children: [
                         Expanded(
-                          child: NumberField(
+                          child: GuideSpot(on: _filled(_height), child: NumberField(
                             fieldKey: const Key('onboarding.height'),
                             label: l.height,
                             suffix: switch (units) { null => null, UnitSystem.metric => 'cm', UnitSystem.imperial => 'in' },
@@ -237,11 +257,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                             // On to the weight, with the keyboard still open.
                             action: TextInputAction.next,
                             halo: (field) => halo(_Step.height, field),
-                          ),
+                          )),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
-                          child: NumberField(
+                          child: GuideSpot(on: _filled(_weight), child: NumberField(
                             fieldKey: const Key('onboarding.weight'),
                             label: l.weight,
                             suffix: switch (units) { null => null, UnitSystem.metric => 'kg', UnitSystem.imperial => 'lb' },
@@ -249,7 +269,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                             focusNode: _weightFocus,
                             action: TextInputAction.done,
                             halo: (field) => halo(_Step.weight, field),
-                          ),
+                          )),
                         ),
                       ],
                     ),
@@ -270,12 +290,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              // Never in the shade: skipping is as good an answer.
               child: TextButton(
                 key: const Key('onboarding.skip'),
                 onPressed: () => widget.onDone(_profile),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(l.skip, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
+                  child: GuideSpot(
+                    on: true,
+                    child: Text(l.skip, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
+                  ),
                 ),
               ),
             ),

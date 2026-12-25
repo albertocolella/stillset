@@ -7,6 +7,7 @@ import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/first_run_guide.dart';
+import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
 import '../widgets/swipe_peek.dart';
 import 'exercise_sheet.dart';
@@ -130,10 +131,18 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GuideVeil(active: GuideScope.running(context), child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final reps = _e.kind == ExerciseKind.reps;
+    // The guide leaves the sets in the light also while "Fatto" is lit: the
+    // first tap on a set is seldom the last.
+    final setting = switch (GuideScope.maybeOf(context)?.step) {
+      GuideStep.setRow || GuideStep.configDone => true,
+      _ => false,
+    };
     final removeBackground = SwipeBackground(
       alignment: Alignment.centerRight,
       color: StillsetColors.danger,
@@ -184,6 +193,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
             onChanged: _setKind,
           ),
           const SizedBox(height: 20),
+          GuideSpot(on: setting, radius: 12, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(
             children: [
               const SizedBox(width: 48, child: SectionLabel('#')),
@@ -257,6 +267,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                 ),
               ),
             ),
+          ])),
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(

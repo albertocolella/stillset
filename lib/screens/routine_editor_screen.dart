@@ -10,6 +10,7 @@ import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/first_run_guide.dart';
+import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
 import '../widgets/swipe_peek.dart';
 import 'exercise_config_screen.dart';
@@ -269,7 +270,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GuideVeil(active: GuideScope.running(context), child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     final l = context.l10n;
     // The field being typed in has its own lime outline: no halo elsewhere.
     final typing = _nameFocus.hasFocus;
@@ -333,6 +336,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
           header: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              GuideSpot(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SectionLabel(l.routineName),
               const SizedBox(height: 8),
               GuideHalo(
@@ -358,6 +362,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                   onChanged: (_) => setState(() => _dirty = true),
                 ),
               ),
+              ])),
               const SizedBox(height: 20),
               Row(
                 children: [

@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- First launch: everything but what to tap or fill in is in the shade, in the first questions and in the guide to the first workout. It can still be read and tapped. In the first questions the shade is lighter, and the answers given and "Salta" stay in the light.
 - The app is free and complete: nothing is sold in it, and it does not connect to the internet. The privacy policy says so.
 - In a set with reps, "Fatto" quickly fills the ring with green, then the workout moves on by itself. The ring is empty until then, as in a timed set. The button is a tick, round like pause and resume; screen readers still say "Fatto".
 - The first questions can be skipped. What is not given is never made up: without a weight there is no calorie estimate, and a tap on its place offers to add it. The units follow the phone's country. Everything can be added in "I tuoi dati", where a field can now also be left empty.

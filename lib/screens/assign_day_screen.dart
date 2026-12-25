@@ -7,6 +7,7 @@ import '../models/week_plan.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/first_run_guide.dart';
+import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
 import '../workout/reminders.dart';
 import 'routines_screen.dart';
@@ -98,7 +99,9 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => GuideVeil(active: GuideScope.running(context), child: _screen(context));
+
+  Widget _screen(BuildContext context) {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final state = AppScope.of(context);

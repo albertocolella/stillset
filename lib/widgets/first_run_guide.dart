@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
+import 'guide_veil.dart';
 
 /// The places the first-run guide lights up, in the order it goes through
 /// them: from today in Settimana, through its first routine, to the first
@@ -239,7 +240,8 @@ class GuideDetour extends StatelessWidget {
 }
 
 /// A slowly pulsing lime halo around [child] while [lit]. It holds still
-/// when the phone's animations are off.
+/// when the phone's animations are off. A [GuideVeil] around leaves it in
+/// full light.
 class PulsingHalo extends StatefulWidget {
   const PulsingHalo({
     super.key,
@@ -286,7 +288,10 @@ class _PulsingHaloState extends State<PulsingHalo> with SingleTickerProviderStat
     }
     // The stack stays when the halo goes: taking it away would rebuild the
     // child from scratch, and a text field would lose the focus.
-    return Stack(
+    return GuideSpot(
+      on: widget.lit,
+      radius: widget.radius,
+      child: Stack(
       clipBehavior: Clip.none,
       fit: StackFit.passthrough,
       children: [
@@ -311,6 +316,7 @@ class _PulsingHaloState extends State<PulsingHalo> with SingleTickerProviderStat
             ),
           ),
       ],
+      ),
     );
   }
 }
