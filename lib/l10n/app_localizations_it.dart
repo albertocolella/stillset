@@ -387,6 +387,30 @@ class AppLocalizationsIt extends AppLocalizations {
   String get typeStrength => 'Forza';
 
   @override
+  String get typePowerlifting => 'Powerlifting';
+
+  @override
+  String get typeOlympicLifting => 'Pesistica';
+
+  @override
+  String get typeCalisthenics => 'Corpo libero';
+
+  @override
+  String get typeFunctional => 'Funzionale';
+
+  @override
+  String get typeYoga => 'Yoga';
+
+  @override
+  String get typePilates => 'Pilates';
+
+  @override
+  String get typeSelfMassage => 'Automassaggio';
+
+  @override
+  String get typeOptional => 'Tipo (facoltativo)';
+
+  @override
   String get typeStretching => 'Stretching';
 
   @override

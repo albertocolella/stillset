@@ -313,8 +313,11 @@ void main() {
       await tester.tap(find.text('open'));
       await tester.pump();
       await look('ownExercise');
-      await tester.drag(find.byType(Scrollable).last, const Offset(0, -520));
-      await look('ownExercise2');
+      final sheet = find.descendant(of: find.byType(BottomSheet), matching: find.byType(SingleChildScrollView));
+      for (var i = 2; i < 5; i++) {
+        await tester.drag(sheet, const Offset(0, -400));
+        await look('ownExercise$i');
+      }
       await tester.tap(find.byKey(const Key('exercise.delete')));
       await tester.pump();
       await look('ownExerciseDelete');

@@ -757,6 +757,54 @@ abstract class AppLocalizations {
   /// **'Forza'**
   String get typeStrength;
 
+  /// No description provided for @typePowerlifting.
+  ///
+  /// In it, this message translates to:
+  /// **'Powerlifting'**
+  String get typePowerlifting;
+
+  /// No description provided for @typeOlympicLifting.
+  ///
+  /// In it, this message translates to:
+  /// **'Pesistica'**
+  String get typeOlympicLifting;
+
+  /// No description provided for @typeCalisthenics.
+  ///
+  /// In it, this message translates to:
+  /// **'Corpo libero'**
+  String get typeCalisthenics;
+
+  /// No description provided for @typeFunctional.
+  ///
+  /// In it, this message translates to:
+  /// **'Funzionale'**
+  String get typeFunctional;
+
+  /// No description provided for @typeYoga.
+  ///
+  /// In it, this message translates to:
+  /// **'Yoga'**
+  String get typeYoga;
+
+  /// No description provided for @typePilates.
+  ///
+  /// In it, this message translates to:
+  /// **'Pilates'**
+  String get typePilates;
+
+  /// No description provided for @typeSelfMassage.
+  ///
+  /// In it, this message translates to:
+  /// **'Automassaggio'**
+  String get typeSelfMassage;
+
+  /// No description provided for @typeOptional.
+  ///
+  /// In it, this message translates to:
+  /// **'Tipo (facoltativo)'**
+  String get typeOptional;
+
   /// No description provided for @typeStretching.
   ///
   /// In it, this message translates to:

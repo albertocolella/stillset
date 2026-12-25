@@ -121,10 +121,19 @@ void main() {
     await tester.enterText(text, 'manubri, Sandbag');
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('equipment.tag.dumbbell')), findsOneWidget);
+    for (final type in ['yoga', 'cardio', 'stretching', 'cardio']) {
+      final chip = find.byKey(Key('create.type.$type'));
+      await tester.ensureVisible(chip);
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text('Crea esercizio'));
     await tester.pumpAndSettle();
     final e = state.customExercises.single;
     expect(e.equipment, ['dumbbell', 'Sandbag']);
+    expect(e.types, {ExerciseType.stretching, ExerciseType.yoga});
+    expect(e.defaultKind, ExerciseKind.time);
+    expect(Exercise.fromJson(e.toJson()).types, e.types);
     expect(find.text('Aggiungi 1 esercizio'), findsOneWidget);
 
     final row = find.byKey(Key('picker.row.${e.id}'));
@@ -135,6 +144,7 @@ void main() {
     await tester.tap(find.text('Salva'));
     await tester.pumpAndSettle();
     expect(state.customExercises.single.name, 'Sacco bulgaro');
+    expect(state.customExercises.single.types, e.types);
 
     await tester.drag(row, const Offset(-300, 0));
     await tester.pumpAndSettle();
