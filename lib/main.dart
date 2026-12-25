@@ -23,6 +23,7 @@ import 'screens/onboarding_screen.dart';
 import 'theme/stillset_theme.dart';
 import 'widgets/first_run_guide.dart';
 import 'widgets/launch_ring.dart';
+import 'widgets/tap_away.dart';
 import 'workout/alert_permissions.dart';
 
 void main() => runStillset();
@@ -216,7 +217,9 @@ class _StillsetAppState extends State<StillsetApp> {
               features: widget.features,
               child: GuideScope(
                 guide: _guide,
-                child: state == null ? child! : AppScope(state: state, child: child!),
+                child: TapAwayEndsTyping(
+                  child: state == null ? child! : AppScope(state: state, child: child!),
+                ),
               ),
             ),
           ),
