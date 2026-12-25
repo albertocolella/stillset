@@ -359,6 +359,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get searchExercise => 'Buscar ejercicios';
 
   @override
+  String get filterMuscle => 'Músculo';
+
+  @override
+  String get filterEquipment => 'Equipo';
+
+  @override
+  String get filterClear => 'Borrar';
+
+  @override
   String get filterType => 'Tipo';
 
   @override
@@ -372,15 +381,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get typePlyometrics => 'Pliometría';
-
-  @override
-  String get filterMuscle => 'Músculo';
-
-  @override
-  String get filterEquipment => 'Equipo';
-
-  @override
-  String get filterClear => 'Borrar';
 
   @override
   String showNExercises(int count) {
