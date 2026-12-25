@@ -85,9 +85,12 @@ class Exercise {
           : ExerciseKind.reps;
 
   /// "Dead hang" is a hold; "Hang clean" and "Hanging leg raise" are not.
-  static final _hold = RegExp(r'plank|side bridge|hold|wall sit|hang$|stretch', caseSensitive: false);
+  static final _hold = RegExp(
+    r'plank|side bridge|hold|wall sit|hang$|stretch|handstand|[lv]-sit$|front lever$|planche$|human flag',
+    caseSensitive: false,
+  );
 
-  /// "Push Up to Side Plank" goes through the hold.
+  /// "Push Up to Side Plank" and "Handstand Push-Ups" go through the hold.
   static final _movement = RegExp(r'push[ -]?up', caseSensitive: false);
 
   /// Every type the filter finds it under. Weightlifting and strongman are
@@ -124,7 +127,7 @@ class Exercise {
   bool get isEndurance => category == 'cardio' && !_bursts.contains(id);
 
   static const _bursts = {
-    'Burpees', 'Butt_Kicks', 'High_Knees', 'Hill_Sprints', 'Jumping_Jacks', 'Prowler_Sprint', //
+    'Bear_Crawl', 'Burpees', 'Butt_Kicks', 'High_Knees', 'Hill_Sprints', 'Jumping_Jacks', 'Prowler_Sprint', //
     'Rope_Jumping', 'Shadow_Boxing', 'Shuttle_Runs', 'Sprints',
   };
 

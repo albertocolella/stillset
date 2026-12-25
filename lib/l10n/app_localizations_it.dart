@@ -393,7 +393,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get typeOlympicLifting => 'Pesistica';
 
   @override
-  String get typeCalisthenics => 'Corpo libero';
+  String get typeCalisthenics => 'Calisthenics';
 
   @override
   String get typeFunctional => 'Funzionale';

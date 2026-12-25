@@ -772,7 +772,7 @@ abstract class AppLocalizations {
   /// No description provided for @typeCalisthenics.
   ///
   /// In it, this message translates to:
-  /// **'Corpo libero'**
+  /// **'Calisthenics'**
   String get typeCalisthenics;
 
   /// No description provided for @typeFunctional.
