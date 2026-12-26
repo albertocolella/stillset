@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../pro/pro.dart';
 import '../theme/stillset_theme.dart';
+import '../widgets/body_muscles.dart';
 import '../widgets/format.dart';
 
 /// The privacy policy. Also opened by Health Connect from its permission
@@ -39,8 +40,34 @@ class PrivacyScreen extends StatelessWidget {
 }
 
 /// Where the data and fonts come from, and every package's licence.
-class CreditsScreen extends StatelessWidget {
+class CreditsScreen extends StatefulWidget {
   const CreditsScreen({super.key});
+
+  @override
+  State<CreditsScreen> createState() => _CreditsScreenState();
+}
+
+class _CreditsScreenState extends State<CreditsScreen> {
+  /// Whether this build has the exercise drawings, which have their own terms.
+  bool _drawings = false;
+  bool _asked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_asked) return;
+    _asked = true;
+    _look();
+  }
+
+  Future<void> _look() async {
+    try {
+      await DefaultAssetBundle.of(context).loadString(BodyMuscles.asset);
+    } on FlutterError {
+      return; // not in this build
+    }
+    if (mounted) setState(() => _drawings = true);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +78,7 @@ class CreditsScreen extends StatelessWidget {
         (l.creditsExercisesTitle, l.creditsExercisesBody),
         (l.creditsFormatTitle, l.creditsFormatBody),
         (l.creditsFontsTitle, l.creditsFontsBody),
-        (l.creditsAppTitle, l.creditsAppBody),
+        (l.creditsAppTitle, _drawings ? '${l.creditsAppBody}\n${l.creditsDrawings}' : l.creditsAppBody),
       ],
       footer: OutlinedButton(
         key: const Key('credits.licenses'),

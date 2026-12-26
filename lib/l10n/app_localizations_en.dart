@@ -1301,6 +1301,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Stillset is open source, under the Apache 2.0 licence.';
 
   @override
+  String get creditsDrawings =>
+      'The exercise drawings are © Alberto Colella, all rights reserved.';
+
+  @override
   String get openSourceLicenses => 'Open source licences';
 
   @override

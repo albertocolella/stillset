@@ -1304,6 +1304,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O Stillset é de código aberto, sob a licença Apache 2.0.';
 
   @override
+  String get creditsDrawings =>
+      'Os desenhos dos exercícios são © Alberto Colella, todos os direitos reservados.';
+
+  @override
   String get openSourceLicenses => 'Licenças de código aberto';
 
   @override

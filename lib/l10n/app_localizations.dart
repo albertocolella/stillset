@@ -2179,6 +2179,12 @@ abstract class AppLocalizations {
   /// **'Stillset è open source, con licenza Apache 2.0.'**
   String get creditsAppBody;
 
+  /// No description provided for @creditsDrawings.
+  ///
+  /// In it, this message translates to:
+  /// **'I disegni degli esercizi sono © Alberto Colella, tutti i diritti riservati.'**
+  String get creditsDrawings;
+
   /// No description provided for @openSourceLicenses.
   ///
   /// In it, this message translates to:

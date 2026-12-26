@@ -346,6 +346,7 @@
   "creditsFontsBody": "Inter (The Inter Project Authors) e Space Grotesk (The Space Grotesk Project Authors), sob a SIL Open Font License 1.1.",
   "creditsAppTitle": "Stillset",
   "creditsAppBody": "O Stillset é de código aberto, sob a licença Apache 2.0.",
+  "creditsDrawings": "Os desenhos dos exercícios são © Alberto Colella, todos os direitos reservados.",
   "openSourceLicenses": "Licenças de código aberto",
   "importNoRoutinesGymMane": "Este arquivo tem só o histórico. Para trazer também as rotinas, use o backup do GymMane: Settings → Export backup (ZIP).",
   "caloriesEstimated": "Calorias estimadas",
