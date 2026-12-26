@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- First launch: before the guide, a screen says that a short tutorial on the first steps is about to start. "Salta" skips all of it.
 - Exercise details have a "Muscoli" section under "Come si fa": the body from the front and from behind, large, with the main muscles in full colour, the secondary ones dimmer, and their names. A tap on the small figure in the drawing goes there. Under the exercise name only the main muscles are left.
 - First launch: each screen arrives in full light, so that everything on it is seen and can be used. The shade falls about a second later, with the halo, and waits for whoever is already touching, scrolling or typing.
 - At the end of a workout, "Aggiornare la routine?" lists what was changed with − and +: weight, reps and time. A + beside each exercise saves its change at once, and another tap takes it back. Fewer reps or less time at the same weight are not listed. Without changes nothing is asked.

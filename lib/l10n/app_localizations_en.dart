@@ -122,6 +122,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Without the “Alarms & reminders” permission, Android may deliver them late.';
 
   @override
+  String get tutorialIntroTitle => 'Let me show you the first steps';
+
+  @override
+  String get tutorialIntroBody =>
+      'A short tutorial: tap what lights up and set up your first routine.';
+
+  @override
+  String get tutorialIntroStart => 'Show me';
+
+  @override
   String get alertsOffNote =>
       'Notifications are off: with the screen off or in another app, you don\'t get the workout alerts.';
 

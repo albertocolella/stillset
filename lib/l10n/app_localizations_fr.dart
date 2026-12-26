@@ -122,6 +122,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Sans l\'autorisation « Alarmes et rappels », Android peut les afficher en retard.';
 
   @override
+  String get tutorialIntroTitle => 'Je te montre les premiers pas';
+
+  @override
+  String get tutorialIntroBody =>
+      'Un court tutoriel : touche ce qui s\'allume et prépare ta première routine.';
+
+  @override
+  String get tutorialIntroStart => 'Montre-moi';
+
+  @override
   String get alertsOffNote =>
       'Les notifications sont désactivées : écran éteint ou dans une autre app, tu ne reçois pas les alertes de l\'entraînement.';
 

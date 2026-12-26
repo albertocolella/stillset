@@ -20,6 +20,7 @@ import 'screens/alerts_intro_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/tutorial_intro_screen.dart';
 import 'theme/stillset_theme.dart';
 import 'widgets/first_run_guide.dart';
 import 'widgets/launch_ring.dart';
@@ -119,6 +120,15 @@ class _StillsetAppState extends State<StillsetApp> {
     await _saveProfile(profile);
   }
 
+  /// The tutorial has been announced since the app was opened. Someone who
+  /// closed the app before its first step finds the announcement again.
+  bool _tutorialAnnounced = false;
+
+  void _announced({required bool skip}) {
+    if (skip) _guide.finish();
+    setState(() => _tutorialAnnounced = true);
+  }
+
   AppLanguage? _language;
   late final Pro _pro = widget.pro ?? NoPro();
   AppDataAccess? _access;
@@ -190,6 +200,15 @@ class _StillsetAppState extends State<StillsetApp> {
             first: first,
             permissions: widget.alertPermissions,
             onDone: () => setState(() => _alertsIntro = null),
+          );
+        } else if (!_tutorialAnnounced &&
+            _guide.step == GuideStep.values.first &&
+            // With something already there HomeShell ends the guide.
+            state!.routines.isEmpty &&
+            state.sessions.isEmpty) {
+          home = TutorialIntroScreen(
+            onStart: () => _announced(skip: false),
+            onSkip: () => _announced(skip: true),
           );
         } else {
           home = HomeShell(

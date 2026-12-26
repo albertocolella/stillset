@@ -122,6 +122,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Senza il permesso «Sveglie e promemoria», Android può farli arrivare in ritardo.';
 
   @override
+  String get tutorialIntroTitle => 'Ti mostro i primi passi';
+
+  @override
+  String get tutorialIntroBody =>
+      'Un breve tutorial: tocca ciò che si illumina e prepari la tua prima routine.';
+
+  @override
+  String get tutorialIntroStart => 'Mostrami';
+
+  @override
   String get alertsOffNote =>
       'Le notifiche sono spente: a schermo spento o in un\'altra app non ricevi gli avvisi dell\'allenamento.';
 

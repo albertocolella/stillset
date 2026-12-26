@@ -122,6 +122,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ohne die Berechtigung „Wecker und Erinnerungen“ kann Android sie verspätet zustellen.';
 
   @override
+  String get tutorialIntroTitle => 'Ich zeig dir die ersten Schritte';
+
+  @override
+  String get tutorialIntroBody =>
+      'Ein kurzes Tutorial: Tippe auf das, was aufleuchtet, und erstelle deine erste Routine.';
+
+  @override
+  String get tutorialIntroStart => 'Zeig mir, wie';
+
+  @override
   String get alertsOffNote =>
       'Benachrichtigungen sind aus: Bei ausgeschaltetem Display oder in einer anderen App bekommst du keine Trainingshinweise.';
 

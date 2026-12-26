@@ -20,6 +20,7 @@ import 'package:stillset/screens/home_shell.dart';
 import 'package:stillset/screens/onboarding_screen.dart';
 import 'package:stillset/screens/player_screen.dart';
 import 'package:stillset/screens/profile_screen.dart';
+import 'package:stillset/screens/tutorial_intro_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/workout/alert_permissions.dart';
 import 'package:stillset/workout/rest_alerts.dart';
@@ -101,7 +102,7 @@ void main() {
 
   Future<List<bool>> asked() async => [for (final p in AlertPermission.values) await AlertPermissions.asked(p)];
 
-  testWidgets('"Attiva" asks Android, then for exact alarms, then opens Settimana', (tester) async {
+  testWidgets('"Attiva" asks Android, then for exact alarms, then goes on to the tutorial', (tester) async {
     final permissions = FakePermissions({...both});
     await answerQuestions(tester, permissions);
     expect(find.byType(HomeShell), findsNothing);
@@ -113,17 +114,17 @@ void main() {
     await tester.tap(allow);
     await tester.pumpAndSettle();
     expect(permissions.calls, ['ask', 'settings exactAlarms']);
-    expect(find.byType(HomeShell), findsOneWidget);
+    expect(find.byType(TutorialIntroScreen), findsOneWidget);
     expect(await asked(), [true, true]);
   });
 
-  testWidgets('"Non ora" opens Settimana without Android asking anything', (tester) async {
+  testWidgets('"Non ora" goes on to the tutorial without Android asking anything', (tester) async {
     final permissions = FakePermissions({...both});
     await answerQuestions(tester, permissions);
     await tester.tap(skip);
     await tester.pumpAndSettle();
     expect(permissions.calls, isEmpty);
-    expect(find.byType(HomeShell), findsOneWidget);
+    expect(find.byType(TutorialIntroScreen), findsOneWidget);
     expect(await asked(), [true, true]);
   });
 
@@ -137,14 +138,14 @@ void main() {
       await tester.tap(allow);
       await tester.pumpAndSettle();
       expect(permissions.calls, ['ask']);
-      expect(find.byType(HomeShell), findsOneWidget);
+      expect(find.byType(TutorialIntroScreen), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     }
   });
 
-  testWidgets('with nothing to allow the questions lead straight to Settimana', (tester) async {
+  testWidgets('with nothing to allow the questions lead straight to the tutorial', (tester) async {
     await answerQuestions(tester, FakePermissions({}));
-    expect(find.byType(HomeShell), findsOneWidget);
+    expect(find.byType(TutorialIntroScreen), findsOneWidget);
   });
 
   testWidgets('"Salta" leads on in the same way, and the questions do not come back', (tester) async {
@@ -152,7 +153,7 @@ void main() {
     expect(find.byType(AlertsIntroScreen), findsOneWidget);
     await tester.tap(skip);
     await tester.pumpAndSettle();
-    expect(find.byType(HomeShell), findsOneWidget);
+    expect(find.byType(TutorialIntroScreen), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(StillsetApp(
       profileStore: ProfileStore(SharedPreferencesAsync()),
@@ -160,7 +161,39 @@ void main() {
       alertPermissions: FakePermissions({}),
     ));
     await tester.pumpAndSettle();
+    expect(find.byType(TutorialIntroScreen), findsOneWidget);
+  });
+
+  testWidgets('the tutorial is announced until it is started or skipped, and starts or goes with it', (tester) async {
+    final start = find.byKey(const Key('tutorial.start'));
+    final skip = find.byKey(const Key('tutorial.skip'));
+    final halo = find.byKey(const Key('guide.halo.today'));
+    Future<void> reopen() async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(StillsetApp(
+        profileStore: ProfileStore(SharedPreferencesAsync()),
+        loadState: () async => AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+        alertPermissions: FakePermissions({}),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    await answerQuestions(tester, FakePermissions({}));
+    // Closed before choosing: it is still there.
+    await reopen();
+    await tester.tap(start);
+    await tester.pumpAndSettle();
     expect(find.byType(HomeShell), findsOneWidget);
+    expect(halo, findsOneWidget);
+
+    await reopen();
+    await tester.tap(skip);
+    await tester.pumpAndSettle();
+    expect(find.byType(HomeShell), findsOneWidget);
+    expect(halo, findsNothing);
+    await reopen();
+    expect(find.byType(TutorialIntroScreen), findsNothing);
+    expect(halo, findsNothing);
   });
 
   Future<void> pump(WidgetTester tester, Widget home) => tester.pumpWidget(AppScope(
