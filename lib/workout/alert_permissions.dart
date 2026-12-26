@@ -30,8 +30,9 @@ abstract class AlertPermissions {
 
   static const _askedKey = 'asked_alerts';
 
-  /// Whether the workout has already asked for them: once is enough, later
-  /// it is up to Profilo.
+  /// Whether the person has answered: with "Attiva", or in any way during a
+  /// workout. Skipping them at first launch is no answer yet. From then on it
+  /// is up to Profilo.
   static Future<bool> asked() async {
     try {
       return await SharedPreferencesAsync().getBool(_askedKey) ?? false;

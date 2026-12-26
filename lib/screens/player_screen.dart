@@ -377,6 +377,8 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     if (await AlertPermissions.asked()) return;
     final missing = await widget.alertPermissions.missing();
     if (missing.isEmpty || !mounted || _closing || _hidden) return;
+    // Once is enough, however it is left.
+    unawaited(AlertPermissions.setAsked());
     final resume = _hold();
     await Navigator.of(context).push(MaterialPageRoute<void>(
       fullscreenDialog: true,

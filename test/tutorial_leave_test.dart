@@ -8,10 +8,13 @@ import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/data/profile_store.dart';
 import 'package:stillset/main.dart';
 import 'package:stillset/models/profile.dart';
+import 'package:stillset/screens/alerts_intro_screen.dart';
 import 'package:stillset/screens/onboarding_screen.dart';
 import 'package:stillset/screens/routine_editor_screen.dart';
 import 'package:stillset/widgets/first_run_guide.dart';
+import 'package:stillset/workout/alert_permissions.dart';
 
+import 'alert_permissions_test.dart' show FakePermissions;
 import 'routine_flow_test.dart' show MemoryStore;
 
 /// Android's back during the tutorial.
@@ -23,7 +26,7 @@ void main() {
 
   setUp(() => SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty());
 
-  Future<ProfileStore> open(WidgetTester tester, {bool known = false, GuideStep? step}) async {
+  Future<ProfileStore> open(WidgetTester tester, {bool known = false, GuideStep? step, FakePermissions? permissions}) async {
     tester.view.physicalSize = const Size(1080, 3000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -35,6 +38,7 @@ void main() {
     await tester.pumpWidget(StillsetApp(
       profileStore: store,
       loadState: () async => AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+      alertPermissions: permissions ?? FakePermissions({}),
     ));
     await tester.pumpAndSettle();
     return store;
@@ -152,6 +156,39 @@ void main() {
     expect(find.byKey(const Key('guide.halo.today')), findsOneWidget);
     expect(await store.loadGuideStep(), GuideStep.today);
     expect(closesApp(tester), isFalse);
+  });
+
+  testWidgets('the alerts come between the first screen and the questions, and can be skipped', (tester) async {
+    final both = AlertPermission.values.toSet();
+    final permissions = FakePermissions({...both});
+    await open(tester, permissions: permissions);
+    await tap(tester, find.byKey(const Key('tutorial.start')));
+    expect(find.byType(AlertsIntroScreen), findsOneWidget);
+    expect(find.byType(OnboardingScreen), findsNothing);
+
+    // Back asks here too, once at a time, and leaves the screen where it is.
+    await back(tester);
+    await back(tester);
+    expect(leave, findsNothing);
+    await back(tester);
+    await tap(tester, leave);
+    expect(find.byType(AlertsIntroScreen), findsOneWidget);
+    expect(closesApp(tester), isTrue);
+
+    await tap(tester, find.byKey(const Key('alerts.skip')));
+    expect(tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).guided, isFalse);
+    expect(permissions.calls, isEmpty);
+    expect(await AlertPermissions.asked(), isFalse, reason: 'a workout may ask once more');
+  });
+
+  testWidgets('"Attiva" asks Android for both, and a workout asks no more', (tester) async {
+    final permissions = FakePermissions(AlertPermission.values.toSet());
+    await open(tester, permissions: permissions);
+    await tap(tester, find.byKey(const Key('tutorial.start')));
+    await tap(tester, find.byKey(const Key('alerts.allow')));
+    expect(permissions.calls, ['ask', 'settings exactAlarms']);
+    expect(tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).guided, isTrue);
+    expect(await AlertPermissions.asked(), isTrue);
   });
 
   testWidgets('once the guide has ended by itself, back is the usual one', (tester) async {

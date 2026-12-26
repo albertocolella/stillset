@@ -17,6 +17,7 @@ import 'models/app_language.dart';
 import 'models/profile.dart';
 import 'pro/pro.dart';
 import 'pro/pro_features.dart';
+import 'screens/alerts_intro_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
@@ -27,6 +28,7 @@ import 'widgets/format.dart';
 import 'widgets/guide_veil.dart';
 import 'widgets/launch_ring.dart';
 import 'widgets/tap_away.dart';
+import 'workout/alert_permissions.dart';
 
 void main() => runStillset();
 
@@ -68,6 +70,7 @@ class StillsetApp extends StatefulWidget {
     this.showPrivacyOnly = false,
     this.pro,
     this.features,
+    this.alertPermissions = const LocalAlertPermissions(),
   });
 
   final ProfileStore profileStore;
@@ -84,13 +87,16 @@ class StillsetApp extends StatefulWidget {
   /// Loads the catalog and the saved routines; replaced in tests.
   final Future<AppState> Function() loadState;
 
+  /// The phone's permissions for the workout's alerts.
+  final AlertPermissions alertPermissions;
+
   @override
   State<StillsetApp> createState() => _StillsetAppState();
 }
 
 /// Loads the profile and the saved data. Until a profile exists it announces
-/// the tutorial, then asks the first-launch questions; after that it shows
-/// the tabs.
+/// the tutorial, offers the alerts and asks the first-launch questions; after
+/// that it shows the tabs.
 class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
   late final Future<(Profile?, AppState, AppLanguage)> _loading =
       (widget.profileStore.load(), widget.loadState(), widget.profileStore.loadLanguage(), _loadGuide()).wait
@@ -110,7 +116,21 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
   /// Null on the very first screen, then whether the tutorial is on.
   bool? _tutorial;
 
-  /// Whether the first screen or the first questions are open.
+  /// The permissions to offer before the first questions: none once their
+  /// screen is done.
+  List<AlertPermission> _alertsIntro = const [];
+
+  /// Leaves the first screen, with the tutorial or without.
+  Future<void> _afterIntro({required bool tutorial}) async {
+    final missing = await widget.alertPermissions.missing();
+    if (!mounted) return;
+    setState(() {
+      _alertsIntro = missing;
+      _tutorial = tutorial;
+    });
+  }
+
+  /// Whether the screens before the first questions, or those, are open.
   bool _firstLaunch = false;
 
   Future<void> _finishOnboarding(Profile profile) async {
@@ -136,7 +156,8 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
   /// back, and so does this one over a dialog or a screen without the guide.
   @override
   Future<bool> didPopRoute() async {
-    final onIntro = _firstLaunch && _tutorial == null && !_asking;
+    // The screens before the questions have no shade to go by.
+    final onIntro = _firstLaunch && (_tutorial == null || _alertsIntro.isNotEmpty) && !_asking;
     if (!_inTutorial || !GuideVeil.onTop && !onIntro) return false;
     unawaited(_askToLeave());
     return true;
@@ -147,7 +168,7 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
 
   Future<void> _askToLeave() async {
     _asking = true;
-    // From the first screen it goes on to the questions.
+    // From the first screen it goes on to the next one.
     final staysHere = !_firstLaunch || _tutorial != null;
     final leave = await showDialog<bool>(
       context: _navigator.currentContext!,
@@ -174,7 +195,7 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
     if (!(leave ?? false) || !mounted) return;
     _guide.finish();
     // Among the first questions: the form goes on without shade and halo.
-    setState(() => _tutorial = false);
+    staysHere ? setState(() => _tutorial = false) : await _afterIntro(tutorial: false);
   }
 
   AppLanguage? _language;
@@ -249,7 +270,14 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
           home = const Scaffold();
         } else if (profile == null) {
           if (_tutorial == null) {
-            home = TutorialIntroScreen(onStart: () => setState(() => _tutorial = true));
+            home = TutorialIntroScreen(onStart: () => _afterIntro(tutorial: true));
+          } else if (_alertsIntro.isNotEmpty) {
+            home = AlertsIntroScreen(
+              missing: _alertsIntro,
+              permissions: widget.alertPermissions,
+              skipLabel: (l) => l.skip,
+              onDone: () => setState(() => _alertsIntro = const []),
+            );
           } else {
             home = OnboardingScreen(guided: _tutorial!, onDone: _finishOnboarding);
           }
