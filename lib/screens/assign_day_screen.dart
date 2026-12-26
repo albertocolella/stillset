@@ -255,8 +255,10 @@ class _ChoiceRow extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: chosen && GuideScope.running(context) ? StillsetColors.textPrimary : null,
-                gradient: chosen && !GuideScope.running(context) ? StillsetGradients.work : null,
+                color: switch (chosen) {
+                  true => GuideScope.running(context) ? StillsetColors.textPrimary : StillsetColors.work,
+                  false => null,
+                },
                 border: chosen ? null : Border.all(color: StillsetColors.border, width: 2),
               ),
               child: badge,

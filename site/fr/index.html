@@ -77,8 +77,8 @@ strong{font-weight:600;color:#F4F4F5}
 @container anello (max-height:225px){.meno,.piu{position:absolute!important;top:calc(50% - 22px)}.meno{right:calc(100% + 14px)}.piu{left:calc(100% + 14px)}}
 .comandi{min-height:72px;display:flex;align-items:center;justify-content:space-between;width:100%;max-width:360px;margin:10px auto 0}
 .principale{min-width:150px;height:64px;border-radius:32px;border:0;background:#F4F4F5;color:#0B0B0C;font:600 19px Inter,sans-serif;cursor:pointer;padding:0 26px}
-/* come nell'app: verde "tocca a te", bianco la pausa, azzurro per riprendere */
-.principale.tocca,.giro{background:linear-gradient(110deg,#F0FF7A,#B5F23D 50%,#22C98A)!important}
+/* come nell'app: lime "tocca a te", bianco la pausa, azzurro per riprendere; sempre tinta piena, mai sfumature sui tasti */
+.principale.tocca{background:#B5F23D}
 /* in pausa l'alone attorno al cerchio respira, con lo stesso ritmo dell'app */
 .alone-pausa{opacity:0}
 @media (prefers-reduced-motion:no-preference){.alone-pausa.respira{animation:respira 1.4s ease-in-out infinite alternate}}
