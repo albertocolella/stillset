@@ -46,9 +46,33 @@ A pull request that breaks one of these is closed, however good the code is.
 One person reads and approves every pull request, in their free time. An answer
 can take a while.
 
-## Licence
+## Licence and paid versions
 
-What you contribute is under the [Apache License 2.0](LICENSE), like the rest.
-It can also end up in closed or paid versions of the app. If you don't want
-that, don't send it. The Stillset name and logo are covered by
-[TRADEMARK.md](TRADEMARK.md).
+By opening a pull request, drafts included, you accept the terms below, as
+they are written on that day.
+
+1. **Stillset can use your contribution forever, for free, including in paid
+   versions.** You remain its author and can use it elsewhere, but you can't ask
+   for payment or for its removal, even if Stillset earns money.
+2. **In legal terms,** your contribution is under the
+   [Apache License 2.0](LICENSE), like the rest of the code. You also give
+   Alberto Colella, the author of Stillset, a perpetual, worldwide,
+   non-exclusive, irrevocable, royalty-free licence to use, copy, change,
+   publish, distribute, sell and sublicense it under any terms, including in
+   closed versions of the app, now or in the future. This licence covers any
+   patent of yours that the contribution needs, and it can be passed on together
+   with the project.
+3. **This also holds if your pull request is closed without being merged,** or
+   if its code is rewritten.
+4. **Ideas are free to use.** A pull request is public, not confidential.
+   Stillset may already have something similar, in public or private code, or
+   may build it later on its own. A closed pull request doesn't mean that its
+   idea will never be in the app, free or paid.
+5. **You have the right to give it.** You wrote it, or its licence allows this.
+   If your employer may own your code, you have their permission. Name any part
+   that comes from someone else.
+
+Nothing here removes rights that the law doesn't let you give up.
+
+If you don't want your work in a paid version, please don't send it. The
+Stillset name and logo are covered by [TRADEMARK.md](TRADEMARK.md).
