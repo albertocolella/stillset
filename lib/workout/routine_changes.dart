@@ -42,6 +42,39 @@ class ChangedSet {
       );
 }
 
+/// Another exercise done in the place of one of a routine.
+class SwappedExercise {
+  const SwappedExercise({
+    required this.routineId,
+    required this.index,
+    required this.exerciseId,
+    required this.exercise,
+  });
+
+  final String routineId;
+
+  /// The place in its routine, from 0, of the exercise with [exerciseId].
+  final int index;
+  final String exerciseId;
+
+  /// What was done in its place, with the sets to do the next time.
+  final RoutineExercise exercise;
+
+  Map<String, Object?> toJson() => {
+        'routine': routineId,
+        'index': index,
+        'exercise_id': exerciseId,
+        'exercise': exercise.toJson(),
+      };
+
+  factory SwappedExercise.fromJson(Map<String, Object?> json) => SwappedExercise(
+        routineId: json['routine'] as String,
+        index: json['index'] as int,
+        exerciseId: json['exercise_id'] as String,
+        exercise: RoutineExercise.fromJson((json['exercise'] as Map).cast<String, Object?>()),
+      );
+}
+
 /// What a workout can change in one exercise of a saved routine.
 class RoutineChange {
   const RoutineChange({
@@ -52,6 +85,7 @@ class RoutineChange {
     required this.name,
     required this.from,
     required this.to,
+    this.swap,
   });
 
   final String routineId;
@@ -64,6 +98,10 @@ class RoutineChange {
   /// have more at the end.
   final List<PlannedSet> from;
   final List<PlannedSet> to;
+
+  /// When another exercise takes its place: the one in the routine and the
+  /// new one, which has [to] as its sets.
+  final (RoutineExercise from, RoutineExercise to)? swap;
 
   bool get addsSets => to.length > from.length;
 
@@ -91,10 +129,20 @@ int findExercise(Routine routine, int index, String exerciseId) {
 }
 
 /// What to offer to save into the [routines] after a workout with these
-/// [changed] sets; empty when there is nothing to ask.
-List<RoutineChange> routineChanges(List<ChangedSet> changed, List<Routine> routines) {
+/// [changed] sets and [swaps]; empty when there is nothing to ask.
+List<RoutineChange> routineChanges(
+  List<ChangedSet> changed,
+  List<Routine> routines, {
+  List<SwappedExercise> swaps = const [],
+}) {
   final result = <RoutineChange>[];
   for (final routine in routines) {
+    final others = <int, RoutineExercise>{};
+    for (final s in swaps) {
+      if (s.routineId != routine.id) continue;
+      final i = findExercise(routine, s.index, s.exerciseId);
+      if (i >= 0) others[i] = s.exercise;
+    }
     final sets = <int, List<PlannedSet>>{};
     for (final c in [...changed]..sort((a, b) => a.setIndex.compareTo(b.setIndex))) {
       if (c.routineId != routine.id) continue;
@@ -105,11 +153,34 @@ List<RoutineChange> routineChanges(List<ChangedSet> changed, List<Routine> routi
       if (c.added) {
         if (c.setIndex >= saved.length && c.value.kind == saved.first.kind) to.add(c.value);
       } else if (c.setIndex < saved.length) {
-        to[c.setIndex] = _merge(saved[c.setIndex], c.value);
+        to[c.setIndex] = mergeSet(saved[c.setIndex], c.value);
       }
     }
-    for (final i in sets.keys.toList()..sort()) {
+    for (final i in {...sets.keys, ...others.keys}.toList()..sort()) {
       final e = routine.exercises[i];
+      if (others[i] case final other?) {
+        result.add(RoutineChange(
+          routineId: routine.id,
+          routineName: routine.name,
+          index: i,
+          exerciseId: e.exerciseId,
+          name: e.name,
+          from: e.sets,
+          to: other.sets,
+          swap: (
+            e,
+            RoutineExercise(
+              exerciseId: other.exerciseId,
+              name: other.name,
+              kind: other.kind,
+              sets: other.sets,
+              restBetweenSets: e.restBetweenSets,
+              linkedToNext: e.linkedToNext,
+            ),
+          ),
+        ));
+        continue;
+      }
       final change = RoutineChange(
         routineId: routine.id,
         routineName: routine.name,
@@ -127,7 +198,7 @@ List<RoutineChange> routineChanges(List<ChangedSet> changed, List<Routine> routi
 
 /// Fewer reps or less time are a tired day, not a new plan, unless the weight
 /// went up: then they belong together.
-PlannedSet _merge(PlannedSet saved, PlannedSet done) {
+PlannedSet mergeSet(PlannedSet saved, PlannedSet done) {
   if (saved.kind != done.kind) return saved;
   final weight = _compareWeight(done.weightKg, saved.weightKg);
   final more = saved.reps != null ? done.reps! > saved.reps! : done.duration! > saved.duration!;

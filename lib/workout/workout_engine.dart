@@ -49,7 +49,13 @@ class SessionExercise {
 
   /// The sets the routine has for it; [exercise] can have more, added during
   /// the workout.
-  List<PlannedSet> get plannedSets => routine.exercises[number - 1].sets;
+  List<PlannedSet> get plannedSets => planned.sets;
+
+  /// What the routine has here.
+  RoutineExercise get planned => routine.exercises[number - 1];
+
+  /// Whether another exercise is done in the place of the routine's.
+  bool get isSwapped => exercise.exerciseId != planned.exerciseId;
 
   SessionExercise copyWith({Routine? routine, RoutineExercise? exercise}) => SessionExercise(
         routine: routine ?? this.routine,
@@ -158,6 +164,7 @@ class WorkoutEngine {
     required DateTime now,
     this.earlier,
     this.earlierChanges = const [],
+    this.earlierSwaps = const [],
     this.roundOffset = 0,
     this.firstReady,
   })
@@ -195,6 +202,17 @@ class WorkoutEngine {
         }
       }
     }
+    // Nor does it go back to the exercises that were swapped.
+    for (final s in earlierSwaps) {
+      for (final (k, se) in exercises.indexed) {
+        if (se.routine.id != s.routineId || se.number - 1 != s.index || se.planned.exerciseId != s.exerciseId) continue;
+        final e = s.exercise;
+        _setExercise(k, e.copyWith(sets: [
+          for (final (j, p) in se.plannedSets.indexed)
+            p.withKind(e.kind).withWeight(e.sets.elementAtOrNull(j)?.weightKg),
+        ]));
+      }
+    }
     _buildSteps();
   }
 
@@ -211,6 +229,9 @@ class WorkoutEngine {
 
   /// What was changed in the part of the workout already saved.
   final List<ChangedSet> earlierChanges;
+
+  /// The exercises swapped in the part of the workout already saved.
+  final List<SwappedExercise> earlierSwaps;
 
   static bool _isExercise(SessionExercise se, ChangedSet c) =>
       se.routine.id == c.routineId && se.number - 1 == c.index && se.exercise.exerciseId == c.exerciseId;
@@ -403,12 +424,13 @@ class WorkoutEngine {
       for (final c in earlierChanges) (c.routineId, c.index, c.setIndex): c,
     };
     for (final (k, se) in exercises.indexed) {
+      if (se.isSwapped) continue;
       PlannedSet? lastDone;
       for (final (j, plan) in se.exercise.sets.indexed) {
         final added = j >= se.plannedSets.length;
-        if (added && !_done.containsKey((k, j))) continue;
+        final performed = _doneWith(se.exercise, k, j);
+        if (added && performed == null) continue;
         var value = _actualSets[k][j];
-        final performed = _done[(k, j)];
         if (performed != null) {
           lastDone = value;
           if (value.duration case final wanted? when performed.duration! < wanted) {
@@ -434,6 +456,48 @@ class WorkoutEngine {
           result.remove(key);
         }
       }
+    }
+    // The place is another exercise's now.
+    for (final s in swaps) {
+      result.removeWhere((key, _) => key.$1 == s.routineId && key.$2 == s.index);
+    }
+    return [...result.values];
+  }
+
+  /// The set [j] of the exercise at [k], if it was done with [e] and not with
+  /// what was there before a swap.
+  PerformedSet? _doneWith(RoutineExercise e, int k, int j) =>
+      switch (_done[(k, j)]) { final done? when done.exerciseId == e.exerciseId => done, _ => null };
+
+  /// The exercises done in the place of the routine's, to offer them to it,
+  /// with the weights used. With more rounds the last one counts.
+  List<SwappedExercise> get swaps {
+    final result = {for (final s in earlierSwaps) (s.routineId, s.index): s};
+    for (final (k, se) in exercises.indexed) {
+      final e = se.exercise;
+      final done = [
+        for (var j = 0; j < e.sets.length; j++)
+          if (_doneWith(e, k, j) != null) j,
+      ];
+      if (done.isEmpty) continue;
+      final key = (se.routine.id, se.number - 1);
+      if (!se.isSwapped) {
+        result.remove(key);
+        continue;
+      }
+      final weight = _actualSets[k][done.first].weightKg;
+      result[key] = SwappedExercise(
+        routineId: se.routine.id,
+        index: se.number - 1,
+        exerciseId: se.planned.exerciseId,
+        exercise: e.copyWith(sets: [
+          for (final (j, plan) in e.sets.indexed)
+            if (done.contains(j))
+              mergeSet(plan, _actualSets[k][j])
+            else if (j < se.plannedSets.length)
+              plan.withWeight(_actualSets[k][j].weightKg ?? weight),
+        ]),
+      );
     }
     return [...result.values];
   }
@@ -587,6 +651,40 @@ class WorkoutEngine {
     _buildSteps();
   }
 
+  /// Whether the exercise on screen can be swapped with another: not once the
+  /// workout waits for its start, when the one on screen is of the warm-up.
+  bool get canSwap => !isFinished && !isWarmUpDone;
+
+  /// Does [other] in the place of the exercise on screen, for the sets left
+  /// and in the next rounds; the ones already done stay as they were. The
+  /// routine does not change. [other] is the routine's exercise swapped for
+  /// another, or itself to go back to it. A set that was running starts over.
+  void swapExercise(RoutineExercise other, DateTime now) {
+    if (!canSwap) return;
+    final at = step!.exerciseIndex;
+    final here = exercises[at];
+    for (var k = at; k < exercises.length; k++) {
+      final se = exercises[k];
+      if (se.routineIndex != here.routineIndex || se.number != here.number) continue;
+      _setExercise(k, other.copyWith(sets: [
+        ...other.sets,
+        for (final added in se.exercise.sets.skip(se.plannedSets.length))
+          added.withKind(other.kind).withWeight(other.sets.last.weightKg),
+      ]));
+    }
+    _buildSteps();
+    if (step!.kind != StepKind.work) return;
+    final paused = isPaused;
+    resume(now);
+    _jump(_index, now);
+    if (paused) pause(now);
+  }
+
+  void _setExercise(int k, RoutineExercise e) {
+    exercises[k] = exercises[k].copyWith(exercise: e);
+    _actualSets[k] = [...e.sets];
+  }
+
   /// Ends the workout and returns what was done.
   SessionLog finish(DateTime now, {required String id}) {
     if (isPaused) resume(now);
@@ -622,6 +720,7 @@ class WorkoutEngine {
           duration: s.duration,
           weightKg: s.weightKg,
           type: s.type,
+          insteadOf: s.insteadOf,
         ),
     ];
     return SessionLog(
@@ -696,10 +795,11 @@ class WorkoutEngine {
     for (final (k, se) in exercises.indexed) {
       final routine = _routines[se.routineIndex];
       if (routine.id != routineId) continue;
-      // The sets stay: some may have been added.
+      // The sets stay: some may have been added. So does another exercise in
+      // its place.
       exercises[k] = se.copyWith(
         routine: routine,
-        exercise: routine.exercises[se.number - 1].copyWith(sets: se.exercise.sets),
+        exercise: se.isSwapped ? null : routine.exercises[se.number - 1].copyWith(sets: se.exercise.sets),
       );
     }
   }
@@ -714,6 +814,13 @@ class WorkoutEngine {
         'started_at': _resumedAt.toUtc().toIso8601String(),
         if (earlier != null) 'earlier': earlier!.toJson(),
         if (earlierChanges.isNotEmpty) 'earlier_changes': [for (final c in earlierChanges) c.toJson()],
+        if (earlierSwaps.isNotEmpty) 'earlier_swaps': [for (final s in earlierSwaps) s.toJson()],
+        // Also the ones swapped back, if the earlier part had them swapped.
+        if (exercises.any((se) => se.isSwapped) || earlierSwaps.isNotEmpty)
+          'exercises': [
+            for (final se in exercises)
+              se.exercise.copyWith(sets: se.exercise.sets.sublist(0, se.plannedSets.length)).toJson(),
+          ],
         if (roundOffset > 0) 'round_offset': roundOffset,
         if (firstReady != null) 'first_ready_ms': firstReady!.inMilliseconds,
         'index': _index,
@@ -755,6 +862,10 @@ class WorkoutEngine {
         for (final c in json['earlier_changes'] as List? ?? const [])
           ChangedSet.fromJson((c as Map).cast<String, Object?>()),
       ],
+      earlierSwaps: [
+        for (final s in json['earlier_swaps'] as List? ?? const [])
+          SwappedExercise.fromJson((s as Map).cast<String, Object?>()),
+      ],
       roundOffset: json['round_offset'] as int? ?? 0,
       firstReady: switch (json['first_ready_ms']) {
         final int ms => Duration(milliseconds: ms),
@@ -762,6 +873,13 @@ class WorkoutEngine {
         _ => json['intro'] == true ? Duration.zero : null,
       },
     );
+    // Only if some were swapped.
+    if (json['exercises'] case final List<Object?> list) {
+      for (final (k, e) in list.indexed) {
+        engine._setExercise(k, RoutineExercise.fromJson((e as Map).cast<String, Object?>()));
+      }
+      engine._buildSteps();
+    }
     final actual = json['actual_sets'] as List;
     for (var k = 0; k < engine._actualSets.length && k < actual.length; k++) {
       final sets = actual[k] as List;
@@ -795,18 +913,34 @@ class WorkoutEngine {
   // ---- Internals ----
 
   void _record(WorkoutStep s, Duration? timed) {
-    final e = exercises[s.exerciseIndex].exercise;
+    final se = exercises[s.exerciseIndex];
+    final e = se.exercise;
     final set = _actualSets[s.exerciseIndex][s.setIndex];
     _done[(s.exerciseIndex, s.setIndex)] = PerformedSet(
       exerciseId: e.exerciseId,
       name: e.name,
       // Later rounds go on counting: sets 4-6 in the second of three rounds.
-      setIndex: s.setIndex + _setsBefore(s.exerciseIndex),
+      setIndex: s.setIndex + _setsBefore(s.exerciseIndex) - _doneByOthers(s),
       reps: e.kind == ExerciseKind.reps ? set.reps : null,
       duration: e.kind == ExerciseKind.time ? timed : null,
       weightKg: set.weightKg,
       type: set.type,
+      insteadOf: se.isSwapped ? se.planned.exerciseId : null,
     );
+  }
+
+  /// How many sets before [s] were done with what was there before a swap:
+  /// each exercise counts its own from the first.
+  int _doneByOthers(WorkoutStep s) {
+    final se = exercises[s.exerciseIndex];
+    return _done.entries.where((d) {
+      final (k, j) = d.key;
+      final other = exercises[k];
+      return (k < s.exerciseIndex || k == s.exerciseIndex && j < s.setIndex) &&
+          other.routineIndex == se.routineIndex &&
+          other.number == se.number &&
+          d.value.exerciseId != se.exercise.exerciseId;
+    }).length;
   }
 
   /// How many sets the exercise at [k] has in the rounds before its own.

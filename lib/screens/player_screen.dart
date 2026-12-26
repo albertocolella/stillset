@@ -30,6 +30,7 @@ import '../workout/session_log.dart';
 import '../workout/workout_engine.dart';
 import '../workout/workout_taps.dart';
 import 'edit_profile_screen.dart';
+import 'alternatives_sheet.dart';
 import 'exercise_detail_screen.dart';
 import '../widgets/whole_words.dart';
 
@@ -122,6 +123,7 @@ class PlayerScreen extends StatefulWidget {
     this.clock = DateTime.now,
     this.earlier,
     this.earlierChanges = const [],
+    this.earlierSwaps = const [],
     this.roundOffset = 0,
     this.startDelay,
   });
@@ -141,6 +143,9 @@ class PlayerScreen extends StatefulWidget {
   /// was changed in it and the rounds it had.
   final SessionLog? earlier;
   final List<ChangedSet> earlierChanges;
+
+  /// The exercises swapped in it.
+  final List<SwappedExercise> earlierSwaps;
   final int roundOffset;
 
   /// For a new workout, the time before the first set. It is spent on the
@@ -169,6 +174,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         now: widget.clock(),
         earlier: widget.earlier,
         earlierChanges: widget.earlierChanges,
+        earlierSwaps: widget.earlierSwaps,
         roundOffset: widget.roundOffset,
         firstReady: _withIntro ? Duration.zero : _startDelay,
       );
@@ -557,6 +563,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     }
 
     final changed = _engine.changedSets;
+    final swaps = _engine.swaps;
     final rounds = _engine.roundOffset + done.map((r) => r.rounds).reduce((a, b) => a > b ? a : b);
     final widget = this.widget;
     await navigator.pushReplacement(MaterialPageRoute<void>(
@@ -564,7 +571,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         log: log,
         records: records,
         units: widget.units,
-        changes: log.sets.isEmpty ? const [] : routineChanges(changed, state.routines),
+        changes: log.sets.isEmpty ? const [] : routineChanges(changed, state.routines, swaps: swaps),
         onAnotherRound: log.sets.isEmpty
             ? null
             : () => Navigator.of(context).pushReplacement(playerRoute(
@@ -576,6 +583,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                     clock: widget.clock,
                     earlier: log,
                     earlierChanges: changed,
+                    earlierSwaps: swaps,
                     roundOffset: rounds,
                   ),
                 )),
@@ -604,7 +612,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
   Future<void> _askStop() async {
     final resume = _hold();
     final now = _now;
-    final done = _engine.performedSets.map((s) => s.exerciseId).toSet().length;
+    final done = countExercises(_engine.performedSets);
     final choice = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: StillsetColors.surface,
@@ -670,7 +678,10 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
           exercise: current,
           catalogEntry: AppScope.of(context).exerciseById(current.exerciseId),
           header: '${_exerciseCounter()} · ${l.paused}'.toUpperCase(),
-          onNote: (note) {
+          original: session.isSwapped ? session.planned : null,
+          onSwap: _engine.canSwap ? _swap : null,
+          // The note is the routine's: not for an exercise of today only.
+          onNote: session.isSwapped ? null : (note) {
             final index = session.number - 1;
             setState(() => _engine.setNote(session.routine.id, index, note));
             _save();
@@ -682,11 +693,28 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     if (mounted && !wasPaused) _act(_engine.resume);
   }
 
+  /// Puts [other] in the place of the exercise on screen, only for today.
+  void _swap(Exercise other) {
+    final session = _engine.currentExercise;
+    if (other.id == session.exercise.exerciseId) return;
+    final planned = session.planned;
+    final to = other.id == planned.exerciseId
+        ? planned
+        : planned.swappedFor(
+            other,
+            entry: AppScope.of(context).exerciseById(planned.exerciseId),
+            languageCode: Localizations.localeOf(context).languageCode,
+          );
+    _act((now) => _engine.swapExercise(to, now));
+  }
+
   /// The menu in the exercise's box. The workout stands still meanwhile, or
   /// the set could end and the choice go to the next exercise.
   Future<void> _openMenu() async {
     final resume = _hold();
-    final current = _engine.currentExercise.exercise;
+    final session = _engine.currentExercise;
+    final current = session.exercise;
+    final original = session.isSwapped ? session.planned : null;
     final sets = current.sets.length;
     final action = await showExerciseMenu(
       context,
@@ -699,12 +727,23 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
             title: l.addSet,
             detail: l.addSetDetail(sets, sets + 1),
           ),
+        if (_engine.canSwap)
+          ExerciseMenuItem(
+            action: ExerciseAction.swap,
+            icon: Icons.swap_horiz_rounded,
+            title: l.swapExercise,
+            detail: original == null ? l.onlyToday : l.onlyTodayInsteadOf(_name(original)),
+          ),
       ],
     );
     if (!mounted) return;
     switch (action) {
       case ExerciseAction.addSet:
         _act((_) => _engine.addSet());
+      case ExerciseAction.swap:
+        final other = await showAlternatives(context, exercise: current, original: original);
+        if (!mounted) return;
+        if (other != null) _swap(other);
       case null:
         break;
     }
@@ -918,6 +957,10 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                     catalogEntry: AppScope.of(context).exerciseById(e.exerciseId),
                     onTap: _openDetail,
                     onMenu: _openMenu,
+                    insteadOf: switch (_engine.currentExercise) {
+                      final s when s.isSwapped => _name(s.planned),
+                      _ => null,
+                    },
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1529,6 +1572,7 @@ class _ImageNoteCard extends StatelessWidget {
     required this.catalogEntry,
     required this.onTap,
     required this.onMenu,
+    this.insteadOf,
   });
 
   final RoutineExercise exercise;
@@ -1538,13 +1582,17 @@ class _ImageNoteCard extends StatelessWidget {
   /// Opens what can be done to the exercise, such as one more set.
   final VoidCallback onMenu;
 
+  /// The name of the routine's exercise, when this one took its place.
+  final String? insteadOf;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final muscles = catalogEntry?.primaryMuscles.map(fmt.muscle).join(', ');
-    final text =
-        exercise.note ?? (muscles == null || muscles.isEmpty ? l.tapToAddNote : l.musclesList(muscles));
+    final text = insteadOf != null
+        ? l.onlyTodayInsteadOf(insteadOf!)
+        : exercise.note ?? (muscles == null || muscles.isEmpty ? l.tapToAddNote : l.musclesList(muscles));
     return Material(
       color: StillsetColors.surface,
       shape: RoundedRectangleBorder(

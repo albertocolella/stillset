@@ -12,6 +12,7 @@ import '../widgets/exercise_steps.dart';
 import '../widgets/format.dart';
 import '../widgets/muscle_section.dart';
 import '../widgets/note_sheet.dart';
+import 'alternatives_sheet.dart';
 
 /// The exercise image and notes at full size. The workout stays paused while
 /// it is open.
@@ -19,14 +20,24 @@ import '../widgets/note_sheet.dart';
 /// [ExerciseDetailScreen.choosing] is the same screen for an exercise of the
 /// list: also its equipment, the notes from the routines that have it, and a
 /// button that adds it, or takes it away again. It pops with true when that
-/// is tapped.
+/// is tapped. With [single] the button chooses it, and nothing else.
 class ExerciseDetailScreen extends StatefulWidget {
-  const ExerciseDetailScreen({super.key, required this.exercise, required this.catalogEntry, required this.header, this.onNote})
-      : picked = null;
+  const ExerciseDetailScreen({
+    super.key,
+    required this.exercise,
+    required this.catalogEntry,
+    required this.header,
+    this.onNote,
+    this.onSwap,
+    this.original,
+  })  : picked = null,
+        single = false;
 
-  const ExerciseDetailScreen.choosing({super.key, required Exercise this.catalogEntry, required bool this.picked})
+  const ExerciseDetailScreen.choosing({super.key, required Exercise this.catalogEntry, required bool this.picked, this.single = false})
       : exercise = null,
         onNote = null,
+        onSwap = null,
+        original = null,
         header = '';
 
   final RoutineExercise? exercise;
@@ -39,6 +50,15 @@ class ExerciseDetailScreen extends StatefulWidget {
   /// Saves the note written here, null when it was taken away. Without it the
   /// note can only be read.
   final ValueChanged<String?>? onNote;
+
+  /// Puts another exercise in its place; then the screen closes. Without it
+  /// the alternatives are not offered.
+  final ValueChanged<Exercise>? onSwap;
+
+  /// The one of the routine, when [exercise] is there in its place.
+  final RoutineExercise? original;
+
+  final bool single;
 
   @override
   State<ExerciseDetailScreen> createState() => _ExerciseDetailScreenState();
@@ -56,6 +76,13 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
       duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 450),
       curve: Curves.easeInOutCubic,
     );
+  }
+
+  Future<void> _swap() async {
+    final other = await showAlternatives(context, exercise: widget.exercise!, original: widget.original);
+    if (other == null || !mounted) return;
+    widget.onSwap!(other);
+    Navigator.of(context).pop();
   }
 
   Future<void> _editNote() async {
@@ -153,6 +180,10 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
               const SizedBox(height: 4),
               Text(equipment.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),
             ],
+            if (widget.onSwap != null) ...[
+              const SizedBox(height: 16),
+              AlternativesButton(key: const Key('detail.swap'), label: l.alternatives, onPressed: _swap),
+            ],
             for (final note in notes) ...[
               const SizedBox(height: 24),
               InkWell(
@@ -217,7 +248,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                     )
                   : GradientButton(
                       key: const Key('detail.toggle'),
-                      label: l.addExercise,
+                      label: widget.single ? l.chooseThisExercise : l.addExercise,
                       onPressed: () => Navigator.of(context).pop(true),
                     ),
             ),

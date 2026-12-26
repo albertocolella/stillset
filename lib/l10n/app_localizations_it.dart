@@ -1974,4 +1974,43 @@ class AppLocalizationsIt extends AppLocalizations {
   String nextUp(String name) {
     return 'Poi: $name';
   }
+
+  @override
+  String get swapExercise => 'Cambia con un\'alternativa';
+
+  @override
+  String get onlyToday => 'Solo per oggi';
+
+  @override
+  String onlyTodayInsteadOf(String name) {
+    return 'Solo per oggi, al posto di $name';
+  }
+
+  @override
+  String get insteadOf => 'Al posto di';
+
+  @override
+  String get alternativesHint => 'Serie e recupero restano, il peso no.';
+
+  @override
+  String get noAlternatives =>
+      'Nessuna alternativa simile. Puoi cercare tra tutti gli esercizi.';
+
+  @override
+  String get searchAllExercises => 'Cerca tra tutti gli esercizi';
+
+  @override
+  String get backToRoutineExercise => 'Torna a quello della routine';
+
+  @override
+  String get alternatives => 'Alternative';
+
+  @override
+  String get replaceWithAlternative => 'Sostituisci con un\'alternativa';
+
+  @override
+  String get chooseExercise => 'Scegli un esercizio';
+
+  @override
+  String get chooseThisExercise => 'Scegli questo esercizio';
 }

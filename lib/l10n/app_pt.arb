@@ -530,5 +530,17 @@
   "phoneVibrationOff": "A vibração está desativada nos ajustes do celular, então nenhum app pode vibrar. Ative “Usar vibração e retorno tátil”.",
   "openPhoneSettings": "Abrir ajustes",
   "minimizeWorkout": "Minimizar treino",
-  "nextUp": "Próximo: {name}"
+  "nextUp": "Próximo: {name}",
+  "swapExercise": "Trocar por uma alternativa",
+  "onlyToday": "Só por hoje",
+  "onlyTodayInsteadOf": "Só por hoje, no lugar de {name}",
+  "insteadOf": "No lugar de",
+  "alternativesHint": "As séries e o descanso ficam, o peso não.",
+  "noAlternatives": "Nenhuma alternativa parecida. Você pode buscar entre todos os exercícios.",
+  "searchAllExercises": "Buscar entre todos os exercícios",
+  "backToRoutineExercise": "Voltar ao da rotina",
+  "alternatives": "Alternativas",
+  "replaceWithAlternative": "Substituir por uma alternativa",
+  "chooseExercise": "Escolha um exercício",
+  "chooseThisExercise": "Escolher este exercício"
 }

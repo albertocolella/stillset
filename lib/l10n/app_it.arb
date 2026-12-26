@@ -1275,5 +1275,24 @@
         "type": "String"
       }
     }
-  }
+  },
+  "swapExercise": "Cambia con un'alternativa",
+  "onlyToday": "Solo per oggi",
+  "onlyTodayInsteadOf": "Solo per oggi, al posto di {name}",
+  "@onlyTodayInsteadOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "insteadOf": "Al posto di",
+  "alternativesHint": "Serie e recupero restano, il peso no.",
+  "noAlternatives": "Nessuna alternativa simile. Puoi cercare tra tutti gli esercizi.",
+  "searchAllExercises": "Cerca tra tutti gli esercizi",
+  "backToRoutineExercise": "Torna a quello della routine",
+  "alternatives": "Alternative",
+  "replaceWithAlternative": "Sostituisci con un'alternativa",
+  "chooseExercise": "Scegli un esercizio",
+  "chooseThisExercise": "Scegli questo esercizio"
 }

@@ -1970,4 +1970,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String nextUp(String name) {
     return 'Next: $name';
   }
+
+  @override
+  String get swapExercise => 'Swap for an alternative';
+
+  @override
+  String get onlyToday => 'Just for today';
+
+  @override
+  String onlyTodayInsteadOf(String name) {
+    return 'Just for today, instead of $name';
+  }
+
+  @override
+  String get insteadOf => 'Instead of';
+
+  @override
+  String get alternativesHint => 'Sets and rest stay, the weight doesn\'t.';
+
+  @override
+  String get noAlternatives =>
+      'No similar alternative. You can search all exercises.';
+
+  @override
+  String get searchAllExercises => 'Search all exercises';
+
+  @override
+  String get backToRoutineExercise => 'Back to the routine\'s own';
+
+  @override
+  String get alternatives => 'Alternatives';
+
+  @override
+  String get replaceWithAlternative => 'Replace with an alternative';
+
+  @override
+  String get chooseExercise => 'Choose an exercise';
+
+  @override
+  String get chooseThisExercise => 'Choose this exercise';
 }

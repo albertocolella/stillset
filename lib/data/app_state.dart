@@ -348,10 +348,18 @@ class AppState extends ChangeNotifier {
   Future<void> applyRoutineChange(RoutineChange change, {bool undo = false}) async {
     final routine = routineById(change.routineId);
     if (routine == null) return;
-    final i = findExercise(routine, change.index, change.exerciseId);
+    final swap = change.swap;
+    final (before, after) = switch (swap) {
+      null => (change.exerciseId, change.exerciseId),
+      (final from, final to) => (from.exerciseId, to.exerciseId),
+    };
+    final i = findExercise(routine, change.index, undo ? after : before);
     if (i < 0 || !listEquals(routine.exercises[i].sets, undo ? change.to : change.from)) return;
     final list = [...routine.exercises];
-    list[i] = list[i].copyWith(sets: undo ? change.from : change.to);
+    list[i] = switch (swap) {
+      null => list[i].copyWith(sets: undo ? change.from : change.to),
+      (final from, final to) => undo ? from : to,
+    };
     await saveRoutine(routine.copyWith(exercises: list));
   }
 

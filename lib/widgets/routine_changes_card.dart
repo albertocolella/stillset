@@ -127,6 +127,22 @@ class _RoutineChangesCardState extends State<RoutineChangesCard> {
 
   Widget _change(RoutineChange c) {
     final l = context.l10n;
+    if (c.swap case (final from, final to)) {
+      final grey = TextStyle(fontSize: 13.5, color: StillsetColors.textSecondary);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.exerciseName(from.exerciseId, from.name), style: grey),
+          const SizedBox(height: 2),
+          Text(
+            '→ ${context.exerciseName(to.exerciseId, to.name)}',
+            style: StillsetFonts.weight(const TextStyle(fontSize: 15), FontWeight.w600),
+          ),
+          const SizedBox(height: 2),
+          Text(Fmt.of(context).sets(to, widget.units), style: grey),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

@@ -17,8 +17,12 @@ import '../widgets/whole_words.dart';
 
 /// Search the catalog and the person's own exercises, tick one or more, and
 /// add them in the order they were ticked. Pops with the chosen exercises.
+///
+/// With [single] the first one tapped is the choice.
 class ExercisePickerScreen extends StatefulWidget {
-  const ExercisePickerScreen({super.key});
+  const ExercisePickerScreen({super.key, this.single = false});
+
+  final bool single;
 
   @override
   State<ExercisePickerScreen> createState() => _ExercisePickerScreenState();
@@ -44,14 +48,17 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     super.dispose();
   }
 
-  void _toggle(Exercise e) => setState(() {
-        final i = _picked.indexWhere((p) => p.id == e.id);
-        i >= 0 ? _picked.removeAt(i) : _picked.add(e);
-      });
+  void _toggle(Exercise e) {
+    if (widget.single) return Navigator.of(context).pop([e]);
+    setState(() {
+      final i = _picked.indexWhere((p) => p.id == e.id);
+      i >= 0 ? _picked.removeAt(i) : _picked.add(e);
+    });
+  }
 
   Future<void> _create() async {
     final result = await showExerciseSheet(context, name: _query.text.trim());
-    if (result != null) setState(() => _picked.add(result.exercise));
+    if (result != null && mounted) _toggle(result.exercise);
   }
 
   Future<void> _edit(Exercise e) async {
@@ -156,7 +163,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: FittedBox(fit: BoxFit.scaleDown, child: Text(l.addExercises, style: StillsetFonts.heading(20))),
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.single ? l.chooseExercise : l.addExercises, style: StillsetFonts.heading(20))),
       ),
       body: Column(
         children: [
@@ -336,7 +343,11 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                         fontWeight: FontWeight.w700,
                       ),
                     )
-                  : const Icon(Icons.add_rounded, size: 18, color: StillsetColors.textSecondary),
+                  : Icon(
+                      widget.single ? Icons.swap_horiz_rounded : Icons.add_rounded,
+                      size: 18,
+                      color: StillsetColors.textSecondary,
+                    ),
             ),
           ],
         ),
@@ -377,6 +388,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         builder: (_) => ExerciseDetailScreen.choosing(
           catalogEntry: e,
           picked: _picked.any((p) => p.id == e.id),
+          single: widget.single,
         ),
       ),
     );

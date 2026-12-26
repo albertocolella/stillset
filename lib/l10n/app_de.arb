@@ -530,5 +530,17 @@
   "phoneVibrationOff": "Die Vibration ist in den Einstellungen des Handys aus, deshalb kann keine App vibrieren. Schalte „Vibration und haptisches Feedback“ ein.",
   "openPhoneSettings": "Einstellungen öffnen",
   "minimizeWorkout": "Training minimieren",
-  "nextUp": "Als Nächstes: {name}"
+  "nextUp": "Als Nächstes: {name}",
+  "swapExercise": "Gegen eine Alternative tauschen",
+  "onlyToday": "Nur für heute",
+  "onlyTodayInsteadOf": "Nur für heute, statt {name}",
+  "insteadOf": "Statt",
+  "alternativesHint": "Sätze und Pause bleiben, das Gewicht nicht.",
+  "noAlternatives": "Keine ähnliche Alternative. Du kannst alle Übungen durchsuchen.",
+  "searchAllExercises": "Alle Übungen durchsuchen",
+  "backToRoutineExercise": "Zurück zu dem aus der Routine",
+  "alternatives": "Alternativen",
+  "replaceWithAlternative": "Durch eine Alternative ersetzen",
+  "chooseExercise": "Übung wählen",
+  "chooseThisExercise": "Diese Übung wählen"
 }

@@ -530,5 +530,17 @@
   "phoneVibrationOff": "Vibration is off in the phone's settings, so no app can vibrate. Turn on \"Use vibration & haptics\".",
   "openPhoneSettings": "Open settings",
   "minimizeWorkout": "Minimize workout",
-  "nextUp": "Next: {name}"
+  "nextUp": "Next: {name}",
+  "swapExercise": "Swap for an alternative",
+  "onlyToday": "Just for today",
+  "onlyTodayInsteadOf": "Just for today, instead of {name}",
+  "insteadOf": "Instead of",
+  "alternativesHint": "Sets and rest stay, the weight doesn't.",
+  "noAlternatives": "No similar alternative. You can search all exercises.",
+  "searchAllExercises": "Search all exercises",
+  "backToRoutineExercise": "Back to the routine's own",
+  "alternatives": "Alternatives",
+  "replaceWithAlternative": "Replace with an alternative",
+  "chooseExercise": "Choose an exercise",
+  "chooseThisExercise": "Choose this exercise"
 }

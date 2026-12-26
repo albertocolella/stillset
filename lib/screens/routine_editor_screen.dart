@@ -196,9 +196,22 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
           catalogEntry: AppScope.of(context).exerciseById(e.exerciseId),
           header: '',
           onNote: (note) => _change(_draft.withNote(index, note)),
+          onSwap: (other) => _swap(index, other),
         ),
       ),
     ));
+  }
+
+  void _swap(int index, Exercise other) {
+    final list = [..._draft.exercises];
+    final e = list[index];
+    if (other.id == e.exerciseId) return;
+    list[index] = e.swappedFor(
+      other,
+      entry: AppScope.of(context).exerciseById(e.exerciseId),
+      languageCode: Localizations.localeOf(context).languageCode,
+    );
+    _change(_draft.copyWith(exercises: list));
   }
 
   Future<void> _configure(int index) async {

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/stillset_theme.dart';
 
 /// What can be done to an exercise during the workout, from its box.
-enum ExerciseAction { addSet }
+enum ExerciseAction { addSet, swap }
 
 /// One row of [showExerciseMenu].
 class ExerciseMenuItem {
