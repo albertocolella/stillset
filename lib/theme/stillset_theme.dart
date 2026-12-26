@@ -73,11 +73,20 @@ abstract final class StillsetFonts {
       );
 }
 
-ThemeData buildStillsetTheme() {
+/// [swipeBack] false leaves Android's back swipe to the app: otherwise the
+/// page starts to go away under the finger, before anyone can be asked.
+ThemeData buildStillsetTheme({bool swipeBack = true}) {
   final base = ThemeData(
     brightness: Brightness.dark,
     useMaterial3: true,
     fontFamily: StillsetFonts.body,
+    pageTransitionsTheme: swipeBack
+        ? null
+        : PageTransitionsTheme(builders: {
+            ...const PageTransitionsTheme().builders,
+            // What the usual one does when there is no swipe.
+            TargetPlatform.android: const FadeForwardsPageTransitionsBuilder(),
+          }),
     scaffoldBackgroundColor: StillsetColors.background,
     colorScheme: const ColorScheme.dark(
       primary: StillsetColors.work,

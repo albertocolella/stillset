@@ -129,6 +129,21 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tutorialIntroStart => 'Muéstrame';
 
   @override
+  String get tutorialIntroLeave => 'Para salir, pulsa atrás.';
+
+  @override
+  String get tutorialLeaveTitle => '¿Salir del tutorial?';
+
+  @override
+  String get tutorialLeaveBody => 'Te quedas en esta página y no pierdes nada.';
+
+  @override
+  String get tutorialLeaveStay => 'Continuar';
+
+  @override
+  String get tutorialLeaveConfirm => 'Salir';
+
+  @override
   String get alertsOffNote =>
       'Las notificaciones están desactivadas: con la pantalla apagada o en otra app no recibes los avisos del entrenamiento.';
 

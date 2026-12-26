@@ -129,6 +129,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tutorialIntroStart => 'Show me';
 
   @override
+  String get tutorialIntroLeave => 'To leave it, press back.';
+
+  @override
+  String get tutorialLeaveTitle => 'Leave the tutorial?';
+
+  @override
+  String get tutorialLeaveBody => 'You stay on this page and lose nothing.';
+
+  @override
+  String get tutorialLeaveStay => 'Keep going';
+
+  @override
+  String get tutorialLeaveConfirm => 'Leave';
+
+  @override
   String get alertsOffNote =>
       'Notifications are off: with the screen off or in another app, you don\'t get the workout alerts.';
 

@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/foundation.dart' show LicenseEntry, LicenseEntryWithLineBreaks, LicenseRegistry;
@@ -23,6 +24,8 @@ import 'screens/onboarding_screen.dart';
 import 'screens/tutorial_intro_screen.dart';
 import 'theme/stillset_theme.dart';
 import 'widgets/first_run_guide.dart';
+import 'widgets/format.dart';
+import 'widgets/guide_veil.dart';
 import 'widgets/launch_ring.dart';
 import 'widgets/tap_away.dart';
 import 'workout/alert_permissions.dart';
@@ -94,7 +97,7 @@ class StillsetApp extends StatefulWidget {
 /// Loads the profile and the saved data. Until a profile exists it announces
 /// the tutorial, asks for the alerts and then the first-launch questions;
 /// after that it shows the tabs.
-class _StillsetAppState extends State<StillsetApp> {
+class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
   late final Future<(Profile?, AppState, AppLanguage)> _loading =
       (widget.profileStore.load(), widget.loadState(), widget.profileStore.loadLanguage(), _loadGuide()).wait
           .then((loaded) async {
@@ -132,6 +135,55 @@ class _StillsetAppState extends State<StillsetApp> {
     await _saveProfile(profile);
   }
 
+  final _navigator = GlobalKey<NavigatorState>();
+
+  /// Whether the tutorial is on: from the choice on the first screen, through
+  /// the first questions, to the end of the guide.
+  bool get _inTutorial => _guide.step != null || _profile == null && (_tutorial ?? false);
+
+  /// The same as of the last build of the app.
+  bool _builtInTutorial = false;
+
+  void _onGuide() {
+    if (_inTutorial != _builtInTutorial) setState(() {});
+  }
+
+  /// Android's back button or swipe, before any screen hears of it. During
+  /// the tutorial it asks whether to leave it; the arrows at the top still go
+  /// back, and so does this one over a dialog or a screen without the guide.
+  @override
+  Future<bool> didPopRoute() async {
+    if (!_inTutorial || !GuideVeil.onTop && _alertsIntro.isEmpty) return false;
+    unawaited(_askToLeave());
+    return true;
+  }
+
+  Future<void> _askToLeave() async {
+    final leave = await showDialog<bool>(
+      context: _navigator.currentContext!,
+      builder: (context) => AlertDialog(
+        title: Text(context.l10n.tutorialLeaveTitle),
+        content: Text(context.l10n.tutorialLeaveBody),
+        actions: [
+          TextButton(
+            key: const Key('tutorial.stay'),
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(context.l10n.tutorialLeaveStay),
+          ),
+          TextButton(
+            key: const Key('tutorial.leave'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(context.l10n.tutorialLeaveConfirm),
+          ),
+        ],
+      ),
+    );
+    if (!(leave ?? false) || !mounted) return;
+    _guide.finish();
+    // Among the first questions: the form goes on without shade and halo.
+    setState(() => _tutorial = false);
+  }
+
   AppLanguage? _language;
   late final Pro _pro = widget.pro ?? NoPro();
   AppDataAccess? _access;
@@ -139,6 +191,9 @@ class _StillsetAppState extends State<StillsetApp> {
   @override
   void initState() {
     super.initState();
+    // Before the navigator's own, so that back comes here first.
+    WidgetsBinding.instance.addObserver(this);
+    _guide.addListener(_onGuide);
     final features = widget.features;
     if (features == null || widget.showPrivacyOnly) return;
     _loading.then((loaded) {
@@ -152,6 +207,7 @@ class _StillsetAppState extends State<StillsetApp> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _guide.dispose();
     _access?.dispose();
     super.dispose();
@@ -174,6 +230,7 @@ class _StillsetAppState extends State<StillsetApp> {
     return FutureBuilder<(Profile?, AppState, AppLanguage)>(
       future: _loading,
       builder: (context, snapshot) {
+        final inTutorial = _builtInTutorial = _inTutorial;
         final loaded = snapshot.connectionState == ConnectionState.done && !snapshot.hasError;
         final state = loaded ? snapshot.requireData.$2 : null;
         final profile = _profile ?? (loaded ? snapshot.requireData.$1 : null);
@@ -222,8 +279,9 @@ class _StillsetAppState extends State<StillsetApp> {
 
         return MaterialApp(
           title: 'Stillset',
+          navigatorKey: _navigator,
           debugShowCheckedModeBanner: false,
-          theme: buildStillsetTheme(),
+          theme: buildStillsetTheme(swipeBack: !inTutorial),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           locale: language.locale,
@@ -244,7 +302,8 @@ class _StillsetAppState extends State<StillsetApp> {
             ),
           ),
           ),
-          home: home,
+          // Android closes the app by itself on a back that nothing waits for.
+          home: PopScope(canPop: !inTutorial, child: home),
         );
       },
     );
