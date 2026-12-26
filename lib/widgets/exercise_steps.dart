@@ -60,12 +60,11 @@ class _ExerciseStepsState extends State<ExerciseSteps> {
         const SizedBox(height: 24),
         SectionLabel(context.l10n.howTo),
         for (final (i, step) in _steps.indexed) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
           MergeSemantics(
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${i + 1}', style: style.copyWith(color: StillsetColors.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
+                _StepNumber(i + 1),
                 const SizedBox(width: 12),
                 Expanded(child: Text(step, style: style)),
               ],
@@ -73,6 +72,27 @@ class _ExerciseStepsState extends State<ExerciseSteps> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The number of a step in a lime ring, which grows with the phone's text size.
+class _StepNumber extends StatelessWidget {
+  const _StepNumber(this.number);
+
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: MediaQuery.textScalerOf(context).scale(28),
+      height: MediaQuery.textScalerOf(context).scale(28),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: StillsetColors.work, width: 1.5)),
+      child: Text(
+        '$number',
+        style: const TextStyle(fontSize: 15, height: 1, fontWeight: FontWeight.w500, color: StillsetColors.textPrimary),
+      ),
     );
   }
 }
