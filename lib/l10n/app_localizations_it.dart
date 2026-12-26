@@ -461,6 +461,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get typeSelfMassage => 'Automassaggio';
 
   @override
+  String get typeWithPartner => 'In coppia';
+
+  @override
   String get typeOptional => 'Tipo (facoltativo)';
 
   @override

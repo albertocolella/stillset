@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The "Tipo" filter has "In coppia": the 18 exercises that need a second person. Own exercises can have it too.
 - First launch: the first screen says that a short tutorial on the first steps is about to start. Android's back asks whether to leave it, from the first screen on: the page stays as it is, without shade and halo. The first questions are asked either way. The arrow at the top still goes back.
 - The first questions no longer ask the name, which can be added in Profilo. The others are all needed again. Whoever had skipped them keeps using the app as before.
 - Exercise details have a "Muscoli" section under "Come si fa": the body from the front and from behind, large, with the main muscles in full colour, the secondary ones dimmer, and their names. A tap on the small figure in the drawing goes there. Under the exercise name only the main muscles are left.

@@ -163,6 +163,7 @@ class Fmt {
         ExerciseType.yoga => l10n.typeYoga,
         ExerciseType.pilates => l10n.typePilates,
         ExerciseType.selfMassage => l10n.typeSelfMassage,
+        ExerciseType.withPartner => l10n.typeWithPartner,
       };
 
   String group(MuscleGroup g) => switch (g) {

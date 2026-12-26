@@ -460,6 +460,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeSelfMassage => 'Self-massage';
 
   @override
+  String get typeWithPartner => 'With a partner';
+
+  @override
   String get typeOptional => 'Type (optional)';
 
   @override
