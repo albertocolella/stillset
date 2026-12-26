@@ -299,7 +299,7 @@ void main() {
     return state;
   }
 
-  testWidgets('each tick in the summary saves one change, and takes back only that one', (tester) async {
+  testWidgets('each button in the summary saves one change, and takes back only that one', (tester) async {
     Future<void> tap(String key) async {
       await tester.tap(find.byKey(Key(key)));
       await tester.pump();

@@ -488,7 +488,7 @@
   "anotherRoundHint": "Run the routine again: the sets are added to this workout.",
   "anotherRound": "Do another round",
   "updateRoutineTitle": "{count, plural, =1{Update the routine?} other{Update the routines?}}",
-  "updateRoutineHint": "Tap the tick to save.",
+  "updateRoutineHint": "Tap to save.",
   "updateRoutine": "Update the routine",
   "routineUpdated": "Routine updated",
   "routineChangeUndone": "Change undone",

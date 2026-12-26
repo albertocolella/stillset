@@ -1815,7 +1815,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Toca la marca para guardar.';
+  String get updateRoutineHint => 'Toca para guardar.';
 
   @override
   String get updateRoutine => 'Actualizar la rutina';
