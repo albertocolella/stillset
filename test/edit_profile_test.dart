@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPicker;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
@@ -43,7 +44,7 @@ void main() {
 
   Finder field(String name) => find.byKey(Key('editProfile.$name'));
 
-  testWidgets('name, gender, date of birth and height can be changed', (tester) async {
+  testWidgets('name, gender, year of birth and height can be changed', (tester) async {
     const old = Profile(name: 'Al', sex: Sex.male, units: UnitSystem.metric, heightCm: 178, weightKg: 76);
     final profile = await open(tester, old);
     await tester.enterText(field('name'), 'Alberto');
@@ -52,18 +53,50 @@ void main() {
     expect(tester.widget<TextField>(field('height')).focusNode!.hasFocus, isTrue);
     await tester.enterText(field('height'), '180,5');
     await tester.tap(find.text('Donna'));
-    await tester.tap(field('birthDate'));
+    expect(find.text('Facoltativi'), findsOneWidget);
+    await tester.tap(field('birthDay'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('birthDate.done')));
+    expect(find.byKey(const Key('birth.done')), findsNothing, reason: 'the day waits for the year');
+    await tester.tap(field('birthYear'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('birth.done')));
     await tester.pumpAndSettle();
     expect(profile(), old, reason: 'nothing changes before Salva');
     await tester.tap(field('save'));
     await tester.pumpAndSettle();
     expect(
       profile(),
-      old.copyWith(name: 'Alberto', sex: Sex.female, heightCm: 180.5, birthDate: DateTime(DateTime.now().year - 30)),
+      old.copyWith(name: 'Alberto', sex: Sex.female, heightCm: 180.5, birthDate: BirthDate(DateTime.now().year - 30)),
     );
-    expect(find.byKey(const Key('profile.addBirthDate')), findsNothing);
+    expect(find.byKey(const Key('profile.addBirthYear')), findsNothing);
+  });
+
+  testWidgets('day and month can be added to the year, and stay when it changes', (tester) async {
+    const old = Profile(units: UnitSystem.metric, birthDate: BirthDate(1991));
+    final profile = await open(tester, old);
+    Future<void> turn(String wheel, int items) async {
+      final picker = find.descendant(of: find.byKey(Key(wheel)), matching: find.byType(CupertinoPicker));
+      (tester.widget<CupertinoPicker>(picker).scrollController!).jumpToItem(items);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> done(String button) async {
+      await tester.tap(find.byKey(Key(button)));
+      await tester.pumpAndSettle();
+    }
+
+    await done('editProfile.birthDay');
+    expect(tester.getCenter(find.byKey(const Key('birthDay.day'))).dx,
+        lessThan(tester.getCenter(find.byKey(const Key('birthDay.month'))).dx));
+    await turn('birthDay.day', 30);
+    await turn('birthDay.month', 1);
+    await done('birth.done');
+    expect(find.text('28 febbraio'), findsOneWidget, reason: 'there is no 31 February');
+    await done('editProfile.birthYear');
+    await turn('birthYear.wheel', 0);
+    await done('birth.done');
+    await done('editProfile.save');
+    expect(profile().birthDate, BirthDate.full(DateTime.now().year - 110, 2, 28));
   });
 
   testWidgets('a height left alone is not rounded, and an empty one is unknown', (tester) async {
@@ -78,7 +111,7 @@ void main() {
     await tester.tap(field('save'));
     await tester.pumpAndSettle();
     expect(profile(), old);
-    expect(find.byKey(const Key('profile.addBirthDate')), findsOneWidget);
+    expect(find.byKey(const Key('profile.addBirthYear')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('profile.edit')));
     await tester.pumpAndSettle();

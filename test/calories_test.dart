@@ -12,14 +12,14 @@ void main() {
   group('at rest', () {
     final today = DateTime(2026, 12, 24);
     final man = Profile(
-        name: 'A', sex: Sex.male, units: UnitSystem.metric, heightCm: 180, weightKg: 80, birthDate: DateTime(1986, 5, 7));
+        name: 'A', sex: Sex.male, units: UnitSystem.metric, heightCm: 180, weightKg: 80, birthDate: const BirthDate.full(1986, 5, 7));
     double perDay(Profile? p) => Calories.restingPerHour(p, today)! * 24;
 
     test('Mifflin-St Jeor from gender, age, height and weight', () {
       expect(perDay(man), closeTo(800 + 1125 - 200 + 5, 1e-9));
       expect(perDay(man.copyWith(sex: Sex.female)), closeTo(800 + 1125 - 200 - 161, 1e-9));
       expect(perDay(man.copyWith(sex: Sex.nonBinary)), closeTo(800 + 1125 - 200 - 78, 1e-9));
-      expect(perDay(man.copyWith(birthDate: DateTime(1966, 5, 7))), closeTo(perDay(man) - 100, 1e-9));
+      expect(perDay(man.copyWith(birthDate: const BirthDate(1966))), closeTo(perDay(man) - 100, 1e-9));
     });
 
     test('the body of the drawings changes nothing', () {

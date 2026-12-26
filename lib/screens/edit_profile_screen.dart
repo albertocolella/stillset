@@ -6,8 +6,8 @@ import '../widgets/common.dart';
 import '../widgets/format.dart';
 import '../widgets/profile_fields.dart';
 
-/// Changes the answers of the first launch, or gives the ones skipped then:
-/// name, gender, date of birth and height, and the weight until there is one.
+/// Changes the answers of the first launch, or gives what it does not ask:
+/// name, gender, birth and height, and the weight until there is one.
 /// After that the weight has its own place in Profilo, like the units. What
 /// is left empty stays unknown. Pops the [Profile] to save.
 class EditProfileScreen extends StatefulWidget {
@@ -45,7 +45,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   final _weightFocus = FocusNode();
   late final bool _asksWeight = widget.profile.weightKg == null;
   late Sex? _sex = widget.profile.sex;
-  late DateTime? _birthDate = widget.profile.birthDate;
+  late BirthDate? _born = widget.profile.birthDate;
 
   @override
   void initState() {
@@ -68,6 +68,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.dispose();
   }
 
+  void _stopTyping() => FocusManager.instance.primaryFocus?.unfocus();
+
   /// The number typed, null when the field is empty; [ok] is false when it
   /// is not a number above zero.
   static ({double? value, bool ok}) _read(TextEditingController c) {
@@ -88,7 +90,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       name: _name.text.trim(),
       sex: _sex,
       units: old.units,
-      birthDate: _birthDate,
+      birthDate: _born,
       // Left alone, the height keeps its decimals.
       heightCm: _height.text == _heightBefore ? old.heightCm : metric(height.value, Units.inchToCm),
       weightKg: _asksWeight ? metric(weight.value, Units.lbToKg) : old.weightKg,
@@ -132,13 +134,36 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           const SizedBox(height: 8),
           GenderField(selected: _sex, onChanged: (s) => setState(() => _sex = s)),
           const SizedBox(height: 18),
-          SectionLabel(l.birthDate),
-          const SizedBox(height: 8),
-          BirthDateField(
-            key: const Key('editProfile.birthDate'),
-            value: _birthDate,
-            onOpen: () => FocusManager.instance.primaryFocus?.unfocus(),
-            onChanged: (d) => setState(() => _birthDate = d),
+          Row(
+            // A label on two lines leaves the fields level.
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  SectionLabel(l.birthDay),
+                  const SizedBox(height: 8),
+                  BirthDayField(
+                    key: const Key('editProfile.birthDay'),
+                    value: _born,
+                    onOpen: _stopTyping,
+                    onChanged: (d) => setState(() => _born = d),
+                  ),
+                ]),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  SectionLabel(l.birthYear),
+                  const SizedBox(height: 8),
+                  BirthYearField(
+                    key: const Key('editProfile.birthYear'),
+                    value: _born,
+                    onOpen: _stopTyping,
+                    onChanged: (d) => setState(() => _born = d),
+                  ),
+                ]),
+              ),
+            ],
           ),
           const SizedBox(height: 18),
           NumberField(

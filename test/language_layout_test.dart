@@ -189,9 +189,10 @@ void main() {
       final l = await AppLocalizations.delegate.load(locale);
 
       await open('onboarding', OnboardingScreen(onDone: (_) {}), scroll: true);
-      for (final p in AlertPermission.values) {
-        await open('alerts.${p.name}', AlertsIntroScreen(first: p, permissions: const LocalAlertPermissions(), onDone: () {}));
-      }
+      await open(
+        'alerts',
+        AlertsIntroScreen(missing: AlertPermission.values, permissions: const LocalAlertPermissions(), onDone: () {}),
+      );
       await open('tutorial', TutorialIntroScreen(onStart: () {}, onSkip: () {}));
       await open('week', home(), scroll: true);
       for (final (name, tab) in [('routines', l.tabRoutines), ('history', l.tabHistory), ('profile', l.tabProfile)]) {
@@ -241,10 +242,10 @@ void main() {
       await open('detail', ExerciseDetailScreen(
           exercise: legs.exercises[1], catalogEntry: catalog.byId(legs.exercises[1].exerciseId), header: l.exerciseOf(2, 3)), scroll: true);
       await open('weight', LogWeightScreen(profile: profile, weights: const [], today: now));
-      await open('editProfile', EditProfileScreen(profile: profile.copyWith(birthDate: DateTime(1990, 9, 27))), scroll: true);
+      await open('editProfile', EditProfileScreen(profile: profile.copyWith(birthDate: const BirthDate.full(1990, 9, 27))), scroll: true);
       await open('editSkipped', const EditProfileScreen(profile: skipped, startAtWeight: true));
-      await open('birthDate', EditProfileScreen(profile: profile.copyWith(birthDate: DateTime(1990, 9, 27))));
-      await tester.tap(find.byKey(const Key('editProfile.birthDate')));
+      await open('birthDate', EditProfileScreen(profile: profile.copyWith(birthDate: const BirthDate.full(1990, 9, 27))));
+      await tester.tap(find.byKey(const Key('editProfile.birthDay')));
       await tester.pump();
       await look('birthDate');
       await tester.pumpWidget(const SizedBox());

@@ -7,14 +7,15 @@ import '../widgets/wordmark.dart';
 import '../workout/alert_permissions.dart';
 
 /// Before the first questions: says what the notifications are for before
-/// Android asks, so that the first workout starts undisturbed. Someone who
-/// turns them on also gets a second page about exact alarms, on the phones
-/// that ask for them apart. "Non ora" goes on, and is not asked again.
+/// Android asks, so that the first workout starts undisturbed. "Attiva" asks
+/// for all that is missing, one after the other: Android has no single
+/// request for notifications and exact alarms. "Non ora" goes on, and is not
+/// asked again.
 class AlertsIntroScreen extends StatefulWidget {
-  const AlertsIntroScreen({super.key, required this.first, required this.permissions, required this.onDone});
+  const AlertsIntroScreen({super.key, required this.missing, required this.permissions, required this.onDone});
 
-  /// The permission to start from.
-  final AlertPermission first;
+  /// What to ask for.
+  final List<AlertPermission> missing;
   final AlertPermissions permissions;
   final VoidCallback onDone;
 
@@ -23,7 +24,6 @@ class AlertsIntroScreen extends StatefulWidget {
 }
 
 class _AlertsIntroScreenState extends State<AlertsIntroScreen> {
-  late AlertPermission _page = widget.first;
   bool _busy = false;
 
   Future<void> _done() async {
@@ -35,23 +35,19 @@ class _AlertsIntroScreenState extends State<AlertsIntroScreen> {
 
   Future<void> _allow() async {
     setState(() => _busy = true);
-    if (_page == AlertPermission.exactAlarms) {
-      await widget.permissions.openSettings(_page);
-      return _done();
+    // Without notifications there is nothing to deliver on time.
+    final allowed =
+        !widget.missing.contains(AlertPermission.notifications) || await widget.permissions.askNotifications();
+    if (allowed && widget.missing.contains(AlertPermission.exactAlarms)) {
+      await widget.permissions.openSettings(AlertPermission.exactAlarms);
     }
-    final allowed = await widget.permissions.askNotifications();
-    if (!allowed || await widget.permissions.missing() != AlertPermission.exactAlarms) return _done();
-    if (!mounted) return;
-    setState(() {
-      _busy = false;
-      _page = AlertPermission.exactAlarms;
-    });
+    await _done();
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final exact = _page == AlertPermission.exactAlarms;
+    const bodyStyle = TextStyle(fontSize: 16, height: 1.5, color: StillsetColors.textSecondary);
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -66,14 +62,15 @@ class _AlertsIntroScreenState extends State<AlertsIntroScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _Example(exact: exact),
+                        const _Example(),
                         const SizedBox(height: 36),
-                        Text(exact ? l.alertsExactTitle : l.alertsIntroTitle, style: StillsetFonts.heading(32)),
+                        Text(l.alertsIntroTitle, style: StillsetFonts.heading(32)),
                         const SizedBox(height: 10),
-                        Text(
-                          exact ? l.alertsExactBody : l.alertsIntroBody,
-                          style: const TextStyle(fontSize: 16, height: 1.5, color: StillsetColors.textSecondary),
-                        ),
+                        Text(l.alertsIntroBody, style: bodyStyle),
+                        if (widget.missing.contains(AlertPermission.exactAlarms)) ...[
+                          const SizedBox(height: 10),
+                          Text(l.alertsIntroExact, style: bodyStyle),
+                        ],
                       ],
                     ),
                   ),
@@ -81,7 +78,7 @@ class _AlertsIntroScreenState extends State<AlertsIntroScreen> {
               ),
               GradientButton(
                 key: const Key('alerts.allow'),
-                label: exact ? l.openPhoneSettings : l.alertsIntroAllow,
+                label: l.alertsIntroAllow,
                 onPressed: _busy ? null : _allow,
               ),
               const SizedBox(height: 6),
@@ -103,9 +100,7 @@ class _AlertsIntroScreenState extends State<AlertsIntroScreen> {
 
 /// A notification like the ones the workout sends.
 class _Example extends StatelessWidget {
-  const _Example({required this.exact});
-
-  final bool exact;
+  const _Example();
 
   @override
   Widget build(BuildContext context) {
@@ -124,8 +119,7 @@ class _Example extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: const BoxDecoration(shape: BoxShape.circle, color: StillsetColors.background),
-              child: Icon(exact ? Icons.alarm_rounded : Icons.notifications_none_rounded,
-                  size: 22, color: StillsetColors.textPrimary),
+              child: const Icon(Icons.notifications_none_rounded, size: 22, color: StillsetColors.textPrimary),
             ),
             const SizedBox(width: 14),
             Expanded(

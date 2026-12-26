@@ -11,13 +11,12 @@ import '../widgets/profile_fields.dart';
 import '../widgets/wordmark.dart';
 
 /// The questions, in the order their halos light up, then "Inizia".
-enum _Step { gender, birthDate, units, height, weight, start }
+enum _Step { gender, units, height, weight, birthYear, start }
 
-/// First launch: gender, date of birth, units, height and weight.
-/// All are needed to go on, and can be changed later from the profile, where
-/// a name can be added too. While
-/// [guided], a pulsing halo, like the first-run guide's, shows what to fill
-/// in next.
+/// First launch: gender, units, height, weight and year of birth. All are
+/// needed to go on, and can be changed later from the profile, where a name
+/// and the day of birth can be added too. While [guided], a pulsing halo,
+/// like the first-run guide's, shows what to fill in next.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, this.guided = true, required this.onDone});
 
@@ -38,8 +37,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   /// Nothing is chosen for the person: these wait for a tap.
   Sex? _sex;
-  DateTime? _birthDate;
   UnitSystem? _units;
+  BirthDate? _born;
 
   @override
   void initState() {
@@ -102,10 +101,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     if (_heightFocus.hasFocus) return _filled(_height) ? null : _Step.height;
     if (_weightFocus.hasFocus) return _filled(_weight) ? null : _Step.weight;
     if (_sex == null) return _Step.gender;
-    if (_birthDate == null) return _Step.birthDate;
     if (_units == null) return _Step.units;
     if (!_filled(_height)) return _Step.height;
     if (!_filled(_weight)) return _Step.weight;
+    if (_born == null) return _Step.birthYear;
     return _Step.start;
   }
 
@@ -121,10 +120,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
 
   bool get _complete =>
       _sex != null &&
-      _birthDate != null &&
       _units != null &&
       _filled(_height) &&
-      _filled(_weight);
+      _filled(_weight) &&
+      _born != null;
 
   /// The answers, in metric, once they are [_complete].
   Profile get _profile {
@@ -134,7 +133,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
     return Profile(
       name: '',
       sex: _sex,
-      birthDate: _birthDate,
+      birthDate: _born,
       units: _units!,
       heightCm: metric ? height : Units.inchToCm(height),
       weightKg: metric ? weight : Units.lbToKg(weight),
@@ -195,20 +194,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     ),
                     ])),
                     const SizedBox(height: 18),
-                    GuideSpot(on: _birthDate != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    SectionLabel(l.birthDate),
-                    const SizedBox(height: 8),
-                    halo(
-                      _Step.birthDate,
-                      BirthDateField(
-                        key: const Key('onboarding.birthDate'),
-                        value: _birthDate,
-                        onOpen: stopTyping,
-                        onChanged: (d) => setState(() => _birthDate = d),
-                      ),
-                    ),
-                    ])),
-                    const SizedBox(height: 18),
                     GuideSpot(on: units != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SectionLabel(l.units),
                     const SizedBox(height: 8),
@@ -250,6 +235,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                         ),
                       ],
                     ),
+                    const SizedBox(height: 18),
+                    GuideSpot(on: _born != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    SectionLabel(l.birthYear),
+                    const SizedBox(height: 8),
+                    halo(
+                      _Step.birthYear,
+                      BirthYearField(
+                        key: const Key('onboarding.birthYear'),
+                        value: _born,
+                        onOpen: stopTyping,
+                        onChanged: (d) => setState(() => _born = d),
+                      ),
+                    ),
+                    ])),
                   ],
                 ),
               ),

@@ -114,9 +114,9 @@ class _StillsetAppState extends State<StillsetApp> {
   /// the very first screen.
   bool? _tutorial;
 
-  /// The permission to ask for before the first questions, while its screen
-  /// is open.
-  AlertPermission? _alertsIntro;
+  /// The permissions to ask for before the first questions: none once their
+  /// screen is done.
+  List<AlertPermission> _alertsIntro = const [];
 
   Future<void> _chooseTutorial(bool wanted) async {
     final missing = await widget.alertPermissions.missing();
@@ -202,11 +202,11 @@ class _StillsetAppState extends State<StillsetApp> {
               onStart: () => _chooseTutorial(true),
               onSkip: () => _chooseTutorial(false),
             );
-          } else if (_alertsIntro case final first?) {
+          } else if (_alertsIntro.isNotEmpty) {
             home = AlertsIntroScreen(
-              first: first,
+              missing: _alertsIntro,
               permissions: widget.alertPermissions,
-              onDone: () => setState(() => _alertsIntro = null),
+              onDone: () => setState(() => _alertsIntro = const []),
             );
           } else {
             home = OnboardingScreen(guided: _tutorial!, onDone: _finishOnboarding);

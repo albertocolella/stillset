@@ -10,6 +10,61 @@ enum UnitSystem {
   imperial
 }
 
+/// When someone was born: the year, asked on first launch, and the day and
+/// month only if they were added in "I tuoi dati". A day never given stays
+/// unknown.
+class BirthDate {
+  const BirthDate(this.year) : month = null, day = null;
+  const BirthDate.full(this.year, int this.month, int this.day);
+
+  final int year;
+
+  /// Both given or both null.
+  final int? month;
+  final int? day;
+
+  /// Another year with the same day, unless it has no 29 February.
+  BirthDate inYear(int year) => switch ((month, day)) {
+        (final m?, final d?) when d <= daysIn(year, m) => BirthDate.full(year, m, d),
+        _ => BirthDate(year),
+      };
+
+  static int daysIn(int year, int month) => DateTime(year, month + 1, 0).day;
+
+  /// Full years on [today]. From the year alone, the age reached within that
+  /// year.
+  int ageOn(DateTime today) {
+    final beforeBirthday = switch ((month, day)) {
+      (final m?, final d?) => today.month < m || (today.month == m && today.day < d),
+      _ => false,
+    };
+    return today.year - year - (beforeBirthday ? 1 : 0);
+  }
+
+  /// "1990", or "1990-05-07": a day, with no time zone to shift it. The app
+  /// before years alone reads "1990" as no date.
+  String toJson() {
+    final y = year.toString().padLeft(4, '0');
+    if (month == null || day == null) return y;
+    return '$y-${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
+  }
+
+  /// Null when [json] is not a year or a day.
+  static BirthDate? fromJson(Object? json) {
+    if (json is! String) return null;
+    if (RegExp(r'^\d{4}$').hasMatch(json)) return BirthDate(int.parse(json));
+    final date = DateTime.tryParse(json);
+    return date == null ? null : BirthDate.full(date.year, date.month, date.day);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is BirthDate && other.year == year && other.month == month && other.day == day;
+
+  @override
+  int get hashCode => Object.hash(year, month, day);
+}
+
 /// The person using the app, asked once on first launch.
 ///
 /// An empty [name] and the nulls are answers not given: they can be taken
@@ -34,16 +89,11 @@ class Profile {
   final double? heightCm;
   final double? weightKg;
 
-  /// The day of birth, at midnight. Null in profiles made before it was asked.
-  final DateTime? birthDate;
+  /// Null in profiles made before it was asked.
+  final BirthDate? birthDate;
 
   /// Full years on [today], or null without a [birthDate].
-  int? ageOn(DateTime today) {
-    final born = birthDate;
-    if (born == null) return null;
-    final beforeBirthday = today.month < born.month || (today.month == born.month && today.day < born.day);
-    return today.year - born.year - (beforeBirthday ? 1 : 0);
-  }
+  int? ageOn(DateTime today) => birthDate?.ageOn(today);
 
   /// The body of the exercise drawings, once chosen in Profilo.
   final Sex? drawingsChoice;
@@ -58,7 +108,7 @@ class Profile {
     UnitSystem? units,
     double? heightCm,
     double? weightKg,
-    DateTime? birthDate,
+    BirthDate? birthDate,
     Sex? drawingsChoice,
   }) =>
       Profile(
@@ -77,14 +127,9 @@ class Profile {
         'units': units.name,
         'height_cm': ?heightCm,
         'weight_kg': ?weightKg,
-        'birth_date': ?_day(birthDate),
+        'birth_date': ?birthDate?.toJson(),
         'drawings': ?drawingsChoice?.name,
       };
-
-  /// 1990-05-07: a day, with no time zone to shift it.
-  static String? _day(DateTime? d) => d == null
-      ? null
-      : '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
   factory Profile.fromJson(Map<String, Object?> json) => Profile(
         name: json['name'] as String? ?? '',
@@ -92,7 +137,7 @@ class Profile {
         units: UnitSystem.values.byName(json['units'] as String),
         heightCm: (json['height_cm'] as num?)?.toDouble(),
         weightKg: (json['weight_kg'] as num?)?.toDouble(),
-        birthDate: switch (json['birth_date']) { final String day => DateTime.tryParse(day), _ => null },
+        birthDate: BirthDate.fromJson(json['birth_date']),
         drawingsChoice: Sex.values.asNameMap()[json['drawings']],
       );
 

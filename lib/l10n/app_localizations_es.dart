@@ -115,11 +115,8 @@ class AppLocalizationsEs extends AppLocalizations {
   String get alertsIntroAllow => 'Activar';
 
   @override
-  String get alertsExactTitle => 'Avisos en el segundo justo';
-
-  @override
-  String get alertsExactBody =>
-      'Sin el permiso «Alarmas y recordatorios», Android puede entregarlos tarde.';
+  String get alertsIntroExact =>
+      'Para avisarte a tiempo, Android pide también el permiso «Alarmas y recordatorios».';
 
   @override
   String get tutorialIntroTitle => 'Te muestro los primeros pasos';
@@ -153,13 +150,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get gender => 'Género';
 
   @override
-  String get birthDate => 'Fecha de nacimiento';
+  String get birthYear => 'Año de nacimiento';
 
   @override
-  String get birthDateHint => 'Elige el día';
+  String get birthYearHint => 'Elige el año';
 
   @override
-  String get addBirthDate => 'Añade tu fecha de nacimiento';
+  String get birthDay => 'Día y mes';
+
+  @override
+  String get birthDayHint => 'Opcional';
+
+  @override
+  String get addBirthYear => 'Añade tu año de nacimiento';
 
   @override
   String get addName => 'Añade tu nombre';
@@ -178,7 +181,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get editProfileHint =>
-      'El género, la fecha de nacimiento y la altura sirven, junto con el peso, para estimar las calorías mientras entrenas.';
+      'El género, el año de nacimiento y la altura sirven, junto con el peso, para estimar las calorías mientras entrenas.';
 
   @override
   String get units => 'Unidades';
@@ -1256,7 +1259,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get creditsTileHint => 'Datos, fuentes y licencias de código abierto';
 
   @override
-  String get privacyUpdated => 'Actualizada el 25 de diciembre de 2026';
+  String get privacyUpdated => 'Actualizada el 26 de diciembre de 2026';
 
   @override
   String get privacyShortTitle => 'En resumen';
@@ -1270,7 +1273,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get privacyDeviceBody =>
-      'Tu perfil (nombre, sexo, fecha de nacimiento, altura, peso, unidades), las rutinas, el plan semanal, los ejercicios que has creado con sus fotos y el historial de entrenamientos. Se guardan en el espacio privado de la app y no se incluyen en la copia de seguridad automática de Android. Si pasas a un teléfono nuevo con la transferencia directa de Android, llegan allí sin pasar por nosotros.';
+      'Tu perfil (nombre, sexo, año o fecha de nacimiento, altura, peso, unidades), las rutinas, el plan semanal, los ejercicios que has creado con sus fotos y el historial de entrenamientos. Se guardan en el espacio privado de la app y no se incluyen en la copia de seguridad automática de Android. Si pasas a un teléfono nuevo con la transferencia directa de Android, llegan allí sin pasar por nosotros.';
 
   @override
   String get privacyHealthTitle => 'Health Connect';
@@ -1600,7 +1603,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get proPrivacyDeviceBody =>
-      'Tu perfil (nombre, sexo, fecha de nacimiento, altura, peso, unidades), las rutinas, el plan semanal, los ejercicios que has creado con sus fotos, el historial de entrenamientos y el de tu peso. Se guardan en el espacio privado de la app y no se incluyen en la copia de seguridad automática de Android. Si pasas a un teléfono nuevo con la transferencia directa de Android, llegan allí sin pasar por nosotros.';
+      'Tu perfil (nombre, sexo, año o fecha de nacimiento, altura, peso, unidades), las rutinas, el plan semanal, los ejercicios que has creado con sus fotos, el historial de entrenamientos y el de tu peso. Se guardan en el espacio privado de la app y no se incluyen en la copia de seguridad automática de Android. Si pasas a un teléfono nuevo con la transferencia directa de Android, llegan allí sin pasar por nosotros.';
 
   @override
   String get proPrivacyBackupTitle => 'Copia de seguridad automática';

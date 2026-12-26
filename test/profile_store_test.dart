@@ -45,7 +45,7 @@ void main() {
   });
 
   test('the birth date is saved as a day, and older profiles have none', () {
-    final born = profile.copyWith(birthDate: DateTime(1990, 5, 7));
+    final born = profile.copyWith(birthDate: const BirthDate.full(1990, 5, 7));
     expect(born.toJson()['birth_date'], '1990-05-07');
     expect(Profile.fromJson(born.toJson()), born);
     expect(profile.toJson().containsKey('birth_date'), isFalse);
@@ -53,6 +53,17 @@ void main() {
     expect(profile.ageOn(DateTime(2026, 5, 7)), isNull);
     expect(born.ageOn(DateTime(2026, 5, 6)), 35);
     expect(born.ageOn(DateTime(2026, 5, 7, 8)), 36);
+  });
+
+  test('a year of birth alone stays without a day', () {
+    final born = profile.copyWith(birthDate: const BirthDate(1990));
+    expect(born.toJson()['birth_date'], '1990');
+    expect(Profile.fromJson(born.toJson()), born);
+    expect(born, isNot(profile.copyWith(birthDate: const BirthDate.full(1990, 1, 1))));
+    expect(born.ageOn(DateTime(2026, 1, 1)), 36);
+    expect(BirthDate.fromJson('soon'), isNull);
+    expect(const BirthDate.full(1992, 2, 29).inYear(1996), const BirthDate.full(1996, 2, 29));
+    expect(const BirthDate.full(1992, 2, 29).inYear(1991), const BirthDate(1991), reason: 'no such day');
   });
 
   test('a profile saved before the file existed gets one on load', () async {

@@ -119,12 +119,12 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ],
                       // Skipped on first launch, when that was possible, or a
-                      // profile made before the date was asked.
+                      // profile made before the year was asked.
                       if (skipped || profile.birthDate == null) ...[
                         const SizedBox(height: 2),
                         Text(
-                          skipped ? l.completeYourData : l.addBirthDate,
-                          key: Key(skipped ? 'profile.complete' : 'profile.addBirthDate'),
+                          skipped ? l.completeYourData : l.addBirthYear,
+                          key: Key(skipped ? 'profile.complete' : 'profile.addBirthYear'),
                           style: const TextStyle(fontSize: 14, color: StillsetColors.work),
                         ),
                       ],
@@ -595,7 +595,7 @@ class _AlertsOffNoteState extends State<_AlertsOffNote> with WidgetsBindingObser
   }
 
   Future<void> _check() async {
-    final missing = await widget.permissions.missing();
+    final missing = (await widget.permissions.missing()).firstOrNull;
     if (mounted && missing != _missing) setState(() => _missing = missing);
   }
 
