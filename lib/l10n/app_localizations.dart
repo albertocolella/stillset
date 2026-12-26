@@ -3046,7 +3046,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateRoutineHint.
   ///
   /// In it, this message translates to:
-  /// **'Tocca per salvare.'**
+  /// **'Tocca per aggiornare.'**
   String get updateRoutineHint;
 
   /// No description provided for @updateRoutine.
