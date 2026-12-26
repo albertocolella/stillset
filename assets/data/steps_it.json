@@ -82,7 +82,7 @@
   ],
   "Alternating_Hang_Clean": [
     "In piedi, due kettlebell: uno alla spalla, l'altro in basso con il braccio teso.",
-    "Abbassa il primo tra le gambe portando indietro il bacino, schiena dritta.",
+    "Abbassa il primo lungo la gamba portando indietro il bacino, schiena dritta.",
     "Spingi le anche in avanti e porta alla spalla l'altro. Continua alternando."
   ],
   "Alternating_Kettlebell_Press": [
@@ -227,8 +227,8 @@
     "Scendi piano, con i gomiti vicini ai fianchi e il busto fermo."
   ],
   "Band_Hip_Adductions": [
-    "Fissa bene l'elastico in basso alla tua sinistra e alla caviglia destra; reggiti al palo.",
-    "Porta la gamba destra tesa verso l'esterno, contro l'elastico.",
+    "Fissa bene l'elastico in basso alla tua sinistra e alla caviglia sinistra; reggiti al palo.",
+    "Porta la gamba sinistra tesa verso l'interno, davanti all'altra, contro l'elastico.",
     "Torna piano con il busto dritto, poi cambia lato."
   ],
   "Band_Pull_Apart": [
@@ -565,8 +565,8 @@
   ],
   "Bosu_Ball_Cable_Crunch_With_Side_Bends": [
     "Parte bassa della schiena sul Bosu, cavi bassi dietro di te, maniglie a braccia tese.",
-    "Solleva spalle e busto in un crunch, con le braccia sempre tese davanti.",
-    "Scendi piano, con i piedi ben piantati a terra."
+    "Solleva spalle e busto in un crunch, poi piegati piano verso un lato, a braccia tese.",
+    "Torna al centro e scendi piano. Alla ripetizione dopo cambia lato."
   ],
   "Bottoms-Up_Clean_From_The_Hang_Position": [
     "Gambe un po' piegate, busto in avanti, un kettlebell in una mano tra le gambe.",
@@ -1077,8 +1077,8 @@
   ],
   "Dead_Bug": [
     "Sulla schiena, braccia tese verso il soffitto, anche e ginocchia piegate ad angolo retto.",
-    "Distendi una gamba fin quasi a terra, tenendo ferme le braccia.",
-    "Richiamala e cambia gamba, senza mai staccare la zona lombare dal pavimento."
+    "Distendi insieme una gamba e il braccio opposto, fin quasi a terra.",
+    "Torna al centro e cambia lato, senza mai staccare la zona lombare dal pavimento."
   ],
   "Deadlift_with_Bands": [
     "Fissa gli elastici al bilanciere e a due pesi a terra; piedi larghi come le anche, schiena piatta.",
@@ -1593,7 +1593,7 @@
   "Front_Dumbbell_Raise": [
     "In piedi, un manubrio per mano davanti alle cosce, palmi verso il corpo.",
     "Alza un braccio quasi teso davanti a te, fino all'altezza della spalla.",
-    "Scendi piano senza dondolare, poi alza l'altro."
+    "Mentre lo abbassi piano, alza l'altro. Continua ad alternare senza dondolare."
   ],
   "Front_Incline_Dumbbell_Raise": [
     "Schiena su una panca inclinata, manubri ai lati delle cosce, braccia quasi tese.",
@@ -2289,8 +2289,8 @@
   ],
   "Leg_Lift": [
     "In piedi dietro una sedia stabile, con le mani sullo schienale.",
-    "Piega un ginocchio portando il tallone indietro, verso il gluteo.",
-    "Abbassa piano il piede, con il busto fermo. Poi cambia gamba."
+    "Porta una gamba indietro, quasi tesa, stringendo il gluteo.",
+    "Abbassala piano, senza inarcare la schiena. Poi cambia gamba."
   ],
   "Leg_Press": [
     "Sulla schiena, piedi sulla pedana in alto, larghi circa quanto le spalle.",
@@ -2678,8 +2678,8 @@
     "Risali piano senza ruotare le anche. Poi cambia lato."
   ],
   "One-Arm_Incline_Lateral_Raise": [
-    "Sul fianco destro su una panca inclinata, manubrio nella sinistra davanti alla pancia.",
-    "Solleva il braccio sinistro teso fino a puntare il manubrio verso il soffitto.",
+    "Sul fianco destro su una panca inclinata, manubrio nella sinistra lungo la coscia.",
+    "Solleva il braccio sinistro di lato, quasi teso, fin poco sopra l'altezza della spalla.",
     "Scendi piano, con il busto fermo sulla panca, poi cambia lato."
   ],
   "One-Arm_Kettlebell_Clean": [
@@ -3035,7 +3035,7 @@
   ],
   "Power_Partials": [
     "In piedi, un manubrio per mano lungo i fianchi, palmi rivolti verso il corpo.",
-    "Porta i manubri in fuori e in alto, fino all'altezza delle spalle.",
+    "Alza i manubri di lato solo per la prima metà della salita, poco oltre i fianchi.",
     "Abbassali controllando la discesa, con il busto fermo e le spalle lontane dalle orecchie."
   ],
   "Power_Snatch": [
@@ -3501,7 +3501,7 @@
     "Tieni il busto dritto e di' di fermarsi prima di sentire dolore."
   ],
   "Seated_Glute": [
-    "A terra con le gambe piegate; chi ti aiuta appoggia le mani aperte sulla schiena.",
+    "A terra, una caviglia sull'altro ginocchio, mani a terra; chi ti aiuta ha le mani sulla tua schiena.",
     "Piegati in avanti mentre accompagna il movimento con una spinta leggera.",
     "Fai fermare la spinta appena tira abbastanza, poi risali piano."
   ],
@@ -3648,8 +3648,8 @@
   ],
   "Side_Laterals_to_Front_Raise": [
     "In piedi, un manubrio per mano lungo i fianchi, braccia quasi tese.",
-    "Solleva i manubri davanti a te fino alle spalle, poi apri le braccia di lato.",
-    "Abbassa piano le braccia lungo i fianchi, senza dondolare il busto."
+    "Solleva i manubri di lato fino alle spalle, poi uniscili davanti a te.",
+    "Torna indietro per la stessa strada, piano e senza dondolare il busto."
   ],
   "Side_Leg_Raises": [
     "In piedi di fianco a una sedia stabile, con una mano sullo schienale.",
@@ -4168,7 +4168,7 @@
     "Tieni tesa la gamba davanti senza forzare, risali piano e cambia lato."
   ],
   "Standing_Hip_Circles": [
-    "In piedi su una gamba, con una mano a un sostegno e l'altra sul fianco.",
+    "In piedi su una gamba, con una mano a un sostegno e l'altro braccio un po' largo.",
     "Alza il ginocchio libero davanti e portalo in fuori, disegnando un cerchio.",
     "Muoviti piano con il busto fermo, poi cambia gamba."
   ],
