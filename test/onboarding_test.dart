@@ -13,17 +13,17 @@ import 'package:stillset/widgets/guide_veil.dart';
 
 import 'test_locale.dart';
 
-/// Opens the wheels and takes the day they start from, 1 January 30 years ago.
-Future<void> pickBirthDate(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('onboarding.birthDate')));
+/// Opens the wheel and takes the year it starts from, 30 years ago.
+Future<void> pickBirthYear(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('onboarding.birthYear')));
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
-  await tester.tap(find.byKey(const Key('birthDate.done')));
+  await tester.tap(find.byKey(const Key('birth.done')));
   await tester.pump();
   await tester.pump(const Duration(seconds: 1));
 }
 
-final birthDate = DateTime(DateTime.now().year - 30);
+final birthDate = BirthDate(DateTime.now().year - 30);
 
 void main() {
   setUpAll(() async {
@@ -69,8 +69,8 @@ void main() {
     await tester.tap(find.text(imperial ? 'lb · in' : 'kg · cm'));
     await show(find.text(sex));
     await tester.tap(find.text(sex));
-    await show(find.byKey(const Key('onboarding.birthDate')));
-    await pickBirthDate(tester);
+    await show(find.byKey(const Key('onboarding.birthYear')));
+    await pickBirthYear(tester);
     await show(find.byKey(const Key('onboarding.height')));
     await tester.enterText(find.byKey(const Key('onboarding.height')), imperial ? '70' : '178');
     await show(find.byKey(const Key('onboarding.weight')));
@@ -132,8 +132,6 @@ void main() {
     Finder field(String name) => find.byKey(Key('onboarding.$name'));
     await lit('gender');
     await tester.tap(find.text('Uomo'));
-    await lit('birthDate');
-    await pickBirthDate(tester);
     await lit('units');
     await tester.tap(find.text('kg · cm'));
     await lit('height');
@@ -150,6 +148,8 @@ void main() {
     // Android's back button hides the keyboard: that also ends the typing.
     tester.view.viewInsets = FakeViewPadding.zero;
     await tester.pump();
+    await lit('birthYear');
+    await pickBirthYear(tester);
     await lit('start');
     await tester.enterText(field('weight'), '');
     await lit('weight');
@@ -175,12 +175,15 @@ void main() {
     expect(find.text('Non binario / preferisco non dirlo').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Uomo').hitTestable());
     await tester.pumpAndSettle();
-    expect(field('birthDate').hitTestable(), findsOneWidget);
-    await pickBirthDate(tester);
-    await tester.pumpAndSettle();
     await tester.tap(find.text('kg · cm').hitTestable());
     await tester.pumpAndSettle();
     expect(field('height').hitTestable(), findsOneWidget);
+    await tester.enterText(field('height'), '178');
+    await tester.testTextInput.receiveAction(TextInputAction.next);
+    await tester.enterText(field('weight'), '76');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(field('birthYear').hitTestable(), findsOneWidget);
   });
 
   testWidgets('answers given stay in the light, questions to come do not', (tester) async {
@@ -247,10 +250,10 @@ void main() {
     expect(result, isNull);
     await tester.tap(find.text('Donna'));
     await tester.pump();
-    expect(find.byKey(const Key('onboarding.halo.birthDate')), findsOneWidget);
+    expect(find.byKey(const Key('onboarding.halo.birthYear')), findsOneWidget);
     await tester.tap(find.text('Inizia'));
-    expect(result, isNull, reason: 'the date of birth is needed too');
-    await pickBirthDate(tester);
+    expect(result, isNull, reason: 'the year of birth is needed too');
+    await pickBirthYear(tester);
     await tester.tap(find.text('Inizia'));
     expect(result!.birthDate, birthDate);
     expect(result!.sex, Sex.female);

@@ -27,9 +27,16 @@ class Fmt {
   /// "22 dicembre" / "December 22".
   String dayMonth(DateTime d) => DateFormat.MMMMd(locale).format(d);
 
-  /// "3 gen 2025" / "Jan 3, 2025".
-  String fullDate(DateTime d) => DateFormat.yMMMMd(locale).format(d);
+  /// "dicembre" / "December", from 1 to 12.
+  String month(int month) => DateFormat.LLLL(locale).format(DateTime(2000, month));
 
+  /// Whether the language says the day before the month.
+  bool get dayFirst {
+    final pattern = DateFormat.MMMMd(locale).pattern!;
+    return pattern.indexOf('d') < pattern.indexOf('M');
+  }
+
+  /// "3 gen 2025" / "Jan 3, 2025".
   String shortDate(DateTime d) => DateFormat.yMMMd(locale).format(d).replaceAll('.', '');
 
   /// "LUN" / "MON".

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,107 +40,235 @@ class GenderField extends StatelessWidget {
   }
 }
 
-/// The day of birth, looking like the text fields around it. A tap opens
-/// three wheels, in the order of the app's language.
-class BirthDateField extends StatelessWidget {
-  const BirthDateField({super.key, required this.value, required this.onChanged, this.onOpen});
+/// The year of birth. A tap opens a wheel.
+class BirthYearField extends StatelessWidget {
+  const BirthYearField({super.key, required this.value, required this.onChanged, this.onOpen});
 
-  final DateTime? value;
-  final ValueChanged<DateTime> onChanged;
+  final BirthDate? value;
 
-  /// Called before the wheels open, to close the keyboard.
+  /// A day and month already given are kept.
+  final ValueChanged<BirthDate> onChanged;
+
+  /// Called before the wheel opens, to close the keyboard.
   final VoidCallback? onOpen;
 
   Future<void> _pick(BuildContext context) async {
     onOpen?.call();
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    var day = value ?? DateTime(today.year - 30);
-    final picked = await showModalBottomSheet<DateTime>(
-      context: context,
-      backgroundColor: StillsetColors.surface,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(context.l10n.birthDate, style: StillsetFonts.heading(20)),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 200,
-                child: CupertinoTheme(
-                  data: const CupertinoThemeData(
-                    brightness: Brightness.dark,
-                    textTheme: CupertinoTextThemeData(
-                      dateTimePickerTextStyle:
-                          TextStyle(fontFamily: 'Inter', fontSize: 20, color: StillsetColors.textPrimary),
-                    ),
-                  ),
-                  child: CupertinoDatePicker(
-                    key: const Key('birthDate.wheels'),
-                    mode: CupertinoDatePickerMode.date,
-                    initialDateTime: day,
-                    minimumDate: DateTime(today.year - 110),
-                    minimumYear: today.year - 110,
-                    maximumDate: today,
-                    maximumYear: today.year,
-                    onDateTimeChanged: (d) => day = DateTime(d.year, d.month, d.day),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              GradientButton(
-                key: const Key('birthDate.done'),
-                label: context.l10n.done,
-                onPressed: () => Navigator.of(context).pop(day),
-              ),
-            ],
-          ),
+    final last = DateTime.now().year - 1;
+    final first = last - 109;
+    var year = (value?.year ?? last - 29).clamp(first, last);
+    final picked = await _pickOnWheels<int>(
+      context,
+      title: context.l10n.birthYear,
+      wheels: (_) => [
+        _Wheel(
+          key: const Key('birthYear.wheel'),
+          first: year - first,
+          labels: [for (var y = first; y <= last; y++) '$y'],
+          onChanged: (i) => year = first + i,
         ),
-      ),
+      ],
+      result: () => year,
+    );
+    if (picked != null) onChanged(value?.inYear(picked) ?? BirthDate(picked));
+  }
+
+  @override
+  Widget build(BuildContext context) => _PickField(
+        text: value == null ? null : '${value!.year}',
+        hint: context.l10n.birthYearHint,
+        onTap: () => _pick(context),
+      );
+}
+
+/// The day and month of birth, never needed. A tap opens two wheels, in the
+/// order of the app's language. They wait for the year.
+class BirthDayField extends StatelessWidget {
+  const BirthDayField({super.key, required this.value, required this.onChanged, this.onOpen});
+
+  final BirthDate? value;
+  final ValueChanged<BirthDate> onChanged;
+
+  /// Called before the wheels open, to close the keyboard.
+  final VoidCallback? onOpen;
+
+  Future<void> _pick(BuildContext context, int year) async {
+    onOpen?.call();
+    final fmt = Fmt.of(context);
+    var month = value?.month ?? 1;
+    var day = value?.day ?? 1;
+    final picked = await _pickOnWheels<BirthDate>(
+      context,
+      title: context.l10n.birthDay,
+      wheels: (rebuild) {
+        final days = _Wheel(
+          key: const Key('birthDay.day'),
+          first: day - 1,
+          labels: [for (var d = 1; d <= BirthDate.daysIn(year, month); d++) '$d'],
+          onChanged: (i) => day = i + 1,
+        );
+        final months = _Wheel(
+          key: const Key('birthDay.month'),
+          first: month - 1,
+          labels: [for (var m = 1; m <= 12; m++) fmt.month(m)],
+          onChanged: (i) => rebuild(() => month = i + 1),
+        );
+        return fmt.dayFirst ? [days, months] : [months, days];
+      },
+      // The wheel of a longer month may still stand past the end of this one.
+      result: () => BirthDate.full(year, month, math.min(day, BirthDate.daysIn(year, month))),
     );
     if (picked != null) onChanged(picked);
   }
 
   @override
   Widget build(BuildContext context) {
-    final day = value;
-    return Semantics(
-      button: true,
-      child: Material(
-        color: StillsetColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: StillsetColors.border),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => _pick(context),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    day == null ? context.l10n.birthDateHint : Fmt.of(context).fullDate(day),
-                    style: TextStyle(
-                      fontSize: 17,
-                      color: day == null ? StillsetColors.textTertiary : StillsetColors.textPrimary,
-                    ),
-                  ),
+    final born = value;
+    return _PickField(
+      text: switch (born) {
+        BirthDate(:final year, :final month?, :final day?) => Fmt.of(context).dayMonth(DateTime(year, month, day)),
+        _ => null,
+      },
+      hint: context.l10n.birthDayHint,
+      onTap: born == null ? null : () => _pick(context, born.year),
+    );
+  }
+}
+
+/// A sheet with one or more wheels and "Fatto". Null when it was closed
+/// without that.
+Future<T?> _pickOnWheels<T>(
+  BuildContext context, {
+  required String title,
+  required List<Widget> Function(StateSetter rebuild) wheels,
+  required T Function() result,
+}) =>
+    showModalBottomSheet<T>(
+      context: context,
+      backgroundColor: StillsetColors.surface,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title, style: StillsetFonts.heading(20)),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 200,
+                child: StatefulBuilder(
+                  builder: (_, rebuild) => Row(children: [for (final w in wheels(rebuild)) Expanded(child: w)]),
                 ),
-                const Icon(Icons.calendar_today_rounded, size: 18, color: StillsetColors.textSecondary),
-              ],
-            ),
+              ),
+              const SizedBox(height: 16),
+              GradientButton(
+                key: const Key('birth.done'),
+                label: context.l10n.done,
+                onPressed: () => Navigator.of(context).pop(result()),
+              ),
+            ],
           ),
         ),
       ),
     );
+
+class _Wheel extends StatefulWidget {
+  const _Wheel({super.key, required this.first, required this.labels, required this.onChanged});
+
+  /// Where the wheel stands when it opens.
+  final int first;
+  final List<String> labels;
+  final ValueChanged<int> onChanged;
+
+  @override
+  State<_Wheel> createState() => _WheelState();
+}
+
+class _WheelState extends State<_Wheel> {
+  late final _controller = FixedExtentScrollController(initialItem: widget.first);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
+
+  @override
+  Widget build(BuildContext context) => CupertinoTheme(
+        data: const CupertinoThemeData(brightness: Brightness.dark),
+        child: CupertinoPicker(
+          scrollController: _controller,
+          itemExtent: MediaQuery.textScalerOf(context).scale(20) + 18,
+          onSelectedItemChanged: widget.onChanged,
+          children: [
+            for (final label in widget.labels)
+              Center(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: const TextStyle(fontFamily: 'Inter', fontSize: 20, color: StillsetColors.textPrimary),
+                ),
+              ),
+          ],
+        ),
+      );
+}
+
+/// Looks like the text fields around it, but opens something to choose from.
+class _PickField extends StatelessWidget {
+  const _PickField({required this.text, required this.hint, required this.onTap});
+
+  /// The answer, or null for the [hint].
+  final String? text;
+  final String hint;
+
+  /// Null while it has to wait for another answer.
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: onTap != null,
+        child: Opacity(
+          opacity: onTap == null ? 0.4 : 1,
+          child: Material(
+            color: StillsetColors.surface,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: StillsetColors.border),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      // One line, as high as the field beside it.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          text ?? hint,
+                          style: TextStyle(
+                            fontSize: 17,
+                            color: text == null ? StillsetColors.textTertiary : StillsetColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.expand_more_rounded, size: 20, color: StillsetColors.textSecondary),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }
 
 class NumberField extends StatelessWidget {

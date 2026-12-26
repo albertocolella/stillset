@@ -265,17 +265,11 @@ abstract class AppLocalizations {
   /// **'Attiva'**
   String get alertsIntroAllow;
 
-  /// No description provided for @alertsExactTitle.
+  /// No description provided for @alertsIntroExact.
   ///
   /// In it, this message translates to:
-  /// **'Avvisi al secondo giusto'**
-  String get alertsExactTitle;
-
-  /// No description provided for @alertsExactBody.
-  ///
-  /// In it, this message translates to:
-  /// **'Senza il permesso «Sveglie e promemoria», Android può farli arrivare in ritardo.'**
-  String get alertsExactBody;
+  /// **'Per avvisarti in orario, Android chiede anche il permesso «Sveglie e promemoria».'**
+  String get alertsIntroExact;
 
   /// No description provided for @tutorialIntroTitle.
   ///
@@ -331,23 +325,35 @@ abstract class AppLocalizations {
   /// **'Genere'**
   String get gender;
 
-  /// No description provided for @birthDate.
+  /// No description provided for @birthYear.
   ///
   /// In it, this message translates to:
-  /// **'Data di nascita'**
-  String get birthDate;
+  /// **'Anno di nascita'**
+  String get birthYear;
 
-  /// No description provided for @birthDateHint.
+  /// No description provided for @birthYearHint.
   ///
   /// In it, this message translates to:
-  /// **'Scegli il giorno'**
-  String get birthDateHint;
+  /// **'Scegli l\'anno'**
+  String get birthYearHint;
 
-  /// No description provided for @addBirthDate.
+  /// No description provided for @birthDay.
   ///
   /// In it, this message translates to:
-  /// **'Aggiungi la data di nascita'**
-  String get addBirthDate;
+  /// **'Giorno e mese'**
+  String get birthDay;
+
+  /// No description provided for @birthDayHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Facoltativi'**
+  String get birthDayHint;
+
+  /// No description provided for @addBirthYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi l\'anno di nascita'**
+  String get addBirthYear;
 
   /// No description provided for @addName.
   ///
@@ -382,7 +388,7 @@ abstract class AppLocalizations {
   /// No description provided for @editProfileHint.
   ///
   /// In it, this message translates to:
-  /// **'Genere, data di nascita e altezza servono, insieme al peso, a stimare le calorie mentre ti alleni.'**
+  /// **'Genere, anno di nascita e altezza servono, insieme al peso, a stimare le calorie mentre ti alleni.'**
   String get editProfileHint;
 
   /// No description provided for @units.
@@ -2068,7 +2074,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyUpdated.
   ///
   /// In it, this message translates to:
-  /// **'Aggiornata il 25 dicembre 2026'**
+  /// **'Aggiornata il 26 dicembre 2026'**
   String get privacyUpdated;
 
   /// No description provided for @privacyShortTitle.
@@ -2092,7 +2098,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyDeviceBody.
   ///
   /// In it, this message translates to:
-  /// **'Il profilo (nome, sesso, data di nascita, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, e lo storico degli allenamenti. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
+  /// **'Il profilo (nome, sesso, anno o data di nascita, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, e lo storico degli allenamenti. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
   String get privacyDeviceBody;
 
   /// No description provided for @privacyHealthTitle.
@@ -2662,7 +2668,7 @@ abstract class AppLocalizations {
   /// No description provided for @proPrivacyDeviceBody.
   ///
   /// In it, this message translates to:
-  /// **'Il profilo (nome, sesso, data di nascita, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
+  /// **'Il profilo (nome, sesso, anno o data di nascita, altezza, peso, unità di misura), le routine, il piano della settimana, gli esercizi creati da te con le loro foto, lo storico degli allenamenti e quello del peso corporeo. Sono salvati nella memoria privata dell\'app e non finiscono nel backup automatico di Android. Se passi a un nuovo telefono con il trasferimento diretto di Android, arrivano lì senza passare da noi.'**
   String get proPrivacyDeviceBody;
 
   /// No description provided for @proPrivacyBackupTitle.

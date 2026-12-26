@@ -38,7 +38,7 @@ class FakePermissions extends AlertPermissions {
   final calls = <String>[];
 
   @override
-  Future<AlertPermission?> missing() async => AlertPermission.values.where(lacking.contains).firstOrNull;
+  Future<List<AlertPermission>> missing() async => AlertPermission.values.where(lacking.contains).toList();
 
   @override
   Future<bool> askNotifications() async {
@@ -101,15 +101,12 @@ void main() {
 
   Future<List<bool>> asked() async => [for (final p in AlertPermission.values) await AlertPermissions.asked(p)];
 
-  testWidgets('"Attiva" asks Android, then for exact alarms, then goes on to the questions', (tester) async {
+  testWidgets('one "Attiva" asks for notifications, then for exact alarms, then goes on to the questions', (tester) async {
     final permissions = FakePermissions({...both});
     await openFirst(tester, permissions);
     expect(find.byType(OnboardingScreen), findsNothing);
     expect(permissions.calls, isEmpty, reason: 'Android asks only after "Attiva"');
-    await tester.tap(allow);
-    await tester.pumpAndSettle();
-    expect(permissions.calls, ['ask']);
-    expect(find.byType(AlertsIntroScreen), findsOneWidget);
+    expect(find.textContaining('Alarms & reminders'), findsOneWidget);
     await tester.tap(allow);
     await tester.pumpAndSettle();
     expect(permissions.calls, ['ask', 'settings exactAlarms']);
@@ -127,7 +124,7 @@ void main() {
     expect(await asked(), [true, true]);
   });
 
-  testWidgets('a refusal, or a phone without exact alarms to allow, skips the second page', (tester) async {
+  testWidgets('a refusal, or a phone without exact alarms to allow, ends with the notifications', (tester) async {
     for (final permissions in [
       FakePermissions({...both}, says: false),
       FakePermissions({AlertPermission.notifications}),
@@ -140,6 +137,15 @@ void main() {
       expect(find.byType(OnboardingScreen), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('with the notifications already on, only exact alarms are asked for', (tester) async {
+    final permissions = FakePermissions({AlertPermission.exactAlarms});
+    await openFirst(tester, permissions);
+    await tester.tap(allow);
+    await tester.pumpAndSettle();
+    expect(permissions.calls, ['settings exactAlarms']);
+    expect(find.byType(OnboardingScreen), findsOneWidget);
   });
 
   testWidgets('with nothing to allow the questions come at once', (tester) async {

@@ -17,8 +17,8 @@ enum AlertPermission {
 abstract class AlertPermissions {
   const AlertPermissions();
 
-  /// The first one missing, or null when nothing is.
-  Future<AlertPermission?> missing();
+  /// The ones missing, in the order in which to ask for them.
+  Future<List<AlertPermission>> missing();
 
   /// Android's own request for notifications; whether they are allowed now.
   /// After two refusals Android answers no without showing it.
@@ -59,15 +59,17 @@ class LocalAlertPermissions extends AlertPermissions {
       .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
 
   @override
-  Future<AlertPermission?> missing() async {
+  Future<List<AlertPermission>> missing() async {
     try {
       final android = _android;
-      if (!(await android?.areNotificationsEnabled() ?? true)) return AlertPermission.notifications;
-      if (!(await android?.canScheduleExactNotifications() ?? true)) return AlertPermission.exactAlarms;
+      return [
+        if (!(await android?.areNotificationsEnabled() ?? true)) AlertPermission.notifications,
+        if (!(await android?.canScheduleExactNotifications() ?? true)) AlertPermission.exactAlarms,
+      ];
     } catch (e) {
       debugPrint('Alert permissions unavailable: $e');
     }
-    return null;
+    return const [];
   }
 
   @override
