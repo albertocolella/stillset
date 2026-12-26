@@ -1,12 +1,12 @@
 # Contributing to Stillset
 
 There are no issues here. If something is wrong, fix it and send a pull
-request. You don't need to be a programmer: use AI if it helps, as long as you
-have tried the result yourself.
+request. You don't need to be a programmer: AI can write all of it, but you
+have to test it yourself, thoroughly, on a real phone: the change, and
+everything around it that it could break.
 
 **You use the app and don't want to touch the code?** Write to the email
-address on Stillset's Google Play page. That is also the place for anything
-about Pro, whose code is not in this repository.
+address on Stillset's Google Play page.
 
 **You found a security problem?** Don't open a pull request. Use
 "Report a vulnerability" in the Security tab, which is private.
@@ -49,6 +49,6 @@ can take a while.
 ## Licence
 
 What you contribute is under the [Apache License 2.0](LICENSE), like the rest.
-The app on Google Play is built from this code plus Stillset Pro, which is paid
-and closed. If you don't want your work in it, don't send it. The Stillset name
-and logo are covered by [TRADEMARK.md](TRADEMARK.md).
+It can also end up in closed or paid versions of the app. If you don't want
+that, don't send it. The Stillset name and logo are covered by
+[TRADEMARK.md](TRADEMARK.md).
