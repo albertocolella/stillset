@@ -11,6 +11,7 @@ import 'package:stillset/screens/exercise_config_screen.dart';
 import 'package:stillset/screens/routine_editor_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/first_run_guide.dart';
+import 'package:stillset/widgets/guide_veil.dart';
 import 'package:stillset/widgets/swipe_peek.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
@@ -127,21 +128,76 @@ void main() {
     await tester.pump();
     expect(await furthest(tester, row0), closeTo(SwipePeek.distance, 0.1));
 
-    expect(state.swipeLearned, isFalse);
+    expect(state.swipeLearned(SwipeRow.exercises), isFalse);
     await tester.drag(row0, const Offset(-400, 0));
     await tester.pumpAndSettle();
-    expect(state.swipeLearned, isTrue);
-    expect(StoredData.fromJson(state.storedData.toJson()).swipeLearned, isTrue);
+    expect(StoredData.fromJson(state.storedData.toJson()).swipesLearned, {SwipeRow.exercises});
+    await open(tester);
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ReorderableListView), const Offset(0, -500));
+    await tester.pump();
+    expect(await furthest(tester, row0), 0);
 
+    // The sets still have to show it, until one of them is swiped away.
     screen = config();
+    await open(tester);
+    expect(await furthest(tester, set0), closeTo(SwipePeek.distance, 0.1));
+    await tester.drag(set0, const Offset(-400, 0));
+    await tester.pumpAndSettle();
     await open(tester);
     expect(await furthest(tester, set0), 0);
   });
 
-  testWidgets('still during the first-run guide', (tester) async {
-    screen = config();
-    await open(tester, guide: FirstRunGuide()..resume(GuideStep.setRow));
-    expect(await furthest(tester, set0), 0);
+  testWidgets('the first-run guide does not hold the sets back', (tester) async {
+    for (final step in [GuideStep.setRow, GuideStep.configDone]) {
+      screen = config();
+      await open(tester, guide: FirstRunGuide()..resume(step));
+      expect(await furthest(tester, set0), closeTo(SwipePeek.distance, 0.1));
+    }
+  });
+
+  testWidgets('during the guide the first exercise slides only while it is lit', (tester) async {
+    screen = editor();
+    final guide = FirstRunGuide()..resume(GuideStep.addExercise);
+    await open(tester, guide: guide);
+    expect(await furthest(tester, row0), 0);
+    guide.tap(GuideStep.pickExercises);
+    await tester.pump();
+    expect(guide.step, GuideStep.exerciseRow);
+    expect(await furthest(tester, row0), closeTo(SwipePeek.distance, 0.1));
+  });
+
+  testWidgets('the exercises are lit and show it while "Salva" is lit too', (tester) async {
+    screen = editor();
+    await open(tester, guide: FirstRunGuide()..resume(GuideStep.saveRoutine));
+    await tester.pump();
+    final lit = tester.widgetList<GuideSpot>(
+      find.ancestor(of: find.byType(SwipePeek), matching: find.byType(GuideSpot)),
+    );
+    expect(lit.map((s) => s.on), [true, true]);
+    expect(await furthest(tester, row0), closeTo(SwipePeek.distance, 0.1));
+  });
+
+  testWidgets('a tap before it moves only puts it off', (tester) async {
+    screen = editor();
+    await open(tester);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    // Into the exercise and back.
+    await tester.tap(find.text('Goblet Squat').first);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('config.done')));
+    await tester.pump();
+    var most = 0.0;
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      final other = tester.getTopLeft(find.byKey(const Key('routine.view.1'))).dx;
+      final moved = other - tester.getTopLeft(row0).dx;
+      if (moved > most) most = moved;
+    }
+    expect(most, closeTo(SwipePeek.distance, 0.1));
   });
 
   testWidgets('without animations nothing moves and the routine says it in words', (tester) async {
@@ -157,8 +213,8 @@ void main() {
   });
 
   test('restoring a backup keeps what was learned on this phone', () async {
-    await state.markSwipeLearned();
+    await state.markSwipeLearned(SwipeRow.sets);
     await state.restore(StoredData());
-    expect(state.swipeLearned, isTrue);
+    expect(state.swipeLearned(SwipeRow.sets), isTrue);
   });
 }

@@ -152,7 +152,7 @@ class AppState extends ChangeNotifier {
       healthConnect: _data.healthConnect,
       lastExport: _data.lastExport,
       lastBackupReminder: _data.lastBackupReminder,
-      swipeLearned: _data.swipeLearned,
+      swipesLearned: _data.swipesLearned,
     ));
     for (final name in old.difference({for (final e in customExercises) ?e.photo})) {
       await store.deletePhoto(name);
@@ -200,12 +200,12 @@ class AppState extends ChangeNotifier {
 
   Future<void> markExported(DateTime now) => _update(_data.copyWith(lastExport: now));
 
-  /// See [StoredData.swipeLearned].
-  bool get swipeLearned => _data.swipeLearned;
+  /// See [StoredData.swipesLearned].
+  bool swipeLearned(SwipeRow row) => _data.swipesLearned.contains(row);
 
-  /// Something was deleted with a swipe.
-  Future<void> markSwipeLearned() async {
-    if (!swipeLearned) await _update(_data.copyWith(swipeLearned: true));
+  /// A [row] was deleted with a swipe.
+  Future<void> markSwipeLearned(SwipeRow row) async {
+    if (!swipeLearned(row)) await _update(_data.copyWith(swipesLearned: {..._data.swipesLearned, row}));
   }
 
   static const backupReminderEvery = Duration(days: 30);
