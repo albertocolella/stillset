@@ -443,6 +443,25 @@
   "imageComing": "Immagine in arrivo",
   "yourNotes": "Le tue note",
   "howTo": "Come si fa",
+  "musclesTitle": "Muscoli",
+  "musclesMain": "{count, plural, =1{Principale} other{Principali}}",
+  "@musclesMain": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "musclesSecondary": "{count, plural, =1{Secondario} other{Secondari}}",
+  "@musclesSecondary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bodyFront": "Davanti",
+  "bodyBack": "Dietro",
   "addNote": "Aggiungi una nota",
   "endWorkoutTitle": "Terminare l'allenamento?",
   "endWorkoutBody": "{done} esercizi su {total} completati · {time}",

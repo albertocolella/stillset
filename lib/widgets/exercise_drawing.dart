@@ -120,6 +120,7 @@ class ExerciseDrawing extends StatefulWidget {
     required this.placeholder,
     this.still = false,
     this.bodyMap,
+    this.onBodyMapTap,
   });
 
   final String exerciseId;
@@ -130,6 +131,7 @@ class ExerciseDrawing extends StatefulWidget {
   /// The exercise whose muscles a small figure in a corner sums up; null for
   /// none.
   final Exercise? bodyMap;
+  final VoidCallback? onBodyMapTap;
 
   /// From the first pose to the last and back, however many there are.
   static const cycle = Duration(milliseconds: 2400);
@@ -230,6 +232,7 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
             secondary: [for (final m in map.secondaryMuscles) m.catalogName],
             sex: widget.sex,
             size: _data!.mapSize,
+            onTap: widget.onBodyMapTap,
           ),
         ),
       ],
