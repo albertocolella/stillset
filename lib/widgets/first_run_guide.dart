@@ -241,7 +241,7 @@ class GuideDetour extends StatelessWidget {
 
 /// A slowly pulsing lime halo around [child] while [lit]. It holds still
 /// when the phone's animations are off. A [GuideVeil] around leaves it in
-/// full light.
+/// full light, and the halo comes up when that shade falls.
 class PulsingHalo extends StatefulWidget {
   const PulsingHalo({
     super.key,
@@ -281,6 +281,7 @@ class _PulsingHaloState extends State<PulsingHalo> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final fall = GuideVeil.fallOf(context);
     if (widget.lit && !still) {
       if (!_pulse.isAnimating) _pulse.repeat(reverse: true);
     } else {
@@ -304,11 +305,12 @@ class _PulsingHaloState extends State<PulsingHalo> with SingleTickerProviderStat
             bottom: -widget.gap,
             child: IgnorePointer(
               child: AnimatedBuilder(
-                animation: _pulse,
+                animation: Listenable.merge([_pulse, fall]),
                 builder: (context, _) => CustomPaint(
                   key: widget.haloKey,
                   painter: _HaloPainter(
                     radius: widget.radius + widget.gap,
+                    strength: fall.value,
                     glow: still ? 0.7 : Curves.easeInOut.transform(_pulse.value),
                   ),
                 ),
@@ -322,22 +324,26 @@ class _PulsingHaloState extends State<PulsingHalo> with SingleTickerProviderStat
 }
 
 class _HaloPainter extends CustomPainter {
-  _HaloPainter({required this.radius, required this.glow});
+  _HaloPainter({required this.radius, required this.glow, required this.strength});
 
   final double radius;
 
   /// 0 to 1, the halo at its faintest and at its brightest.
   final double glow;
 
+  /// 0 to 1, how much of it shows: it comes up with the shade around.
+  final double strength;
+
   @override
   void paint(Canvas canvas, Size size) {
+    if (strength == 0) return;
     final r = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
     canvas.drawRRect(
       r,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 8
-        ..color = StillsetColors.work.withValues(alpha: 0.25 + 0.45 * glow)
+        ..color = StillsetColors.work.withValues(alpha: (0.25 + 0.45 * glow) * strength)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, 6 + 6 * glow),
     );
     canvas.drawRRect(
@@ -345,10 +351,10 @@ class _HaloPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2
-        ..color = StillsetColors.work.withValues(alpha: 0.6 + 0.4 * glow),
+        ..color = StillsetColors.work.withValues(alpha: (0.6 + 0.4 * glow) * strength),
     );
   }
 
   @override
-  bool shouldRepaint(_HaloPainter old) => old.glow != glow || old.radius != radius;
+  bool shouldRepaint(_HaloPainter old) => old.glow != glow || old.strength != strength || old.radius != radius;
 }

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
 import '../data/local_store.dart';
+import 'guide_veil.dart';
 
 /// Shows that a row can be swiped: once it is in view, it slides a little to
 /// the left by itself, uncovers the edge of [background] and goes back. Put
@@ -43,7 +44,9 @@ class SwipePeek extends StatefulWidget {
 class _SwipePeekState extends State<SwipePeek> with SingleTickerProviderStateMixin {
   // The still part at the start lets the screen finish opening.
   late final _slide = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900))
-    ..addListener(_tellShown);
+    ..addListener(_tellShown)
+    // During the first-launch guide the shade falls after the slide.
+    ..addListener(() => const GuideMotion().dispatch(context));
   late final _offset = TweenSequence<double>([
     TweenSequenceItem(tween: ConstantTween(0), weight: 600),
     TweenSequenceItem(

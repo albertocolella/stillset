@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- First launch: each screen arrives in full light, so that everything on it is seen and can be used. The shade falls about a second later, with the halo, and waits for whoever is already touching, scrolling or typing.
 - Five exercises have a clearer name, in every language: the old ones spoke of a chair, or of two dumbbells where there is one.
 - Exercise details tell how to do the exercise, in a few short steps, under your notes if there are any. All 949 are there in Italian; the other languages will follow.
 - Notes can be written, changed and taken away from the exercise details too, during a workout and while editing a routine. A note written during a workout stays in the routine.

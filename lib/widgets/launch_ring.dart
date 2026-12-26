@@ -18,6 +18,10 @@ class LaunchRing extends StatefulWidget {
   /// Across the ring.
   static const size = 160.0;
 
+  /// Whether the app around [context] shows in full: true also where there
+  /// is no launch screen.
+  static bool isOver(BuildContext context) => context.findAncestorStateOfType<_LaunchRingState>()?._gone ?? true;
+
   @override
   State<LaunchRing> createState() => _LaunchRingState();
 }
