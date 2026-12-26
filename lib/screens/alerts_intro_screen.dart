@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
@@ -6,11 +8,11 @@ import '../widgets/format.dart';
 import '../widgets/wordmark.dart';
 import '../workout/alert_permissions.dart';
 
-/// Before the first questions: says what the notifications are for before
-/// Android asks, so that the first workout starts undisturbed. "Attiva" asks
-/// for all that is missing, one after the other: Android has no single
-/// request for notifications and exact alarms. "Non ora" goes on, and is not
-/// asked again.
+/// Says what the workout's notifications are for before Android asks. Opened
+/// once, when someone comes back to a workout left while a timer ran: the
+/// moment an alert would have helped. "Attiva" asks for all that is missing,
+/// one after the other: Android has no single request for notifications and
+/// exact alarms.
 class AlertsIntroScreen extends StatefulWidget {
   const AlertsIntroScreen({super.key, required this.missing, required this.permissions, required this.onDone});
 
@@ -26,11 +28,11 @@ class AlertsIntroScreen extends StatefulWidget {
 class _AlertsIntroScreenState extends State<AlertsIntroScreen> {
   bool _busy = false;
 
-  Future<void> _done() async {
-    for (final p in AlertPermission.values) {
-      await AlertPermissions.setAsked(p);
-    }
-    if (mounted) widget.onDone();
+  @override
+  void initState() {
+    super.initState();
+    // Once is enough, however it is left.
+    unawaited(AlertPermissions.setAsked());
   }
 
   Future<void> _allow() async {
@@ -41,7 +43,7 @@ class _AlertsIntroScreenState extends State<AlertsIntroScreen> {
     if (allowed && widget.missing.contains(AlertPermission.exactAlarms)) {
       await widget.permissions.openSettings(AlertPermission.exactAlarms);
     }
-    await _done();
+    if (mounted) widget.onDone();
   }
 
   @override
@@ -84,7 +86,7 @@ class _AlertsIntroScreenState extends State<AlertsIntroScreen> {
               const SizedBox(height: 6),
               TextButton(
                 key: const Key('alerts.skip'),
-                onPressed: _busy ? null : _done,
+                onPressed: _busy ? null : widget.onDone,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Text(l.notNow, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),

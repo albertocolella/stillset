@@ -101,7 +101,6 @@ void main() {
 
   testWidgets('among the first questions the answers stay, and all are still needed', (tester) async {
     await open(tester);
-    expect(closesApp(tester), isTrue);
     await tap(tester, find.byKey(const Key('tutorial.start')));
     expect(closesApp(tester), isFalse);
     await tap(tester, find.text('kg · cm'));
@@ -121,6 +120,38 @@ void main() {
     expect(find.text('178'), findsOneWidget);
     expect(lit, findsNothing);
     expect(closesApp(tester), isTrue);
+  });
+
+  testWidgets('from the first screen, back asks too and leads to the questions without halo', (tester) async {
+    final store = await open(tester);
+    expect(closesApp(tester), isFalse);
+    await back(tester);
+    expect(leave, findsOneWidget);
+    await back(tester);
+    expect(leave, findsNothing);
+    expect(find.byKey(const Key('tutorial.start')), findsOneWidget);
+    await back(tester);
+    await tap(tester, leave);
+    final questions = tester.widget<OnboardingScreen>(find.byType(OnboardingScreen));
+    expect(questions.guided, isFalse);
+    expect(lit, findsNothing);
+    expect(closesApp(tester), isTrue);
+
+    questions.onDone(const Profile(units: UnitSystem.metric));
+    await tester.pumpAndSettle();
+    expect(today, findsOneWidget);
+    expect(lit, findsNothing);
+    expect(await store.loadGuideStep(), isNull);
+  });
+
+  testWidgets('the questions lead to the guide', (tester) async {
+    final store = await open(tester);
+    await tap(tester, find.byKey(const Key('tutorial.start')));
+    tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).onDone(const Profile(units: UnitSystem.metric));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('guide.halo.today')), findsOneWidget);
+    expect(await store.loadGuideStep(), GuideStep.today);
+    expect(closesApp(tester), isFalse);
   });
 
   testWidgets('once the guide has ended by itself, back is the usual one', (tester) async {

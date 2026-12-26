@@ -19,21 +19,12 @@ const notificationColor = StillsetColors.work;
 /// scheduled in advance when the app leaves the screen and cancelled when it
 /// comes back, where the screen itself gives the signal.
 abstract class RestAlerts {
-  /// Sets the alerts up; with [ask], also asks for the notification
-  /// permission.
-  Future<void> prepare({bool ask = true});
+  /// Sets the alerts up. It asks for no permission: see AlertsIntroScreen.
+  Future<void> prepare();
 
   /// Texts come from [l10n], the app's current language.
   Future<void> schedule(List<UpcomingAlert> alerts, AppLocalizations l10n);
   Future<void> cancelAll();
-
-  /// Whether alerts can come at the exact second. Android 14 and later ask
-  /// the person to allow "Alarms & reminders" first; without it they may
-  /// come late.
-  Future<bool> canAlertOnTime();
-
-  /// Opens the system page where the person allows exact alerts.
-  Future<void> askToAlertOnTime();
 
   /// Shows or updates the notification that stays while a workout runs in
   /// the background. Texts are already translated.
@@ -144,19 +135,13 @@ class SilentRestAlerts implements RestAlerts {
   const SilentRestAlerts();
 
   @override
-  Future<void> prepare({bool ask = true}) async {}
+  Future<void> prepare() async {}
 
   @override
   Future<void> schedule(List<UpcomingAlert> alerts, AppLocalizations l10n) async {}
 
   @override
   Future<void> cancelAll() async {}
-
-  @override
-  Future<bool> canAlertOnTime() async => true;
-
-  @override
-  Future<void> askToAlertOnTime() async {}
 
   @override
   Future<void> showOngoing(OngoingWorkout workout, AppLocalizations l10n) async {}
@@ -206,13 +191,12 @@ class LocalRestAlerts implements RestAlerts {
   }
 
   @override
-  Future<void> prepare({bool ask = true}) async {
+  Future<void> prepare() async {
     if (_ready) return;
     try {
       tzdata.initializeTimeZones();
       await initNotifications(_plugin);
       final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-      if (ask) await android?.requestNotificationsPermission();
       _exact = await android?.canScheduleExactNotifications() ?? true;
       _ready = true;
     } catch (e) {
@@ -264,7 +248,9 @@ class LocalRestAlerts implements RestAlerts {
         if (!_ready) return;
         await _cancelAlerts();
         // The person may have allowed exact alerts since the app started.
-        await canAlertOnTime();
+        try {
+          _exact = await _android?.canScheduleExactNotifications() ?? true;
+        } catch (_) {}
         var id = _firstAlert;
         for (final a in alerts.take(_maxAlerts)) {
           final (title, body) = alertTexts(a, l10n);
@@ -312,24 +298,6 @@ class LocalRestAlerts implements RestAlerts {
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-
-  @override
-  Future<bool> canAlertOnTime() async {
-    if (!_ready) return true;
-    try {
-      _exact = await _android?.canScheduleExactNotifications() ?? true;
-    } catch (_) {}
-    return _exact;
-  }
-
-  @override
-  Future<void> askToAlertOnTime() async {
-    try {
-      await _android?.requestExactAlarmsPermission();
-    } catch (e) {
-      debugPrint('Exact alarm settings unavailable: $e');
-    }
-  }
 
   static const _ongoingId = 1;
 

@@ -173,7 +173,7 @@ class _HomeShellState extends State<HomeShell> {
     // Its notifications belong to the closed app: from here on the screen
     // decides.
     final alerts = widget.alerts ?? LocalRestAlerts();
-    unawaited(alerts.prepare(ask: false).then((_) => alerts.cancelAll()));
+    unawaited(alerts.prepare().then((_) => alerts.cancelAll()));
     final WorkoutEngine? goingOn;
     final WorkoutEngine engine;
     try {

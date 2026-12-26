@@ -17,7 +17,6 @@ import 'models/app_language.dart';
 import 'models/profile.dart';
 import 'pro/pro.dart';
 import 'pro/pro_features.dart';
-import 'screens/alerts_intro_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
@@ -28,7 +27,6 @@ import 'widgets/format.dart';
 import 'widgets/guide_veil.dart';
 import 'widgets/launch_ring.dart';
 import 'widgets/tap_away.dart';
-import 'workout/alert_permissions.dart';
 
 void main() => runStillset();
 
@@ -70,11 +68,7 @@ class StillsetApp extends StatefulWidget {
     this.showPrivacyOnly = false,
     this.pro,
     this.features,
-    this.alertPermissions = const LocalAlertPermissions(),
   });
-
-  /// The phone's permissions for the workout's alerts.
-  final AlertPermissions alertPermissions;
 
   final ProfileStore profileStore;
 
@@ -95,8 +89,8 @@ class StillsetApp extends StatefulWidget {
 }
 
 /// Loads the profile and the saved data. Until a profile exists it announces
-/// the tutorial, asks for the alerts and then the first-launch questions;
-/// after that it shows the tabs.
+/// the tutorial, then asks the first-launch questions; after that it shows
+/// the tabs.
 class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
   late final Future<(Profile?, AppState, AppLanguage)> _loading =
       (widget.profileStore.load(), widget.loadState(), widget.profileStore.loadLanguage(), _loadGuide()).wait
@@ -113,22 +107,11 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
   }
   Profile? _profile;
 
-  /// Whether the person wants the tutorial; null until they have chosen, on
-  /// the very first screen.
+  /// Null on the very first screen, then whether the tutorial is on.
   bool? _tutorial;
 
-  /// The permissions to ask for before the first questions: none once their
-  /// screen is done.
-  List<AlertPermission> _alertsIntro = const [];
-
-  Future<void> _chooseTutorial(bool wanted) async {
-    final missing = await widget.alertPermissions.missing();
-    if (!mounted) return;
-    setState(() {
-      _alertsIntro = missing;
-      _tutorial = wanted;
-    });
-  }
+  /// Whether the first screen or the first questions are open.
+  bool _firstLaunch = false;
 
   Future<void> _finishOnboarding(Profile profile) async {
     if (_tutorial ?? false) _guide.begin();
@@ -137,9 +120,9 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
 
   final _navigator = GlobalKey<NavigatorState>();
 
-  /// Whether the tutorial is on: from the choice on the first screen, through
-  /// the first questions, to the end of the guide.
-  bool get _inTutorial => _guide.step != null || _profile == null && (_tutorial ?? false);
+  /// Whether the tutorial is on: from the first screen, through the first
+  /// questions, to the end of the guide.
+  bool get _inTutorial => _guide.step != null || _firstLaunch && (_tutorial ?? true);
 
   /// The same as of the last build of the app.
   bool _builtInTutorial = false;
@@ -153,17 +136,26 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
   /// back, and so does this one over a dialog or a screen without the guide.
   @override
   Future<bool> didPopRoute() async {
-    if (!_inTutorial || !GuideVeil.onTop && _alertsIntro.isEmpty) return false;
+    final onIntro = _firstLaunch && _tutorial == null && !_asking;
+    if (!_inTutorial || !GuideVeil.onTop && !onIntro) return false;
     unawaited(_askToLeave());
     return true;
   }
 
+  /// Whether the question is open.
+  bool _asking = false;
+
   Future<void> _askToLeave() async {
+    _asking = true;
+    // From the first screen it goes on to the questions.
+    final staysHere = !_firstLaunch || _tutorial != null;
     final leave = await showDialog<bool>(
       context: _navigator.currentContext!,
       builder: (context) => AlertDialog(
+        // Lighter than the page: it has to stand out on the shade.
+        backgroundColor: StillsetColors.surfaceRaised,
         title: Text(context.l10n.tutorialLeaveTitle),
-        content: Text(context.l10n.tutorialLeaveBody),
+        content: staysHere ? Text(context.l10n.tutorialLeaveBody) : null,
         actions: [
           TextButton(
             key: const Key('tutorial.stay'),
@@ -178,6 +170,7 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
         ],
       ),
     );
+    _asking = false;
     if (!(leave ?? false) || !mounted) return;
     _guide.finish();
     // Among the first questions: the form goes on without shade and halo.
@@ -230,11 +223,12 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
     return FutureBuilder<(Profile?, AppState, AppLanguage)>(
       future: _loading,
       builder: (context, snapshot) {
-        final inTutorial = _builtInTutorial = _inTutorial;
         final loaded = snapshot.connectionState == ConnectionState.done && !snapshot.hasError;
         final state = loaded ? snapshot.requireData.$2 : null;
         final profile = _profile ?? (loaded ? snapshot.requireData.$1 : null);
         final language = _language ?? (loaded ? snapshot.requireData.$3 : AppLanguage.system);
+        _firstLaunch = loaded && profile == null && !widget.showPrivacyOnly;
+        final inTutorial = _builtInTutorial = _inTutorial;
         state?.profile = profile;
         state?.onProfileChanged = _saveProfile;
 
@@ -255,16 +249,7 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
           home = const Scaffold();
         } else if (profile == null) {
           if (_tutorial == null) {
-            home = TutorialIntroScreen(
-              onStart: () => _chooseTutorial(true),
-              onSkip: () => _chooseTutorial(false),
-            );
-          } else if (_alertsIntro.isNotEmpty) {
-            home = AlertsIntroScreen(
-              missing: _alertsIntro,
-              permissions: widget.alertPermissions,
-              onDone: () => setState(() => _alertsIntro = const []),
-            );
+            home = TutorialIntroScreen(onStart: () => setState(() => _tutorial = true));
           } else {
             home = OnboardingScreen(guided: _tutorial!, onDone: _finishOnboarding);
           }
