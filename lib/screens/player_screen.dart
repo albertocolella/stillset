@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -16,12 +17,14 @@ import '../widgets/exercise_drawing.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/exercise_placeholder.dart';
 import '../widgets/format.dart';
+import '../widgets/routine_changes_card.dart';
 import '../widgets/workout_visuals.dart';
 import '../workout/beeper.dart';
 import '../workout/calories.dart';
 import '../workout/alert_permissions.dart';
 import '../workout/notification_taps.dart' show notificationWords;
 import '../workout/rest_alerts.dart';
+import '../workout/routine_changes.dart';
 import '../workout/session_log.dart';
 import '../workout/workout_engine.dart';
 import '../workout/workout_taps.dart';
@@ -117,6 +120,7 @@ class PlayerScreen extends StatefulWidget {
     this.restored,
     this.clock = DateTime.now,
     this.earlier,
+    this.earlierChanges = const [],
     this.roundOffset = 0,
     this.startDelay,
   });
@@ -132,9 +136,10 @@ class PlayerScreen extends StatefulWidget {
   /// Replaced in tests.
   final DateTime Function() clock;
 
-  /// For an extra round asked for at the end: the workout saved so far, and
-  /// the rounds it had.
+  /// For an extra round asked for at the end: the workout saved so far, what
+  /// was changed in it and the rounds it had.
   final SessionLog? earlier;
+  final List<ChangedSet> earlierChanges;
   final int roundOffset;
 
   /// For a new workout, the time before the first set. It is spent on the
@@ -162,6 +167,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         routines: widget.routines,
         now: widget.clock(),
         earlier: widget.earlier,
+        earlierChanges: widget.earlierChanges,
         roundOffset: widget.roundOffset,
         firstReady: _withIntro ? Duration.zero : _startDelay,
       );
@@ -543,6 +549,13 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         if (!(r.isWarmUp && r.prependToEveryWorkout)) r.copyWith(rounds: 1),
     ];
     final routines = again.isEmpty ? [for (final r in done) r.copyWith(rounds: 1)] : again;
+    // The routine may have just taken the changes: the extra round follows it.
+    Routine latest(Routine r) {
+      final saved = state.routineById(r.id);
+      return saved != null && listEquals(_ids(saved), _ids(r)) ? saved.copyWith(rounds: 1) : r;
+    }
+
+    final changed = _engine.changedSets;
     final rounds = _engine.roundOffset + done.map((r) => r.rounds).reduce((a, b) => a > b ? a : b);
     final widget = this.widget;
     await navigator.pushReplacement(MaterialPageRoute<void>(
@@ -550,22 +563,26 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         log: log,
         records: records,
         units: widget.units,
+        changes: log.sets.isEmpty ? const [] : routineChanges(changed, state.routines),
         onAnotherRound: log.sets.isEmpty
             ? null
             : () => Navigator.of(context).pushReplacement(playerRoute(
                   (_) => PlayerScreen(
-                    routines: routines,
+                    routines: [for (final r in routines) latest(r)],
                     units: widget.units,
                     alerts: widget.alerts,
                     beeper: widget.beeper,
                     clock: widget.clock,
                     earlier: log,
+                    earlierChanges: changed,
                     roundOffset: rounds,
                   ),
                 )),
       ),
     ));
   }
+
+  static List<String> _ids(Routine r) => [for (final e in r.exercises) e.exerciseId];
 
   /// Stops the workout, or its lead-in, while a question is on screen.
   /// Returns what makes it go on, if it was going and no button of a
@@ -894,13 +911,10 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                   height: 58,
                   child: Center(child: _setControls(step)),
                 )),
-                const SizedBox(height: 8),
-                fade(Text(
+                fade(_HintRow(
                   _hint(step, paused),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary),
+                  onAddSet: _engine.canAddSet ? () => _act((_) => _engine.addSet()) : null,
                 )),
-                const SizedBox(height: 14),
                 fade(_Controls(
                   paused: paused,
                   repWork: isRepWork,
@@ -1718,6 +1732,53 @@ class _Pill extends StatelessWidget {
       );
 }
 
+/// What comes next, and in the last set of an exercise "+ serie": one more.
+/// Always the same height, so nothing moves when the button comes and goes.
+class _HintRow extends StatelessWidget {
+  const _HintRow(this.text, {this.onAddSet});
+
+  final String text;
+  final VoidCallback? onAddSet;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        height: 40,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Flexible(
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary),
+              ),
+            ),
+            if (onAddSet != null) ...[
+              const SizedBox(width: 10),
+              Tooltip(
+                message: context.l10n.addSet,
+                child: OutlinedButton(
+                  key: const Key('player.addSet'),
+                  onPressed: onAddSet,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 30),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    shape: const StadiumBorder(),
+                    side: const BorderSide(color: StillsetColors.border),
+                    foregroundColor: StillsetColors.textPrimary,
+                    textStyle: const TextStyle(fontFamily: StillsetFonts.body, fontSize: 13),
+                  ),
+                  child: Text(context.l10n.plusSet),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+}
+
 class _SmallRound extends StatelessWidget {
   const _SmallRound({required this.icon, required this.tooltip, required this.onTap});
 
@@ -1918,6 +1979,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
     required this.log,
     this.onAnotherRound,
     this.records = const [],
+    this.changes = const [],
     this.units = UnitSystem.metric,
   });
 
@@ -1927,6 +1989,9 @@ class WorkoutSummaryScreen extends StatelessWidget {
   final List<PerformedSet> records;
 
   final UnitSystem units;
+
+  /// What the workout can change in the routine; empty asks nothing.
+  final List<RoutineChange> changes;
 
   /// Starts one more round of the same routines; null hides the offer.
   final VoidCallback? onAnotherRound;
@@ -1980,44 +2045,16 @@ class WorkoutSummaryScreen extends StatelessWidget {
                             const SizedBox(height: 28),
                             _RecordsCard(records: records, units: units),
                           ],
+                          if (changes.isNotEmpty) ...[
+                            const SizedBox(height: 20),
+                            RoutineChangesCard(changes: changes, units: units),
+                          ],
                           const SizedBox(width: double.infinity, height: 16),
                         ],
                       ),
                     ),
                   ),
-                  if (onAnotherRound case final again?) ...[
-                    Text(l.anotherRoundTitle, style: StillsetFonts.heading(24)),
-                    const SizedBox(height: 4),
-                    Text(l.anotherRoundHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        key: const Key('summary.anotherRound'),
-                        onPressed: again,
-                        icon: const Icon(Icons.replay_rounded),
-                        style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                        label: Text(l.anotherRound),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                  ],
-                  SizedBox(
-                    width: double.infinity,
-                    child: onAnotherRound == null
-                        ? FilledButton(
-                            key: const Key('summary.close'),
-                            onPressed: () => Navigator.of(context).pop(),
-                            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                            child: Text(l.close),
-                          )
-                        : OutlinedButton(
-                            key: const Key('summary.close'),
-                            onPressed: () => Navigator.of(context).pop(),
-                            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                            child: Text(l.close),
-                          ),
-                  ),
+                  ..._buttons(context),
                 ],
               ),
             ),
@@ -2025,6 +2062,52 @@ class WorkoutSummaryScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// "Chiudi" is the full one, as the workout is over; one more round is
+  /// outlined. When there are changes to save they leave room for them: side
+  /// by side, or one above the other with large text.
+  List<Widget> _buttons(BuildContext context) {
+    final l = context.l10n;
+    const size = Size.fromHeight(56);
+    const padding = EdgeInsets.symmetric(horizontal: 8);
+    final close = FilledButton(
+      key: const Key('summary.close'),
+      onPressed: () => Navigator.of(context).pop(),
+      style: FilledButton.styleFrom(minimumSize: size, padding: padding),
+      child: Text(l.close),
+    );
+    final again = onAnotherRound;
+    if (again == null) return [close];
+    final small = changes.isNotEmpty;
+    final round = OutlinedButton.icon(
+      key: const Key('summary.anotherRound'),
+      onPressed: again,
+      icon: const Icon(Icons.replay_rounded),
+      style: OutlinedButton.styleFrom(
+        minimumSize: size,
+        padding: padding,
+        foregroundColor: StillsetColors.textPrimary,
+        side: const BorderSide(color: StillsetColors.textTertiary),
+      ),
+      label: Text(small ? l.anotherRoundShort : l.anotherRound),
+    );
+    if (small && MediaQuery.textScalerOf(context).scale(14) <= 14 * 1.3) {
+      return [
+        Row(children: [Expanded(child: round), const SizedBox(width: 10), Expanded(child: close)]),
+      ];
+    }
+    return [
+      if (!small) ...[
+        Text(l.anotherRoundTitle, style: StillsetFonts.heading(24)),
+        const SizedBox(height: 4),
+        Text(l.anotherRoundHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+        const SizedBox(height: 16),
+      ],
+      round,
+      const SizedBox(height: 10),
+      close,
+    ];
   }
 }
 

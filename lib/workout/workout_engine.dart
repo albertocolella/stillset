@@ -2,6 +2,7 @@ import 'dart:collection';
 
 import '../models/exercise.dart';
 import '../models/routine.dart';
+import 'routine_changes.dart';
 import 'session_log.dart';
 
 enum StepKind {
@@ -45,6 +46,20 @@ class SessionExercise {
 
   /// How many exercises its routine has.
   int get count => routine.exercises.length;
+
+  /// The sets the routine has for it; [exercise] can have more, added during
+  /// the workout.
+  List<PlannedSet> get plannedSets => routine.exercises[number - 1].sets;
+
+  SessionExercise copyWith({Routine? routine, RoutineExercise? exercise}) => SessionExercise(
+        routine: routine ?? this.routine,
+        exercise: exercise ?? this.exercise,
+        routineIndex: routineIndex,
+        number: number,
+        round: round,
+        groupStart: groupStart,
+        groupEnd: groupEnd,
+      );
 
   /// Which round of its routine, from 0.
   final int round;
@@ -142,6 +157,7 @@ class WorkoutEngine {
     required List<Routine> routines,
     required DateTime now,
     this.earlier,
+    this.earlierChanges = const [],
     this.roundOffset = 0,
     this.firstReady,
   })
@@ -170,6 +186,15 @@ class WorkoutEngine {
     _actualSets = [
       for (final e in exercises) [...e.exercise.sets],
     ];
+    // An extra round goes on with the weights of the ones before.
+    for (final c in earlierChanges) {
+      for (final (k, se) in exercises.indexed) {
+        final sets = _actualSets[k];
+        if (_isExercise(se, c) && c.setIndex < sets.length) {
+          sets[c.setIndex] = sets[c.setIndex].withWeight(c.value.weightKg);
+        }
+      }
+    }
     _buildSteps();
   }
 
@@ -183,6 +208,12 @@ class WorkoutEngine {
   /// The part of the workout already saved, when this engine runs an extra
   /// round asked for at the end. [finish] merges the two.
   final SessionLog? earlier;
+
+  /// What was changed in the part of the workout already saved.
+  final List<ChangedSet> earlierChanges;
+
+  static bool _isExercise(SessionExercise se, ChangedSet c) =>
+      se.routine.id == c.routineId && se.number - 1 == c.index && se.exercise.exerciseId == c.exerciseId;
 
   /// Rounds done before this engine started (for an extra round).
   final int roundOffset;
@@ -221,6 +252,7 @@ class WorkoutEngine {
   String get title => routines.map((r) => r.name).join(' + ');
 
   void _buildSteps() {
+    steps.clear();
     var k = 0;
     while (k < exercises.length) {
       final first = k;
@@ -363,6 +395,49 @@ class WorkoutEngine {
     return [for (final k in keys) _done[k]!];
   }
 
+  /// The sets added and done, and those done with other values than planned
+  /// because of the − and + controls, to offer them to the routine. With more rounds the last one
+  /// counts. A timed set ended early keeps its planned time.
+  List<ChangedSet> get changedSets {
+    final result = {
+      for (final c in earlierChanges) (c.routineId, c.index, c.setIndex): c,
+    };
+    for (final (k, se) in exercises.indexed) {
+      PlannedSet? lastDone;
+      for (final (j, plan) in se.exercise.sets.indexed) {
+        final added = j >= se.plannedSets.length;
+        if (added && !_done.containsKey((k, j))) continue;
+        var value = _actualSets[k][j];
+        final performed = _done[(k, j)];
+        if (performed != null) {
+          lastDone = value;
+          if (value.duration case final wanted? when performed.duration! < wanted) {
+            value = plan.withWeight(value.weightKg);
+          }
+        } else if (lastDone != null && value.weightKg == lastDone.weightKg) {
+          // Not done, but the weight chosen before it was for this set too.
+          value = plan.withWeight(value.weightKg);
+        } else {
+          continue;
+        }
+        final key = (se.routine.id, se.number - 1, j);
+        if (added || value != plan) {
+          result[key] = ChangedSet(
+            routineId: se.routine.id,
+            index: se.number - 1,
+            exerciseId: se.exercise.exerciseId,
+            setIndex: j,
+            value: value,
+            added: added,
+          );
+        } else if (performed != null) {
+          result.remove(key);
+        }
+      }
+    }
+    return [...result.values];
+  }
+
   // ---- Actions ----
 
   /// Moves past every timed step that has run out. Returns whether the step
@@ -450,6 +525,8 @@ class WorkoutEngine {
     if (next < minTimed) next = minTimed;
     if (next < floor) next = floor;
     _extra += next - length;
+    final set = _actualSets[s.exerciseIndex][s.setIndex];
+    _actualSets[s.exerciseIndex][s.setIndex] = PlannedSet.timed(next, weightKg: set.weightKg, type: set.type);
   }
 
   static const minTimed = Duration(seconds: 5);
@@ -466,7 +543,7 @@ class WorkoutEngine {
   }
 
   /// +/− on the weight: changes this set and the remaining sets of the same
-  /// exercise that had the same weight planned.
+  /// exercise that had the same weight planned, also in the next rounds.
   void setWeight(double? kg) {
     final s = step;
     if (s == null) return;
@@ -476,8 +553,38 @@ class WorkoutEngine {
     for (var j = from; j < _actualSets[k].length; j++) {
       if (j == from || _actualSets[k][j].weightKg == old) {
         _actualSets[k][j] = _actualSets[k][j].withWeight(kg);
+        for (var later = k + 1; later < exercises.length; later++) {
+          final se = exercises[later];
+          if (se.routineIndex == exercises[k].routineIndex &&
+              se.number == exercises[k].number &&
+              j < _actualSets[later].length &&
+              _actualSets[later][j].weightKg == old) {
+            _actualSets[later][j] = _actualSets[later][j].withWeight(kg);
+          }
+        }
       }
     }
+  }
+
+  /// Whether the set on screen is the last one of its exercise, when one more
+  /// can be asked for.
+  bool get canAddSet =>
+      step?.kind == StepKind.work && step!.setIndex == currentExercise.exercise.sets.length - 1;
+
+  /// One more set of the current exercise, like this one, in this round only.
+  void addSet() {
+    if (!canAddSet) return;
+    final k = step!.exerciseIndex;
+    final last = _actualSets[k].last;
+    _addSets(k, [last.type == SetType.warmUp ? last : last.withType(SetType.normal)]);
+  }
+
+  /// The steps up to the current one stay the same: the added sets come later.
+  void _addSets(int k, List<PlannedSet> sets) {
+    final e = exercises[k].exercise;
+    exercises[k] = exercises[k].copyWith(exercise: e.copyWith(sets: [...e.sets, ...sets]));
+    _actualSets[k].addAll(sets);
+    _buildSteps();
   }
 
   /// Ends the workout and returns what was done.
@@ -514,6 +621,7 @@ class WorkoutEngine {
           reps: s.reps,
           duration: s.duration,
           weightKg: s.weightKg,
+          type: s.type,
         ),
     ];
     return SessionLog(
@@ -588,14 +696,10 @@ class WorkoutEngine {
     for (final (k, se) in exercises.indexed) {
       final routine = _routines[se.routineIndex];
       if (routine.id != routineId) continue;
-      exercises[k] = SessionExercise(
+      // The sets stay: some may have been added.
+      exercises[k] = se.copyWith(
         routine: routine,
-        exercise: routine.exercises[se.number - 1],
-        routineIndex: se.routineIndex,
-        number: se.number,
-        round: se.round,
-        groupStart: se.groupStart,
-        groupEnd: se.groupEnd,
+        exercise: routine.exercises[se.number - 1].copyWith(sets: se.exercise.sets),
       );
     }
   }
@@ -609,6 +713,7 @@ class WorkoutEngine {
         'routines': [for (final r in routines) r.toJson()],
         'started_at': _resumedAt.toUtc().toIso8601String(),
         if (earlier != null) 'earlier': earlier!.toJson(),
+        if (earlierChanges.isNotEmpty) 'earlier_changes': [for (final c in earlierChanges) c.toJson()],
         if (roundOffset > 0) 'round_offset': roundOffset,
         if (firstReady != null) 'first_ready_ms': firstReady!.inMilliseconds,
         'index': _index,
@@ -646,6 +751,10 @@ class WorkoutEngine {
         final Map<Object?, Object?> m => SessionLog.fromJson(m.cast<String, Object?>()),
         _ => null,
       },
+      earlierChanges: [
+        for (final c in json['earlier_changes'] as List? ?? const [])
+          ChangedSet.fromJson((c as Map).cast<String, Object?>()),
+      ],
       roundOffset: json['round_offset'] as int? ?? 0,
       firstReady: switch (json['first_ready_ms']) {
         final int ms => Duration(milliseconds: ms),
@@ -656,6 +765,13 @@ class WorkoutEngine {
     final actual = json['actual_sets'] as List;
     for (var k = 0; k < engine._actualSets.length && k < actual.length; k++) {
       final sets = actual[k] as List;
+      // More sets than the routine has: they were added during the workout.
+      final planned = engine._actualSets[k].length;
+      if (sets.length > planned) {
+        engine._addSets(k, [
+          for (final s in sets.skip(planned)) PlannedSet.fromJson((s as Map).cast<String, Object?>()),
+        ]);
+      }
       for (var j = 0; j < engine._actualSets[k].length && j < sets.length; j++) {
         engine._actualSets[k][j] = PlannedSet.fromJson((sets[j] as Map).cast<String, Object?>());
       }
@@ -685,7 +801,7 @@ class WorkoutEngine {
       exerciseId: e.exerciseId,
       name: e.name,
       // Later rounds go on counting: sets 4-6 in the second of three rounds.
-      setIndex: s.setIndex + exercises[s.exerciseIndex].round * e.sets.length,
+      setIndex: s.setIndex + _setsBefore(s.exerciseIndex),
       reps: e.kind == ExerciseKind.reps ? set.reps : null,
       duration: e.kind == ExerciseKind.time ? timed : null,
       weightKg: set.weightKg,
@@ -693,11 +809,25 @@ class WorkoutEngine {
     );
   }
 
+  /// How many sets the exercise at [k] has in the rounds before its own.
+  int _setsBefore(int k) {
+    final se = exercises[k];
+    return exercises
+        .take(k)
+        .where((e) => e.routineIndex == se.routineIndex && e.number == se.number)
+        .fold(0, (n, e) => n + e.exercise.sets.length);
+  }
+
   void _advance(DateTime at) => _jump(_index + 1, at);
 
   void _jump(int index, DateTime at) {
     if (isWarmUpDone) _pausedTotal += elapsedInStep(at);
     _index = index;
+    // A timed set done again starts from its planned time.
+    if (step case WorkoutStep(kind: StepKind.work, :final duration?, exerciseIndex: final k, setIndex: final j)) {
+      final set = _actualSets[k][j];
+      _actualSets[k][j] = PlannedSet.timed(duration, weightKg: set.weightKg, type: set.type);
+    }
     _extra = Duration.zero;
     _stepStartedAt = at;
     if (_pausedAt != null) _pausedAt = at;

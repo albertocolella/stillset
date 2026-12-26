@@ -613,6 +613,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Wische einen Satz nach links, um ihn zu entfernen';
 
   @override
+  String get plusSet => '+ Satz';
+
+  @override
   String get addSet => 'Satz hinzufügen';
 
   @override
@@ -1686,6 +1689,43 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get anotherRound => 'Noch eine Runde machen';
+
+  @override
+  String updateRoutineTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Routinen anpassen?',
+      one: 'Routine anpassen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updateRoutineHint => 'Tippe auf +, um eine Änderung zu speichern.';
+
+  @override
+  String get updateRoutine => 'Routine anpassen';
+
+  @override
+  String get routineUpdated => 'Routine angepasst';
+
+  @override
+  String get routineChangeUndone => 'Änderung zurückgenommen';
+
+  @override
+  String changedSets(int count, String sets) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sätze $sets',
+      one: 'Satz $sets',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anotherRoundShort => 'Noch eine Runde';
 
   @override
   String get tryIt => 'Testen';

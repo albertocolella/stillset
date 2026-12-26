@@ -346,6 +346,7 @@
     }
   },
   "swipeToRemoveSet": "Scorri una serie verso sinistra per toglierla",
+  "plusSet": "+ serie",
   "addSet": "Aggiungi serie",
   "restBetweenSets": "Recupero tra le serie",
   "restBetweenSetsShort": "recupero {time}",
@@ -1049,6 +1050,30 @@
   "anotherRoundTitle": "Un altro giro?",
   "anotherRoundHint": "Ripeti la routine da capo: le serie si aggiungono a questo allenamento.",
   "anotherRound": "Fai un altro giro",
+  "updateRoutineTitle": "{count, plural, =1{Aggiornare la routine?} other{Aggiornare le routine?}}",
+  "@updateRoutineTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "updateRoutineHint": "Tocca + per salvare una modifica.",
+  "updateRoutine": "Aggiorna la routine",
+  "routineUpdated": "Routine aggiornata",
+  "routineChangeUndone": "Modifica annullata",
+  "changedSets": "{count, plural, =1{serie {sets}} other{serie {sets}}}",
+  "@changedSets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
+  "anotherRoundShort": "Un altro giro",
   "tryIt": "Prova",
   "newRecords": "{count, plural, =1{Nuovo record} other{{count} nuovi record}}",
   "@newRecords": {

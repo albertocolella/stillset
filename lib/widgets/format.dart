@@ -84,6 +84,33 @@ class Fmt {
     return previous.weightKg == best.weightKg ? '× ${previous.reps ?? 0}' : weight(previous.weightKg!, units);
   }
 
+  /// A set before and after a change, only what differs: "20 kg" and
+  /// "22,5 kg", "10" and "12 ripetizioni", "20 kg × 10" and "22,5 kg × 8".
+  (String, String) change(PlannedSet from, PlannedSet to, UnitSystem units) {
+    String kg(PlannedSet s) => s.weightKg == null ? '—' : weight(s.weightKg!, units);
+    if (from.reps == to.reps && from.duration == to.duration) return (kg(from), kg(to));
+    if (from.weightKg == to.weightKg) {
+      return from.reps != null
+          ? ('${from.reps}', l10n.repCount(to.reps!))
+          : (duration(from.duration!), duration(to.duration!));
+    }
+    String both(PlannedSet s) => '${kg(s)} × ${s.reps ?? duration(s.duration!)}';
+    return (both(from), both(to));
+  }
+
+  /// "1-3, 5" for 1, 2, 3 and 5.
+  static String ranges(List<int> numbers) {
+    final parts = <(int, int)>[];
+    for (final n in numbers) {
+      if (parts.isNotEmpty && parts.last.$2 == n - 1) {
+        parts.last = (parts.last.$1, n);
+      } else {
+        parts.add((n, n));
+      }
+    }
+    return [for (final (a, b) in parts) a == b ? '$a' : '$a-$b'].join(', ');
+  }
+
   /// "6 esercizi" / "6 exercises".
   String exercises(int n) => l10n.exerciseCount(n);
 

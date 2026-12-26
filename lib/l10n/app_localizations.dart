@@ -1123,6 +1123,12 @@ abstract class AppLocalizations {
   /// **'Scorri una serie verso sinistra per toglierla'**
   String get swipeToRemoveSet;
 
+  /// No description provided for @plusSet.
+  ///
+  /// In it, this message translates to:
+  /// **'+ serie'**
+  String get plusSet;
+
   /// No description provided for @addSet.
   ///
   /// In it, this message translates to:
@@ -2826,6 +2832,48 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Fai un altro giro'**
   String get anotherRound;
+
+  /// No description provided for @updateRoutineTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Aggiornare la routine?} other{Aggiornare le routine?}}'**
+  String updateRoutineTitle(int count);
+
+  /// No description provided for @updateRoutineHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca + per salvare una modifica.'**
+  String get updateRoutineHint;
+
+  /// No description provided for @updateRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiorna la routine'**
+  String get updateRoutine;
+
+  /// No description provided for @routineUpdated.
+  ///
+  /// In it, this message translates to:
+  /// **'Routine aggiornata'**
+  String get routineUpdated;
+
+  /// No description provided for @routineChangeUndone.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica annullata'**
+  String get routineChangeUndone;
+
+  /// No description provided for @changedSets.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{serie {sets}} other{serie {sets}}}'**
+  String changedSets(int count, String sets);
+
+  /// No description provided for @anotherRoundShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Un altro giro'**
+  String get anotherRoundShort;
 
   /// No description provided for @tryIt.
   ///
