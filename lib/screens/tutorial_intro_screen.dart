@@ -7,13 +7,12 @@ import '../widgets/format.dart';
 import '../widgets/wordmark.dart';
 
 /// The very first screen: says that a short tutorial is about to start, so
-/// that the shade and the halo are no surprise, and lets the person skip it.
-/// The questions that follow are asked either way.
+/// that the shade and the halo are no surprise, and how to leave it. The
+/// questions that follow are asked either way.
 class TutorialIntroScreen extends StatelessWidget {
-  const TutorialIntroScreen({super.key, required this.onStart, required this.onSkip});
+  const TutorialIntroScreen({super.key, required this.onStart});
 
   final VoidCallback onStart;
-  final VoidCallback onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -46,15 +45,6 @@ class TutorialIntroScreen extends StatelessWidget {
                 ),
               ),
               GradientButton(key: const Key('tutorial.start'), label: l.tutorialIntroStart, onPressed: onStart),
-              const SizedBox(height: 6),
-              TextButton(
-                key: const Key('tutorial.skip'),
-                onPressed: onSkip,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(l.skip, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
-                ),
-              ),
             ],
           ),
         ),
