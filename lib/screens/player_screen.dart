@@ -644,13 +644,20 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
   Future<void> _openDetail() async {
     final wasPaused = _engine.isPaused;
     _act(_engine.pause);
-    final current = _engine.currentExercise.exercise;
+    final session = _engine.currentExercise;
+    final current = session.exercise;
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ExerciseDetailScreen(
           exercise: current,
           catalogEntry: AppScope.of(context).exerciseById(current.exerciseId),
           header: '${_exerciseCounter()} · ${l.paused}'.toUpperCase(),
+          onNote: (note) {
+            final index = session.number - 1;
+            setState(() => _engine.setNote(session.routine.id, index, note));
+            _save();
+            unawaited(AppScope.of(context).saveNote(session.routine.id, index, current.exerciseId, note));
+          },
         ),
       ),
     );

@@ -278,6 +278,12 @@ class Routine {
         rounds: rounds ?? this.rounds,
       );
 
+  /// The same routine with [note] on the exercise at [index]; null takes the
+  /// note away.
+  Routine withNote(int index, String? note) => copyWith(exercises: [
+        for (final (i, e) in exercises.indexed) i == index ? e.copyWith(note: () => note) : e,
+      ]);
+
   Map<String, Object?> toJson() => {
         'id': id,
         'name': name,

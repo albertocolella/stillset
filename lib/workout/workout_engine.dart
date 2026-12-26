@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import '../models/exercise.dart';
 import '../models/routine.dart';
 import 'session_log.dart';
@@ -143,7 +145,7 @@ class WorkoutEngine {
     this.roundOffset = 0,
     this.firstReady,
   })
-      : routines = List.unmodifiable(routines),
+      : _routines = [...routines],
         startedAt = earlier?.startedAt ?? now,
         _resumedAt = now,
         _stepStartedAt = now {
@@ -171,7 +173,8 @@ class WorkoutEngine {
     _buildSteps();
   }
 
-  final List<Routine> routines;
+  final List<Routine> _routines;
+  late final List<Routine> routines = UnmodifiableListView(_routines);
   final DateTime startedAt;
 
   /// When this engine began: later than [startedAt] for an extra round.
@@ -574,6 +577,27 @@ class WorkoutEngine {
       }
     }
     return alerts;
+  }
+
+  /// Changes the note of the exercise at [index] of the routine [routineId],
+  /// in every round. Nothing else of the session moves.
+  void setNote(String routineId, int index, String? note) {
+    for (final (n, r) in _routines.indexed) {
+      if (r.id == routineId) _routines[n] = r.withNote(index, note);
+    }
+    for (final (k, se) in exercises.indexed) {
+      final routine = _routines[se.routineIndex];
+      if (routine.id != routineId) continue;
+      exercises[k] = SessionExercise(
+        routine: routine,
+        exercise: routine.exercises[se.number - 1],
+        routineIndex: se.routineIndex,
+        number: se.number,
+        round: se.round,
+        groupStart: se.groupStart,
+        groupEnd: se.groupEnd,
+      );
+    }
   }
 
   // ---- Saving and restoring ----

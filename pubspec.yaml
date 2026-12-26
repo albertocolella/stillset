@@ -78,7 +78,7 @@ flutter:
   generate: true
 
   assets:
-    - assets/data/exercises.json
+    - assets/data/
     - assets/sounds/
     - assets/fonts/OFL-Inter.txt
     - assets/fonts/OFL-SpaceGrotesk.txt

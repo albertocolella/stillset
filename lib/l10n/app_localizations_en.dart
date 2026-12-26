@@ -746,7 +746,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourNotes => 'Your notes';
 
   @override
-  String get noNotes => 'No notes. You can add one from the routine.';
+  String get howTo => 'How to do it';
+
+  @override
+  String get addNote => 'Add a note';
 
   @override
   String get endWorkoutTitle => 'End the workout?';
