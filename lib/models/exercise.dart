@@ -113,7 +113,9 @@ class Exercise {
 
   /// The catalog category nearest to [types]: calories and how a new set
   /// starts follow it.
-  static String? categoryFor(Iterable<ExerciseType> types) => switch (types) {
+  static String? categoryFor(Iterable<ExerciseType> types) => _categoryFor(types.toSet()..remove(ExerciseType.withPartner));
+
+  static String? _categoryFor(Set<ExerciseType> types) => switch (types) {
         _ when types.isEmpty || types.contains(ExerciseType.strength) => null,
         _ when types.contains(ExerciseType.cardio) => 'cardio',
         _ when types.contains(ExerciseType.plyometrics) => 'plyometrics',
@@ -263,6 +265,9 @@ enum ExerciseType {
   yoga,
   pilates,
   selfMassage,
+
+  /// A second person is needed, not just handy.
+  withPartner,
 }
 
 /// The muscle filter of the exercise search. Labels come from the
