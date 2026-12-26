@@ -49,7 +49,8 @@ can take a while.
 ## Licence and paid versions
 
 By opening a pull request, drafts included, you accept the terms below, as
-they are written on that day.
+they are written on that day. Tick the box in the description to confirm it:
+without it the pull request can't be merged.
 
 1. **Stillset can use your contribution forever, for free, including in paid
    versions.** You remain its author and can use it elsewhere, but you can't ask

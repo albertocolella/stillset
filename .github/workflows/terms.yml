@@ -1,0 +1,37 @@
+name: Terms
+
+# A pull request from someone else can be merged only once its author has
+# ticked the box of the template: see "Licence and paid versions" in
+# CONTRIBUTING.md. Ticking it later runs this again.
+# It is apart from ci.yml so that editing a description doesn't run all the
+# tests again. The check "terms" is required by main's ruleset.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+# Only the latest description counts.
+concurrency:
+  group: terms-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  terms:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Are the contribution terms accepted?
+        if: github.event.pull_request.user.login != github.repository_owner
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          # The words of the template, on one line. If they change there, they
+          # change here too.
+          text=$(printf '%s' "$BODY" | tr -s '[:space:]' ' ')
+          terms='I have read and accept [the contribution terms](https://github.com/albertocolella/stillset/blob/main/CONTRIBUTING.md#licence-and-paid-versions): my contribution can be used in closed or paid versions of the app, without payment, even if this pull request is not merged.'
+          case "$text" in
+            *"- [x] $terms"*|*"- [X] $terms"*) echo "Accepted." ;;
+            *)
+              echo "::error::Tick the box about the contribution terms in the description of the pull request. If it is missing, copy it from .github/pull_request_template.md."
+              exit 1 ;;
+          esac
