@@ -1,8 +1,9 @@
 # Contributing to Stillset
 
 There are no issues here. If something is wrong, fix it and send a pull
-request. You don't need to be a programmer: use AI if it helps, as long as you
-have tried the result yourself.
+request. You don't need to be a programmer: AI can write all of it, but you
+have to test it yourself, thoroughly, on a real phone: the change, and
+everything around it that it could break.
 
 **You use the app and don't want to touch the code?** Write to the email
 address on Stillset's Google Play page.
