@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/stillset_theme.dart';
+
 /// One burst of confetti shot from just off the bottom-left corner towards
 /// the top right, like an invisible party popper. It plays once, about two
 /// seconds, then leaves nothing behind. It never takes touches.
@@ -57,13 +59,13 @@ class _Piece {
   /// Start delay, as a fraction of the whole animation.
   final double delay;
 
-  static const _colors = [
-    Color(0xFFB5F23D),
-    Color(0xFFF0FF7A),
-    Color(0xFF22C98A),
-    Color(0xFF6EA8FF),
-    Color(0xFF8FE3FF),
-    Color(0xFFF4F4F5),
+  static List<Color> get _colors => [
+    StillsetColors.work,
+    StillsetColors.workLight,
+    StillsetColors.workDeep,
+    StillsetColors.rest,
+    StillsetColors.restLight,
+    StillsetColors.textPrimary,
   ];
 
   static List<_Piece> burst(int count, Random r) => [

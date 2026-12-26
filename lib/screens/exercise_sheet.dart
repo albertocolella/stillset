@@ -167,7 +167,7 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
                       key: const Key('exercise.delete'),
                       tooltip: l.deleteExercise,
                       onPressed: _delete,
-                      icon: const Icon(Icons.delete_outline_rounded, color: StillsetColors.danger),
+                      icon: Icon(Icons.delete_outline_rounded, color: StillsetColors.danger),
                     )
                   else
                     IconButton(
@@ -273,7 +273,7 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
 
   Widget _typeChip(ExerciseType type, String label) {
     final on = _types.contains(type);
-    const accent = StillsetColors.work;
+    final accent = StillsetColors.work;
     return FilterChip(
       key: Key('create.type.${type.name}'),
       label: Text(label),

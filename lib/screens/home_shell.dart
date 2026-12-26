@@ -61,6 +61,7 @@ class _HomeShellState extends State<HomeShell> {
   FirstRunGuide? _guide;
   List<PlannedReminder>? _scheduled;
   String? _scheduledLanguage;
+  Color? _scheduledColor;
 
   @override
   void didChangeDependencies() {
@@ -109,8 +110,14 @@ class _HomeShellState extends State<HomeShell> {
     super.dispose();
   }
 
-  /// Schedules the next week's reminders again when the plan, the history
-  /// or the language changes.
+  @override
+  void didUpdateWidget(HomeShell old) {
+    super.didUpdateWidget(old);
+    _syncReminders();
+  }
+
+  /// Schedules the next week's reminders again when the plan, the history,
+  /// the language or the colours change.
   void _syncReminders() {
     final state = _state;
     if (state == null || !mounted) return;
@@ -122,9 +129,11 @@ class _HomeShellState extends State<HomeShell> {
       now: widget.clock(),
     );
     final language = l10n.localeName;
-    if (listEquals(next, _scheduled) && language == _scheduledLanguage) return;
+    final color = notificationColor;
+    if (listEquals(next, _scheduled) && language == _scheduledLanguage && color == _scheduledColor) return;
     _scheduled = next;
     _scheduledLanguage = language;
+    _scheduledColor = color;
     _reminders.sync(next, l10n);
   }
 

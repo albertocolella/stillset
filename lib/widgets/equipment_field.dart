@@ -111,7 +111,7 @@ class EquipmentFieldState extends State<EquipmentField> {
                       InputChip(
                         key: Key('equipment.tag.$t'),
                         label: Text(fmt.equipment(t)),
-                        labelStyle: const TextStyle(color: StillsetColors.work, fontWeight: FontWeight.w600),
+                        labelStyle: TextStyle(color: StillsetColors.work, fontWeight: FontWeight.w600),
                         backgroundColor: StillsetColors.work.withValues(alpha: 0.14),
                         side: BorderSide(color: StillsetColors.work.withValues(alpha: 0.4)),
                         deleteIcon: const Icon(Icons.close_rounded, size: 18),
@@ -151,9 +151,9 @@ class EquipmentFieldState extends State<EquipmentField> {
               if (isNew)
                 ActionChip(
                   key: const Key('equipment.addTyped'),
-                  avatar: const Icon(Icons.add_rounded, size: 18, color: StillsetColors.work),
+                  avatar: Icon(Icons.add_rounded, size: 18, color: StillsetColors.work),
                   label: Text(l.addTag(typed)),
-                  side: const BorderSide(color: StillsetColors.work),
+                  side: BorderSide(color: StillsetColors.work),
                   onPressed: () => _add(typed),
                 ),
               for (final t in offered)

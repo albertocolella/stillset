@@ -87,7 +87,7 @@ class _ImportScreenState extends State<ImportScreen> {
               Text(l.importReading),
             ]),
           if (_stage == _Stage.error)
-            Text(l.importError, key: const Key('import.error'), style: const TextStyle(color: StillsetColors.danger)),
+            Text(l.importError, key: const Key('import.error'), style: TextStyle(color: StillsetColors.danger)),
           if (_stage == _Stage.preview && plan != null) _Summary(plan: plan),
         ],
       ),

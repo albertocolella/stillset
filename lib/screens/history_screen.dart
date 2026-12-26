@@ -57,7 +57,7 @@ class HistoryScreen extends StatelessWidget {
                 children: [
                   Text(l.lastWeeks(weeks).toUpperCase(), style: StillsetFonts.label()),
                   if (streak > 0)
-                    Text(l.streakWeeks(streak), style: const TextStyle(fontSize: 12, color: StillsetColors.work)),
+                    Text(l.streakWeeks(streak), style: TextStyle(fontSize: 12, color: StillsetColors.work)),
                 ],
               ),
               const SizedBox(width: double.infinity, height: 14),
@@ -123,7 +123,7 @@ class _ProgressRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.trending_up_rounded, color: StillsetColors.work),
+            Icon(Icons.trending_up_rounded, color: StillsetColors.work),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
@@ -157,7 +157,7 @@ class _Heatmap extends StatelessWidget {
   final DateTime today;
   final int weeks;
 
-  static const _levels = [StillsetColors.surfaceRaised, Color(0xFF2F5B2B), Color(0xFF6CC24A), StillsetColors.work];
+  static List<Color> get _levels => [StillsetColors.surfaceRaised, ...StillsetColors.set.history, StillsetColors.work];
 
   @override
   Widget build(BuildContext context) {

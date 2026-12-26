@@ -98,7 +98,7 @@ class WeightCard extends StatelessWidget {
                     ),
                     key: const Key('weight.change'),
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: StillsetColors.work),
+                    style: TextStyle(fontSize: 13, color: StillsetColors.work),
                   ),
                 ),
             ],

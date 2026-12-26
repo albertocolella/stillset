@@ -1,3 +1,5 @@
+import '../theme/color_set.dart';
+
 /// The gender given on first launch or changed in Profilo: a basis for calorie estimates, and for
 /// the exercise drawings until others are chosen ([Profile.drawings]).
 enum Sex { male, female, nonBinary }
@@ -81,6 +83,7 @@ class Profile {
     this.weightKg,
     this.birthDate,
     this.drawingsChoice,
+    this.colors = ColorSet.lime,
   });
 
   final String name;
@@ -102,6 +105,9 @@ class Profile {
   /// chosen, else by gender, with the male one for [Sex.nonBinary] or none.
   Sex get drawings => drawingsChoice ?? (sex == Sex.female ? Sex.female : Sex.male);
 
+  /// The colours of the app.
+  final ColorSet colors;
+
   Profile copyWith({
     String? name,
     Sex? sex,
@@ -110,6 +116,7 @@ class Profile {
     double? weightKg,
     BirthDate? birthDate,
     Sex? drawingsChoice,
+    ColorSet? colors,
   }) =>
       Profile(
         name: name ?? this.name,
@@ -119,6 +126,7 @@ class Profile {
         weightKg: weightKg ?? this.weightKg,
         birthDate: birthDate ?? this.birthDate,
         drawingsChoice: drawingsChoice ?? this.drawingsChoice,
+        colors: colors ?? this.colors,
       );
 
   Map<String, Object?> toJson() => {
@@ -129,6 +137,7 @@ class Profile {
         'weight_kg': ?weightKg,
         'birth_date': ?birthDate?.toJson(),
         'drawings': ?drawingsChoice?.name,
+        if (colors != ColorSet.lime) 'colors': colors.name,
       };
 
   factory Profile.fromJson(Map<String, Object?> json) => Profile(
@@ -139,6 +148,7 @@ class Profile {
         weightKg: (json['weight_kg'] as num?)?.toDouble(),
         birthDate: BirthDate.fromJson(json['birth_date']),
         drawingsChoice: Sex.values.asNameMap()[json['drawings']],
+        colors: ColorSet.values.asNameMap()[json['colors']] ?? ColorSet.lime,
       );
 
   @override
@@ -150,10 +160,11 @@ class Profile {
       other.heightCm == heightCm &&
       other.weightKg == weightKg &&
       other.birthDate == birthDate &&
-      other.drawingsChoice == drawingsChoice;
+      other.drawingsChoice == drawingsChoice &&
+      other.colors == colors;
 
   @override
-  int get hashCode => Object.hash(name, sex, units, heightCm, weightKg, birthDate, drawingsChoice);
+  int get hashCode => Object.hash(name, sex, units, heightCm, weightKg, birthDate, drawingsChoice, colors);
 }
 
 /// Conversions used when the profile is shown or typed in imperial units.

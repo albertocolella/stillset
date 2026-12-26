@@ -307,7 +307,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                           onTap: () => setState(() => _e = _e.copyWith(restBetweenSets: () => null)),
                           child: Text(
                             l.useRoutineRest(Fmt.duration(widget.routineRest)),
-                            style: const TextStyle(fontSize: 12, color: StillsetColors.work),
+                            style: TextStyle(fontSize: 12, color: StillsetColors.work),
                           ),
                         ),
                     ],
@@ -470,7 +470,7 @@ class SetTypeSheet extends StatelessWidget {
                 ),
                 title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                 subtitle: Text(hint, style: const TextStyle(color: StillsetColors.textSecondary)),
-                trailing: type == selected ? const Icon(Icons.check_rounded, color: StillsetColors.work) : null,
+                trailing: type == selected ? Icon(Icons.check_rounded, color: StillsetColors.work) : null,
                 onTap: () => Navigator.of(context).pop(type),
               ),
           ],

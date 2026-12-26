@@ -1012,6 +1012,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exerciseDrawings => 'Dibujos de los ejercicios';
 
   @override
+  String get color => 'Color';
+
+  @override
+  String get colorHint => 'Alrededor el trabajo, en el centro el descanso.';
+
+  @override
+  String get colorLime => 'Lima';
+
+  @override
+  String get colorPink => 'Rosa';
+
+  @override
+  String get colorOrange => 'Naranja';
+
+  @override
+  String get colorViolet => 'Violeta';
+
+  @override
+  String get colorBlue => 'Azul';
+
+  @override
+  String get colorMint => 'Menta';
+
+  @override
   String get language => 'Idioma';
 
   @override

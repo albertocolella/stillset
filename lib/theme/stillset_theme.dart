@@ -1,9 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Colours and type from the Stillset mockups: near-black ground, lime-to-green
-/// gradient for work and progress, blue-to-violet for rest, "Pronto" and pause, amber for warnings.
+import 'color_set.dart';
+
+/// Colours and type from the Stillset mockups: near-black ground, one
+/// gradient for work and progress, another for rest, "Pronto" and pause, amber for warnings.
+/// Those come from the [ColorSet] in use, the rest never changes.
 /// Gradients are for rings, bars and the logo; buttons are always a solid colour.
 abstract final class StillsetColors {
+  /// The set in use. [useColorSet] changes it on the screens already open.
+  static ColorSet set = ColorSet.lime;
+
   static const background = Color(0xFF0B0B0C);
   static const surface = Color(0xFF141416);
   static const surfaceRaised = Color(0xFF1F1F22);
@@ -12,30 +18,39 @@ abstract final class StillsetColors {
   static const textSecondary = Color(0xFFA1A1AA);
   static const textTertiary = Color(0xFF8A8A93);
 
-  static const work = Color(0xFFB5F23D);
-  static const workLight = Color(0xFFF0FF7A);
-  static const workDeep = Color(0xFF22C98A);
+  static Color get workLight => set.work[0];
+  static Color get work => set.work[1];
+  static Color get workDeep => set.work[2];
 
-  static const rest = Color(0xFF6EA8FF);
-  static const restLight = Color(0xFF8FE3FF);
-  static const restDeep = Color(0xFF7B5CFF);
+  static Color get restLight => set.rest[0];
+  static Color get rest => set.rest[1];
+  static Color get restDeep => set.rest[2];
 
-  static const amber = Color(0xFFFFB547);
-  static const danger = Color(0xFFFF7A7A);
+  static Color get amber => set.amber;
+  static Color get danger => set.danger;
+}
+
+/// Changes the colours and draws again all that is under [context]. Widgets
+/// read [StillsetColors] directly, so the ones that did not change would
+/// otherwise keep the old colours.
+void useColorSet(ColorSet set, BuildContext context) {
+  if (set == StillsetColors.set) return;
+  StillsetColors.set = set;
+  void redraw(Element e) {
+    e.markNeedsBuild();
+    if (e is RenderObjectElement) e.renderObject.markNeedsPaint();
+    e.visitChildren(redraw);
+  }
+
+  redraw(context as Element);
 }
 
 abstract final class StillsetGradients {
-  static const work = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [StillsetColors.workLight, StillsetColors.work, StillsetColors.workDeep],
-  );
+  static LinearGradient get work => of(StillsetColors.set.work);
+  static LinearGradient get rest => of(StillsetColors.set.rest);
 
-  static const rest = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [StillsetColors.restLight, StillsetColors.rest, StillsetColors.restDeep],
-  );
+  static LinearGradient of(List<Color> colors) =>
+      LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors);
 }
 
 abstract final class StillsetFonts {
@@ -88,7 +103,7 @@ ThemeData buildStillsetTheme({bool swipeBack = true}) {
             TargetPlatform.android: const FadeForwardsPageTransitionsBuilder(),
           }),
     scaffoldBackgroundColor: StillsetColors.background,
-    colorScheme: const ColorScheme.dark(
+    colorScheme: ColorScheme.dark(
       primary: StillsetColors.work,
       onPrimary: StillsetColors.background,
       secondary: StillsetColors.rest,
@@ -116,7 +131,7 @@ ThemeData buildStillsetTheme({bool swipeBack = true}) {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: StillsetColors.work),
+        borderSide: BorderSide(color: StillsetColors.work),
       ),
     ),
     // Without its own colours a selected chip takes the scheme's secondary,

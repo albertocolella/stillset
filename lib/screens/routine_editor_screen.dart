@@ -618,7 +618,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(
                         children: [
-                          const Icon(Icons.link_rounded, size: 16, color: StillsetColors.work),
+                          Icon(Icons.link_rounded, size: 16, color: StillsetColors.work),
                           const SizedBox(width: 6),
                           Text(
                             l.superset.toUpperCase(),
