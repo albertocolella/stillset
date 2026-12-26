@@ -490,7 +490,7 @@
   "anotherRoundHint": "Repita a rotina: as séries se somam a este treino.",
   "anotherRound": "Fazer mais uma volta",
   "updateRoutineTitle": "{count, plural, =1{Atualizar a rotina?} other{Atualizar as rotinas?}}",
-  "updateRoutineHint": "Toque na marca para salvar.",
+  "updateRoutineHint": "Toque para salvar.",
   "updateRoutine": "Atualizar a rotina",
   "routineUpdated": "Rotina atualizada",
   "routineChangeUndone": "Alteração desfeita",

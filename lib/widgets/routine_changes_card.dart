@@ -10,7 +10,7 @@ import 'common.dart';
 import 'format.dart';
 
 /// "Aggiornare la routine?" at the end of a workout: what was changed, each
-/// with a tick to save it for next time. Tapped again, it is taken back.
+/// with a button to save it for next time. Tapped again, it is taken back.
 class RoutineChangesCard extends StatefulWidget {
   const RoutineChangesCard({super.key, required this.changes, required this.units});
 
@@ -159,8 +159,8 @@ class _RoutineChangesCardState extends State<RoutineChangesCard> {
       );
 }
 
-/// A tick in an outlined circle, which fills with lime once saved. The whole
-/// row takes the tap.
+/// A floppy disk in an outlined circle, then a tick on solid lime once saved.
+/// The whole row takes the tap.
 class _SaveMark extends StatelessWidget {
   const _SaveMark({required this.saved});
 
@@ -177,7 +177,7 @@ class _SaveMark extends StatelessWidget {
           border: Border.all(color: saved ? StillsetColors.work : StillsetColors.textSecondary, width: 1.5),
         ),
         child: Icon(
-          Icons.check_rounded,
+          saved ? Icons.check_rounded : Icons.save_outlined,
           size: 22,
           color: saved ? StillsetColors.background : StillsetColors.textPrimary,
         ),

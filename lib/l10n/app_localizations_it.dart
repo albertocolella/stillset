@@ -1815,7 +1815,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Tocca la spunta per salvare.';
+  String get updateRoutineHint => 'Tocca per salvare.';
 
   @override
   String get updateRoutine => 'Aggiorna la routine';

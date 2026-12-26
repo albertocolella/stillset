@@ -490,7 +490,7 @@
   "anotherRoundHint": "Mach die Routine noch einmal: Die Sätze zählen zu diesem Training.",
   "anotherRound": "Noch eine Runde machen",
   "updateRoutineTitle": "{count, plural, =1{Routine anpassen?} other{Routinen anpassen?}}",
-  "updateRoutineHint": "Zum Speichern Häkchen antippen.",
+  "updateRoutineHint": "Zum Speichern antippen.",
   "updateRoutine": "Routine anpassen",
   "routineUpdated": "Routine angepasst",
   "routineChangeUndone": "Änderung zurückgenommen",
