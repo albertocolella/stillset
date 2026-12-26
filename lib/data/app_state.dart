@@ -1,6 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 
@@ -12,6 +12,7 @@ import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../models/week_plan.dart';
 import '../models/workout_prefs.dart';
+import '../workout/routine_changes.dart';
 import '../workout/session_log.dart';
 import 'exercise_catalog.dart';
 import 'exercise_matcher.dart';
@@ -337,11 +338,29 @@ class AppState extends ChangeNotifier {
   Future<void> saveNote(String routineId, int index, String exerciseId, String? note) async {
     final routine = routineById(routineId);
     if (routine == null) return;
-    final list = routine.exercises;
-    final i = index < list.length && list[index].exerciseId == exerciseId
-        ? index
-        : list.indexWhere((e) => e.exerciseId == exerciseId);
+    final i = findExercise(routine, index, exerciseId);
     if (i >= 0) await saveRoutine(routine.withNote(i, note));
+  }
+
+  /// Saves into the routines what was changed during a workout, or takes it
+  /// back with [undo]. An exercise that is no longer as expected stays as it
+  /// is.
+  Future<void> applyRoutineChanges(List<RoutineChange> changes, {bool undo = false}) {
+    Routine apply(Routine routine) {
+      final list = [...routine.exercises];
+      for (final c in changes) {
+        if (c.routineId != routine.id) continue;
+        final i = findExercise(routine, c.index, c.exerciseId);
+        if (i >= 0 && listEquals(list[i].sets, undo ? c.to : c.from)) {
+          list[i] = list[i].copyWith(sets: undo ? c.from : c.to);
+        }
+      }
+      return routine.copyWith(exercises: list);
+    }
+
+    return _update(_data.copyWith(routines: [
+      for (final r in routines) changes.any((c) => c.routineId == r.id) ? apply(r) : r,
+    ]));
   }
 
   /// Adds a copy of [routine] named [name] right after it. A copied warm-up

@@ -608,6 +608,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get swipeToRemoveSet => 'Swipe a set left to remove it';
 
   @override
+  String get plusSet => '+ set';
+
+  @override
   String get addSet => 'Add set';
 
   @override
@@ -1676,6 +1679,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get anotherRound => 'Do another round';
+
+  @override
+  String updateRoutineTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Update the routines?',
+      one: 'Update the routine?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updateRoutineHint => 'It applies from next time.';
+
+  @override
+  String updateRoutine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Update the routines',
+      one: 'Update the routine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String routineUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Routines updated',
+      one: 'Routine updated',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String changedSets(int count, String sets) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'sets $sets',
+      one: 'set $sets',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anotherRoundShort => 'One more round';
 
   @override
   String get tryIt => 'Try';

@@ -615,6 +615,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Glisse une série vers la gauche pour la retirer';
 
   @override
+  String get plusSet => '+ série';
+
+  @override
   String get addSet => 'Ajouter une série';
 
   @override
@@ -1690,6 +1693,56 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get anotherRound => 'Faire un autre tour';
+
+  @override
+  String updateRoutineTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mettre à jour les routines ?',
+      one: 'Mettre à jour la routine ?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updateRoutineHint => 'Valable dès la prochaine fois.';
+
+  @override
+  String updateRoutine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mettre à jour les routines',
+      one: 'Mettre à jour la routine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String routineUpdated(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Routines mises à jour',
+      one: 'Routine mise à jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String changedSets(int count, String sets) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'séries $sets',
+      one: 'série $sets',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anotherRoundShort => 'Encore un tour';
 
   @override
   String get tryIt => 'Essayer';
