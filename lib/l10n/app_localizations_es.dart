@@ -1007,6 +1007,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Te avisaremos con una notificación cuando termine';
 
   @override
+  String firstRepSet(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Haz $n repeticiones y toca la marca de verificación',
+      one: 'Haz 1 repetición y toca la marca de verificación',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lastSet => 'Última serie';
 
   @override

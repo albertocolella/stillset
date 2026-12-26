@@ -1693,6 +1693,12 @@ abstract class AppLocalizations {
   /// **'Ti avviso con una notifica quando finisce'**
   String get notifyWhenRestEnds;
 
+  /// No description provided for @firstRepSet.
+  ///
+  /// In it, this message translates to:
+  /// **'{n, plural, =1{Fai 1 ripetizione, poi tocca la spunta} other{Fai {n} ripetizioni, poi tocca la spunta}}'**
+  String firstRepSet(int n);
+
   /// No description provided for @lastSet.
   ///
   /// In it, this message translates to:

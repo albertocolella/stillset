@@ -162,7 +162,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('SUPERSERIE · 1 DI 2'), findsOneWidget);
-    expect(find.text('Poi: Row · senza recupero'), findsOneWidget);
 
     Future<void> fatto() async {
       now = now.add(const Duration(seconds: 20));
@@ -183,6 +182,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('GIRO 2 · SERIE 1 / 1'), findsOneWidget);
+    expect(find.text('Poi: Row · senza recupero'), findsOneWidget);
     await fatto();
     await fatto();
     await tester.pumpAndSettle();

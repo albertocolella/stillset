@@ -699,6 +699,14 @@
   "tapToResume": "Tocca ▶ per riprendere",
   "startsByItself": "Parte in automatico",
   "notifyWhenRestEnds": "Ti avviso con una notifica quando finisce",
+  "firstRepSet": "{n, plural, =1{Fai 1 ripetizione, poi tocca la spunta} other{Fai {n} ripetizioni, poi tocca la spunta}}",
+  "@firstRepSet": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "lastSet": "Ultima serie",
   "thenSet": "Poi: serie {n}",
   "@thenSet": {

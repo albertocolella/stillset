@@ -265,6 +265,7 @@
   "tapToResume": "Toca ▶ para seguir",
   "startsByItself": "Empieza solo",
   "notifyWhenRestEnds": "Te avisaremos con una notificación cuando termine",
+  "firstRepSet": "{n, plural, =1{Haz 1 repetición y toca la marca de verificación} other{Haz {n} repeticiones y toca la marca de verificación}}",
   "lastSet": "Última serie",
   "thenSet": "Después: serie {n}",
   "thenExercise": "Después: {name}",

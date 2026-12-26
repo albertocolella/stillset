@@ -12,6 +12,7 @@ import 'package:stillset/theme/stillset_theme.dart';
 import 'test_locale.dart';
 import 'package:stillset/widgets/workout_visuals.dart';
 import 'package:stillset/workout/rest_alerts.dart';
+import 'package:stillset/workout/session_log.dart';
 import 'package:stillset/workout/workout_engine.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
@@ -233,6 +234,25 @@ void main() {
       await tester.pump();
       expect(find.text('RECUPERO'), findsOneWidget);
     });
+  });
+
+  testWidgets('only the first workout says what to do in a set with reps', (tester) async {
+    await open(tester);
+    await wait(tester, 5);
+    expect(find.text('Fai 10 ripetizioni, poi tocca la spunta'), findsOneWidget);
+    await tester.tap(find.byTooltip('Meno ripetizioni'));
+    await tester.pump();
+    expect(find.text('Fai 9 ripetizioni, poi tocca la spunta'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await state.saveSession(SessionLog(
+      id: 's', routineIds: const ['r'], title: 'r', startedAt: now, endedAt: now,
+      activeTime: const Duration(minutes: 1), plannedExercises: 1, sets: const [],
+    ));
+    await open(tester);
+    await wait(tester, 5);
+    expect(find.text('RIPETIZIONI'), findsOneWidget);
+    expect(find.textContaining('tocca la spunta'), findsNothing);
   });
 
   group('the tick arrives late', () {

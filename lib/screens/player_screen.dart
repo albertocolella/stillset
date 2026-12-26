@@ -1042,7 +1042,11 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                   height: 58,
                   child: Center(child: _setControls(step)),
                 )),
-                fade(_HintRow(_hint(step, paused))),
+                // Until a first workout is saved, a set with reps says what to do:
+                // the time doesn't start, the person sets the pace.
+                fade(isRepWork && !paused && widget.earlier == null && AppScope.of(context).sessions.isEmpty
+                    ? _HintRow(l.firstRepSet(_engine.currentSet.reps!), guide: true)
+                    : _HintRow(_hint(step, paused))),
                 fade(_Controls(
                   paused: paused,
                   repWork: isRepWork,
@@ -1889,9 +1893,12 @@ class _Pill extends StatelessWidget {
 /// What comes next. Always the same height, also on two lines, so nothing
 /// moves from one set to the other.
 class _HintRow extends StatelessWidget {
-  const _HintRow(this.text);
+  const _HintRow(this.text, {this.guide = false});
 
   final String text;
+
+  /// Something to do, not only to know: brighter and larger.
+  final bool guide;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -1902,7 +1909,10 @@ class _HintRow extends StatelessWidget {
             textAlign: TextAlign.center,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13, color: StillsetColors.textTertiary),
+            style: TextStyle(
+              fontSize: guide ? 15 : 13,
+              color: guide ? StillsetColors.textPrimary : StillsetColors.textTertiary,
+            ),
           ),
         ),
       );

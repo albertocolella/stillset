@@ -265,6 +265,7 @@
   "tapToResume": "Tippe auf ▶, um weiterzumachen",
   "startsByItself": "Startet von selbst",
   "notifyWhenRestEnds": "Du bekommst eine Benachrichtigung, wenn sie endet",
+  "firstRepSet": "{n, plural, =1{Mach 1 Wiederholung, dann tippe auf das Häkchen} other{Mach {n} Wiederholungen, dann tippe auf das Häkchen}}",
   "lastSet": "Letzter Satz",
   "thenSet": "Danach: Satz {n}",
   "thenExercise": "Danach: {name}",
