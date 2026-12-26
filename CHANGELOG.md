@@ -11,9 +11,9 @@ that section into the GitHub release notes.
 - The first questions no longer ask the name, which can be added in Profilo. The others are all needed again, and come after the permission for the notifications. Whoever had skipped them keeps using the app as before.
 - Exercise details have a "Muscoli" section under "Come si fa": the body from the front and from behind, large, with the main muscles in full colour, the secondary ones dimmer, and their names. A tap on the small figure in the drawing goes there. Under the exercise name only the main muscles are left.
 - First launch: each screen arrives in full light, so that everything on it is seen and can be used. The shade falls about a second later, with the halo, and waits for whoever is already touching, scrolling or typing.
-- At the end of a workout, "Aggiornare la routine?" lists what was changed with − and +: weight, reps and time. A + beside each exercise saves its change at once, and another tap takes it back. Fewer reps or less time at the same weight are not listed. Without changes nothing is asked.
+- At the end of a workout, "Aggiornare la routine?" lists what was changed with − and +: weight, reps and time. "Salva" beside each exercise saves its change at once, and another tap takes it back. Fewer reps or less time at the same weight are not listed. Without changes nothing is asked.
 - At the end of a workout "Chiudi" is the full button, and one more round is outlined.
-- In the last set of an exercise, "+ serie" adds one more. It can be saved in the routine too.
+- During the workout, a button in the exercise's box opens a menu: "Aggiungi serie" adds one more set, like the last one. It can be saved in the routine too. The workout stands still while the menu is open.
 - A weight changed in one round stays for the next ones, and for "Un altro giro".
 - Fix: the warm-up sets of an extra round were counted as normal ones.
 - "Assegna routine" can fill more days at once: under "Ogni settimana" there are the seven days, and "Tutti i giorni". A day that already has a routine keeps it, and the new one goes after it; the page says so before saving. A change made for this week only stays.

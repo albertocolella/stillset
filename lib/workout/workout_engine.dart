@@ -566,12 +566,12 @@ class WorkoutEngine {
     }
   }
 
-  /// Whether the set on screen is the last one of its exercise, when one more
-  /// can be asked for.
-  bool get canAddSet =>
-      step?.kind == StepKind.work && step!.setIndex == currentExercise.exercise.sets.length - 1;
+  /// Whether the exercise on screen can have one more set: while it is being
+  /// done or about to start, not in a rest.
+  bool get canAddSet => step?.kind == StepKind.work || step?.kind == StepKind.ready;
 
-  /// One more set of the current exercise, like this one, in this round only.
+  /// One more set of the current exercise after the others, like the last of
+  /// them, in this round only.
   void addSet() {
     if (!canAddSet) return;
     final k = step!.exerciseIndex;

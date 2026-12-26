@@ -394,7 +394,18 @@
     }
   },
   "swipeToRemoveSet": "Scorri una serie verso sinistra per toglierla",
-  "plusSet": "+ serie",
+  "exerciseMenu": "Opzioni dell'esercizio",
+  "addSetDetail": "Da {from} a {to}, uguale all'ultima",
+  "@addSetDetail": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
   "addSet": "Aggiungi serie",
   "restBetweenSets": "Recupero tra le serie",
   "restBetweenSetsShort": "recupero {time}",
@@ -1135,7 +1146,8 @@
       }
     }
   },
-  "updateRoutineHint": "Tocca + per salvare una modifica.",
+  "updateRoutineHint": "Salva le modifiche per la prossima volta.",
+  "changeSaved": "Salvata",
   "updateRoutine": "Aggiorna la routine",
   "routineUpdated": "Routine aggiornata",
   "routineChangeUndone": "Modifica annullata",

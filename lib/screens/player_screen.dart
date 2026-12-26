@@ -14,6 +14,7 @@ import '../l10n/app_localizations.dart';
 import '../widgets/common.dart';
 import '../widgets/confetti.dart';
 import '../widgets/exercise_drawing.dart';
+import '../widgets/exercise_menu.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/exercise_placeholder.dart';
 import '../widgets/format.dart';
@@ -681,6 +682,35 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     if (mounted && !wasPaused) _act(_engine.resume);
   }
 
+  /// The menu in the exercise's box. The workout stands still meanwhile, or
+  /// the set could end and the choice go to the next exercise.
+  Future<void> _openMenu() async {
+    final resume = _hold();
+    final current = _engine.currentExercise.exercise;
+    final sets = current.sets.length;
+    final action = await showExerciseMenu(
+      context,
+      name: _name(current),
+      items: [
+        if (_engine.canAddSet)
+          ExerciseMenuItem(
+            action: ExerciseAction.addSet,
+            icon: Icons.add_rounded,
+            title: l.addSet,
+            detail: l.addSetDetail(sets, sets + 1),
+          ),
+      ],
+    );
+    if (!mounted) return;
+    switch (action) {
+      case ExerciseAction.addSet:
+        _act((_) => _engine.addSet());
+      case null:
+        break;
+    }
+    resume();
+  }
+
   /// The average MET of the session's exercises; it does not change while
   /// the session runs.
   late final double _met = Calories.sessionMet([
@@ -887,6 +917,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                     exercise: e,
                     catalogEntry: AppScope.of(context).exerciseById(e.exerciseId),
                     onTap: _openDetail,
+                    onMenu: _openMenu,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -911,10 +942,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                   height: 58,
                   child: Center(child: _setControls(step)),
                 )),
-                fade(_HintRow(
-                  _hint(step, paused),
-                  onAddSet: _engine.canAddSet ? () => _act((_) => _engine.addSet()) : null,
-                )),
+                fade(_HintRow(_hint(step, paused))),
                 fade(_Controls(
                   paused: paused,
                   repWork: isRepWork,
@@ -1496,11 +1524,19 @@ class _CounterRow extends StatelessWidget {
 }
 
 class _ImageNoteCard extends StatelessWidget {
-  const _ImageNoteCard({required this.exercise, required this.catalogEntry, required this.onTap});
+  const _ImageNoteCard({
+    required this.exercise,
+    required this.catalogEntry,
+    required this.onTap,
+    required this.onMenu,
+  });
 
   final RoutineExercise exercise;
   final Exercise? catalogEntry;
   final VoidCallback onTap;
+
+  /// Opens what can be done to the exercise, such as one more set.
+  final VoidCallback onMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -1554,6 +1590,18 @@ class _ImageNoteCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 13.5, height: 1.45, color: Color(0xFFD4D4D8)),
                 ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                key: const Key('player.menu'),
+                tooltip: l.exerciseMenu,
+                onPressed: onMenu,
+                style: IconButton.styleFrom(
+                  backgroundColor: StillsetColors.surfaceRaised,
+                  foregroundColor: StillsetColors.textPrimary,
+                  fixedSize: const Size(44, 44),
+                ),
+                icon: const Icon(Icons.more_horiz_rounded, size: 22),
               ),
             ],
           ),
@@ -1732,49 +1780,24 @@ class _Pill extends StatelessWidget {
       );
 }
 
-/// What comes next, and in the last set of an exercise "+ serie": one more.
-/// Always the same height, so nothing moves when the button comes and goes.
+/// What comes next. Always the same height, also on two lines, so nothing
+/// moves from one set to the other.
 class _HintRow extends StatelessWidget {
-  const _HintRow(this.text, {this.onAddSet});
+  const _HintRow(this.text);
 
   final String text;
-  final VoidCallback? onAddSet;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: 40,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Flexible(
-              child: Text(
-                text,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary),
-              ),
-            ),
-            if (onAddSet != null) ...[
-              const SizedBox(width: 10),
-              Tooltip(
-                message: context.l10n.addSet,
-                child: OutlinedButton(
-                  key: const Key('player.addSet'),
-                  onPressed: onAddSet,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 30),
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    shape: const StadiumBorder(),
-                    side: const BorderSide(color: StillsetColors.border),
-                    foregroundColor: StillsetColors.textPrimary,
-                    textStyle: const TextStyle(fontFamily: StillsetFonts.body, fontSize: 13),
-                  ),
-                  child: Text(context.l10n.plusSet),
-                ),
-              ),
-            ],
-          ],
+        height: 46,
+        child: Center(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 13, color: StillsetColors.textTertiary),
+          ),
         ),
       );
 }

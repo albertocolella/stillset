@@ -661,7 +661,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get swipeToRemoveSet => 'Swipe a set left to remove it';
 
   @override
-  String get plusSet => '+ set';
+  String get exerciseMenu => 'Exercise options';
+
+  @override
+  String addSetDetail(int from, int to) {
+    return 'From $from to $to, like the last one';
+  }
 
   @override
   String get addSet => 'Add set';
@@ -1806,7 +1811,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Tap + to save a change.';
+  String get updateRoutineHint => 'Save the changes for next time.';
+
+  @override
+  String get changeSaved => 'Saved';
 
   @override
   String get updateRoutine => 'Update the routine';

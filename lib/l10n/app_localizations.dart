@@ -1231,11 +1231,17 @@ abstract class AppLocalizations {
   /// **'Scorri una serie verso sinistra per toglierla'**
   String get swipeToRemoveSet;
 
-  /// No description provided for @plusSet.
+  /// No description provided for @exerciseMenu.
   ///
   /// In it, this message translates to:
-  /// **'+ serie'**
-  String get plusSet;
+  /// **'Opzioni dell\'esercizio'**
+  String get exerciseMenu;
+
+  /// No description provided for @addSetDetail.
+  ///
+  /// In it, this message translates to:
+  /// **'Da {from} a {to}, uguale all\'ultima'**
+  String addSetDetail(int from, int to);
 
   /// No description provided for @addSet.
   ///
@@ -3040,8 +3046,14 @@ abstract class AppLocalizations {
   /// No description provided for @updateRoutineHint.
   ///
   /// In it, this message translates to:
-  /// **'Tocca + per salvare una modifica.'**
+  /// **'Salva le modifiche per la prossima volta.'**
   String get updateRoutineHint;
+
+  /// No description provided for @changeSaved.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvata'**
+  String get changeSaved;
 
   /// No description provided for @updateRoutine.
   ///

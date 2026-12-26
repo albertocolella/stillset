@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -10,7 +11,7 @@ import 'common.dart';
 import 'format.dart';
 
 /// "Aggiornare la routine?" at the end of a workout: what was changed, each
-/// with a + that saves it for the next time. Tapped again, it is taken back.
+/// with "Salva", to have it next time. Tapped again, it is taken back.
 class RoutineChangesCard extends StatefulWidget {
   const RoutineChangesCard({super.key, required this.changes, required this.units});
 
@@ -66,7 +67,7 @@ class _RoutineChangesCardState extends State<RoutineChangesCard> {
     );
   }
 
-  /// What the + does, then what the last tap did. It stays in the card, so it
+  /// What saving does, then what the last tap did. It stays in the card, so it
   /// covers no button and quick taps don't queue messages.
   Widget _message() {
     final l = context.l10n;
@@ -82,7 +83,16 @@ class _RoutineChangesCardState extends State<RoutineChangesCard> {
         tween: Tween(begin: _taps == 0 ? 1 : 0, end: 1),
         duration: const Duration(milliseconds: 300),
         builder: (context, shown, child) => Opacity(opacity: shown, child: child),
-        child: Text(text, key: const Key('summary.routineMessage'), style: TextStyle(fontSize: 14, color: color)),
+        // The first message, the longest, keeps its place: the rows below
+        // don't move under the finger.
+        child: Stack(
+          children: [
+            ExcludeSemantics(
+              child: Opacity(opacity: 0, child: Text(l.updateRoutineHint, style: const TextStyle(fontSize: 14))),
+            ),
+            Text(text, key: const Key('summary.routineMessage'), style: TextStyle(fontSize: 14, color: color)),
+          ],
+        ),
       ),
     );
   }
@@ -100,30 +110,35 @@ class _RoutineChangesCardState extends State<RoutineChangesCard> {
           onTap: () => _toggle(c),
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        context.exerciseName(c.exerciseId, c.name),
-                        style: StillsetFonts.weight(const TextStyle(fontSize: 15), FontWeight.w600),
-                      ),
-                      if (c.addsSets) _values('${c.from.length}', l.setsCount(c.to.length)),
-                      for (final (from, to, numbers) in c.lines)
-                        if (Fmt.of(context).change(from, to, widget.units) case (final before, final after))
-                          _values(before, after, where: l.changedSets(numbers.length, Fmt.ranges(numbers))),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 12),
-                _SaveMark(saved: saved),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) => Row(
+                children: [
+                  Expanded(child: _change(c)),
+                  const SizedBox(width: 10),
+                  _SaveMark(saved: saved, room: constraints.maxWidth * 0.42),
+                ],
+              ),
             ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _change(RoutineChange c) {
+    final l = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.exerciseName(c.exerciseId, c.name),
+          style: StillsetFonts.weight(const TextStyle(fontSize: 15), FontWeight.w600),
+        ),
+        if (c.addsSets) _values('${c.from.length}', l.setsCount(c.to.length)),
+        for (final (from, to, numbers) in c.lines)
+          if (Fmt.of(context).change(from, to, widget.units) case (final before, final after))
+            _values(before, after, where: l.changedSets(numbers.length, Fmt.ranges(numbers))),
+      ],
     );
   }
 
@@ -139,32 +154,63 @@ class _RoutineChangesCardState extends State<RoutineChangesCard> {
                 text: after,
                 style: StillsetFonts.weight(const TextStyle(color: StillsetColors.textPrimary), FontWeight.w600),
               ),
-              if (where != null) TextSpan(text: ' · $where'),
+              // Kept together when the line is too long.
+              if (where != null) TextSpan(text: ' ·\u00a0${where.replaceAll(' ', '\u00a0')}'),
             ],
           ),
         ),
       );
 }
 
-/// A round +, then a tick on lime once the change is saved. The whole row
-/// takes the tap.
+/// A floppy disk and "Salva", then a tick and "Salvata" on lime. As wide as
+/// the longer of the two, so nothing beside it moves. When the words would
+/// take more than [room], only the icon. The whole row takes the tap.
 class _SaveMark extends StatelessWidget {
-  const _SaveMark({required this.saved});
+  const _SaveMark({required this.saved, required this.room});
 
   final bool saved;
+  final double room;
+
+  static const _icon = 18.0, _gap = 6.0, _side = 12.0;
 
   @override
-  Widget build(BuildContext context) => Container(
-        width: 44,
-        height: 44,
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final color = saved ? StillsetColors.background : StillsetColors.textPrimary;
+    final style = StillsetFonts.weight(TextStyle(fontSize: 13, color: color), FontWeight.w600);
+    final words = [l.save, l.changeSaved].map((t) => _width(context, t, style)).reduce(math.max);
+    final full = _side * 2 + _icon + _gap + words;
+    final withWord = full <= room;
+    final icon = Icon(saved ? Icons.check_rounded : Icons.save_rounded, size: withWord ? _icon : 22, color: color);
+    final text = saved ? l.changeSaved : l.save;
+    return Semantics(
+      label: withWord ? null : text,
+      child: Container(
+        height: withWord ? 40 : 44,
+        width: withWord ? full : 44,
         decoration: BoxDecoration(
           color: saved ? StillsetColors.work : StillsetColors.surfaceRaised,
-          shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(22),
         ),
-        child: Icon(
-          saved ? Icons.check_rounded : Icons.add_rounded,
-          size: 22,
-          color: saved ? StillsetColors.background : StillsetColors.textPrimary,
-        ),
-      );
+        child: withWord
+            ? Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [icon, const SizedBox(width: _gap), Text(text, maxLines: 1, style: style)],
+              )
+            : icon,
+      ),
+    );
+  }
+
+  static double _width(BuildContext context, String text, TextStyle style) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final width = painter.width.ceilToDouble() + 1;
+    painter.dispose();
+    return width;
+  }
 }

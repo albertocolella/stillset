@@ -664,7 +664,12 @@ class AppLocalizationsIt extends AppLocalizations {
       'Scorri una serie verso sinistra per toglierla';
 
   @override
-  String get plusSet => '+ serie';
+  String get exerciseMenu => 'Opzioni dell\'esercizio';
+
+  @override
+  String addSetDetail(int from, int to) {
+    return 'Da $from a $to, uguale all\'ultima';
+  }
 
   @override
   String get addSet => 'Aggiungi serie';
@@ -1810,7 +1815,10 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Tocca + per salvare una modifica.';
+  String get updateRoutineHint => 'Salva le modifiche per la prossima volta.';
+
+  @override
+  String get changeSaved => 'Salvata';
 
   @override
   String get updateRoutine => 'Aggiorna la routine';

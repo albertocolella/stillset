@@ -288,6 +288,12 @@ void main() {
       await tester.tap(find.byTooltip(l.moreWeight));
       await tester.pump();
       await look('repsChanged');
+      await tester.tap(find.byKey(const Key('player.menu')));
+      await tester.pump();
+      await look('exerciseMenu');
+      await tester.tap(find.byKey(const Key('exerciseMenu.addSet')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.byKey(const Key('player.done')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));
