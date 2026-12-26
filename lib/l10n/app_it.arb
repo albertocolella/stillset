@@ -1144,7 +1144,7 @@
       }
     }
   },
-  "updateRoutineHint": "Tocca per salvare.",
+  "updateRoutineHint": "Tocca per aggiornare.",
   "updateRoutine": "Aggiorna la routine",
   "routineUpdated": "Routine aggiornata",
   "routineChangeUndone": "Modifica annullata",

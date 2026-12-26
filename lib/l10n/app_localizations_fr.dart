@@ -1819,7 +1819,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Touche pour enregistrer.';
+  String get updateRoutineHint => 'Touche pour mettre à jour.';
 
   @override
   String get updateRoutine => 'Mettre à jour la routine';

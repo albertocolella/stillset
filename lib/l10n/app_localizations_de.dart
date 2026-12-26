@@ -1815,7 +1815,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Zum Speichern antippen.';
+  String get updateRoutineHint => 'Zum Anpassen antippen.';
 
   @override
   String get updateRoutine => 'Routine anpassen';

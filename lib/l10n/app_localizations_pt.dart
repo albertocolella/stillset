@@ -1809,7 +1809,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Toque para salvar.';
+  String get updateRoutineHint => 'Toque para atualizar.';
 
   @override
   String get updateRoutine => 'Atualizar a rotina';

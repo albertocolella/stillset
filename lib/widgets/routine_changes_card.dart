@@ -175,7 +175,7 @@ class _RoutineChangesCardState extends State<RoutineChangesCard> {
       );
 }
 
-/// A floppy disk in an outlined circle, then a tick on solid lime once saved.
+/// Two circling arrows in an outlined circle, then a tick on solid lime once saved.
 /// The whole row takes the tap.
 class _SaveMark extends StatelessWidget {
   const _SaveMark({required this.saved});
@@ -193,7 +193,7 @@ class _SaveMark extends StatelessWidget {
           border: Border.all(color: saved ? StillsetColors.work : StillsetColors.textSecondary, width: 1.5),
         ),
         child: Icon(
-          saved ? Icons.check_rounded : Icons.save_outlined,
+          saved ? Icons.check_rounded : Icons.sync_rounded,
           size: 22,
           color: saved ? StillsetColors.background : StillsetColors.textPrimary,
         ),
