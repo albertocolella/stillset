@@ -26,6 +26,24 @@ void main() {
     expect(plan.clearDate(friday).forDate(friday).routineIds, ['legs']);
   });
 
+  test('a routine put on more weekdays is added after what they hold', () {
+    const core = DayPlan(routineIds: ['core', 'mobility'], linkedToNext: {0}, reminder: 1080);
+    final plan = WeekPlan(weekdays: {
+      2: const DayPlan(routineIds: ['warmup', 'legs'], linkedToNext: {0}, reminder: 1140),
+      3: const DayPlan(routineIds: ['core']),
+    });
+    DayPlan after(int weekday) => plan.addToWeekday(weekday, core).forWeekday(weekday);
+
+    expect(after(1), core, reason: 'a rest day takes it as it is');
+    expect(
+      after(2),
+      const DayPlan(routineIds: ['warmup', 'legs', 'core', 'mobility'], linkedToNext: {0, 2}, reminder: 1140),
+      reason: 'its links and its reminder stay',
+    );
+    expect(after(3), const DayPlan(routineIds: ['core', 'mobility'], reminder: 1080), reason: 'not twice');
+    expect(plan.addToWeekday(2, DayPlan.rest).forWeekday(2).isRest, isTrue);
+  });
+
   test('routines are separate sessions unless linked', () {
     const separate = DayPlan(routineIds: ['warmup', 'legs', 'mobility']);
     expect(separate.sessions, [

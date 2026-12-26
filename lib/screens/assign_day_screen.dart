@@ -35,6 +35,26 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
   /// Routine ids joined to the routine after them.
   late Set<String> _linked;
   late bool _everyWeek;
+
+  /// The weekdays the choice is saved on; the day the page was opened from
+  /// is always one of them.
+  late Set<int> _days = {widget.date.weekday};
+  final _daysKey = GlobalKey();
+
+  /// The lit days but the one the page was opened from, Monday first.
+  List<int> get _otherDays => [for (var d = 1; d <= 7; d++) if (d != widget.date.weekday && _days.contains(d)) d];
+
+  void _setDays(Set<int> days) {
+    setState(() => _days = days);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _daysKey.currentContext;
+      if (c == null) return;
+      // The notes that just appeared may be below the fold.
+      Scrollable.ensureVisible(c,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+          duration: const Duration(milliseconds: 200));
+    });
+  }
   bool _initialised = false;
 
   /// "Ricordamelo alle", in minutes after midnight; null for none.
@@ -87,10 +107,78 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
   Future<void> _save() async {
     final state = AppScope.of(context);
     final guide = GuideScope.maybeOf(context);
-    await state.assignDay(widget.date, _plan, everyWeek: _everyWeek);
+    await state.assignDay(widget.date, _plan, everyWeek: _everyWeek, alsoOn: _otherDays);
     // The first routine is for another day: nothing to start today.
     if (guide?.step != null && state.weekPlan.forDate(DateTime.now()).isRest) guide!.finish();
     if (mounted) Navigator.of(context).pop();
+  }
+
+  /// The date of [weekday] in the week of the page.
+  DateTime _dateOf(int weekday) => DateUtils.addDaysToDate(widget.date, weekday - widget.date.weekday);
+
+  String _dayName(int weekday) => toBeginningOfSentenceCase(Fmt.of(context).weekday(weekday));
+
+  String _names(Iterable<String> ids) {
+    final state = AppScope.of(context);
+    return [for (final id in ids) ?state.routineById(id)?.name].join(', ');
+  }
+
+  String _planNames(DayPlan plan) {
+    final names = _names(plan.routineIds);
+    return names.isEmpty ? context.l10n.restDay : names;
+  }
+
+  /// What changes on the other lit days, and this week's one-off changes,
+  /// which stay.
+  List<Widget> _notes() {
+    final l = context.l10n;
+    final week = AppScope.of(context).weekPlan;
+    final rest = _selected.isEmpty;
+    final changed = <(String, String)>[];
+    final kept = <(String, String)>[];
+    for (final d in _otherDays) {
+      final before = week.forWeekday(d);
+      if (!before.isRest) {
+        final added = _names(_selected.where((id) => !before.routineIds.contains(id)));
+        if (rest) {
+          changed.add((_dayName(d), _planNames(before)));
+        } else if (added.isNotEmpty) {
+          changed.add((_dayName(d), l.daysThen(_planNames(before), added)));
+        }
+      }
+      if (week.hasOverride(_dateOf(d))) kept.add((_dayName(d), _planNames(week.forDate(_dateOf(d)))));
+    }
+    return [
+      if (changed.isNotEmpty)
+        _DaysNote(
+          key: const Key('assign.changed'),
+          icon: rest ? Icons.remove_circle_outline_rounded : Icons.playlist_add_rounded,
+          color: rest ? StillsetColors.amber : StillsetColors.textPrimary,
+          title: rest ? l.daysRemoved : l.daysAdded,
+          rows: changed,
+        ),
+      if (kept.isNotEmpty)
+        _DaysNote(
+          key: const Key('assign.kept'),
+          icon: Icons.event_rounded,
+          color: StillsetColors.rest,
+          title: l.daysKept,
+          rows: kept,
+        ),
+    ];
+  }
+
+  String _reminderHint() {
+    final l = context.l10n;
+    if (!_everyWeek || _otherDays.isEmpty) return l.reminderHint;
+    final week = AppScope.of(context).weekPlan;
+    return [
+      l.reminderManyDays,
+      if (_reminder != null)
+        for (final d in _otherDays)
+          if (week.forWeekday(d) case DayPlan(isRest: false, :final reminder?) when reminder != _reminder)
+            l.reminderKept(_dayName(d), TimeOfDay(hour: reminder ~/ 60, minute: reminder % 60).format(context)),
+    ].join('\n');
   }
 
   Future<void> _newRoutine() async {
@@ -186,20 +274,38 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
                 onChanged: (v) => setState(() => v ? _linked.add(_selected[i]) : _linked.remove(_selected[i])),
               ),
           ],
-          if (!rest) ...[
-            const SizedBox(height: 20),
-            SectionLabel(l.reminderSection),
-            const SizedBox(height: 8),
-            _ReminderRow(minutes: _reminder, onToggle: _setReminder, onPickTime: _pickTime),
-          ],
           const SizedBox(height: 20),
           SectionLabel(l.appliesTo),
           const SizedBox(height: 8),
           SegmentedChoice<bool>(
-            options: {true: fmt.everyWeekday(widget.date.weekday), false: l.thisWeekOnly},
+            options: {true: l.everyWeek, false: l.thisWeekOnly},
             selected: _everyWeek,
             onChanged: (v) => setState(() => _everyWeek = v),
           ),
+          Column(
+            key: _daysKey,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+            if (_everyWeek) ...[
+              const SizedBox(height: 6),
+              _DayCircles(start: widget.date.weekday, days: _days, onChanged: _setDays),
+              ..._notes(),
+            ] else ...[
+              const SizedBox(height: 12),
+              Text(
+                l.thisWeekOnlyNote(fmt.date(widget.date), _planNames(state.weekPlan.forWeekday(widget.date.weekday))),
+                style: const TextStyle(fontSize: 13, height: 1.4, color: StillsetColors.textSecondary),
+              ),
+            ],
+          ],
+          ),
+          if (!rest) ...[
+            const SizedBox(height: 20),
+            SectionLabel(l.reminderSection),
+            const SizedBox(height: 8),
+            _ReminderRow(
+                minutes: _reminder, hint: _reminderHint(), onToggle: _setReminder, onPickTime: _pickTime),
+          ],
         ],
       ),
       bottomNavigationBar: BottomAction(
@@ -210,7 +316,7 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
           radius: 30,
           child: GradientButton(
             key: const Key('assign.save'),
-            label: l.save,
+            label: _everyWeek && _days.length > 1 ? l.saveOnDays(_days.length) : l.save,
             onPressed: waiting ? null : _save,
           ),
         ),
@@ -272,9 +378,11 @@ class _ChoiceRow extends StatelessWidget {
 
 /// "Ricordamelo alle 18:30", with the time to tap and a switch.
 class _ReminderRow extends StatelessWidget {
-  const _ReminderRow({required this.minutes, required this.onToggle, required this.onPickTime});
+  const _ReminderRow({required this.minutes, required this.hint, required this.onToggle, required this.onPickTime});
+
 
   final int? minutes;
+  final String hint;
   final ValueChanged<bool> onToggle;
   final VoidCallback onPickTime;
 
@@ -292,7 +400,7 @@ class _ReminderRow extends StatelessWidget {
               children: [
                 Text(l.reminderRemindAt, style: const TextStyle(fontSize: 15)),
                 const SizedBox(height: 2),
-                Text(l.reminderHint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                Text(hint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
               ],
             ),
           ),
@@ -323,4 +431,120 @@ class _ReminderRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// L M M G V S D: the weekdays the choice is saved on.
+class _DayCircles extends StatelessWidget {
+  const _DayCircles({required this.start, required this.days, required this.onChanged});
+
+  /// The day the page was opened from: always lit.
+  final int start;
+  final Set<int> days;
+  final ValueChanged<Set<int>> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
+    final all = days.length == 7;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(children: [for (var d = 1; d <= 7; d++) Expanded(child: _circle(context, fmt, d))]),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            key: const Key('assign.allDays'),
+            onPressed: () => onChanged(all ? {start} : {1, 2, 3, 4, 5, 6, 7}),
+            child: Text(all ? l.onlyDay(fmt.weekday(start)) : l.allDays),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _circle(BuildContext context, Fmt fmt, int day) {
+    final lit = days.contains(day);
+    final onTap = day == start ? null : () => onChanged(lit ? days.difference({day}) : {...days, day});
+    return Semantics(
+      button: onTap != null,
+      selected: lit,
+      label: fmt.weekday(day),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: Key('assign.day.$day'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 40),
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    // During the guide lime is only for what to tap.
+                    color: switch (lit) {
+                      true => GuideScope.running(context) ? StillsetColors.textPrimary : StillsetColors.work,
+                      false => StillsetColors.surface,
+                    },
+                    border: lit ? null : Border.all(color: StillsetColors.border, width: 2),
+                  ),
+                  child: FittedBox(
+                    child: Text(
+                      fmt.weekdayLetter(day),
+                      style: StillsetFonts.weight(
+                        TextStyle(fontSize: 16, color: lit ? StillsetColors.background : StillsetColors.textSecondary),
+                        FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Si aggiunge · Martedì: Gambe, poi Core A": what saving does to other days.
+class _DaysNote extends StatelessWidget {
+  const _DaysNote({super.key, required this.icon, required this.color, required this.title, required this.rows});
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final List<(String, String)> rows;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(color: StillsetColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: StillsetColors.border)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: color)),
+              for (final (day, what) in rows)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text.rich(TextSpan(children: [
+                    TextSpan(text: '$day: ', style: const TextStyle(color: StillsetColors.textSecondary)),
+                    TextSpan(text: what),
+                  ]), style: const TextStyle(fontSize: 14)),
+                ),
+            ]),
+          ),
+        ]),
+      );
 }

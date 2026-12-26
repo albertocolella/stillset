@@ -42,8 +42,14 @@ class Fmt {
   /// "LUN" / "MON".
   String weekdayShort(DateTime d) => DateFormat.E(locale).format(d).replaceAll('.', '').toUpperCase();
 
-  /// "Tutti i venerdì" / "Every Friday".
-  String everyWeekday(int weekday) => l10n.everyWeekday('$weekday');
+  /// "venerdì" / "Friday", for 1 = Monday … 7 = Sunday.
+  String weekday(int weekday) => DateFormat.EEEE(locale).format(_aDate(weekday));
+
+  /// "V" / "F".
+  String weekdayLetter(int weekday) => DateFormat.EEEEE(locale).format(_aDate(weekday)).toUpperCase();
+
+  // 1 January 2024 was a Monday.
+  static DateTime _aDate(int weekday) => DateTime(2024, 1, weekday);
 
   /// "45 s" under a minute, otherwise "1:30".
   static String duration(Duration d) {
