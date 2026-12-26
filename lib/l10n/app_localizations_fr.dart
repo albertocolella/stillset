@@ -1498,16 +1498,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get alertFinishedBody => 'Ouvre Stillset pour l\'enregistrer';
 
   @override
-  String get exactAlarmTitle => 'Alertes à l\'heure';
-
-  @override
-  String get exactAlarmBody =>
-      'Quand l\'app est en arrière-plan, Stillset te prévient au début d\'une série ou d\'un repos. Pour le faire à la seconde près, Android te demande d\'autoriser « Alarmes et rappels ».';
-
-  @override
-  String get exactAlarmAllow => 'Autoriser';
-
-  @override
   String get notNow => 'Pas maintenant';
 
   @override

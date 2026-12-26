@@ -193,7 +193,7 @@ void main() {
         'alerts',
         AlertsIntroScreen(missing: AlertPermission.values, permissions: const LocalAlertPermissions(), onDone: () {}),
       );
-      await open('tutorial', TutorialIntroScreen(onStart: () {}, onSkip: () {}));
+      await open('tutorial', TutorialIntroScreen(onStart: () {}));
       await open('week', home(), scroll: true);
       for (final (name, tab) in [('routines', l.tabRoutines), ('history', l.tabHistory), ('profile', l.tabProfile)]) {
         place = name;

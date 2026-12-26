@@ -29,27 +29,25 @@ abstract class AlertPermissions {
   Future<void> openSettings(AlertPermission permission);
 
   static const _askedKey = 'asked_alerts';
-  static const _askedExactKey = 'asked_exact_alarms';
 
-  /// Whether [permission] has been asked for: once is enough, later it is up
-  /// to Profilo.
-  static Future<bool> asked(AlertPermission permission) async {
+  /// Whether the person has answered: with "Attiva", or in any way during a
+  /// workout. Skipping them at first launch is no answer yet. From then on it
+  /// is up to Profilo.
+  static Future<bool> asked() async {
     try {
-      return await SharedPreferencesAsync().getBool(_key(permission)) ?? false;
+      return await SharedPreferencesAsync().getBool(_askedKey) ?? false;
     } catch (_) {
       return false;
     }
   }
 
-  static Future<void> setAsked(AlertPermission permission) async {
+  static Future<void> setAsked() async {
     try {
-      await SharedPreferencesAsync().setBool(_key(permission), true);
+      await SharedPreferencesAsync().setBool(_askedKey, true);
     } catch (e) {
-      debugPrint('Could not save that $permission was asked: $e');
+      debugPrint('Could not save that the alerts were asked for: $e');
     }
   }
-
-  static String _key(AlertPermission p) => p == AlertPermission.notifications ? _askedKey : _askedExactKey;
 }
 
 class LocalAlertPermissions extends AlertPermissions {
