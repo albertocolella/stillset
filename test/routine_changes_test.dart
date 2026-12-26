@@ -301,6 +301,7 @@ void main() {
 
   testWidgets('each button in the summary saves one change, and takes back only that one', (tester) async {
     Future<void> tap(String key) async {
+      if (key == 'player.done') await tester.pump(const Duration(seconds: 6)); // the tick arrives late
       await tester.tap(find.byKey(Key(key)));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));
@@ -372,6 +373,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await play(tester, [_routine([_reps('Bench', 1, kg: 20)])], during: () async {
       await tester.tap(find.byTooltip('Più peso'));
+      await tester.pump(const Duration(seconds: 6)); // the tick arrives late
       await tester.tap(find.byKey(const Key('player.done')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));
@@ -421,6 +423,7 @@ void main() {
 
   testWidgets('without changes the summary asks nothing', (tester) async {
     await play(tester, [_routine([_reps('Bench', 1)])], during: () async {
+      await tester.pump(const Duration(seconds: 6)); // the tick arrives late
       await tester.tap(find.byKey(const Key('player.done')));
       await tester.pump(const Duration(milliseconds: 650));
       await tester.pump(const Duration(milliseconds: 650));

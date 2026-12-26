@@ -326,6 +326,7 @@ void main() {
       await tester.tap(find.byKey(const Key('exerciseMenu.addSet')));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 6)); // the tick arrives late
       await tester.tap(find.byKey(const Key('player.done')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));

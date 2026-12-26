@@ -1009,6 +1009,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Du bekommst eine Benachrichtigung, wenn sie endet';
 
   @override
+  String firstRepSet(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Mach $n Wiederholungen, dann tippe auf das Häkchen',
+      one: 'Mach 1 Wiederholung, dann tippe auf das Häkchen',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lastSet => 'Letzter Satz';
 
   @override

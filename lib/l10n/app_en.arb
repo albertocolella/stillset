@@ -265,6 +265,7 @@
   "tapToResume": "Tap ▶ to resume",
   "startsByItself": "Starts automatically",
   "notifyWhenRestEnds": "You'll get a notification when it ends",
+  "firstRepSet": "{n, plural, =1{Do 1 rep, then tap the check mark} other{Do {n} reps, then tap the check mark}}",
   "lastSet": "Last set",
   "thenSet": "Then: set {n}",
   "thenExercise": "Then: {name}",

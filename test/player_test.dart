@@ -12,6 +12,7 @@ import 'package:stillset/theme/stillset_theme.dart';
 import 'test_locale.dart';
 import 'package:stillset/widgets/workout_visuals.dart';
 import 'package:stillset/workout/rest_alerts.dart';
+import 'package:stillset/workout/session_log.dart';
 import 'package:stillset/workout/workout_engine.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
@@ -124,13 +125,14 @@ void main() {
 
     await wait(tester, 5);
     expect(find.text('RIPETIZIONI'), findsOneWidget);
-    expect(find.byKey(const Key('player.done')), findsOneWidget);
+    expect(find.byKey(const Key('player.done')), findsNothing, reason: 'the tick arrives late');
 
     // One rep fewer and 2.5 kg more, then Fatto.
     await tester.tap(find.byTooltip('Meno ripetizioni'));
     await tester.tap(find.byTooltip('Più peso'));
     await tester.pump();
     expect(find.text('9'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6)); // the tick arrives late
     await tester.tap(find.byKey(const Key('player.done')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 650));
@@ -144,6 +146,7 @@ void main() {
     expect(find.text('0:05'), findsOneWidget, reason: '+30 s made the rest 1:30');
     await wait(tester, 5);
     expect(find.text('obiettivo 10'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 6)); // the tick arrives late
     await tester.tap(find.byKey(const Key('player.done')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 650));
@@ -180,6 +183,7 @@ void main() {
       await open(tester);
       await wait(tester, 5);
       expect(ring(tester), 0);
+      await tester.pump(const Duration(seconds: 6)); // the tick arrives late
       expect(find.byTooltip('Fatto'), findsOneWidget);
       expect(find.text('Fatto'), findsNothing);
       await tester.tap(done);
@@ -203,6 +207,7 @@ void main() {
     testWidgets('leaving the app while it fills keeps the set', (tester) async {
       await open(tester);
       await wait(tester, 5);
+      await tester.pump(const Duration(seconds: 6)); // the tick arrives late
       await tester.tap(done);
       await tester.pump(const Duration(milliseconds: 100));
       for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden]) {
@@ -224,9 +229,102 @@ void main() {
       addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
       await open(tester);
       await wait(tester, 5);
+      await tester.pump(const Duration(seconds: 6)); // the tick arrives late
       await tester.tap(done);
       await tester.pump();
       expect(find.text('RECUPERO'), findsOneWidget);
+    });
+  });
+
+  testWidgets('only the first workout says what to do in a set with reps', (tester) async {
+    await open(tester);
+    await wait(tester, 5);
+    expect(find.text('Fai 10 ripetizioni, poi tocca la spunta'), findsOneWidget);
+    await tester.tap(find.byTooltip('Meno ripetizioni'));
+    await tester.pump();
+    expect(find.text('Fai 9 ripetizioni, poi tocca la spunta'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await state.saveSession(SessionLog(
+      id: 's', routineIds: const ['r'], title: 'r', startedAt: now, endedAt: now,
+      activeTime: const Duration(minutes: 1), plannedExercises: 1, sets: const [],
+    ));
+    await open(tester);
+    await wait(tester, 5);
+    expect(find.text('RIPETIZIONI'), findsOneWidget);
+    expect(find.textContaining('tocca la spunta'), findsNothing);
+  });
+
+  group('the tick arrives late', () {
+    final done = find.byKey(const Key('player.done'));
+    final next = find.byKey(const Key('player.next'));
+    Future<void> later(WidgetTester tester, int ms) async {
+      await tester.pump(Duration(milliseconds: ms));
+      await tester.pump();
+    }
+
+    testWidgets('five seconds after the other buttons, at every set, and nothing moves', (tester) async {
+      await open(tester);
+      await wait(tester, 5);
+      final place = tester.getRect(next);
+      await later(tester, 4500);
+      expect(done, findsNothing);
+      await later(tester, 1000);
+      expect(done, findsOneWidget);
+      expect(tester.getRect(next), place);
+      // The second set, after a skipped rest, waits again.
+      await tester.tap(next);
+      await tester.pump();
+      await tester.tap(next);
+      await tester.pump();
+      expect(find.text('SERIE 2 / 2'), findsOneWidget);
+      expect(done, findsNothing);
+      // Going back to a set doesn't.
+      await tester.tap(find.byKey(const Key('player.previous')));
+      await tester.pump();
+      expect(find.text('SERIE 1 / 2'), findsOneWidget);
+      expect(done, findsOneWidget);
+    });
+
+    testWidgets('locking the screen does not start the wait again', (tester) async {
+      await open(tester);
+      await wait(tester, 5);
+      await later(tester, 4000);
+      await tester.tap(find.byKey(const Key('player.lock')));
+      await tester.pump();
+      expect(done, findsNothing);
+      await later(tester, 1500);
+      expect(done.last, findsOneWidget);
+    });
+
+    testWidgets('not after leaving the app', (tester) async {
+      await open(tester);
+      await wait(tester, 5);
+      for (final s in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        tester.binding.handleAppLifecycleStateChanged(s);
+      }
+      await tester.pump();
+      expect(done, findsOneWidget);
+    });
+
+    testWidgets('the same wait with animations off, none with a screen reader', (tester) async {
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      await open(tester);
+      await wait(tester, 5);
+      await later(tester, 4000);
+      expect(done, findsNothing);
+      await later(tester, 1500);
+      expect(done, findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(accessibleNavigation: true);
+      await open(tester);
+      await wait(tester, 5);
+      await tester.pump();
+      expect(done, findsOneWidget);
     });
   });
 
@@ -320,6 +418,7 @@ void main() {
     expect(find.byKey(const Key('player.unlock')), findsOneWidget);
 
     // The main button still works.
+    await tester.pump(const Duration(seconds: 6)); // the tick arrives late
     await tester.tap(find.byKey(const Key('player.done')).last);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 650));

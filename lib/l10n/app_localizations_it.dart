@@ -1004,6 +1004,17 @@ class AppLocalizationsIt extends AppLocalizations {
   String get notifyWhenRestEnds => 'Ti avviso con una notifica quando finisce';
 
   @override
+  String firstRepSet(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Fai $n ripetizioni, poi tocca la spunta',
+      one: 'Fai 1 ripetizione, poi tocca la spunta',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lastSet => 'Ultima serie';
 
   @override
