@@ -234,6 +234,8 @@ void main() {
       await state.saveRoutine(plain);
       await pump(tester, RoutineEditorScreen(routine: plain, units: UnitSystem.metric));
       final toggle = find.byKey(const Key('routine.continueAfterWarmUp'));
+      await tester.tap(find.byKey(const Key('routine.options')));
+      await tester.pumpAndSettle();
       expect(toggle, findsNothing);
       await tester.tap(find.byKey(const Key('routine.warmUp')));
       await tester.pump();

@@ -99,6 +99,10 @@ void main() {
       expect(tester.testTextInput.isVisible, isTrue);
     }
 
+    await tester.tap(find.byKey(const Key('routine.options')));
+    await tester.pumpAndSettle();
+    expect(guide.step, GuideStep.routineName);
+
     // A scroll is not a tap.
     await type();
     await tester.drag(find.byKey(const Key('routine.setRest')), const Offset(0, -60));

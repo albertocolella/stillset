@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Changing a routine, the rests, the countdown, the rounds and the warm-up switches are folded under "Tempi e opzioni", closed at first, with one line that says what they are set to. In each box an "i" explains what the value is.
 - First launch: the first screen says that a short tutorial on the first steps is about to start. "Salta" skips it: no shade and no halo, neither in the first questions nor after them. During the tutorial, Android's back asks whether to leave it: the page stays as it is, without the tutorial. The arrow at the top still goes back.
 - The first questions no longer ask the name, which can be added in Profilo. The others are all needed again, and come after the permission for the notifications. Whoever had skipped them keeps using the app as before.
 - Exercise details have a "Muscoli" section under "Come si fa": the body from the front and from behind, large, with the main muscles in full colour, the secondary ones dimmer, and their names. A tap on the small figure in the drawing goes there. Under the exercise name only the main muscles are left.

@@ -236,6 +236,24 @@ void main() {
 
       await open('assign', AssignDayScreen(date: now, units: UnitSystem.metric), scroll: true);
       await open('editor', RoutineEditorScreen(routine: legs, units: UnitSystem.metric), scroll: true);
+      for (final (name, info) in [('editorOptions', false), ('editorInfo', true)]) {
+        await open(name, RoutineEditorScreen(routine: legs.copyWith(rounds: 2), units: UnitSystem.metric));
+        await tester.tap(find.byKey(const Key('routine.options')));
+        await tester.pumpAndSettle();
+        if (info) {
+          final ready = find.byIcon(Icons.info_outline_rounded).at(2);
+          await tester.ensureVisible(ready);
+          await tester.pumpAndSettle();
+          await tester.tap(ready);
+          await tester.pumpAndSettle();
+        }
+        await look(name);
+        if (info) continue;
+        for (var i = 2; i < 5; i++) {
+          await tester.drag(find.byType(Scrollable).first, const Offset(0, -520));
+          await look('$name$i');
+        }
+      }
       await open('newRoutine', const RoutineEditorScreen(units: UnitSystem.metric));
       await open('config', ExerciseConfigScreen(
           exercise: legs.exercises.first, units: UnitSystem.metric, routineRest: legs.restBetweenSets, hasNext: true), scroll: true);

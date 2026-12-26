@@ -346,6 +346,57 @@ class AppLocalizationsDe extends AppLocalizations {
   String get routineNameHint => 'z. B. Beine und Core';
 
   @override
+  String get routineOptions => 'Zeiten und Optionen';
+
+  @override
+  String optionsRests(String sets, String exercises) {
+    return 'Pause $sets zwischen Sätzen, $exercises zwischen Übungen';
+  }
+
+  @override
+  String optionsReady(String time) {
+    return 'Vorbereitung $time';
+  }
+
+  @override
+  String roundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Runden',
+      one: '1 Runde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get optionsWarmUp => 'Aufwärmen für jeden Tag';
+
+  @override
+  String get optionsWarmUpGoesOn => 'dann direkt zum Training';
+
+  @override
+  String whatIsIt(String name) {
+    return 'Was ist das: $name';
+  }
+
+  @override
+  String get restBetweenSetsInfo =>
+      'Die Pause nach jedem Satz, vor dem nächsten derselben Übung. Hat eine Übung eine eigene Pause, gilt diese.';
+
+  @override
+  String get restBetweenExercisesInfo =>
+      'Die Pause nach einer Übung, bevor es mit der nächsten weitergeht.';
+
+  @override
+  String get readyInfo =>
+      'Der Countdown, um vor jeder Übung in Position zu gehen. Für die erste Übung des Trainings gilt die „Startverzögerung“ aus dem Profil.';
+
+  @override
+  String get roundsInfo =>
+      'Wie oft du die ganze Routine wiederholst, von der ersten bis zur letzten Übung.';
+
+  @override
   String get restBetweenExercises => 'Pause zwischen Übungen';
 
   @override
