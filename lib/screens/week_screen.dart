@@ -37,6 +37,9 @@ class WeekScreen extends StatelessWidget {
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+      // All seven days are built even on a short screen: at the weekend the
+      // first-launch guide has to find today below the fold to scroll to it.
+      scrollCacheExtent: const ScrollCacheExtent.viewport(4),
       children: [
         Row(
           children: [
