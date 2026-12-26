@@ -22,6 +22,9 @@ void main() {
     // The foam roller is no stretch.
     expect(types('Calves-SMR'), {ExerciseType.selfMassage});
     expect(types('Adductor'), {ExerciseType.selfMassage});
+    expect(types('Lying_Hamstring'), {ExerciseType.stretching, ExerciseType.withPartner});
+    // A wall will do.
+    expect(types('Medicine_Ball_Chest_Pass'), isNot(contains(ExerciseType.withPartner)));
   });
 
   test('own exercises go by the types chosen, or by the category', () {
@@ -37,6 +40,9 @@ void main() {
     expect(Exercise.categoryFor([ExerciseType.functional, ExerciseType.cardio]), 'cardio');
     expect(Exercise.categoryFor([ExerciseType.yoga]), 'stretching');
     expect(Exercise.categoryFor([ExerciseType.yoga, ExerciseType.pilates]), null);
+    // A partner says nothing about the effort.
+    expect(Exercise.categoryFor([ExerciseType.stretching, ExerciseType.withPartner]), 'stretching');
+    expect(Exercise.categoryFor([ExerciseType.withPartner]), null);
     expect(Exercise.categoryFor([ExerciseType.strength, ExerciseType.cardio]), null);
   });
 }

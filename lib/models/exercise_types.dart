@@ -64,6 +64,15 @@ const extraTypes = <ExerciseType, Set<String>>{
     'Rear_Leg_Raises', 'Scissor_Kick', 'Side_Bridge', 'Side_Jackknife', 'Single_Leg_Glute_Bridge', //
     'Superman', 'Toe_Touchers', 'V-Sit', //
   },
+  // Only those that cannot be done alone: a ball that can go against a wall
+  // and a lift that is safer with a spotter stay out.
+  ExerciseType.withPartner: {
+    'Adductor_Groin', 'Behind_Head_Chest_Stretch', 'Hyperextensions_With_No_Hyperextension_Bench', //
+    'Lying_Bent_Leg_Groin', 'Lying_Crossover', 'Lying_Glute', 'Lying_Hamstring', 'Lying_Prone_Quadriceps', //
+    'Medicine_Ball_Full_Twist', 'Overhead_Lat', 'Overhead_Triceps', 'Prone_Manual_Hamstring', //
+    'Return_Push_from_Stance', 'Seated_Biceps', 'Seated_Front_Deltoid', 'Seated_Glute', 'Seated_Hamstring', //
+    'Standing_Towel_Triceps_Extension', //
+  },
 };
 
 /// Foam roller and ball: self-massage, though the category says stretching.

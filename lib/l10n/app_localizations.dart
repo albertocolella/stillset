@@ -907,6 +907,12 @@ abstract class AppLocalizations {
   /// **'Automassaggio'**
   String get typeSelfMassage;
 
+  /// No description provided for @typeWithPartner.
+  ///
+  /// In it, this message translates to:
+  /// **'In coppia'**
+  String get typeWithPartner;
+
   /// No description provided for @typeOptional.
   ///
   /// In it, this message translates to:
