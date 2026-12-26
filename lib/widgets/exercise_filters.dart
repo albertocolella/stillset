@@ -207,7 +207,7 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
 
   Widget _tile(T option, String label) {
     final on = _chosen.contains(option);
-    const accent = StillsetColors.work;
+    final accent = StillsetColors.work;
     return Semantics(
       button: true,
       selected: on,

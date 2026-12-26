@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/color_set.dart';
 import '../theme/stillset_theme.dart';
 
 /// The launch screen: on black, the icon's ring draws itself until it is the
@@ -102,9 +103,11 @@ class _LaunchRingState extends State<LaunchRing> with TickerProviderStateMixin {
 /// The ring of the app icon: an arc that, whole, leaves a gap just left of
 /// the top. [progress] draws part of the arc; nothing shows under it.
 class IconRingPainter extends CustomPainter {
-  IconRingPainter({required this.progress, this.gradient = StillsetGradients.work});
+  IconRingPainter({required this.progress, Gradient? gradient}) : gradient = gradient ?? StillsetGradients.of(ColorSet.lime.work);
 
   final double progress;
+
+  /// Lime when not given, like the app icon it grows from.
   final Gradient gradient;
 
   @override

@@ -78,7 +78,7 @@ class ProScreen extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.check_circle_rounded, color: StillsetColors.work, size: 20),
+                      Icon(Icons.check_circle_rounded, color: StillsetColors.work, size: 20),
                       const SizedBox(width: 8),
                       Text(l.proActive, style: const TextStyle(fontSize: 15)),
                     ],

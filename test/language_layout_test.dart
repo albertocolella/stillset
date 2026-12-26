@@ -220,6 +220,13 @@ void main() {
         await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, -300));
         await tester.pump();
       }
+      await tester.ensureVisible(find.byKey(const Key('profile.colors'), skipOffstage: false));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('profile.colors')));
+      await tester.pumpAndSettle();
+      await look('colors');
+      await tester.tapAt(const Offset(180, 10));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('profile.language'), skipOffstage: false));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('profile.language')));

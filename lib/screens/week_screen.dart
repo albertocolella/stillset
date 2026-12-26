@@ -277,7 +277,7 @@ class _DayRow extends StatelessWidget {
                   ),
                   if (oneOff)
                     Text(l.thisWeekOnlyTag,
-                        style: const TextStyle(fontSize: 12, color: StillsetColors.rest)),
+                        style: TextStyle(fontSize: 12, color: StillsetColors.rest)),
                 ],
               ),
             ),
@@ -309,7 +309,7 @@ class _BackupReminder extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.save_alt_rounded, size: 20, color: StillsetColors.work),
+              Icon(Icons.save_alt_rounded, size: 20, color: StillsetColors.work),
               const SizedBox(width: 10),
               Expanded(child: Text(l.backupReminderTitle, style: const TextStyle(fontSize: 15))),
             ],

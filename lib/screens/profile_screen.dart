@@ -16,6 +16,7 @@ import '../theme/stillset_theme.dart';
 import '../workout/alert_permissions.dart';
 import '../workout/beeper.dart';
 import '../widgets/backup_actions.dart';
+import '../widgets/color_set_row.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
 import '../widgets/wordmark.dart';
@@ -97,7 +98,7 @@ class ProfileScreen extends StatelessWidget {
                   width: 56,
                   height: 56,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: StillsetGradients.work),
+                  decoration: BoxDecoration(shape: BoxShape.circle, gradient: StillsetGradients.work),
                   child: profile.name.isEmpty
                       ? const Icon(Icons.person_rounded, size: 30, color: StillsetColors.background)
                       : Text(
@@ -125,7 +126,7 @@ class ProfileScreen extends StatelessWidget {
                         Text(
                           skipped ? l.completeYourData : l.addBirthYear,
                           key: Key(skipped ? 'profile.complete' : 'profile.addBirthYear'),
-                          style: const TextStyle(fontSize: 14, color: StillsetColors.work),
+                          style: TextStyle(fontSize: 14, color: StillsetColors.work),
                         ),
                       ],
                     ],
@@ -149,6 +150,12 @@ class ProfileScreen extends StatelessWidget {
         _WorkoutPrefsCard(permissions: alertPermissions),
         const SizedBox(height: 28),
         SectionLabel(l.sectionApp),
+        const SizedBox(height: 10),
+        ColorSetRow(
+          key: const Key('profile.colors'),
+          selected: profile.colors,
+          onChanged: (set) => onProfileChanged(profile.copyWith(colors: set)),
+        ),
         const SizedBox(height: 10),
         _ChoiceRow<UnitSystem>(
           key: const Key('profile.units'),
@@ -198,7 +205,7 @@ class ProfileScreen extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.download_rounded, color: StillsetColors.work),
+              Icon(Icons.download_rounded, color: StillsetColors.work),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -642,7 +649,7 @@ class _OffNote extends StatelessWidget {
                 Icon(icon, size: 18, color: StillsetColors.amber),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(text, style: const TextStyle(fontSize: 13, color: StillsetColors.amber)),
+                  child: Text(text, style: TextStyle(fontSize: 13, color: StillsetColors.amber)),
                 ),
               ],
             ),
@@ -707,7 +714,7 @@ class _ChoiceRow<T extends Enum> extends StatelessWidget {
                       key: Key('$keyPrefix.${e.key.name}'),
                       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
                       title: Text(e.value, style: const TextStyle(fontSize: 16)),
-                      trailing: e.key == selected ? const Icon(Icons.check_rounded, color: StillsetColors.work) : null,
+                      trailing: e.key == selected ? Icon(Icons.check_rounded, color: StillsetColors.work) : null,
                       onTap: () => Navigator.pop(context, e.key),
                     ),
                 ],

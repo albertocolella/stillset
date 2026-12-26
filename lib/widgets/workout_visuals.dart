@@ -6,14 +6,16 @@ import '../theme/stillset_theme.dart';
 import 'format.dart';
 
 /// One bar per exercise at the top of the workout screen. The filled parts
-/// share one gradient across the full width, so the colour moves from lime to
-/// green as the workout goes on.
+/// share one gradient across the full width, so the colour moves from light to
+/// deep as the workout goes on.
 class ExerciseBars extends StatelessWidget {
-  const ExerciseBars({super.key, required this.progress, this.gradient = StillsetGradients.work});
+  const ExerciseBars({super.key, required this.progress, this.gradient});
 
   /// 0 to 1 for each exercise.
   final List<double> progress;
-  final Gradient gradient;
+
+  /// The colours of work when null.
+  final Gradient? gradient;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +24,7 @@ class ExerciseBars extends StatelessWidget {
       child: SizedBox(
         height: 4,
         width: double.infinity,
-        child: CustomPaint(painter: _BarsPainter(progress, gradient)),
+        child: CustomPaint(painter: _BarsPainter(progress, gradient ?? StillsetGradients.work)),
       ),
     );
   }
@@ -234,6 +236,6 @@ class _RingPainter extends CustomPainter {
 }
 
 abstract final class RingColors {
-  static const work = [StillsetColors.workLight, StillsetColors.work, StillsetColors.workDeep];
-  static const rest = [StillsetColors.restLight, StillsetColors.rest, StillsetColors.restDeep];
+  static List<Color> get work => StillsetColors.set.work;
+  static List<Color> get rest => StillsetColors.set.rest;
 }

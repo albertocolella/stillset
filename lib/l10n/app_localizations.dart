@@ -1771,6 +1771,54 @@ abstract class AppLocalizations {
   /// **'Disegni degli esercizi'**
   String get exerciseDrawings;
 
+  /// No description provided for @color.
+  ///
+  /// In it, this message translates to:
+  /// **'Colore'**
+  String get color;
+
+  /// No description provided for @colorHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Fuori il lavoro, al centro il recupero.'**
+  String get colorHint;
+
+  /// No description provided for @colorLime.
+  ///
+  /// In it, this message translates to:
+  /// **'Lime'**
+  String get colorLime;
+
+  /// No description provided for @colorPink.
+  ///
+  /// In it, this message translates to:
+  /// **'Rosa'**
+  String get colorPink;
+
+  /// No description provided for @colorOrange.
+  ///
+  /// In it, this message translates to:
+  /// **'Arancio'**
+  String get colorOrange;
+
+  /// No description provided for @colorViolet.
+  ///
+  /// In it, this message translates to:
+  /// **'Viola'**
+  String get colorViolet;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In it, this message translates to:
+  /// **'Azzurro'**
+  String get colorBlue;
+
+  /// No description provided for @colorMint.
+  ///
+  /// In it, this message translates to:
+  /// **'Menta'**
+  String get colorMint;
+
   /// No description provided for @language.
   ///
   /// In it, this message translates to:

@@ -978,7 +978,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
       alignment: Alignment.center,
       children: [
         // The empty ring is there from the start; what it holds fades in.
-        const Positioned.fill(child: ProgressRing(progress: 0, colors: RingColors.rest, child: SizedBox.shrink())),
+        Positioned.fill(child: ProgressRing(progress: 0, colors: RingColors.rest, child: SizedBox.shrink())),
         ring,
         Positioned.fill(
           child: ProgressRing(
@@ -1813,7 +1813,7 @@ class _WarmUpDone extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 16),
         child: Column(
           children: [
-            const SizedBox.square(
+            SizedBox.square(
               dimension: 132,
               child: ProgressRing(
                 progress: 1,
@@ -2140,7 +2140,7 @@ class _RecordsCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.emoji_events_rounded, color: StillsetColors.work),
+          Icon(Icons.emoji_events_rounded, color: StillsetColors.work),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -2365,7 +2365,7 @@ class _StatsPanel extends StatelessWidget {
                       key: const Key('player.kcal'),
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.local_fire_department_rounded, size: 18, color: StillsetColors.amber),
+                        Icon(Icons.local_fire_department_rounded, size: 18, color: StillsetColors.amber),
                         const SizedBox(height: 2),
                         Text('$kcal', style: StillsetFonts.heading(20)),
                         const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),

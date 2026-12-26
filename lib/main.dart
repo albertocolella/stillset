@@ -22,6 +22,7 @@ import 'screens/home_shell.dart';
 import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/tutorial_intro_screen.dart';
+import 'theme/color_set.dart';
 import 'theme/stillset_theme.dart';
 import 'widgets/first_run_guide.dart';
 import 'widgets/format.dart';
@@ -103,6 +104,7 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
           .then((loaded) async {
     // Health Connect's permission belongs to the old phone.
     if (widget.profileStore.arrivedByTransfer) await loaded.$2.setHealthConnect(false);
+    StillsetColors.set = loaded.$1?.colors ?? ColorSet.lime;
     return (loaded.$1, loaded.$2, loaded.$3);
   });
   late final _guide = FirstRunGuide(onChanged: widget.profileStore.saveGuideStep);
@@ -215,6 +217,7 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
 
   Future<void> _saveProfile(Profile profile) async {
     setState(() => _profile = profile);
+    useColorSet(profile.colors, context);
     (await _loading).$2.profile = profile;
     await widget.profileStore.save(profile);
     _access?.profileChanged();

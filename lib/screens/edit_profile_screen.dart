@@ -95,6 +95,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       heightCm: _height.text == _heightBefore ? old.heightCm : metric(height.value, Units.inchToCm),
       weightKg: _asksWeight ? metric(weight.value, Units.lbToKg) : old.weightKg,
       drawingsChoice: old.drawingsChoice,
+      colors: old.colors,
     );
   }
 

@@ -254,7 +254,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                       onTap: _create,
                       child: Row(
                         children: [
-                          const CircleAvatar(
+                          CircleAvatar(
                             backgroundColor: StillsetColors.surfaceRaised,
                             child: Icon(Icons.add_rounded, color: StillsetColors.work),
                           ),

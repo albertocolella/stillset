@@ -1,3 +1,5 @@
+import 'dart:ui' show Color;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
@@ -10,9 +12,9 @@ import 'notification_taps.dart';
 import 'workout_engine.dart';
 import 'workout_taps.dart';
 
-/// The lime of every notification's icon. One colour is enough: on a light
+/// The work colour, on every notification's icon. One colour is enough: on a light
 /// background Android darkens it by itself until it stands out.
-const notificationColor = StillsetColors.work;
+Color get notificationColor => StillsetColors.work;
 
 /// Tells the person the workout moved on while the app is in the
 /// background: a set starts, a rest starts, or the workout ends. Alerts are
