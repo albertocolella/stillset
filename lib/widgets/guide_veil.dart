@@ -30,6 +30,10 @@ class GuideVeil extends StatefulWidget {
   static Animation<double> fallOf(BuildContext context) =>
       context.findAncestorStateOfType<_GuideVeilState>()?._fall ?? kAlwaysCompleteAnimation;
 
+  /// Whether the screen on top is one the first launch leads through, with
+  /// no dialog or sheet over it.
+  static bool get onTop => _GuideVeilState._mounted.any((v) => v.widget.active && v._current);
+
   @override
   State<GuideVeil> createState() => _GuideVeilState();
 }
@@ -53,6 +57,8 @@ class _Light {
 }
 
 class _GuideVeilState extends State<GuideVeil> with TickerProviderStateMixin {
+  static final _mounted = <_GuideVeilState>{};
+
   final _content = GlobalKey();
   final _spots = <_GuideSpotState>{};
   final _moved = _Signal();
@@ -100,6 +106,7 @@ class _GuideVeilState extends State<GuideVeil> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    _mounted.add(this);
     _shift.addListener(_onShift);
     _watch();
   }
@@ -112,6 +119,7 @@ class _GuideVeilState extends State<GuideVeil> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _mounted.remove(this);
     _wait.dispose();
     _fall.dispose();
     _fade.dispose();

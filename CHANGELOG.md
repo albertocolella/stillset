@@ -7,7 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
-- First launch: the first screen says that a short tutorial on the first steps is about to start. "Salta" skips it: no shade and no halo, neither in the first questions nor after them.
+- First launch: the first screen says that a short tutorial on the first steps is about to start. "Salta" skips it: no shade and no halo, neither in the first questions nor after them. During the tutorial, Android's back asks whether to leave it: the page stays as it is, without the tutorial. The arrow at the top still goes back.
 - The first questions no longer ask the name, which can be added in Profilo. The others are all needed again, and come after the permission for the notifications. Whoever had skipped them keeps using the app as before.
 - Exercise details have a "Muscoli" section under "Come si fa": the body from the front and from behind, large, with the main muscles in full colour, the secondary ones dimmer, and their names. A tap on the small figure in the drawing goes there. Under the exercise name only the main muscles are left.
 - First launch: each screen arrives in full light, so that everything on it is seen and can be used. The shade falls about a second later, with the halo, and waits for whoever is already touching, scrolling or typing.
