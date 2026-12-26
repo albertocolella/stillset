@@ -247,8 +247,9 @@ class _PickField extends StatelessWidget {
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
+                    // Keeps the height of a full line when the text shrinks.
+                    const Text('', style: TextStyle(fontSize: 17)),
                     Expanded(
-                      // One line, as high as the field beside it.
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: AlignmentDirectional.centerStart,

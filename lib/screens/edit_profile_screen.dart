@@ -140,10 +140,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  SectionLabel(l.birthYear),
+                  SectionLabel(l.birthDay),
                   const SizedBox(height: 8),
-                  BirthYearField(
-                    key: const Key('editProfile.birthYear'),
+                  BirthDayField(
+                    key: const Key('editProfile.birthDay'),
                     value: _born,
                     onOpen: _stopTyping,
                     onChanged: (d) => setState(() => _born = d),
@@ -153,10 +153,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  SectionLabel(l.birthDay),
+                  SectionLabel(l.birthYear),
                   const SizedBox(height: 8),
-                  BirthDayField(
-                    key: const Key('editProfile.birthDay'),
+                  BirthYearField(
+                    key: const Key('editProfile.birthYear'),
                     value: _born,
                     onOpen: _stopTyping,
                     onChanged: (d) => setState(() => _born = d),
