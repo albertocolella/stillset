@@ -755,6 +755,37 @@ class AppLocalizationsIt extends AppLocalizations {
   String get howTo => 'Come si fa';
 
   @override
+  String get musclesTitle => 'Muscoli';
+
+  @override
+  String musclesMain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Principali',
+      one: 'Principale',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String musclesSecondary(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Secondari',
+      one: 'Secondario',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bodyFront => 'Davanti';
+
+  @override
+  String get bodyBack => 'Dietro';
+
+  @override
   String get addNote => 'Aggiungi una nota';
 
   @override

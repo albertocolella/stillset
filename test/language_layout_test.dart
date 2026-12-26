@@ -242,7 +242,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       }
       await open('detail', ExerciseDetailScreen(
-          exercise: legs.exercises[1], catalogEntry: catalog.byId(legs.exercises[1].exerciseId), header: l.exerciseOf(2, 3)));
+          exercise: legs.exercises[1], catalogEntry: catalog.byId(legs.exercises[1].exerciseId), header: l.exerciseOf(2, 3)), scroll: true);
       await open('weight', LogWeightScreen(profile: profile, weights: const [], today: now));
       await open('editProfile', EditProfileScreen(profile: profile.copyWith(birthDate: DateTime(1990, 9, 27))), scroll: true);
       await open('editSkipped', const EditProfileScreen(profile: skipped, startAtWeight: true));

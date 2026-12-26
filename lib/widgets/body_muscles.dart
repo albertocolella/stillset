@@ -13,7 +13,7 @@ import 'exercise_drawing.dart';
 ///
 /// Takes no room in a build without the drawings: see [ExerciseDrawingData].
 class BodyMuscles extends StatefulWidget {
-  const BodyMuscles({super.key, required this.primary, required this.secondary, required this.sex, this.size = 1});
+  const BodyMuscles({super.key, required this.primary, required this.secondary, required this.sex, this.size = 1, this.onTap});
 
   /// Muscle names as in the catalog.
   final List<String> primary;
@@ -22,6 +22,9 @@ class BodyMuscles extends StatefulWidget {
 
   /// 1 is the usual size: [share] of the box around.
   final double size;
+
+  /// Called with a tap on the figure, or on the margin around it.
+  final VoidCallback? onTap;
 
   /// Width and margin, as a share of the drawing. The drawings are checked
   /// against them: see MAP in the program that makes them.
@@ -32,6 +35,15 @@ class BodyMuscles extends StatefulWidget {
 
   /// The part of the 512-wide canvas that the figures take.
   static const width = 300.0;
+
+  /// The figures of both sexes; null in a build without the drawings.
+  static Future<Map<String, Object?>?> load(AssetBundle bundle) async {
+    try {
+      return jsonDecode(await bundle.loadString(asset)) as Map<String, Object?>;
+    } on FlutterError {
+      return null;
+    }
+  }
 
   @override
   State<BodyMuscles> createState() => _BodyMusclesState();
@@ -50,13 +62,8 @@ class _BodyMusclesState extends State<BodyMuscles> {
   }
 
   Future<void> _load() async {
-    final String raw;
-    try {
-      raw = await DefaultAssetBundle.of(context).loadString(BodyMuscles.asset);
-    } on FlutterError {
-      return; // not in this build
-    }
-    if (mounted) setState(() => _body = jsonDecode(raw) as Map<String, Object?>);
+    final body = await BodyMuscles.load(DefaultAssetBundle.of(context));
+    if (mounted && body != null) setState(() => _body = body);
   }
 
   @override
@@ -72,11 +79,15 @@ class _BodyMusclesState extends State<BodyMuscles> {
         builder: (_, box) {
           final side = box.biggest.shortestSide;
           final width = side * BodyMuscles.share * widget.size;
-          return Padding(
-            padding: EdgeInsets.all(side * BodyMuscles.margin * widget.size),
-            child: CustomPaint(
-              size: Size(width, width * ExerciseDrawingData.canvas / BodyMuscles.width),
-              painter: back.shown > front.shown ? back : front,
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: widget.onTap,
+            child: Padding(
+              padding: EdgeInsets.all(side * BodyMuscles.margin * widget.size),
+              child: CustomPaint(
+                size: Size(width, width * ExerciseDrawingData.canvas / BodyMuscles.width),
+                painter: back.shown > front.shown ? back : front,
+              ),
             ),
           );
         },
@@ -87,10 +98,14 @@ class _BodyMusclesState extends State<BodyMuscles> {
 
 @visibleForTesting
 class BodyPainter extends CustomPainter {
-  BodyPainter(Map<String, Object?> view, List<String> primary, List<String> secondary)
+  BodyPainter(Map<String, Object?> view, List<String> primary, List<String> secondary, {this.line = 5})
       : lines = ExerciseDrawingData.parsePath(view['lines']! as String),
         primary = _areas(view, primary),
         secondary = _areas(view, secondary);
+
+  /// How thick the lines are, on the canvas. Thinner than 5, they fade away in
+  /// the small figure.
+  final double line;
 
   final Path lines;
   final List<Path> primary;
@@ -123,7 +138,7 @@ class BodyPainter extends CustomPainter {
       lines,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 5 // thinner than this, the lines fade away at this size
+        ..strokeWidth = line
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round
         ..color = StillsetColors.textPrimary,

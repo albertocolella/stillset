@@ -10,6 +10,7 @@ import '../widgets/exercise_photo.dart';
 import '../widgets/exercise_placeholder.dart';
 import '../widgets/exercise_steps.dart';
 import '../widgets/format.dart';
+import '../widgets/muscle_section.dart';
 import '../widgets/note_sheet.dart';
 
 /// The exercise image and notes at full size. The workout stays paused while
@@ -45,6 +46,17 @@ class ExerciseDetailScreen extends StatefulWidget {
 
 class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
   late String? _note = widget.exercise?.note;
+  final _muscles = GlobalKey();
+
+  void _showMuscles() {
+    final section = _muscles.currentContext;
+    if (section == null) return;
+    Scrollable.ensureVisible(
+      section,
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 450),
+      curve: Curves.easeInOutCubic,
+    );
+  }
 
   Future<void> _editNote() async {
     final text = await showNoteSheet(context, note: _note);
@@ -77,9 +89,10 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
       for (final q in catalogEntry?.equipment ?? const <String>[])
         if (q != 'other') fmt.equipment(q),
     ];
+    // Only the main ones: MuscleSection has them all.
     final muscles = [
-      ...?catalogEntry?.primaryMuscles.map(fmt.muscle),
-      ...?catalogEntry?.secondaryMuscles.map((m) => fmt.midSentence(fmt.muscle(m))),
+      for (final (i, m) in (catalogEntry?.primaryMuscles ?? const <Muscle>[]).indexed)
+        i == 0 ? fmt.muscle(m) : fmt.midSentence(fmt.muscle(m)),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -92,94 +105,105 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           icon: const Icon(Icons.close_rounded),
         ),
       ),
-      body: ListView(
+      // Not a lazy list: the tap on the small figure looks for the muscles, further down.
+      body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-        children: [
-          AspectRatio(
-            aspectRatio: 1,
-            child: Container(
-              decoration: BoxDecoration(
-                color: StillsetColors.surface,
-                border: Border.all(color: StillsetColors.border),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              alignment: Alignment.center,
-              clipBehavior: Clip.antiAlias,
-              child: ExercisePhoto(
-                exercise: catalogEntry,
-                placeholder: ExerciseDrawing(
-                  exerciseId: id,
-                  sex: AppScope.maybeOf(context)?.profile?.drawings,
-                  bodyMap: catalogEntry,
-                  placeholder: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      children: [
-                        Expanded(child: ExercisePlaceholder(exercise: catalogEntry)),
-                        // Own exercises get a picture only if the person adds one.
-                        if (catalogEntry?.custom != true)
-                          Text(l.imageComing, style: const TextStyle(color: StillsetColors.textTertiary)),
-                      ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            AspectRatio(
+              aspectRatio: 1,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: StillsetColors.surface,
+                  border: Border.all(color: StillsetColors.border),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                alignment: Alignment.center,
+                clipBehavior: Clip.antiAlias,
+                child: ExercisePhoto(
+                  exercise: catalogEntry,
+                  placeholder: ExerciseDrawing(
+                    exerciseId: id,
+                    sex: AppScope.maybeOf(context)?.profile?.drawings,
+                    bodyMap: catalogEntry,
+                    onBodyMapTap: _showMuscles,
+                    placeholder: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        children: [
+                          Expanded(child: ExercisePlaceholder(exercise: catalogEntry)),
+                          // Own exercises get a picture only if the person adds one.
+                          if (catalogEntry?.custom != true)
+                            Text(l.imageComing, style: const TextStyle(color: StillsetColors.textTertiary)),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-          const SizedBox(height: 20),
-          Text(context.exerciseName(id, exercise?.name ?? catalogEntry!.name), style: StillsetFonts.heading(28)),
-          if (muscles.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(muscles.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),
-          ],
-          if (exercise == null && equipment.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(equipment.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),
-          ],
-          for (final note in notes) ...[
-            const SizedBox(height: 24),
-            InkWell(
-              key: canWrite ? const Key('detail.note') : null,
-              onTap: canWrite ? _editNote : null,
-              borderRadius: BorderRadius.circular(8),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SectionLabel(note.routine == null ? l.yourNotes : '${l.yourNotes} · ${note.routine}'),
-                        const SizedBox(height: 8),
-                        Text(
-                          note.text,
-                          style: const TextStyle(fontSize: 16, height: 1.5, color: Color(0xFFD4D4D8)),
-                        ),
-                      ],
+            const SizedBox(height: 20),
+            Text(context.exerciseName(id, exercise?.name ?? catalogEntry!.name), style: StillsetFonts.heading(28)),
+            if (muscles.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(muscles.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),
+            ],
+            if (exercise == null && equipment.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(equipment.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),
+            ],
+            for (final note in notes) ...[
+              const SizedBox(height: 24),
+              InkWell(
+                key: canWrite ? const Key('detail.note') : null,
+                onTap: canWrite ? _editNote : null,
+                borderRadius: BorderRadius.circular(8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SectionLabel(note.routine == null ? l.yourNotes : '${l.yourNotes} · ${note.routine}'),
+                          const SizedBox(height: 8),
+                          Text(
+                            note.text,
+                            style: const TextStyle(fontSize: 16, height: 1.5, color: Color(0xFFD4D4D8)),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (canWrite) ...[
-                    const SizedBox(width: 12),
-                    Icon(Icons.edit_outlined, size: 20, color: StillsetColors.textSecondary, semanticLabel: l.edit),
+                    if (canWrite) ...[
+                      const SizedBox(width: 12),
+                      Icon(Icons.edit_outlined, size: 20, color: StillsetColors.textSecondary, semanticLabel: l.edit),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-          ],
-          if (canWrite && notes.isEmpty) ...[
-            const SizedBox(height: 12),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: const Key('detail.addNote'),
-                onPressed: _editNote,
-                style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                icon: const Icon(Icons.add_rounded),
-                label: Text(l.addNote),
+            ],
+            if (canWrite && notes.isEmpty) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('detail.addNote'),
+                  onPressed: _editNote,
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                  icon: const Icon(Icons.add_rounded),
+                  label: Text(l.addNote),
+                ),
               ),
-            ),
+            ],
+            ExerciseSteps(exerciseId: id),
+            if (catalogEntry != null)
+              MuscleSection(
+                key: _muscles,
+                exercise: catalogEntry,
+                sex: AppScope.maybeOf(context)?.profile?.drawings,
+              ),
           ],
-          ExerciseSteps(exerciseId: id),
-        ],
+        ),
       ),
       bottomNavigationBar: picked == null
           ? null

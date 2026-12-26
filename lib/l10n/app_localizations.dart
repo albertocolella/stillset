@@ -1309,6 +1309,36 @@ abstract class AppLocalizations {
   /// **'Come si fa'**
   String get howTo;
 
+  /// No description provided for @musclesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Muscoli'**
+  String get musclesTitle;
+
+  /// No description provided for @musclesMain.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Principale} other{Principali}}'**
+  String musclesMain(int count);
+
+  /// No description provided for @musclesSecondary.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{Secondario} other{Secondari}}'**
+  String musclesSecondary(int count);
+
+  /// No description provided for @bodyFront.
+  ///
+  /// In it, this message translates to:
+  /// **'Davanti'**
+  String get bodyFront;
+
+  /// No description provided for @bodyBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Dietro'**
+  String get bodyBack;
+
   /// No description provided for @addNote.
   ///
   /// In it, this message translates to:
