@@ -406,6 +406,9 @@ void main() {
     final state = AppState(catalog: catalog, store: MemoryStore());
     await tester.pumpWidget(app(state, FirstRunGuide()));
     await tester.pumpAndSettle();
+    // Without the guide nothing scrolls to today, below the fold at the weekend.
+    await tester.ensureVisible(find.byKey(Key('week.day.${DateTime.now().weekday}'), skipOffstage: false));
+    await tester.pumpAndSettle();
     await tap(tester, today);
     expect(marked('assign.rest'), isTrue);
   });
