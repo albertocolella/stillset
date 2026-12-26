@@ -7,6 +7,8 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- First launch: the first screen says that a short tutorial on the first steps is about to start. "Salta" skips it: no shade and no halo, neither in the first questions nor after them.
+- The first questions no longer ask the name, which can be added in Profilo. The others are all needed again, and come after the permission for the notifications. Whoever had skipped them keeps using the app as before.
 - Exercise details have a "Muscoli" section under "Come si fa": the body from the front and from behind, large, with the main muscles in full colour, the secondary ones dimmer, and their names. A tap on the small figure in the drawing goes there. Under the exercise name only the main muscles are left.
 - First launch: each screen arrives in full light, so that everything on it is seen and can be used. The shade falls about a second later, with the halo, and waits for whoever is already touching, scrolling or typing.
 - At the end of a workout, "Aggiornare la routine?" lists what was changed with − and +: weight, reps and time. A + beside each exercise saves its change at once, and another tap takes it back. Fewer reps or less time at the same weight are not listed. Without changes nothing is asked.
@@ -21,10 +23,10 @@ that section into the GitHub release notes.
 - Choosing exercises, a line under the filters says how many there are, and how many the search and the filters leave.
 - Credits: a line says that the exercise drawings are © Alberto Colella, all rights reserved. It shows only in builds that have them.
 - While typing, a tap anywhere outside the field closes the keyboard, everywhere in the app. Switches and buttons still answer to that same tap. In the first questions the next one then lights up.
-- First launch: everything but what to tap or fill in is in the shade, in the first questions and in the guide to the first workout. It can still be read and tapped. In the first questions the shade is lighter, and the answers given and "Salta" stay in the light.
+- First launch: everything but what to tap or fill in is in the shade, in the first questions and in the guide to the first workout. It can still be read and tapped. In the first questions the shade is lighter, and the answers given stay in the light.
 - The app is free and complete: nothing is sold in it, and it does not connect to the internet. The privacy policy says so.
 - In a set with reps, "Fatto" quickly fills the ring with green, then the workout moves on by itself. The ring is empty until then, as in a timed set. The button is a tick, round like pause and resume; screen readers still say "Fatto".
-- The first questions can be skipped. What is not given is never made up: without a weight there is no calorie estimate, and a tap on its place offers to add it. The units follow the phone's country. Everything can be added in "I tuoi dati", where a field can now also be left empty.
+- In "I tuoi dati" a field can now be left empty. What is not given is never made up: without a weight there is no calorie estimate, and a tap on its place offers to add it.
 - The workout's notifications have buttons: "Pausa" in a timed set, "Fatto" in a set with reps, "Pausa" and "Salta" in a rest, "Riprendi" while paused, "Inizia" at the end of the warm-up. They work with the screen off and after Android has closed the app, and timer, alerts and notification stay together. Opened again after that, the app goes back to the workout where it is.
 - The reminder "È ora di allenarti" has "Inizia", which opens the app and starts the workout of the day.
 - An alert goes away when the step it announced ends, and alerts call the exercises by their name in the app's language.
@@ -33,9 +35,8 @@ that section into the GitHub release notes.
 - Before Android 12, with the phone's light theme, the window behind the app is black instead of white, so it cannot flash while the app opens or the keyboard appears.
 - Fix: exercises brought in by a restored copy or an import stayed separate from the same ones in the list, without a picture. They are now linked when their name matches, in any of the app's languages, on import, on restore and when the app opens. Sets, weights, notes, history and records stay. Your own exercises with a photo, or with different equipment, are left alone.
 - In a routine and in the sets of an exercise, the first row slides a little to the left and shows the bin behind it, to tell that a swipe deletes it, during the first-launch guide too. Exercises stop once one has been deleted that way, sets once a set has.
-- While typing a name, the keyboard shows "next" instead of a tick: it leads to the next question, or in a new routine to "Aggiungi esercizio". Searching an exercise, it shows the lens.
-- The permission for notifications, and on newer phones the one for alerts on time, is asked right after the first questions, with a line on what it is for. The first workout starts without interruptions. After "Non ora", Profilo → Allenamento says that alerts are off and opens the settings.
-- The first questions greet: "Ciao!", then with the name as it is typed.
+- While typing the name of a new routine, the keyboard shows "next" instead of a tick: it leads to "Aggiungi esercizio". Searching an exercise, it shows the lens.
+- The permission for notifications, and on newer phones the one for alerts on time, is asked right before the first questions, with a line on what it is for. The first workout starts without interruptions. After "Non ora", Profilo → Allenamento says that alerts are off and opens the settings.
 - The estimated calories use gender, age, height and weight, not only the weight (Mifflin-St Jeor equation). Without a date of birth they stay as before.
 - The first questions ask the date of birth too, under a shorter text. The question that lights up scrolls into view.
 - Profilo: tapping your name opens "I tuoi dati", to change name, gender, date of birth and height, which could not be changed before.

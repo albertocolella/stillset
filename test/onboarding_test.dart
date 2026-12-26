@@ -8,6 +8,7 @@ import 'package:stillset/screens/onboarding_screen.dart';
 import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/common.dart';
+import 'package:stillset/widgets/first_run_guide.dart';
 import 'package:stillset/widgets/guide_veil.dart';
 
 import 'test_locale.dart';
@@ -64,7 +65,6 @@ void main() {
       await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
       await tester.pumpAndSettle();
     }
-    await tester.enterText(find.byKey(const Key('onboarding.name')), 'Alberto');
     await show(find.text(imperial ? 'lb · in' : 'kg · cm'));
     await tester.tap(find.text(imperial ? 'lb · in' : 'kg · cm'));
     await show(find.text(sex));
@@ -86,7 +86,7 @@ void main() {
     expect(
       profile,
       Profile(
-        name: 'Alberto',
+        name: '',
         sex: Sex.female,
         birthDate: birthDate,
         units: UnitSystem.metric,
@@ -109,7 +109,7 @@ void main() {
     expect(Profile.fromJson(profile.toJson()).sex, Sex.nonBinary);
   });
 
-  testWidgets('one halo at a time leads from the name to Inizia', (tester) async {
+  testWidgets('one halo at a time leads from the gender to Inizia', (tester) async {
     tester.view.physicalSize = const Size(1080, 3600);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -130,24 +130,18 @@ void main() {
     }
 
     Finder field(String name) => find.byKey(Key('onboarding.$name'));
-    await lit('name');
-    await tester.tap(field('name'));
-    await lit('name');
-    await tester.enterText(field('name'), 'Alberto');
-    await lit(null); // Still typing: only the field's own outline is lime.
-    expect(tester.testTextInput.isVisible, isTrue);
-    expect(tester.testTextInput.setClientArgs!['inputAction'], 'TextInputAction.next');
-    await tester.testTextInput.receiveAction(TextInputAction.next);
     await lit('gender');
-    expect(tester.testTextInput.isVisible, isFalse);
     await tester.tap(find.text('Uomo'));
     await lit('birthDate');
     await pickBirthDate(tester);
     await lit('units');
     await tester.tap(find.text('kg · cm'));
     await lit('height');
+    await tester.tap(field('height'));
+    await lit('height');
     await tester.enterText(field('height'), '178');
-    await lit(null);
+    await lit(null); // Still typing: only the field's own outline is lime.
+    expect(tester.testTextInput.isVisible, isTrue);
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await lit('weight');
     tester.view.viewInsets = const FakeViewPadding(bottom: 900);
@@ -157,8 +151,8 @@ void main() {
     tester.view.viewInsets = FakeViewPadding.zero;
     await tester.pump();
     await lit('start');
-    await tester.enterText(field('name'), '');
-    await lit('name');
+    await tester.enterText(field('weight'), '');
+    await lit('weight');
   });
 
   testWidgets('on a short phone each question scrolls into view when it lights up', (tester) async {
@@ -177,8 +171,6 @@ void main() {
       home: OnboardingScreen(onDone: (_) {}),
     ));
     Finder field(String name) => find.byKey(Key('onboarding.$name'));
-    await tester.enterText(field('name'), 'Alberto');
-    await tester.testTextInput.receiveAction(TextInputAction.next);
     await tester.pumpAndSettle();
     expect(find.text('Non binario / preferisco non dirlo').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Uomo').hitTestable());
@@ -189,45 +181,6 @@ void main() {
     await tester.tap(find.text('kg · cm').hitTestable());
     await tester.pumpAndSettle();
     expect(field('height').hitTestable(), findsOneWidget);
-  });
-
-  testWidgets('the greeting takes the name, and a long one never moves the form', (tester) async {
-    tester.view.physicalSize = const Size(640, 1280);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
-    for (final scale in [1.0, 2.0]) {
-      tester.platformDispatcher.textScaleFactorTestValue = scale;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(MaterialApp(
-        key: UniqueKey(),
-        locale: testLocale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: buildStillsetTheme(),
-        home: OnboardingScreen(onDone: (_) {}),
-      ));
-      final greeting = find.byKey(const Key('onboarding.greeting'));
-      final field = find.byKey(const Key('onboarding.name'), skipOffstage: false);
-      String shown() => tester.widget<Text>(greeting).data!;
-      expect(shown(), 'Ciao!');
-      Future<double> fieldAfter(String name) async {
-        tester.widget<TextField>(field).controller!.text = name;
-        await tester.pump();
-        expect(tester.getRect(greeting).right, lessThanOrEqualTo(300.01), reason: '$name at $scale');
-        return tester.getTopLeft(field).dy;
-      }
-
-      final top = await fieldAfter('');
-      expect(await fieldAfter('Alberto '), top);
-      expect(shown(), 'Ciao, Alberto!');
-      expect(await fieldAfter('Massimiliano'), top);
-      expect(shown(), 'Ciao, Massimiliano!');
-      expect(await fieldAfter('Maria Francesca Alessandra ' * 4), top);
-      expect(shown(), endsWith('…!'));
-      expect(await fieldAfter('👩‍👩‍👧' * 60), top);
-      await fieldAfter('');
-      expect(shown(), 'Ciao!');
-    }
   });
 
   testWidgets('answers given stay in the light, questions to come do not', (tester) async {
@@ -243,17 +196,13 @@ void main() {
     ));
     bool answered(Finder f) =>
         tester.widget<GuideSpot>(find.ancestor(of: f, matching: find.byType(GuideSpot)).last).on;
-    final name = find.byKey(const Key('onboarding.name'));
     final height = find.byKey(const Key('onboarding.height'));
-    expect(answered(find.byKey(const Key('onboarding.greeting'))), isTrue);
-    expect(answered(find.text('Salta')), isTrue);
-    for (final f in [name, find.text('Donna'), height]) {
+    expect(answered(find.text('Ciao!')), isTrue);
+    for (final f in [find.text('Donna'), height]) {
       expect(answered(f), isFalse);
     }
-    await tester.enterText(name, 'Alberto');
     await tester.tap(find.text('Donna'));
     await tester.pump();
-    expect(answered(name), isTrue);
     expect(answered(find.text('Donna')), isTrue);
     expect(answered(height), isFalse);
     // The height waits for the units.
@@ -289,7 +238,6 @@ void main() {
     expect(field('height').enabled, isTrue);
     expect(field('weight').enabled, isTrue);
 
-    await tester.enterText(find.byKey(const Key('onboarding.name')), 'Alberto');
     await tester.enterText(find.byKey(const Key('onboarding.height')), '70');
     await tester.enterText(find.byKey(const Key('onboarding.weight')), '165');
     await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -309,31 +257,23 @@ void main() {
     expect(result!.units, UnitSystem.imperial);
   });
 
-  for (final (country, units) in [('IT', UnitSystem.metric), ('US', UnitSystem.imperial)]) {
-    testWidgets('Salta in $country: nothing is made up, answers given are kept', (tester) async {
-      tester.view.physicalSize = const Size(1080, 3600);
-      tester.view.devicePixelRatio = 3;
-      addTearDown(tester.view.reset);
-      tester.platformDispatcher.localeTestValue = Locale('en', country);
-      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
-      Profile? result;
-      await tester.pumpWidget(MaterialApp(
-        locale: testLocale,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        theme: buildStillsetTheme(),
-        home: OnboardingScreen(onDone: (p) => result = p),
-      ));
-      await tester.tap(find.text('Salta'));
-      expect(result, Profile(units: units));
-      expect(result!.drawings, Sex.male);
-      expect(Profile.fromJson(result!.toJson()), result);
-
-      await tester.enterText(find.byKey(const Key('onboarding.name')), 'Alberto');
-      await tester.tap(find.text('Donna'));
-      await tester.pump();
-      await tester.tap(find.text('Salta'));
-      expect(result, Profile(name: 'Alberto', sex: Sex.female, units: units));
-    });
-  }
+  testWidgets('without the tutorial there is no halo and no shade, and all is needed as well', (tester) async {
+    tester.view.physicalSize = const Size(1080, 3600);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    Profile? result;
+    await tester.pumpWidget(MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: buildStillsetTheme(),
+      home: OnboardingScreen(guided: false, onDone: (p) => result = p),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.widgetList<PulsingHalo>(find.byType(PulsingHalo)).any((h) => h.lit), isFalse);
+    expect(find.byKey(const Key('guide.veil')), paintsNothing);
+    expect(find.text('Salta'), findsNothing);
+    await tester.tap(find.text('Inizia'));
+    expect(result, isNull);
+  });
 }

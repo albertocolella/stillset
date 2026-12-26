@@ -122,6 +122,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Sin el permiso «Alarmas y recordatorios», Android puede entregarlos tarde.';
 
   @override
+  String get tutorialIntroTitle => 'Te muestro los primeros pasos';
+
+  @override
+  String get tutorialIntroBody =>
+      'Un breve tutorial: toca lo que se ilumina y prepara tu primera rutina.';
+
+  @override
+  String get tutorialIntroStart => 'Muéstrame';
+
+  @override
   String get alertsOffNote =>
       'Las notificaciones están desactivadas: con la pantalla apagada o en otra app no recibes los avisos del entrenamiento.';
 
@@ -131,11 +141,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get onboardingTitle => '¡Hola!';
-
-  @override
-  String onboardingTitleNamed(String name) {
-    return '¡Hola, $name!';
-  }
 
   @override
   String get onboardingBody =>

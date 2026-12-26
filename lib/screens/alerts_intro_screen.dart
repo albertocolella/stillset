@@ -6,7 +6,7 @@ import '../widgets/format.dart';
 import '../widgets/wordmark.dart';
 import '../workout/alert_permissions.dart';
 
-/// After the first questions: says what the notifications are for before
+/// Before the first questions: says what the notifications are for before
 /// Android asks, so that the first workout starts undisturbed. Someone who
 /// turns them on also gets a second page about exact alarms, on the phones
 /// that ask for them apart. "Non ora" goes on, and is not asked again.

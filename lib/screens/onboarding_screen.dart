@@ -11,13 +11,18 @@ import '../widgets/profile_fields.dart';
 import '../widgets/wordmark.dart';
 
 /// The questions, in the order their halos light up, then "Inizia".
-enum _Step { name, gender, birthDate, units, height, weight, start }
+enum _Step { gender, birthDate, units, height, weight, start }
 
-/// First launch: name, gender, date of birth, units, height and weight.
-/// Everything can be skipped, and changed later from the profile. A pulsing halo, like the
-/// first-run guide's, shows what to fill in next.
+/// First launch: gender, date of birth, units, height and weight.
+/// All are needed to go on, and can be changed later from the profile, where
+/// a name can be added too. While
+/// [guided], a pulsing halo, like the first-run guide's, shows what to fill
+/// in next.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key, required this.onDone});
+  const OnboardingScreen({super.key, this.guided = true, required this.onDone});
+
+  /// False for someone who has skipped the tutorial: no shade and no halo.
+  final bool guided;
 
   final ValueChanged<Profile> onDone;
 
@@ -26,10 +31,8 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBindingObserver, UnfocusWithKeyboard {
-  final _name = TextEditingController();
   final _height = TextEditingController();
   final _weight = TextEditingController();
-  final _nameFocus = FocusNode();
   final _heightFocus = FocusNode();
   final _weightFocus = FocusNode();
 
@@ -41,14 +44,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   @override
   void initState() {
     super.initState();
-    for (final Listenable c in [_name, _height, _weight, _nameFocus, _heightFocus, _weightFocus]) {
+    for (final Listenable c in [_height, _weight, _heightFocus, _weightFocus]) {
       c.addListener(() => setState(() {}));
     }
   }
 
   final _scroll = ScrollController();
   final _stepKeys = {for (final s in _Step.values) s: GlobalKey()};
-  _Step? _shown = _Step.name;
+  _Step? _shown = _Step.gender;
 
   /// Brings the question that has just lit up into view, if it isn't.
   void _follow(_Step? step) {
@@ -75,15 +78,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   @override
-  List<FocusNode> get typingFields => [_nameFocus, _heightFocus, _weightFocus];
+  List<FocusNode> get typingFields => [_heightFocus, _weightFocus];
 
   @override
   void dispose() {
     _scroll.dispose();
-    _nameFocus.dispose();
     _heightFocus.dispose();
     _weightFocus.dispose();
-    _name.dispose();
     _height.dispose();
     _weight.dispose();
     super.dispose();
@@ -98,10 +99,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   /// being typed in is already outlined in lime, and a halo elsewhere would
   /// make two.
   _Step? get _step {
-    if (_nameFocus.hasFocus) return _name.text.trim().isEmpty ? _Step.name : null;
     if (_heightFocus.hasFocus) return _filled(_height) ? null : _Step.height;
     if (_weightFocus.hasFocus) return _filled(_weight) ? null : _Step.weight;
-    if (_name.text.trim().isEmpty) return _Step.name;
     if (_sex == null) return _Step.gender;
     if (_birthDate == null) return _Step.birthDate;
     if (_units == null) return _Step.units;
@@ -121,33 +120,30 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   }
 
   bool get _complete =>
-      _name.text.trim().isNotEmpty &&
       _sex != null &&
       _birthDate != null &&
       _units != null &&
       _filled(_height) &&
       _filled(_weight);
 
-  /// The answers given so far, in metric. "Salta" keeps them too; the units
-  /// not chosen are the usual ones of the phone's country.
+  /// The answers, in metric, once they are [_complete].
   Profile get _profile {
-    final units = _units ?? UnitSystem.of(View.of(context).platformDispatcher.locale.countryCode);
-    final metric = units == UnitSystem.metric;
-    final height = _filled(_height) ? _parse(_height) : null;
-    final weight = _filled(_weight) ? _parse(_weight) : null;
+    final metric = _units == UnitSystem.metric;
+    final height = _parse(_height)!;
+    final weight = _parse(_weight)!;
     return Profile(
-      name: _name.text.trim(),
+      name: '',
       sex: _sex,
       birthDate: _birthDate,
-      units: units,
-      heightCm: height == null || metric ? height : Units.inchToCm(height),
-      weightKg: weight == null || metric ? weight : Units.lbToKg(weight),
+      units: _units!,
+      heightCm: metric ? height : Units.inchToCm(height),
+      weightKg: metric ? weight : Units.lbToKg(weight),
     );
   }
 
   @override
   Widget build(BuildContext context) => GuideVeil(
-        active: true,
+        active: widget.guided,
         // Lighter than in the guide: these are questions of one form.
         shade: 0.45,
         child: _screen(context),
@@ -156,7 +152,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
   Widget _screen(BuildContext context) {
     final l = context.l10n;
     final units = _units;
-    final step = _step;
+    final step = widget.guided ? _step : null;
     _follow(step);
     Widget halo(_Step s, Widget child, {double radius = 16}) => PulsingHalo(
           key: _stepKeys[s],
@@ -182,7 +178,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     GuideSpot(on: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     const Align(alignment: Alignment.centerLeft, child: StillsetWordmark(size: 22)),
                     const SizedBox(height: 28),
-                    _Greeting(name: _name.text.trim()),
+                    Text(l.onboardingTitle, style: StillsetFonts.heading(32)),
                     const SizedBox(height: 8),
                     Text(
                       l.onboardingBody,
@@ -190,25 +186,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     ),
                     ])),
                     const SizedBox(height: 26),
-                    GuideSpot(on: _name.text.trim().isNotEmpty, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    SectionLabel(l.name),
-                    const SizedBox(height: 8),
-                    halo(
-                      _Step.name,
-                      TextField(
-                        key: const Key('onboarding.name'),
-                        controller: _name,
-                        focusNode: _nameFocus,
-                        textCapitalization: TextCapitalization.words,
-                        // On to the gender, which is not typed: the keyboard
-                        // closes, and does not jump to the height.
-                        textInputAction: TextInputAction.next,
-                        onEditingComplete: stopTyping,
-                        style: const TextStyle(fontSize: 17),
-                      ),
-                    ),
-                    ])),
-                    const SizedBox(height: 18),
                     GuideSpot(on: _sex != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     SectionLabel(l.gender),
                     const SizedBox(height: 8),
@@ -278,7 +255,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
               child: halo(
                 _Step.start,
                 GradientButton(
@@ -288,85 +265,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                 radius: 30,
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              // Never in the shade: skipping is as good an answer.
-              child: TextButton(
-                key: const Key('onboarding.skip'),
-                onPressed: () => widget.onDone(_profile),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: GuideSpot(
-                    on: true,
-                    child: Text(l.skip, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
-                  ),
-                ),
-              ),
-            ),
           ],
         ),
       ),
-    );
-  }
-}
-
-/// "Ciao!", then "Ciao, Alberto!" while the name is typed. Always one line of
-/// the same height, so the field below never moves: a long name makes the
-/// text smaller, and a very long one is cut.
-class _Greeting extends StatelessWidget {
-  const _Greeting({required this.name});
-
-  final String name;
-
-  static const _size = 32.0;
-
-  /// As small as the text gets, also with large system text: a whole name
-  /// reads better than a big half.
-  static const _smallest = 20.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final style = DefaultTextStyle.of(context).style.merge(StillsetFonts.heading(_size));
-    final scaler = MediaQuery.textScalerOf(context);
-    final full = name.isEmpty ? l.onboardingTitle : l.onboardingTitleNamed(name);
-    return LayoutBuilder(
-      builder: (context, box) {
-        Size measure(String text) {
-          final painter = TextPainter(
-            text: TextSpan(text: text, style: style),
-            textDirection: Directionality.of(context),
-            textScaler: scaler,
-            maxLines: 1,
-          )..layout();
-          final size = painter.size;
-          painter.dispose();
-          return size;
-        }
-
-        final widest = box.maxWidth * scaler.scale(_size) / _smallest;
-        var shown = full;
-        // Cut the name and not the end of the sentence.
-        for (var left = name.characters; measure(shown).width > widest && left.length > 1;) {
-          left = left.skipLast(1);
-          shown = l.onboardingTitleNamed('${left.toString().trimRight()}…');
-        }
-        return SizedBox(
-          height: measure(l.onboardingTitle).height,
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              shown,
-              key: const Key('onboarding.greeting'),
-              semanticsLabel: full,
-              style: StillsetFonts.heading(_size),
-              maxLines: 1,
-              softWrap: false,
-            ),
-          ),
-        );
-      },
     );
   }
 }

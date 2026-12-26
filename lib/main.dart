@@ -20,6 +20,7 @@ import 'screens/alerts_intro_screen.dart';
 import 'screens/home_shell.dart';
 import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
+import 'screens/tutorial_intro_screen.dart';
 import 'theme/stillset_theme.dart';
 import 'widgets/first_run_guide.dart';
 import 'widgets/launch_ring.dart';
@@ -90,8 +91,9 @@ class StillsetApp extends StatefulWidget {
   State<StillsetApp> createState() => _StillsetAppState();
 }
 
-/// Loads the profile and the saved data, then shows the first-launch
-/// questions until a profile exists, and the tabs after that.
+/// Loads the profile and the saved data. Until a profile exists it announces
+/// the tutorial, asks for the alerts and then the first-launch questions;
+/// after that it shows the tabs.
 class _StillsetAppState extends State<StillsetApp> {
   late final Future<(Profile?, AppState, AppLanguage)> _loading =
       (widget.profileStore.load(), widget.loadState(), widget.profileStore.loadLanguage(), _loadGuide()).wait
@@ -108,14 +110,25 @@ class _StillsetAppState extends State<StillsetApp> {
   }
   Profile? _profile;
 
-  /// The permission to ask for after the first questions, while its screen
+  /// Whether the person wants the tutorial; null until they have chosen, on
+  /// the very first screen.
+  bool? _tutorial;
+
+  /// The permission to ask for before the first questions, while its screen
   /// is open.
   AlertPermission? _alertsIntro;
 
-  Future<void> _finishOnboarding(Profile profile) async {
-    _alertsIntro = await widget.alertPermissions.missing();
+  Future<void> _chooseTutorial(bool wanted) async {
+    final missing = await widget.alertPermissions.missing();
     if (!mounted) return;
-    _guide.begin();
+    setState(() {
+      _alertsIntro = missing;
+      _tutorial = wanted;
+    });
+  }
+
+  Future<void> _finishOnboarding(Profile profile) async {
+    if (_tutorial ?? false) _guide.begin();
     await _saveProfile(profile);
   }
 
@@ -184,13 +197,20 @@ class _StillsetAppState extends State<StillsetApp> {
           // The launch ring covers it until the data is loaded.
           home = const Scaffold();
         } else if (profile == null) {
-          home = OnboardingScreen(onDone: _finishOnboarding);
-        } else if (_alertsIntro case final first?) {
-          home = AlertsIntroScreen(
-            first: first,
-            permissions: widget.alertPermissions,
-            onDone: () => setState(() => _alertsIntro = null),
-          );
+          if (_tutorial == null) {
+            home = TutorialIntroScreen(
+              onStart: () => _chooseTutorial(true),
+              onSkip: () => _chooseTutorial(false),
+            );
+          } else if (_alertsIntro case final first?) {
+            home = AlertsIntroScreen(
+              first: first,
+              permissions: widget.alertPermissions,
+              onDone: () => setState(() => _alertsIntro = null),
+            );
+          } else {
+            home = OnboardingScreen(guided: _tutorial!, onDone: _finishOnboarding);
+          }
         } else {
           home = HomeShell(
             profile: profile,

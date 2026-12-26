@@ -277,6 +277,24 @@ abstract class AppLocalizations {
   /// **'Senza il permesso «Sveglie e promemoria», Android può farli arrivare in ritardo.'**
   String get alertsExactBody;
 
+  /// No description provided for @tutorialIntroTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Ti mostro i primi passi'**
+  String get tutorialIntroTitle;
+
+  /// No description provided for @tutorialIntroBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Un breve tutorial: tocca ciò che si illumina e prepari la tua prima routine.'**
+  String get tutorialIntroBody;
+
+  /// No description provided for @tutorialIntroStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Mostrami'**
+  String get tutorialIntroStart;
+
   /// No description provided for @alertsOffNote.
   ///
   /// In it, this message translates to:
@@ -294,12 +312,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Ciao!'**
   String get onboardingTitle;
-
-  /// No description provided for @onboardingTitleNamed.
-  ///
-  /// In it, this message translates to:
-  /// **'Ciao, {name}!'**
-  String onboardingTitleNamed(String name);
 
   /// No description provided for @onboardingBody.
   ///

@@ -33,6 +33,7 @@ import 'package:stillset/screens/player_screen.dart';
 import 'package:stillset/screens/routine_editor_screen.dart';
 import 'package:stillset/screens/session_detail_screen.dart';
 import 'package:stillset/screens/week_recap_screen.dart';
+import 'package:stillset/screens/tutorial_intro_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/workout/alert_permissions.dart';
 import 'package:stillset/workout/rest_alerts.dart';
@@ -188,14 +189,10 @@ void main() {
       final l = await AppLocalizations.delegate.load(locale);
 
       await open('onboarding', OnboardingScreen(onDone: (_) {}), scroll: true);
-      await open('greeting', OnboardingScreen(onDone: (_) {}));
-      for (final (k, name) in ['Alberto', 'Massimiliano', 'Maria Francesca Alessandra De Santis'].indexed) {
-        tester.widget<TextField>(find.byKey(const Key('onboarding.name'))).controller!.text = name;
-        await look('greeting$k');
-      }
       for (final p in AlertPermission.values) {
         await open('alerts.${p.name}', AlertsIntroScreen(first: p, permissions: const LocalAlertPermissions(), onDone: () {}));
       }
+      await open('tutorial', TutorialIntroScreen(onStart: () {}, onSkip: () {}));
       await open('week', home(), scroll: true);
       for (final (name, tab) in [('routines', l.tabRoutines), ('history', l.tabHistory), ('profile', l.tabProfile)]) {
         place = name;
