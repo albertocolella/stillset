@@ -1058,23 +1058,10 @@
       }
     }
   },
-  "updateRoutineHint": "Varrà dalla prossima volta.",
-  "updateRoutine": "{count, plural, =1{Aggiorna la routine} other{Aggiorna le routine}}",
-  "@updateRoutine": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "routineUpdated": "{count, plural, =1{Routine aggiornata} other{Routine aggiornate}}",
-  "@routineUpdated": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
+  "updateRoutineHint": "Tocca + per salvare una modifica.",
+  "updateRoutine": "Aggiorna la routine",
+  "routineUpdated": "Routine aggiornata",
+  "routineChangeUndone": "Modifica annullata",
   "changedSets": "{count, plural, =1{serie {sets}} other{serie {sets}}}",
   "@changedSets": {
     "placeholders": {

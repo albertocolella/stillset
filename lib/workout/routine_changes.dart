@@ -67,11 +67,6 @@ class RoutineChange {
 
   bool get addsSets => to.length > from.length;
 
-  /// Offered already ticked, unless a weight went down: that may have been a
-  /// tired day.
-  bool get suggested =>
-      !from.indexed.any((e) => _compareWeight(to[e.$1].weightKg, e.$2.weightKg) < 0);
-
   /// The sets that change, the ones that change the same way together, with
   /// their numbers from 1.
   List<(PlannedSet from, PlannedSet to, List<int> numbers)> get lines {

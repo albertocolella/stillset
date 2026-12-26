@@ -342,25 +342,17 @@ class AppState extends ChangeNotifier {
     if (i >= 0) await saveRoutine(routine.withNote(i, note));
   }
 
-  /// Saves into the routines what was changed during a workout, or takes it
-  /// back with [undo]. An exercise that is no longer as expected stays as it
-  /// is.
-  Future<void> applyRoutineChanges(List<RoutineChange> changes, {bool undo = false}) {
-    Routine apply(Routine routine) {
-      final list = [...routine.exercises];
-      for (final c in changes) {
-        if (c.routineId != routine.id) continue;
-        final i = findExercise(routine, c.index, c.exerciseId);
-        if (i >= 0 && listEquals(list[i].sets, undo ? c.to : c.from)) {
-          list[i] = list[i].copyWith(sets: undo ? c.from : c.to);
-        }
-      }
-      return routine.copyWith(exercises: list);
-    }
-
-    return _update(_data.copyWith(routines: [
-      for (final r in routines) changes.any((c) => c.routineId == r.id) ? apply(r) : r,
-    ]));
+  /// Saves into its routine what a workout changed in one exercise, or takes
+  /// it back with [undo]. An exercise that is no longer as expected stays as
+  /// it is.
+  Future<void> applyRoutineChange(RoutineChange change, {bool undo = false}) async {
+    final routine = routineById(change.routineId);
+    if (routine == null) return;
+    final i = findExercise(routine, change.index, change.exerciseId);
+    if (i < 0 || !listEquals(routine.exercises[i].sets, undo ? change.to : change.from)) return;
+    final list = [...routine.exercises];
+    list[i] = list[i].copyWith(sets: undo ? change.from : change.to);
+    await saveRoutine(routine.copyWith(exercises: list));
   }
 
   /// Adds a copy of [routine] named [name] right after it. A copied warm-up

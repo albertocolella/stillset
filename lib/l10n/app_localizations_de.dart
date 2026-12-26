@@ -1702,29 +1702,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Gilt ab dem nächsten Mal.';
+  String get updateRoutineHint => 'Tippe auf +, um eine Änderung zu speichern.';
 
   @override
-  String updateRoutine(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Routinen anpassen',
-      one: 'Routine anpassen',
-    );
-    return '$_temp0';
-  }
+  String get updateRoutine => 'Routine anpassen';
 
   @override
-  String routineUpdated(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Routinen angepasst',
-      one: 'Routine angepasst',
-    );
-    return '$_temp0';
-  }
+  String get routineUpdated => 'Routine angepasst';
+
+  @override
+  String get routineChangeUndone => 'Änderung zurückgenommen';
 
   @override
   String changedSets(int count, String sets) {

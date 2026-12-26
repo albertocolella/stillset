@@ -1696,29 +1696,16 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Varrà dalla prossima volta.';
+  String get updateRoutineHint => 'Tocca + per salvare una modifica.';
 
   @override
-  String updateRoutine(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Aggiorna le routine',
-      one: 'Aggiorna la routine',
-    );
-    return '$_temp0';
-  }
+  String get updateRoutine => 'Aggiorna la routine';
 
   @override
-  String routineUpdated(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Routine aggiornate',
-      one: 'Routine aggiornata',
-    );
-    return '$_temp0';
-  }
+  String get routineUpdated => 'Routine aggiornata';
+
+  @override
+  String get routineChangeUndone => 'Modifica annullata';
 
   @override
   String changedSets(int count, String sets) {

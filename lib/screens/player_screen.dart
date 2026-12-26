@@ -2100,8 +2100,8 @@ class WorkoutSummaryScreen extends StatelessWidget {
     );
   }
 
-  /// The full button is the one of the question: these two are outlined, side
-  /// by side, or one above the other with large text.
+  /// Smaller than usual, to leave room for the question: side by side, or one
+  /// above the other with large text.
   Widget _buttonsBelowQuestion(BuildContext context) {
     final l = context.l10n;
     final style = OutlinedButton.styleFrom(

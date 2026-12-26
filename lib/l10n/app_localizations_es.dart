@@ -1703,29 +1703,16 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Valdrá desde la próxima vez.';
+  String get updateRoutineHint => 'Toca + para guardar un cambio.';
 
   @override
-  String updateRoutine(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Actualizar las rutinas',
-      one: 'Actualizar la rutina',
-    );
-    return '$_temp0';
-  }
+  String get updateRoutine => 'Actualizar la rutina';
 
   @override
-  String routineUpdated(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Rutinas actualizadas',
-      one: 'Rutina actualizada',
-    );
-    return '$_temp0';
-  }
+  String get routineUpdated => 'Rutina actualizada';
+
+  @override
+  String get routineChangeUndone => 'Cambio deshecho';
 
   @override
   String changedSets(int count, String sets) {

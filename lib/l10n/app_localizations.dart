@@ -2842,20 +2842,26 @@ abstract class AppLocalizations {
   /// No description provided for @updateRoutineHint.
   ///
   /// In it, this message translates to:
-  /// **'Varrà dalla prossima volta.'**
+  /// **'Tocca + per salvare una modifica.'**
   String get updateRoutineHint;
 
   /// No description provided for @updateRoutine.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{Aggiorna la routine} other{Aggiorna le routine}}'**
-  String updateRoutine(int count);
+  /// **'Aggiorna la routine'**
+  String get updateRoutine;
 
   /// No description provided for @routineUpdated.
   ///
   /// In it, this message translates to:
-  /// **'{count, plural, =1{Routine aggiornata} other{Routine aggiornate}}'**
-  String routineUpdated(int count);
+  /// **'Routine aggiornata'**
+  String get routineUpdated;
+
+  /// No description provided for @routineChangeUndone.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifica annullata'**
+  String get routineChangeUndone;
 
   /// No description provided for @changedSets.
   ///

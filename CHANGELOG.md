@@ -7,7 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
-- At the end of a workout, "Aggiornare la routine?" offers to save what was changed with − and +: weight, reps and time, exercise by exercise. A weight that went down starts unticked; fewer reps or less time at the same weight are not offered. Nothing is saved without the button, and "Annulla" takes it back. Without changes nothing is asked.
+- At the end of a workout, "Aggiornare la routine?" lists what was changed with − and +: weight, reps and time. A + beside each exercise saves its change at once, and another tap takes it back. Fewer reps or less time at the same weight are not listed. Without changes nothing is asked.
 - In the last set of an exercise, "+ serie" adds one more. It can be saved in the routine too.
 - A weight changed in one round stays for the next ones, and for "Un altro giro".
 - Fix: the warm-up sets of an extra round were counted as normal ones.

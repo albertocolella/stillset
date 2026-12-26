@@ -78,7 +78,6 @@ void main() {
     });
     final changes = offered(e);
     expect(changes.map((c) => c.exerciseId), ['Bench', 'Push', 'Plank']);
-    expect(changes.every((c) => c.suggested), isTrue);
     expect(changes[0].to.map((s) => s.weightKg), [20, 22.5, 22.5, 22.5]);
     expect(changes[0].lines.single.$3, [2, 3, 4]);
     expect(changes[1].to.map((s) => s.reps), [10, 12]);
@@ -98,12 +97,12 @@ void main() {
     expect(offered(heavier).single.to, List.filled(2, const PlannedSet.reps(8, weightKg: 25)));
   });
 
-  test('a lower weight is offered, but not ticked', () {
+  test('a lower weight is offered too', () {
     final e = WorkoutEngine(routines: [_routine([_reps('Bench', 2, kg: 20)])], now: t0);
     run(e, (k, j) {
       if (j == 0) e.setWeight(17.5);
     });
-    expect(offered(e).single.suggested, isFalse);
+    expect(offered(e).single.to.map((s) => s.weightKg), [17.5, 17.5]);
   });
 
   test('a timed set ended early, and less time, are ignored', () {
@@ -199,7 +198,6 @@ void main() {
       expect(e.performedSets.map((s) => (s.exerciseId, s.setIndex)), [('Bench', 0), ('Bench', 1), ('Bench', 2), ('Row', 0)]);
       final change = offered(e).single;
       expect(change.addsSets, isTrue);
-      expect(change.suggested, isTrue);
       expect(change.to.map((s) => s.weightKg), [20, 25, 25]);
     });
 
@@ -281,7 +279,7 @@ void main() {
     return state;
   }
 
-  testWidgets('the summary saves the ticked changes and takes them back', (tester) async {
+  testWidgets('each + in the summary saves one change, and takes back only that one', (tester) async {
     Future<void> tap(String key) async {
       await tester.tap(find.byKey(Key(key)));
       await tester.pump();
@@ -306,21 +304,57 @@ void main() {
     expect(find.textContaining('20 kg → 22,5 kg · serie 1', findRichText: true), findsOneWidget);
     expect(state.routineById('r')!.toJson(), routine.toJson());
 
-    await tester.tap(find.byKey(const Key('summary.updateRoutine')));
-    await tester.pumpAndSettle();
-    expect(state.routineById('r')!.exercises[0].sets, List.filled(2, const PlannedSet.reps(10, weightKg: 22.5)));
-    expect(state.routineById('r')!.exercises[1].sets.single.weightKg, 12.5);
+    List<PlannedSet> sets(int i) => state.routineById('r')!.exercises[i].sets;
+    Future<void> toggle(int i) async {
+      await tester.tap(find.byKey(Key('summary.change.r.$i')));
+      await tester.pumpAndSettle();
+    }
 
-    await tester.tap(find.byKey(const Key('summary.undoRoutine')));
-    await tester.pumpAndSettle();
+    final bench = List.filled(2, const PlannedSet.reps(10, weightKg: 22.5));
+    await toggle(0);
+    expect(find.text('Routine aggiornata'), findsOneWidget);
+    expect(sets(0), bench);
+    expect(sets(1).single.weightKg, 12.5);
+    await toggle(1);
+    expect(sets(1).single.weightKg, 10);
+
+    // Taken back in the order they were saved, not in reverse.
+    await toggle(0);
+    expect(find.text('Modifica annullata'), findsOneWidget);
+    expect(sets(0), routine.exercises[0].sets);
+    expect(sets(1).single.weightKg, 10);
+    await toggle(1);
     expect(state.routineById('r')!.toJson(), routine.toJson());
-    await tester.tap(find.byKey(const Key('summary.change.r.0')));
-    await tester.tap(find.byKey(const Key('summary.change.r.1')));
+
+    // An extra round follows what was saved, and asks only about the rest.
+    await toggle(0);
+    await tester.tap(find.byKey(const Key('summary.anotherRound')));
     await tester.pump();
-    await tester.tap(find.byKey(const Key('summary.updateRoutine')));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('GIRO 2 · SERIE 1 / 2'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await tap('player.done');
+    }
     await tester.pumpAndSettle();
-    expect(state.routineById('r')!.exercises[0].sets.length, 1);
-    expect(state.routineById('r')!.exercises[1].sets.single.weightKg, 10);
+    expect(find.byKey(const Key('summary.change.r.0')), findsNothing);
+    expect(find.byKey(const Key('summary.change.r.1')), findsOneWidget);
+    expect(sets(0), bench);
+  });
+
+  testWidgets('a screen reader hears the change, and whether it is saved', (tester) async {
+    final handle = tester.ensureSemantics();
+    await play(tester, [_routine([_reps('Bench', 1, kg: 20)])], during: () async {
+      await tester.tap(find.byTooltip('Più peso'));
+      await tester.tap(find.byKey(const Key('player.done')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 650));
+    });
+    final row = find.semantics.byLabel(RegExp('Bench'));
+    expect(row, isSemantics(label: 'Bench\n20 kg → 22,5 kg · serie 1', isButton: true, hasToggledState: true, isToggled: false, hint: 'Aggiorna la routine'));
+    await tester.tap(find.byKey(const Key('summary.change.r.0')));
+    await tester.pumpAndSettle();
+    expect(row, isSemantics(isToggled: true, hint: 'Annulla'));
+    handle.dispose();
   });
 
   testWidgets('without changes the summary asks nothing', (tester) async {

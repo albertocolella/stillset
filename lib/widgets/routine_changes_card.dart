@@ -9,8 +9,8 @@ import '../workout/routine_changes.dart';
 import 'common.dart';
 import 'format.dart';
 
-/// "Aggiornare la routine?" at the end of a workout: what was changed with
-/// − and +, to save for the next time. Nothing is saved without its button.
+/// "Aggiornare la routine?" at the end of a workout: what was changed, each
+/// with a + that saves it for the next time. Tapped again, it is taken back.
 class RoutineChangesCard extends StatefulWidget {
   const RoutineChangesCard({super.key, required this.changes, required this.units});
 
@@ -22,135 +22,113 @@ class RoutineChangesCard extends StatefulWidget {
 }
 
 class _RoutineChangesCardState extends State<RoutineChangesCard> {
-  /// With a single change the button alone is the choice.
-  late final bool _single = widget.changes.length == 1;
-  late final Set<RoutineChange> _ticked = {
-    for (final c in widget.changes)
-      if (_single || c.suggested) c,
-  };
-  bool _saved = false;
+  final Set<RoutineChange> _saved = {};
 
-  void _save({required bool undo}) {
-    unawaited(AppScope.of(context).applyRoutineChanges([..._ticked], undo: undo));
-    setState(() => _saved = !undo);
+  /// Whether the last tap saved a change or took it back; null before any.
+  bool? _lastSaved;
+
+  /// Makes the message appear again when it says the same.
+  int _taps = 0;
+
+  void _toggle(RoutineChange change) {
+    final undo = _saved.contains(change);
+    unawaited(AppScope.of(context).applyRoutineChange(change, undo: undo));
+    setState(() {
+      undo ? _saved.remove(change) : _saved.add(change);
+      _lastSaved = !undo;
+      _taps++;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    int routines(Iterable<RoutineChange> changes) => {for (final c in changes) c.routineId}.length;
-    if (_saved) {
-      return SurfaceCard(
-        key: const Key('summary.routineUpdated'),
-        padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
-        // With large text "Annulla" goes below.
-        child: SizedBox(
-          width: double.infinity,
-          child: Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.check_rounded, color: StillsetColors.work),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Text(
-                      l.routineUpdated(routines(_ticked)),
-                      style: StillsetFonts.weight(const TextStyle(fontSize: 15), FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-              TextButton(
-                key: const Key('summary.undoRoutine'),
-                onPressed: () => _save(undo: true),
-                style: TextButton.styleFrom(foregroundColor: StillsetColors.textSecondary),
-                child: Text(l.undo),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    final count = routines(widget.changes);
+    final routines = {for (final c in widget.changes) c.routineId}.length;
     return SurfaceCard(
       key: const Key('summary.routineChanges'),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l.updateRoutineTitle(count), style: StillsetFonts.heading(20)),
+          Text(l.updateRoutineTitle(routines), style: StillsetFonts.heading(20)),
           const SizedBox(height: 4),
-          Text(l.updateRoutineHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+          _message(),
           const SizedBox(height: 8),
           for (final (i, c) in widget.changes.indexed) ...[
-            if (count > 1 && (i == 0 || widget.changes[i - 1].routineId != c.routineId))
+            if (routines > 1 && (i == 0 || widget.changes[i - 1].routineId != c.routineId))
               Padding(
                 padding: EdgeInsets.only(top: i == 0 ? 6 : 12, bottom: 2),
                 child: Text(c.routineName.toUpperCase(), style: StillsetFonts.label()),
               ),
             _row(c),
           ],
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              key: const Key('summary.updateRoutine'),
-              onPressed: _ticked.isEmpty ? null : () => _save(undo: false),
-              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
-              child: Text(l.updateRoutine(count), textAlign: TextAlign.center),
-            ),
-          ),
         ],
+      ),
+    );
+  }
+
+  /// What the + does, then what the last tap did. It stays in the card, so it
+  /// covers no button and quick taps don't queue messages.
+  Widget _message() {
+    final l = context.l10n;
+    final (text, color) = switch (_lastSaved) {
+      null => (l.updateRoutineHint, StillsetColors.textSecondary),
+      true => (l.routineUpdated, StillsetColors.work),
+      false => (l.routineChangeUndone, StillsetColors.textSecondary),
+    };
+    return Semantics(
+      liveRegion: _lastSaved != null,
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(_taps),
+        tween: Tween(begin: _taps == 0 ? 1 : 0, end: 1),
+        duration: const Duration(milliseconds: 300),
+        builder: (context, shown, child) => Opacity(opacity: shown, child: child),
+        child: Text(text, key: const Key('summary.routineMessage'), style: TextStyle(fontSize: 14, color: color)),
       ),
     );
   }
 
   Widget _row(RoutineChange c) {
     final l = context.l10n;
-    final on = _ticked.contains(c);
-    final row = Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final saved = _saved.contains(c);
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        toggled: saved,
+        hint: saved ? l.undo : l.updateRoutine,
+        child: InkWell(
+          key: Key('summary.change.${c.routineId}.${c.index}'),
+          onTap: () => _toggle(c),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Row(
               children: [
-                Text(
-                  context.exerciseName(c.exerciseId, c.name),
-                  style: StillsetFonts.weight(
-                    TextStyle(fontSize: 15, color: on ? StillsetColors.textPrimary : StillsetColors.textSecondary),
-                    FontWeight.w600,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.exerciseName(c.exerciseId, c.name),
+                        style: StillsetFonts.weight(const TextStyle(fontSize: 15), FontWeight.w600),
+                      ),
+                      if (c.addsSets) _values('${c.from.length}', l.setsCount(c.to.length)),
+                      for (final (from, to, numbers) in c.lines)
+                        if (Fmt.of(context).change(from, to, widget.units) case (final before, final after))
+                          _values(before, after, where: l.changedSets(numbers.length, Fmt.ranges(numbers))),
+                    ],
                   ),
                 ),
-                if (c.addsSets) _values('${c.from.length}', l.setsCount(c.to.length), on: on),
-                for (final (from, to, numbers) in c.lines)
-                  if (Fmt.of(context).change(from, to, widget.units) case (final before, final after))
-                    _values(before, after, where: l.changedSets(numbers.length, Fmt.ranges(numbers)), on: on),
+                const SizedBox(width: 12),
+                _SaveMark(saved: saved),
               ],
             ),
           ),
-          if (!_single) ...[const SizedBox(width: 12), _Tick(on: on)],
-        ],
-      ),
-    );
-    if (_single) return row;
-    return MergeSemantics(
-      child: Semantics(
-        checked: on,
-        child: InkWell(
-          key: Key('summary.change.${c.routineId}.${c.index}'),
-          onTap: () => setState(() => on ? _ticked.remove(c) : _ticked.add(c)),
-          child: row,
         ),
       ),
     );
   }
 
   /// "20 kg × 10 → 22,5 kg × 8 · serie 2-4", "3 → 4 serie".
-  Widget _values(String before, String after, {String? where, required bool on}) => Padding(
+  Widget _values(String before, String after, {String? where}) => Padding(
         padding: const EdgeInsets.only(top: 2),
         child: Text.rich(
           TextSpan(
@@ -159,10 +137,7 @@ class _RoutineChangesCardState extends State<RoutineChangesCard> {
               TextSpan(text: '$before → '),
               TextSpan(
                 text: after,
-                style: StillsetFonts.weight(
-                  TextStyle(color: on ? StillsetColors.work : StillsetColors.textSecondary),
-                  FontWeight.w600,
-                ),
+                style: StillsetFonts.weight(const TextStyle(color: StillsetColors.textPrimary), FontWeight.w600),
               ),
               if (where != null) TextSpan(text: ' · $where'),
             ],
@@ -171,20 +146,25 @@ class _RoutineChangesCardState extends State<RoutineChangesCard> {
       );
 }
 
-class _Tick extends StatelessWidget {
-  const _Tick({required this.on});
+/// A round +, then a tick on lime once the change is saved. The whole row
+/// takes the tap.
+class _SaveMark extends StatelessWidget {
+  const _SaveMark({required this.saved});
 
-  final bool on;
+  final bool saved;
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 26,
-        height: 26,
+        width: 44,
+        height: 44,
         decoration: BoxDecoration(
-          color: on ? StillsetColors.work : null,
-          borderRadius: BorderRadius.circular(8),
-          border: on ? null : Border.all(color: StillsetColors.textTertiary, width: 1.5),
+          color: saved ? StillsetColors.work : StillsetColors.surfaceRaised,
+          shape: BoxShape.circle,
         ),
-        child: on ? const Icon(Icons.check_rounded, size: 20, color: StillsetColors.background) : null,
+        child: Icon(
+          saved ? Icons.check_rounded : Icons.add_rounded,
+          size: 22,
+          color: saved ? StillsetColors.background : StillsetColors.textPrimary,
+        ),
       );
 }
