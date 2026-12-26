@@ -723,7 +723,12 @@ class AppLocalizationsFr extends AppLocalizations {
       'Glisse une série vers la gauche pour la retirer';
 
   @override
-  String get plusSet => '+ série';
+  String get exerciseMenu => 'Options de l\'exercice';
+
+  @override
+  String addSetDetail(int from, int to) {
+    return 'De $from à $to, comme la dernière';
+  }
 
   @override
   String get addSet => 'Ajouter une série';
@@ -1869,7 +1874,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Touche + pour enregistrer une modification.';
+  String get updateRoutineHint => 'Touche pour mettre à jour.';
 
   @override
   String get updateRoutine => 'Mettre à jour la routine';
@@ -2029,4 +2034,44 @@ class AppLocalizationsFr extends AppLocalizations {
   String nextUp(String name) {
     return 'Suivant : $name';
   }
+
+  @override
+  String get swapExercise => 'Remplacer par une alternative';
+
+  @override
+  String get onlyToday => 'Seulement pour aujourd\'hui';
+
+  @override
+  String onlyTodayInsteadOf(String name) {
+    return 'Seulement pour aujourd\'hui, à la place de $name';
+  }
+
+  @override
+  String get insteadOf => 'À la place de';
+
+  @override
+  String get alternativesHint =>
+      'Les séries et le repos restent, pas le poids.';
+
+  @override
+  String get noAlternatives =>
+      'Aucune alternative proche. Tu peux chercher parmi tous les exercices.';
+
+  @override
+  String get searchAllExercises => 'Chercher parmi tous les exercices';
+
+  @override
+  String get backToRoutineExercise => 'Revenir à celui de la routine';
+
+  @override
+  String get alternatives => 'Alternatives';
+
+  @override
+  String get replaceWithAlternative => 'Remplacer par une alternative';
+
+  @override
+  String get chooseExercise => 'Choisir un exercice';
+
+  @override
+  String get chooseThisExercise => 'Choisir cet exercice';
 }

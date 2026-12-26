@@ -11,6 +11,7 @@ import '../widgets/first_run_guide.dart';
 import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
 import '../widgets/swipe_peek.dart';
+import 'alternatives_sheet.dart';
 import 'exercise_sheet.dart';
 import '../workout/workout_engine.dart';
 
@@ -66,13 +67,22 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
       () => _e = _e.copyWith(
         kind: kind,
         sets: [
-          for (final s in _e.sets)
-            kind == ExerciseKind.reps
-                ? PlannedSet.reps(10, weightKg: s.weightKg, type: s.type)
-                : PlannedSet.timed(const Duration(seconds: 30), weightKg: s.weightKg, type: s.type),
+          for (final s in _e.sets) s.withKind(kind),
         ],
       ),
     );
+  }
+
+  Future<void> _swap() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final state = AppScope.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    final other = await showAlternatives(context, exercise: _e);
+    if (other == null || other.id == _e.exerciseId || !mounted) return;
+    setState(() {
+      _e = _e.swappedFor(other, entry: state.exerciseById(_e.exerciseId), languageCode: language);
+      _note.clear();
+    });
   }
 
   Duration get _rest => _e.restBetweenSets ?? widget.routineRest;
@@ -187,6 +197,11 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                 ),
             ],
           ),
+          // Not during the guide, which is about the sets.
+          if (AppScope.maybeOf(context) != null && !GuideScope.running(context)) ...[
+            const SizedBox(height: 14),
+            AlternativesButton(key: const Key('config.swap'), label: l.replaceWithAlternative, onPressed: _swap),
+          ],
           const SizedBox(height: 16),
           SegmentedChoice<ExerciseKind>(
             options: {ExerciseKind.reps: l.reps, ExerciseKind.time: l.timed},

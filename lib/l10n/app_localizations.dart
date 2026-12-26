@@ -1303,11 +1303,17 @@ abstract class AppLocalizations {
   /// **'Scorri una serie verso sinistra per toglierla'**
   String get swipeToRemoveSet;
 
-  /// No description provided for @plusSet.
+  /// No description provided for @exerciseMenu.
   ///
   /// In it, this message translates to:
-  /// **'+ serie'**
-  String get plusSet;
+  /// **'Opzioni dell\'esercizio'**
+  String get exerciseMenu;
+
+  /// No description provided for @addSetDetail.
+  ///
+  /// In it, this message translates to:
+  /// **'Da {from} a {to}, uguale all\'ultima'**
+  String addSetDetail(int from, int to);
 
   /// No description provided for @addSet.
   ///
@@ -3100,7 +3106,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateRoutineHint.
   ///
   /// In it, this message translates to:
-  /// **'Tocca + per salvare una modifica.'**
+  /// **'Tocca per aggiornare.'**
   String get updateRoutineHint;
 
   /// No description provided for @updateRoutine.
@@ -3336,6 +3342,78 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Poi: {name}'**
   String nextUp(String name);
+
+  /// No description provided for @swapExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia con un\'alternativa'**
+  String get swapExercise;
+
+  /// No description provided for @onlyToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo per oggi'**
+  String get onlyToday;
+
+  /// No description provided for @onlyTodayInsteadOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo per oggi, al posto di {name}'**
+  String onlyTodayInsteadOf(String name);
+
+  /// No description provided for @insteadOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Al posto di'**
+  String get insteadOf;
+
+  /// No description provided for @alternativesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Serie e recupero restano, il peso no.'**
+  String get alternativesHint;
+
+  /// No description provided for @noAlternatives.
+  ///
+  /// In it, this message translates to:
+  /// **'Nessuna alternativa simile. Puoi cercare tra tutti gli esercizi.'**
+  String get noAlternatives;
+
+  /// No description provided for @searchAllExercises.
+  ///
+  /// In it, this message translates to:
+  /// **'Cerca tra tutti gli esercizi'**
+  String get searchAllExercises;
+
+  /// No description provided for @backToRoutineExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna a quello della routine'**
+  String get backToRoutineExercise;
+
+  /// No description provided for @alternatives.
+  ///
+  /// In it, this message translates to:
+  /// **'Alternative'**
+  String get alternatives;
+
+  /// No description provided for @replaceWithAlternative.
+  ///
+  /// In it, this message translates to:
+  /// **'Sostituisci con un\'alternativa'**
+  String get replaceWithAlternative;
+
+  /// No description provided for @chooseExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli un esercizio'**
+  String get chooseExercise;
+
+  /// No description provided for @chooseThisExercise.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli questo esercizio'**
+  String get chooseThisExercise;
 }
 
 class _AppLocalizationsDelegate

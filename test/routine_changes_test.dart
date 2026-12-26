@@ -184,14 +184,13 @@ void main() {
   });
 
   group('one more set', () {
-    test('only from the last set; it is done after it and offered', () {
+    test('it is done after the planned ones and offered', () {
       final e = WorkoutEngine(routines: [_routine([_reps('Bench', 2, kg: 20), _reps('Row', 1)])], now: t0);
-      expect(e.canAddSet, isFalse);
       run(e, (k, j) {
         if (k == 0 && j == 1) {
           e.setWeight(25);
           e.addSet();
-          expect(e.canAddSet, isFalse);
+          expect(e.currentSetIndex, 1);
         }
         if (j == 2) expect(e.currentSet, const PlannedSet.reps(10, weightKg: 25));
       });
@@ -199,6 +198,27 @@ void main() {
       final change = offered(e).single;
       expect(change.addsSets, isTrue);
       expect(change.to.map((s) => s.weightKg), [20, 25, 25]);
+    });
+
+    test('from any set, never changing the steps so far, nor during a rest', () {
+      final r = _routine([_reps('Bench', 2, linked: true), _reps('Row', 3), _timed('Plank', 2)])
+          .copyWith(readyCountdown: const Duration(seconds: 5));
+      final length = WorkoutEngine(routines: [r], now: t0).steps.length;
+      for (var i = 0; i < length; i++) {
+        final e = WorkoutEngine(routines: [r], now: t0);
+        while (e.stepIndex < i) {
+          e.next(t0);
+        }
+        final before = [for (final s in e.steps.take(i + 1)) (s.kind, s.exerciseIndex, s.setIndex, s.duration)];
+        final can = e.canAddSet;
+        expect(can, !e.step!.isRest);
+        final name = e.currentExercise.exercise.name;
+        final sets = e.currentExercise.exercise.sets.length;
+        e.addSet();
+        expect([for (final s in e.steps.take(i + 1)) (s.kind, s.exerciseIndex, s.setIndex, s.duration)], before);
+        expect(e.currentExercise.exercise.name, name);
+        expect(e.currentExercise.exercise.sets.length, can ? sets + 1 : sets);
+      }
     });
 
     test('not done, it is not offered', () {
@@ -279,7 +299,7 @@ void main() {
     return state;
   }
 
-  testWidgets('each + in the summary saves one change, and takes back only that one', (tester) async {
+  testWidgets('each button in the summary saves one change, and takes back only that one', (tester) async {
     Future<void> tap(String key) async {
       await tester.tap(find.byKey(Key(key)));
       await tester.pump();
@@ -291,8 +311,15 @@ void main() {
     final state = await play(tester, [routine], during: () async {
       await tester.tap(find.byTooltip('Più peso'));
       await tester.pump();
-      await tap('player.addSet');
-      expect(find.byKey(const Key('player.addSet')), findsNothing);
+      await tester.tap(find.byKey(const Key('player.menu')));
+      // Paused, the ring keeps breathing: nothing ever settles.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Da 1 a 2, uguale all\'ultima'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('exerciseMenu.addSet')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('SERIE 1 / 2'), findsOneWidget);
       await tap('player.done');
       await tap('player.done');
       await tester.tap(find.byTooltip('Meno peso'));
@@ -301,7 +328,7 @@ void main() {
     });
     expect(find.text('Aggiornare la routine?'), findsOneWidget);
     expect(find.textContaining('1 → 2 serie', findRichText: true), findsOneWidget);
-    expect(find.textContaining('20 kg → 22,5 kg · serie 1', findRichText: true), findsOneWidget);
+    expect(find.textContaining('20 kg → 22,5 kg ·\u00a0serie\u00a01', findRichText: true), findsOneWidget);
     expect(state.routineById('r')!.toJson(), routine.toJson());
 
     List<PlannedSet> sets(int i) => state.routineById('r')!.exercises[i].sets;
@@ -350,11 +377,46 @@ void main() {
       await tester.pump(const Duration(milliseconds: 650));
     });
     final row = find.semantics.byLabel(RegExp('Bench'));
-    expect(row, isSemantics(label: 'Bench\n20 kg → 22,5 kg · serie 1', isButton: true, hasToggledState: true, isToggled: false, hint: 'Aggiorna la routine'));
+    expect(row, isSemantics(label: 'Bench\n20 kg → 22,5 kg ·\u00a0serie\u00a01', isButton: true, hasToggledState: true, isToggled: false, hint: 'Aggiorna la routine'));
     await tester.tap(find.byKey(const Key('summary.change.r.0')));
     await tester.pumpAndSettle();
     expect(row, isSemantics(isToggled: true, hint: 'Annulla'));
     handle.dispose();
+  });
+
+  testWidgets('a timed set stands still while the menu is open', (tester) async {
+    var now = t0;
+    await tester.pumpWidget(AppScope(
+      state: AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+      child: MaterialApp(
+        locale: testLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: PlayerScreen(
+          routines: [_routine([_timed('Plank', 1), _timed('Hollow', 1)])],
+          units: UnitSystem.metric,
+          alerts: const SilentRestAlerts(),
+          clock: () => now,
+        ),
+      ),
+    ));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('player.menu')));
+    await tester.pump(const Duration(milliseconds: 500));
+    now = now.add(const Duration(minutes: 5));
+    await tester.pump(const Duration(milliseconds: 500));
+    // Closed without choosing: the same set goes on from where it was.
+    await tester.tapAt(const Offset(20, 20));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Plank'), findsOneWidget);
+    expect(find.text('SERIE 1 / 1'), findsOneWidget);
+    expect(find.text('0:45'), findsWidgets);
+    now = now.add(const Duration(seconds: 5));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('0:40'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
   });
 
   testWidgets('without changes the summary asks nothing', (tester) async {

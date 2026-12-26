@@ -38,6 +38,14 @@ class PlannedSet {
 
   PlannedSet withWeight(double? kg) => PlannedSet(reps: reps, duration: duration, weightKg: kg, type: type);
 
+  /// The same set counted in repetitions or in time: 10 repetitions or 30
+  /// seconds when it changes, since one does not say the other.
+  PlannedSet withKind(ExerciseKind k) => k == kind
+      ? this
+      : k == ExerciseKind.reps
+          ? PlannedSet.reps(10, weightKg: weightKg, type: type)
+          : PlannedSet.timed(const Duration(seconds: 30), weightKg: weightKg, type: type);
+
   PlannedSet withType(SetType t) => PlannedSet(reps: reps, duration: duration, weightKg: weightKg, type: t);
 
   Map<String, Object?> toJson() => {
@@ -110,6 +118,22 @@ class RoutineExercise {
       name: exercise.nameFor(languageCode),
       kind: kind,
       sets: exercise.isEndurance ? const [PlannedSet.timed(Duration(minutes: 10))] : defaultSets(kind),
+    );
+  }
+
+  /// [other] in the place of this one: the same sets and rest, without the
+  /// weight and the note, which belong to the exercise. The sets change
+  /// between reps and time only when the two exercises differ in that;
+  /// [entry] is this one in the catalog.
+  RoutineExercise swappedFor(Exercise other, {Exercise? entry, String languageCode = 'en'}) {
+    final to = other.defaultKind == (entry?.defaultKind ?? kind) ? kind : other.defaultKind;
+    return RoutineExercise(
+      exerciseId: other.id,
+      name: other.nameFor(languageCode),
+      kind: to,
+      sets: [for (final s in sets) s.withKind(to).withWeight(null)],
+      restBetweenSets: restBetweenSets,
+      linkedToNext: linkedToNext,
     );
   }
 

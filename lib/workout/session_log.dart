@@ -11,6 +11,7 @@ class PerformedSet {
     this.duration,
     this.weightKg,
     this.type = SetType.normal,
+    this.insteadOf,
   });
 
   final String exerciseId;
@@ -20,6 +21,10 @@ class PerformedSet {
   final Duration? duration;
   final double? weightKg;
   final SetType type;
+
+  /// The id of the exercise of the routine this one took the place of, for
+  /// that day.
+  final String? insteadOf;
 
   /// Warm-up sets count neither in records nor in the sets done.
   bool get isWarmUp => type == SetType.warmUp;
@@ -45,6 +50,7 @@ class PerformedSet {
         if (duration != null) 'duration_s': duration!.inSeconds,
         if (weightKg != null) 'weight_kg': weightKg,
         'type': ?type.code,
+        'instead_of': ?insteadOf,
       };
 
   factory PerformedSet.fromJson(Map<String, Object?> json) => PerformedSet(
@@ -55,8 +61,12 @@ class PerformedSet {
         duration: json['duration_s'] == null ? null : Duration(seconds: json['duration_s'] as int),
         weightKg: (json['weight_kg'] as num?)?.toDouble(),
         type: SetType.fromCode(json['type']),
+        insteadOf: json['instead_of'] as String?,
       );
 }
+
+/// How many exercises of the plan [sets] belong to.
+int countExercises(Iterable<PerformedSet> sets) => {for (final s in sets) s.insteadOf ?? s.exerciseId}.length;
 
 /// A finished workout, kept for the history and for "Ultima volta".
 class SessionLog {
@@ -89,8 +99,9 @@ class SessionLog {
   /// The sets done, warm-ups left out.
   int get workSetCount => sets.where((s) => !s.isWarmUp).length;
 
-  /// Exercises with at least one set done.
-  int get completedExercises => {for (final s in sets) s.exerciseId}.length;
+  /// Exercises with at least one set done; one swapped with another halfway
+  /// is still one.
+  int get completedExercises => countExercises(sets);
 
   Map<String, Object?> toJson() => {
         'id': id,

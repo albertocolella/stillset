@@ -258,6 +258,7 @@ void main() {
       await open('config', ExerciseConfigScreen(
           exercise: legs.exercises.first, units: UnitSystem.metric, routineRest: legs.restBetweenSets, hasNext: true), scroll: true);
       await open('picker', const ExercisePickerScreen(), scroll: true);
+      await open('pickerSingle', const ExercisePickerScreen(single: true));
       for (final filter in ['type', 'muscle', 'equipment']) {
         await open('filter.$filter', const ExercisePickerScreen());
         await tester.tap(find.byKey(Key('picker.$filter')));
@@ -266,7 +267,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       }
       await open('detail', ExerciseDetailScreen(
-          exercise: legs.exercises[1], catalogEntry: catalog.byId(legs.exercises[1].exerciseId), header: l.exerciseOf(2, 3)), scroll: true);
+          exercise: legs.exercises[1], catalogEntry: catalog.byId(legs.exercises[1].exerciseId), header: l.exerciseOf(2, 3), onNote: (_) {}, onSwap: (_) {}), scroll: true);
       await open('weight', LogWeightScreen(profile: profile, weights: const [], today: now));
       await open('editProfile', EditProfileScreen(profile: profile.copyWith(birthDate: const BirthDate.full(1990, 9, 27))), scroll: true);
       await open('editSkipped', const EditProfileScreen(profile: skipped, startAtWeight: true));
@@ -306,6 +307,25 @@ void main() {
       await tester.tap(find.byTooltip(l.moreWeight));
       await tester.pump();
       await look('repsChanged');
+      await tester.tap(find.byKey(const Key('player.menu')));
+      await tester.pump();
+      await look('exerciseMenu');
+      await tester.tap(find.byKey(const Key('exerciseMenu.swap')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await look('alternatives');
+      await tester.tap(find.descendant(
+          of: find.byKey(const Key('alternatives.list')), matching: find.byIcon(Icons.swap_horiz_rounded)).first);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await look('swapped');
+      await tester.tap(find.byKey(const Key('player.menu')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await look('exerciseMenuSwapped');
+      await tester.tap(find.byKey(const Key('exerciseMenu.addSet')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.byKey(const Key('player.done')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));
