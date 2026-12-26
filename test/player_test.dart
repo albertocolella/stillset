@@ -267,10 +267,16 @@ void main() {
       await open(tester);
       await wait(tester, 5);
       final place = tester.getRect(next);
-      await later(tester, 4500);
+      await later(tester, 2900);
       expect(done, findsNothing);
-      await later(tester, 1000);
+      // Fading in, it takes no touches yet.
+      await later(tester, 1500);
       expect(done, findsOneWidget);
+      await tester.tap(done, warnIfMissed: false);
+      await later(tester, 100);
+      expect(tester.widget<ProgressRing>(find.byType(ProgressRing)).progress, 0);
+      await later(tester, 1000);
+      expect(done.hitTestable(), findsOneWidget);
       expect(tester.getRect(next), place);
       // The second set, after a skipped rest, waits again.
       await tester.tap(next);
@@ -289,12 +295,12 @@ void main() {
     testWidgets('locking the screen does not start the wait again', (tester) async {
       await open(tester);
       await wait(tester, 5);
-      await later(tester, 4000);
+      await later(tester, 2500);
       await tester.tap(find.byKey(const Key('player.lock')));
       await tester.pump();
       expect(done, findsNothing);
-      await later(tester, 1500);
-      expect(done.last, findsOneWidget);
+      await later(tester, 3000);
+      expect(done.hitTestable(), findsOneWidget);
     });
 
     testWidgets('not after leaving the app', (tester) async {
@@ -313,10 +319,10 @@ void main() {
           const FakeAccessibilityFeatures(disableAnimations: true);
       await open(tester);
       await wait(tester, 5);
-      await later(tester, 4000);
+      await later(tester, 2900);
       expect(done, findsNothing);
-      await later(tester, 1500);
-      expect(done, findsOneWidget);
+      await later(tester, 2500);
+      expect(done.hitTestable(), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       tester.platformDispatcher.accessibilityFeaturesTestValue =
