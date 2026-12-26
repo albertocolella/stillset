@@ -28,6 +28,7 @@ import '../workout/routine_changes.dart';
 import '../workout/session_log.dart';
 import '../workout/workout_engine.dart';
 import '../workout/workout_taps.dart';
+import 'alerts_intro_screen.dart';
 import 'edit_profile_screen.dart';
 import 'exercise_detail_screen.dart';
 import '../widgets/whole_words.dart';
@@ -117,6 +118,7 @@ class PlayerScreen extends StatefulWidget {
     required this.units,
     required this.alerts,
     this.beeper = const SilentBeeper(),
+    this.alertPermissions = const LocalAlertPermissions(),
     this.restored,
     this.clock = DateTime.now,
     this.earlier,
@@ -129,6 +131,7 @@ class PlayerScreen extends StatefulWidget {
   final UnitSystem units;
   final RestAlerts alerts;
   final Beeper beeper;
+  final AlertPermissions alertPermissions;
 
   /// A session brought back after the app was closed; [routines] is ignored.
   final WorkoutEngine? restored;
@@ -265,7 +268,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
       });
     _timer = Timer.periodic(const Duration(milliseconds: 200), (_) => _tick());
     _lifecycle = AppLifecycleListener(onHide: _onHide, onShow: _onShow);
-    unawaited(_prepareAlerts());
+    unawaited(widget.alerts.prepare());
     widget.alerts.listen(_onNotificationTap);
     WidgetsBinding.instance.addPostFrameCallback((_) => _save());
   }
@@ -365,33 +368,27 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
   /// What a tap adds to the running set or rest, or takes away.
   Duration get _timeStep => runningTimeStep(_engine.remaining(_now)!);
 
-  /// Sets up background alerts. The permissions are asked for after the
-  /// first questions (see AlertsIntroScreen); here only, once, to people who
-  /// never saw that screen.
-  Future<void> _prepareAlerts() async {
-    final ask = !await AlertPermissions.asked(AlertPermission.notifications);
-    if (!mounted) return;
-    await widget.alerts.prepare(ask: ask);
-    if (ask) await AlertPermissions.setAsked(AlertPermission.notifications);
-    if (await widget.alerts.canAlertOnTime()) return;
-    if (await AlertPermissions.asked(AlertPermission.exactAlarms)) return;
-    await AlertPermissions.setAsked(AlertPermission.exactAlarms);
-    if (!mounted) return;
+  /// Whether the app was left while a timer ran, so that an alert was due.
+  bool _leftDuringTimer = false;
+
+  /// Asks for what the alerts need, once, to someone back from another app
+  /// or a dark screen while a timer ran. The workout waits meanwhile.
+  Future<void> _offerAlerts() async {
+    if (await AlertPermissions.asked()) return;
+    final missing = await widget.alertPermissions.missing();
+    if (missing.isEmpty || !mounted || _closing || _hidden) return;
+    // Once is enough, however it is left.
+    unawaited(AlertPermissions.setAsked());
     final resume = _hold();
-    final allow = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.exactAlarmTitle),
-        content: Text(l.exactAlarmBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.notNow)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l.exactAlarmAllow)),
-        ],
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (context) => AlertsIntroScreen(
+        missing: missing,
+        permissions: widget.alertPermissions,
+        onDone: () => Navigator.of(context).pop(),
       ),
-    );
-    if (!mounted) return;
-    resume();
-    if (allow ?? false) await widget.alerts.askToAlertOnTime();
+    ));
+    if (mounted && !_closing) resume();
   }
 
   WorkoutPrefs get _prefs => AppScope.of(context).workoutPrefs;
@@ -416,6 +413,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     _endFill();
     if (_closing) return;
     _hidden = true;
+    _leftDuringTimer = !_engine.isPaused && _engine.remaining(_now) != null;
     _save();
     _showInBackground();
   }
@@ -424,6 +422,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     _hidden = false;
     unawaited(widget.alerts.cancelAll());
     _tick();
+    if (_leftDuringTimer && !_closing) unawaited(_offerAlerts());
   }
 
   /// Everything the phone shows while the app is away: the alerts to come

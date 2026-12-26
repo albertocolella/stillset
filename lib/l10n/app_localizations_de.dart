@@ -1448,16 +1448,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get alertFinishedBody => 'Öffne Stillset, um es zu speichern';
 
   @override
-  String get exactAlarmTitle => 'Pünktliche Hinweise';
-
-  @override
-  String get exactAlarmBody =>
-      'Wenn die App im Hintergrund ist, sagt dir Stillset, wann ein Satz oder eine Pause beginnt. Damit das auf die Sekunde klappt, musst du in Android „Wecker und Erinnerungen“ erlauben.';
-
-  @override
-  String get exactAlarmAllow => 'Erlauben';
-
-  @override
   String get notNow => 'Nicht jetzt';
 
   @override
