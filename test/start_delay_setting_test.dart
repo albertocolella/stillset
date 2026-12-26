@@ -31,5 +31,9 @@ void main() {
     }
     expect(value('0 s'), findsOneWidget);
     expect(state.workoutPrefs.startDelay, Duration.zero);
+
+    await tester.tap(find.descendant(of: row, matching: find.byIcon(Icons.info_outline_rounded)));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Vale per tutte le routine'), findsOneWidget);
   });
 }

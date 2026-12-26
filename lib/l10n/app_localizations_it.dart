@@ -387,7 +387,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get readyInfo =>
-      'Il conto alla rovescia per metterti in posizione prima di ogni esercizio. Per il primo dell\'allenamento vale il «Tempo di avvio» che scegli in Profilo.';
+      'Il conto alla rovescia per metterti in posizione prima di ogni esercizio.';
 
   @override
   String get roundsInfo =>
@@ -1302,6 +1302,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get prefStartDelayHint => 'Prima del primo esercizio';
+
+  @override
+  String get prefStartDelayInfo =>
+      'Il conto alla rovescia dopo che premi «Inizia», prima del primo esercizio. Vale per tutte le routine.';
 
   @override
   String get prefKeepScreenOn => 'Schermo sempre acceso';

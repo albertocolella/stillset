@@ -809,16 +809,6 @@ class _SettingBlock extends StatelessWidget {
   final String info;
   final Widget child;
 
-  void _explain(BuildContext context) => unawaited(showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(label),
-          scrollable: true,
-          content: Text(info),
-          actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.ok))],
-        ),
-      ));
-
   @override
   Widget build(BuildContext context) {
     return SurfaceCard(
@@ -829,9 +819,9 @@ class _SettingBlock extends StatelessWidget {
             button: true,
             label: context.l10n.whatIsIt(label),
             excludeSemantics: true,
-            onTap: () => _explain(context),
+            onTap: () => showInfo(context, title: label, text: info),
             child: InkWell(
-              onTap: () => _explain(context),
+              onTap: () => showInfo(context, title: label, text: info),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 44, minWidth: double.infinity),
                 child: Stack(

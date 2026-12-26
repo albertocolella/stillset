@@ -390,7 +390,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get readyInfo =>
-      'Der Countdown, um vor jeder Übung in Position zu gehen. Für die erste Übung des Trainings gilt die „Startverzögerung“ aus dem Profil.';
+      'Der Countdown, um vor jeder Übung in Position zu gehen.';
 
   @override
   String get roundsInfo =>
@@ -1308,6 +1308,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get prefStartDelayHint => 'Vor der ersten Übung';
+
+  @override
+  String get prefStartDelayInfo =>
+      'Der Countdown, nachdem du auf „Starten“ tippst, vor der ersten Übung. Er gilt für alle Routinen.';
 
   @override
   String get prefKeepScreenOn => 'Bildschirm anlassen';

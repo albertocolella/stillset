@@ -387,7 +387,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get readyInfo =>
-      'La cuenta atrás para colocarte antes de cada ejercicio. Para el primero del entrenamiento vale el «Tiempo de inicio» que eliges en Perfil.';
+      'La cuenta atrás para colocarte antes de cada ejercicio.';
 
   @override
   String get roundsInfo =>
@@ -1308,6 +1308,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get prefStartDelayHint => 'Antes del primer ejercicio';
+
+  @override
+  String get prefStartDelayInfo =>
+      'La cuenta atrás después de pulsar «Empezar», antes del primer ejercicio. Vale para todas las rutinas.';
 
   @override
   String get prefKeepScreenOn => 'Pantalla siempre encendida';

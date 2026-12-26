@@ -389,7 +389,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get readyInfo =>
-      'Le compte à rebours pour te mettre en position avant chaque exercice. Pour le premier de l\'entraînement, c\'est le « Délai de départ » choisi dans Profil qui compte.';
+      'Le compte à rebours pour te mettre en position avant chaque exercice.';
 
   @override
   String get roundsInfo =>
@@ -1310,6 +1310,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get prefStartDelayHint => 'Avant le premier exercice';
+
+  @override
+  String get prefStartDelayInfo =>
+      'Le compte à rebours après avoir appuyé sur « Commencer », avant le premier exercice. Il vaut pour toutes les routines.';
 
   @override
   String get prefKeepScreenOn => 'Garder l\'écran allumé';

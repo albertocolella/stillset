@@ -387,7 +387,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readyInfo =>
-      'The countdown to get into position before each exercise. For the first one of the workout, the \"Start delay\" chosen in Profile is used.';
+      'The countdown to get into position before each exercise.';
 
   @override
   String get roundsInfo =>
@@ -1299,6 +1299,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get prefStartDelayHint => 'Before the first exercise';
+
+  @override
+  String get prefStartDelayInfo =>
+      'The countdown after you tap \"Start\", before the first exercise. It is the same for every routine.';
 
   @override
   String get prefKeepScreenOn => 'Keep screen on';

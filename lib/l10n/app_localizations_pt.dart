@@ -387,7 +387,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get readyInfo =>
-      'A contagem para se posicionar antes de cada exercício. Para o primeiro do treino vale o \"Tempo de início\" escolhido em Perfil.';
+      'A contagem para se posicionar antes de cada exercício.';
 
   @override
   String get roundsInfo =>
@@ -1302,6 +1302,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get prefStartDelayHint => 'Antes do primeiro exercício';
+
+  @override
+  String get prefStartDelayInfo =>
+      'A contagem depois que você toca em \"Começar\", antes do primeiro exercício. Vale para todas as rotinas.';
 
   @override
   String get prefKeepScreenOn => 'Manter a tela ligada';
