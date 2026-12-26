@@ -4,7 +4,9 @@ import '../theme/stillset_theme.dart';
 import 'format.dart';
 import 'whole_words.dart';
 
-/// The pill-shaped primary action with the work gradient ("Inizia", "Fatto").
+/// The pill-shaped primary action ("Inizia", "Fatto"), in solid lime. Buttons
+/// never carry a gradient, despite this class's name: gradients are for
+/// progress (ring, bars) and the logo.
 class GradientButton extends StatelessWidget {
   const GradientButton({
     super.key,
@@ -27,7 +29,7 @@ class GradientButton extends StatelessWidget {
         opacity: enabled ? 1 : 0.4,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            gradient: StillsetGradients.work,
+            color: StillsetColors.work,
             borderRadius: BorderRadius.circular(height / 2),
           ),
           child: Material(

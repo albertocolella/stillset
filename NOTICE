@@ -17,7 +17,17 @@ This product includes third-party material under these licences:
 
 Not covered by the Apache License 2.0:
 
-- The exercise drawings, Copyright 2026 Alberto Colella, all rights reserved:
-  site/img/disegno-*.svg, and wherever they appear in the pictures in
-  site/img/ and docs/readme/. They may not be copied, changed or reused.
+- The exercise drawings, Copyright 2026 Alberto Colella, all rights reserved.
+  This means the drawings of the woman and of the man, in every pose, with or
+  without the muscles highlighted, and the small figure that sums up the
+  muscles, in any format and wherever they appear:
+  - inside the released app (Google Play, APK files), also when extracted
+    from it. Their files are not in this repository, and an app built from it
+    has none;
+  - on the website, site/img/disegno-*.svg;
+  - in pictures and videos of the app, such as those in site/img/ and
+    docs/readme/.
+  Without written permission they may not be copied, changed, redistributed or
+  reused, nor collected into image sets or datasets. Text and data mining,
+  including to train AI models, is expressly reserved.
 - The Stillset name, logo and app icon, see TRADEMARK.md.

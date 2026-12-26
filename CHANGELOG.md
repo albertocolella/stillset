@@ -10,6 +10,7 @@ that section into the GitHub release notes.
 - Exercise details tell how to do the exercise, in a few short steps, under your notes if there are any. All 949 are there in Italian; the other languages will follow.
 - Notes can be written, changed and taken away from the exercise details too, during a workout and while editing a routine. A note written during a workout stays in the routine.
 - The first-launch guide finds today in the week on small screens at the weekend too.
+- Choosing exercises, a line under the filters says how many there are, and how many the search and the filters leave.
 - While typing, a tap anywhere outside the field closes the keyboard, everywhere in the app. Switches and buttons still answer to that same tap. In the first questions the next one then lights up.
 - First launch: everything but what to tap or fill in is in the shade, in the first questions and in the guide to the first workout. It can still be read and tapped. In the first questions the shade is lighter, and the answers given and "Salta" stay in the light.
 - The app is free and complete: nothing is sold in it, and it does not connect to the internet. The privacy policy says so.

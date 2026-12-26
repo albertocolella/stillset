@@ -419,6 +419,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typePlyometrics => 'Plyometrics';
 
   @override
+  String exerciseCountOf(int count, int total) {
+    return '$count of $total exercises';
+  }
+
+  @override
   String showNExercises(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

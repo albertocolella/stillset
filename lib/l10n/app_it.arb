@@ -206,6 +206,13 @@
   "typeStretching": "Stretching",
   "typeCardio": "Cardio",
   "typePlyometrics": "Pliometria",
+  "exerciseCountOf": "{count} di {total} esercizi",
+  "@exerciseCountOf": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
   "showNExercises": "{count, plural, =0{Nessun esercizio} =1{Mostra 1 esercizio} other{Mostra {count} esercizi}}",
   "@showNExercises": {
     "placeholders": {

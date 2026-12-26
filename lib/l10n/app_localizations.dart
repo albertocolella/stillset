@@ -823,6 +823,12 @@ abstract class AppLocalizations {
   /// **'Pliometria'**
   String get typePlyometrics;
 
+  /// No description provided for @exerciseCountOf.
+  ///
+  /// In it, this message translates to:
+  /// **'{count} di {total} esercizi'**
+  String exerciseCountOf(int count, int total);
+
   /// No description provided for @showNExercises.
   ///
   /// In it, this message translates to:

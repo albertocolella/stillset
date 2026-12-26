@@ -1853,18 +1853,16 @@ class _Controls extends StatelessWidget {
     final Widget main;
     if (repWork && !paused) {
       // Lime, like "Inizia": the workout waits for this tap.
-      main = DecoratedBox(
-        decoration: const ShapeDecoration(gradient: StillsetGradients.work, shape: CircleBorder()),
-        child: IconButton(
-          key: const Key('player.done'),
-          tooltip: l.done,
-          onPressed: onMain,
-          style: IconButton.styleFrom(
-            foregroundColor: StillsetColors.background,
-            fixedSize: const Size(84, 84),
-          ),
-          icon: const Icon(Icons.check_rounded, size: 40),
+      main = IconButton(
+        key: const Key('player.done'),
+        tooltip: l.done,
+        onPressed: onMain,
+        style: IconButton.styleFrom(
+          backgroundColor: StillsetColors.work,
+          foregroundColor: StillsetColors.background,
+          fixedSize: const Size(84, 84),
         ),
+        icon: const Icon(Icons.check_rounded, size: 40),
       );
     } else {
       main = IconButton(

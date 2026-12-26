@@ -120,6 +120,7 @@
   "typeStretching": "Dehnen",
   "typeCardio": "Cardio",
   "typePlyometrics": "Plyometrie",
+  "exerciseCountOf": "{count} von {total} Übungen",
   "showNExercises": "{count, plural, =0{Keine Übungen} =1{1 Übung anzeigen} other{{count} Übungen anzeigen}}",
   "noExercisesFound": "Keine Übungen mit diesen Filtern.",
   "all": "Alle",
