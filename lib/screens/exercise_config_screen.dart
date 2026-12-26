@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
+import '../data/local_store.dart';
 import '../models/exercise.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
@@ -110,7 +111,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
 
   void _removeSet(int i) {
     setState(() => _e = _e.copyWith(sets: [..._e.sets]..removeAt(i)));
-    AppScope.maybeOf(context)?.markSwipeLearned();
+    AppScope.maybeOf(context)?.markSwipeLearned(SwipeRow.sets);
   }
 
   /// Normal sets are numbered among themselves: R, 1, 2, C, D.
@@ -205,6 +206,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
           for (var i = 0; i < _e.sets.length; i++)
             SwipePeek(
               key: ValueKey('peek$i'),
+              row: SwipeRow.sets,
               enabled: i == 0 && _e.sets.length > 1,
               background: removeBackground,
               child: Dismissible(
@@ -267,7 +269,6 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                 ),
               ),
             ),
-          ])),
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
@@ -275,6 +276,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
               style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
             ),
           ),
+          ])),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             key: const Key('config.addSet'),

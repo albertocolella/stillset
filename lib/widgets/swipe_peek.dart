@@ -2,18 +2,27 @@ import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
-import 'first_run_guide.dart';
+import '../data/local_store.dart';
+import 'guide_veil.dart';
 
 /// Shows that a row can be swiped: once it is in view, it slides a little to
 /// the left by itself, uncovers the edge of [background] and goes back. Put
 /// around the row's [Dismissible], with the same background.
 ///
 /// It does so once each time the screen is opened, until the person has
-/// deleted something with a swipe ([AppState.swipeLearned]). It stays still
-/// while the first-run guide lights something up, and when the phone's
-/// animations are off.
+/// deleted such a row with a swipe ([AppState.swipeLearned]). It stays still
+/// when the phone's animations are off.
 class SwipePeek extends StatefulWidget {
-  const SwipePeek({super.key, required this.enabled, required this.background, required this.child, this.onShown});
+  const SwipePeek({
+    super.key,
+    required this.row,
+    required this.enabled,
+    required this.background,
+    required this.child,
+    this.onShown,
+  });
+
+  final SwipeRow row;
 
   /// Whether this row is the one to move. Turning it off does not cut short
   /// a slide that has started.
@@ -22,7 +31,7 @@ class SwipePeek extends StatefulWidget {
   final Widget background;
   final Widget child;
 
-  /// The slide has started.
+  /// The row has started to move.
   final VoidCallback? onShown;
 
   /// How far the row slides: the icon shows, the word beside it does not.
@@ -34,7 +43,10 @@ class SwipePeek extends StatefulWidget {
 
 class _SwipePeekState extends State<SwipePeek> with SingleTickerProviderStateMixin {
   // The still part at the start lets the screen finish opening.
-  late final _slide = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900));
+  late final _slide = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900))
+    ..addListener(_tellShown)
+    // During the first-launch guide the shade falls after the slide.
+    ..addListener(() => const GuideMotion().dispatch(context));
   late final _offset = TweenSequence<double>([
     TweenSequenceItem(tween: ConstantTween(0), weight: 600),
     TweenSequenceItem(
@@ -48,7 +60,9 @@ class _SwipePeekState extends State<SwipePeek> with SingleTickerProviderStateMix
     ),
   ]).animate(_slide);
 
+  /// The slide has been started, and the row has moved.
   bool _shown = false;
+  bool _moved = false;
   bool _waiting = false;
   ScrollPosition? _position;
 
@@ -71,13 +85,18 @@ class _SwipePeekState extends State<SwipePeek> with SingleTickerProviderStateMix
     super.dispose();
   }
 
+  void _tellShown() {
+    if (_moved || _givingWay || _offset.value == 0) return;
+    _moved = true;
+    widget.onShown?.call();
+  }
+
   /// Looks after the frame, once the row has its place.
   void _check() {
     if (!_waiting || _shown) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_waiting || _shown || !_inView()) return;
       _shown = true;
-      widget.onShown?.call();
       _slide.forward();
     });
   }
@@ -93,9 +112,15 @@ class _SwipePeekState extends State<SwipePeek> with SingleTickerProviderStateMix
         position.pixels >= viewport.getOffsetToReveal(row, 1).offset;
   }
 
-  /// A finger on the row: it goes back at once, out of the way.
+  /// A finger on the row: it goes back at once, out of the way. If it had
+  /// not moved yet, it tries again later.
   void _giveWay() {
     if (!_slide.isAnimating || _givingWay) return;
+    if (!_moved) {
+      _slide.reset();
+      _shown = false;
+      return;
+    }
     _givingWay = true;
     _from = _offset.value;
     _slide
@@ -112,8 +137,9 @@ class _SwipePeekState extends State<SwipePeek> with SingleTickerProviderStateMix
   Widget build(BuildContext context) {
     _waiting = widget.enabled &&
         !_shown &&
-        !(AppScope.maybeOf(context)?.swipeLearned ?? false) &&
-        !GuideScope.running(context) &&
+        // Not under another screen.
+        TickerMode.valuesOf(context).enabled &&
+        !(AppScope.maybeOf(context)?.swipeLearned(widget.row) ?? false) &&
         !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
     _check();
     return Listener(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
+import '../data/local_store.dart';
 import '../models/exercise.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
@@ -283,7 +284,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
     final exercises = _draft.exercises;
     final groups = _draft.groups;
     // Without animations the row can't show it, so it is written.
-    final tellSwipe = MediaQuery.disableAnimationsOf(context) && !AppScope.of(context).swipeLearned;
+    final tellSwipe = MediaQuery.disableAnimationsOf(context) && !AppScope.of(context).swipeLearned(SwipeRow.exercises);
+    // The guide leaves the exercises in the light also while "Salva" is lit:
+    // they can still be changed, and the first one shows how to delete it.
+    final guideStep = GuideScope.maybeOf(context)?.step;
+    bool rowLit(int i) =>
+        !typing && (guideStep == GuideStep.exerciseRow && i == 0 || guideStep == GuideStep.saveRoutine && _canSave);
     return PopScope(
       canPop: !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
@@ -590,7 +596,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
               },
               onDismissed: (_) {
                 _removeExercise(i);
-                AppScope.of(context).markSwipeLearned();
+                AppScope.of(context).markSwipeLearned(SwipeRow.exercises);
               },
               background: SwipeBackground(
                 alignment: Alignment.centerLeft,
@@ -629,11 +635,16 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                         ],
                       ),
                     ),
-                  SwipePeek(
-                    enabled: i == 0 && !_peeked,
-                    onShown: () => _peeked = true,
-                    background: deleteBackground,
-                    child: swipeable,
+                  // Around the slide too: the bin it uncovers is in the light.
+                  GuideSpot(
+                    on: rowLit(i),
+                    child: SwipePeek(
+                      row: SwipeRow.exercises,
+                      enabled: i == 0 && !_peeked && (guideStep == null || rowLit(i)),
+                      onShown: () => _peeked = true,
+                      background: deleteBackground,
+                      child: swipeable,
+                    ),
                   ),
                 ],
               ),

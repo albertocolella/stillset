@@ -9,6 +9,9 @@ import '../models/week_plan.dart';
 import '../models/workout_prefs.dart';
 import '../workout/session_log.dart';
 
+/// The kinds of rows that show by themselves that a swipe deletes them.
+enum SwipeRow { exercises, sets }
+
 /// Everything the person builds: routines, the weekly plan and their own
 /// exercises.
 class StoredData {
@@ -23,7 +26,7 @@ class StoredData {
     this.lastExport,
     this.lastBackupReminder,
     this.weights = const [],
-    this.swipeLearned = false,
+    this.swipesLearned = const {},
   }) : weekPlan = weekPlan ?? WeekPlan();
 
   final List<Routine> routines;
@@ -49,9 +52,9 @@ class StoredData {
   /// Body weigh-ins, oldest first.
   final List<WeightEntry> weights;
 
-  /// Something was deleted with a swipe, so rows no longer show that they
-  /// can be swiped.
-  final bool swipeLearned;
+  /// The rows of which one was deleted with a swipe: they no longer show
+  /// that they can be swiped.
+  final Set<SwipeRow> swipesLearned;
 
   StoredData copyWith({
     List<Routine>? routines,
@@ -64,7 +67,7 @@ class StoredData {
     DateTime? lastExport,
     DateTime? lastBackupReminder,
     List<WeightEntry>? weights,
-    bool? swipeLearned,
+    Set<SwipeRow>? swipesLearned,
   }) =>
       StoredData(
         routines: routines ?? this.routines,
@@ -77,7 +80,7 @@ class StoredData {
         lastExport: lastExport ?? this.lastExport,
         lastBackupReminder: lastBackupReminder ?? this.lastBackupReminder,
         weights: weights ?? this.weights,
-        swipeLearned: swipeLearned ?? this.swipeLearned,
+        swipesLearned: swipesLearned ?? this.swipesLearned,
       );
 
   static const formatVersion = 1;
@@ -90,7 +93,7 @@ class StoredData {
         'sessions': [for (final s in sessions) s.toJson()],
         'workout_prefs': workoutPrefs.toJson(),
         if (weights.isNotEmpty) 'body_weights': [for (final w in weights) w.toJson()],
-        if (swipeLearned) 'swipe_learned': true,
+        if (swipesLearned.isNotEmpty) 'swipes_learned': [for (final r in swipesLearned) r.name],
         if (healthConnect) 'health_connect': true,
         if (lastExport != null) 'last_export': lastExport!.toUtc().toIso8601String(),
         if (lastBackupReminder != null) 'last_backup_reminder': lastBackupReminder!.toUtc().toIso8601String(),
@@ -119,7 +122,7 @@ class StoredData {
         workoutPrefs: json['workout_prefs'] == null
             ? const WorkoutPrefs()
             : WorkoutPrefs.fromJson((json['workout_prefs'] as Map).cast<String, Object?>()),
-        swipeLearned: json['swipe_learned'] == true,
+        swipesLearned: {for (final r in json['swipes_learned'] as List? ?? const []) ?SwipeRow.values.asNameMap()[r]},
         healthConnect: json['health_connect'] == true,
         lastExport: DateTime.tryParse(json['last_export'] as String? ?? '')?.toLocal(),
         lastBackupReminder: DateTime.tryParse(json['last_backup_reminder'] as String? ?? '')?.toLocal(),
