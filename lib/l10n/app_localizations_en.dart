@@ -1635,6 +1635,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'Log your weight and see how it changes over time.';
 
   @override
+  String get proColorsTitle => 'Your color';
+
+  @override
+  String get proColorsHint => 'Pick the app\'s color out of six.';
+
+  @override
   String get proFreeNote =>
       'Routines, workouts, history, import and manual export stay free.';
 

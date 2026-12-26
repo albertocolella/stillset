@@ -20,6 +20,7 @@ class ProScreen extends StatelessWidget {
       (Icons.lock_outline_rounded, l.proEncryptedTitle, l.proEncryptedHint),
       (Icons.insights_rounded, l.proStatsTitle, l.proStatsHint),
       (Icons.monitor_weight_outlined, l.proWeightTitle, l.proWeightHint),
+      (Icons.palette_outlined, l.proColorsTitle, l.proColorsHint),
     ];
     return Scaffold(
       appBar: AppBar(),

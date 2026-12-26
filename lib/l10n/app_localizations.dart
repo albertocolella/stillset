@@ -2761,6 +2761,18 @@ abstract class AppLocalizations {
   /// **'Registri il peso e vedi come cambia nel tempo.'**
   String get proWeightHint;
 
+  /// No description provided for @proColorsTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo colore'**
+  String get proColorsTitle;
+
+  /// No description provided for @proColorsHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il colore dell\'app tra sei.'**
+  String get proColorsHint;
+
   /// No description provided for @proFreeNote.
   ///
   /// In it, this message translates to:

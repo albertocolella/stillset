@@ -1640,6 +1640,12 @@ class AppLocalizationsPt extends AppLocalizations {
       'Registre seu peso e veja como ele muda com o tempo.';
 
   @override
+  String get proColorsTitle => 'Sua cor';
+
+  @override
+  String get proColorsHint => 'Escolha a cor do app entre seis.';
+
+  @override
   String get proFreeNote =>
       'Rotinas, treinos, histórico, importação e exportação manual continuam grátis.';
 

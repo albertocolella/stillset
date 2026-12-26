@@ -1,6 +1,7 @@
 import 'dart:ui' show Color;
 
-/// The colours of work and progress, chosen in Profilo, each with a colour for
+/// The colours of work and progress, chosen in Profilo with Pro (without it
+/// the app is lime), each with a colour for
 /// rests that can't be mistaken for it, also by who sees few colours. Errors
 /// and warnings move a little where they would look like the work colour.
 ///
