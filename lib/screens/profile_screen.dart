@@ -151,12 +151,15 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 28),
         SectionLabel(l.sectionApp),
         const SizedBox(height: 10),
-        ColorSetRow(
-          key: const Key('profile.colors'),
-          selected: profile.colors,
-          onChanged: (set) => onProfileChanged(profile.copyWith(colors: set)),
-        ),
-        const SizedBox(height: 10),
+        if (ProScope.of(context) case final pro when pro.available || pro.unlocked) ...[
+          ColorSetRow(
+            key: const Key('profile.colors'),
+            selected: profile.colors,
+            locked: !pro.unlocked,
+            onChanged: (set) => onProfileChanged(profile.copyWith(colors: set)),
+          ),
+          const SizedBox(height: 10),
+        ],
         _ChoiceRow<UnitSystem>(
           key: const Key('profile.units'),
           keyPrefix: 'units',

@@ -443,6 +443,8 @@
   "proStatsHint": "Gráficos de progreso por ejercicio y por semana.",
   "proWeightTitle": "Peso en el tiempo",
   "proWeightHint": "Registra tu peso y mira cómo cambia con el tiempo.",
+  "proColorsTitle": "Tu color",
+  "proColorsHint": "Elige el color de la app entre seis.",
   "proFreeNote": "Rutinas, entrenamientos, historial, importación y exportación manual siguen siendo gratis.",
   "proBuy": "Desbloquear Pro · {price}",
   "proBuyNoPrice": "Desbloquear Pro",

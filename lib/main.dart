@@ -104,7 +104,8 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
           .then((loaded) async {
     // Health Connect's permission belongs to the old phone.
     if (widget.profileStore.arrivedByTransfer) await loaded.$2.setHealthConnect(false);
-    StillsetColors.set = loaded.$1?.colors ?? ColorSet.lime;
+    _chosen = loaded.$1?.colors ?? ColorSet.lime;
+    StillsetColors.set = _colors;
     return (loaded.$1, loaded.$2, loaded.$3);
   });
   late final _guide = FirstRunGuide(onChanged: widget.profileStore.saveGuideStep);
@@ -190,12 +191,21 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
   late final Pro _pro = widget.pro ?? NoPro();
   AppDataAccess? _access;
 
+  /// The set in the profile. It stays there, unused, while there is no Pro.
+  ColorSet _chosen = ColorSet.lime;
+
+  /// The colours come with Pro; without it the app is lime.
+  ColorSet get _colors => _pro.unlocked ? _chosen : ColorSet.lime;
+
+  void _showColors() => useColorSet(_colors, context);
+
   @override
   void initState() {
     super.initState();
     // Before the navigator's own, so that back comes here first.
     WidgetsBinding.instance.addObserver(this);
     _guide.addListener(_onGuide);
+    _pro.addListener(_showColors);
     final features = widget.features;
     if (features == null || widget.showPrivacyOnly) return;
     _loading.then((loaded) {
@@ -210,6 +220,7 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _pro.removeListener(_showColors);
     _guide.dispose();
     _access?.dispose();
     super.dispose();
@@ -217,7 +228,8 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
 
   Future<void> _saveProfile(Profile profile) async {
     setState(() => _profile = profile);
-    useColorSet(profile.colors, context);
+    _chosen = profile.colors;
+    _showColors();
     (await _loading).$2.profile = profile;
     await widget.profileStore.save(profile);
     _access?.profileChanged();

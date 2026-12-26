@@ -443,6 +443,8 @@
   "proStatsHint": "Progress charts per exercise and per week.",
   "proWeightTitle": "Weight over time",
   "proWeightHint": "Log your weight and see how it changes over time.",
+  "proColorsTitle": "Your color",
+  "proColorsHint": "Pick the app's color out of six.",
   "proFreeNote": "Routines, workouts, history, import and manual export stay free.",
   "proBuy": "Unlock Pro · {price}",
   "proBuyNoPrice": "Unlock Pro",

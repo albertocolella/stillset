@@ -1,16 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../pro/pro_screen.dart';
 import '../theme/color_set.dart';
 import '../theme/stillset_theme.dart';
 import 'common.dart';
 import 'format.dart';
 
-/// "Colore" in Profilo: shows the set in use, and tapping it opens the sets.
+/// "Colore" in Profilo, with Pro: shows the set in use, and tapping it opens
+/// the sets.
 class ColorSetRow extends StatelessWidget {
-  const ColorSetRow({super.key, required this.selected, required this.onChanged});
+  const ColorSetRow({super.key, required this.selected, required this.onChanged, this.locked = false});
 
   final ColorSet selected;
+
+  /// Until Pro is bought, a tap shows what it offers.
+  final bool locked;
   final ValueChanged<ColorSet> onChanged;
 
   static String nameOf(ColorSet set, AppLocalizations l) => switch (set) {
@@ -23,6 +28,10 @@ class ColorSetRow extends StatelessWidget {
       };
 
   Future<void> _choose(BuildContext context) async {
+    if (locked) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProScreen()));
+      return;
+    }
     final chosen = await showModalBottomSheet<ColorSet>(
       context: context,
       backgroundColor: StillsetColors.surface,
@@ -50,9 +59,13 @@ class ColorSetRow extends StatelessWidget {
           ),
           const SizedBox(width: 14),
           Expanded(child: Text(l.color, style: const TextStyle(fontSize: 16))),
-          _Dot(color: selected.work[1], size: 14),
-          const SizedBox(width: 8),
-          Text(nameOf(selected, l), style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
+          if (locked)
+            const ProBadge()
+          else ...[
+            _Dot(color: selected.work[1], size: 14),
+            const SizedBox(width: 8),
+            Text(nameOf(selected, l), style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
+          ],
           const SizedBox(width: 4),
           const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
         ],

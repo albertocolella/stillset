@@ -15,11 +15,13 @@ import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/models/week_plan.dart';
+import 'package:stillset/pro/pro.dart';
 import 'package:stillset/theme/color_set.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 import 'package:stillset/workout/session_log.dart';
 
+import 'pro_test.dart' show FakePro;
 import 'routine_flow_test.dart' show MemoryStore;
 
 /// How many pixels of what is on screen have exactly [color].
@@ -63,7 +65,7 @@ void main() {
     }
   });
 
-  testWidgets('choosing a set changes the open screens at once, and the next launch keeps it', (tester) async {
+  testWidgets('choosing a set changes the open screens at once, and the next launch keeps it, with Pro only', (tester) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -75,11 +77,12 @@ void main() {
     final store = ProfileStore(SharedPreferencesAsync());
     await store.save(profile);
     final day = DateTime.now();
-    Future<void> launch() async {
+    Future<void> launch(Pro pro) async {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(StillsetApp(
         key: UniqueKey(),
         profileStore: store,
+        pro: pro,
         loadState: () async => AppState(
           catalog: ExerciseCatalog(const []),
           store: MemoryStore(),
@@ -114,11 +117,23 @@ void main() {
       }
     }
 
-    await launch();
+    Future<void> openProfile() async {
+      await tester.tap(find.byIcon(Icons.person_outline_rounded));
+      await tester.pumpAndSettle();
+    }
+
+    // Until it is bought, the row shows what Pro offers.
+    final pro = FakePro();
+    await launch(pro);
     await everyTab(ColorSet.lime, ColorSet.pink);
-    await tester.tap(find.byIcon(Icons.person_outline_rounded));
-    await tester.pumpAndSettle();
+    await openProfile();
     final row = find.byKey(const Key('profile.colors'));
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('pro.buy')));
+    await tester.pumpAndSettle();
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
     await tester.tap(row);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('colors.pink')));
@@ -128,8 +143,23 @@ void main() {
     expect(notificationColor, ColorSet.pink.work[1]);
     await everyTab(ColorSet.pink, ColorSet.lime);
 
-    StillsetColors.set = ColorSet.lime;
-    await launch();
+    await launch(FakePro(unlocked: true));
+    await everyTab(ColorSet.pink, ColorSet.lime);
+
+    // Without Pro the app is lime and says nothing, but keeps the choice.
+    await launch(NoPro());
+    await everyTab(ColorSet.lime, ColorSet.pink);
+    await openProfile();
+    expect(row, findsNothing);
+    expect((await store.load())!.colors, ColorSet.pink);
+
+    // It comes back with Pro, at once.
+    final again = FakePro();
+    await launch(again);
+    await openProfile();
+    expect(await pixels(tester, ColorSet.pink.work[1]), 0);
+    await again.buy();
+    await tester.pumpAndSettle();
     await everyTab(ColorSet.pink, ColorSet.lime);
   });
 }
