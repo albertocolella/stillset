@@ -19,6 +19,8 @@ enum Movement {
   uprightRow,
   shoulderRotation,
   curl,
+  /// Presses with a close or reverse grip.
+  tricepsPress,
   tricepsExtension,
   /// Wrists, forearms and grip.
   wrist,
@@ -66,31 +68,26 @@ const movements = <Movement, ({Set<String> common, Set<String> others})>{
   Movement.chestPress: (
     common: {
       'Band_Chest_Press', 'Barbell_Bench_Press_-_Medium_Grip', 'Barbell_Incline_Bench_Press_-_Medium_Grip', //
-      'Cable_Chest_Press', 'Close-Grip_Barbell_Bench_Press', 'Close-Grip_Dumbbell_Press', //
-      'Decline_Barbell_Bench_Press', 'Decline_Dumbbell_Bench_Press', 'Decline_Push-Up', //
+      'Cable_Chest_Press', 'Decline_Barbell_Bench_Press', 'Decline_Dumbbell_Bench_Press', 'Decline_Push-Up', //
       'Dumbbell_Bench_Press', 'Dumbbell_Floor_Press', 'Floor_Press', 'Incline_Dumbbell_Press', //
       'Incline_Push-Up', 'Leverage_Chest_Press', 'Leverage_Incline_Chest_Press', 'Machine_Bench_Press', //
-      'Push-Ups_-_Close_Triceps_Position', 'Pushups', 'Smith_Machine_Bench_Press', //
-      'Smith_Machine_Close-Grip_Bench_Press', 'Smith_Machine_Incline_Bench_Press', //
+      'Pushups', 'Smith_Machine_Bench_Press', 'Smith_Machine_Incline_Bench_Press', //
     },
     others: {
       'Alternating_Floor_Press', 'Archer_Push-Up', 'Barbell_Guillotine_Bench_Press', //
       'Bench_Press_-_Powerlifting', 'Bench_Press_-_With_Bands', 'Bench_Press_with_Chains', 'Board_Press', //
-      'Chain_Press', 'Clock_Push-Up', 'Close-Grip_EZ-Bar_Press', 'Close-Grip_Push-Up_off_of_a_Dumbbell', //
-      'Decline_Smith_Press', 'Drop_Push', 'Dumbbell_Bench_Press_with_Neutral_Grip', //
-      'Extended_Range_One-Arm_Kettlebell_Floor_Press', 'Floor_Press_with_Chains', //
-      'Hammer_Grip_Incline_DB_Bench_Press', 'Incline_Cable_Chest_Press', //
-      'Incline_Dumbbell_Bench_With_Palms_Facing_In', 'Incline_Push-Up_Close-Grip', //
-      'Incline_Push-Up_Depth_Jump', 'Incline_Push-Up_Medium', 'Incline_Push-Up_Reverse_Grip', //
-      'Incline_Push-Up_Wide', 'Isometric_Chest_Squeezes', 'Isometric_Wipers', 'JM_Press', //
-      'Leg-Over_Floor_Press', 'Leverage_Decline_Chest_Press', 'Neck_Press', //
+      'Chain_Press', 'Clock_Push-Up', 'Decline_Smith_Press', 'Drop_Push', //
+      'Dumbbell_Bench_Press_with_Neutral_Grip', 'Extended_Range_One-Arm_Kettlebell_Floor_Press', //
+      'Floor_Press_with_Chains', 'Hammer_Grip_Incline_DB_Bench_Press', 'Incline_Cable_Chest_Press', //
+      'Incline_Dumbbell_Bench_With_Palms_Facing_In', 'Incline_Push-Up_Depth_Jump', 'Incline_Push-Up_Medium', //
+      'Incline_Push-Up_Reverse_Grip', 'Incline_Push-Up_Wide', 'Isometric_Chest_Squeezes', //
+      'Isometric_Wipers', 'Leg-Over_Floor_Press', 'Leverage_Decline_Chest_Press', 'Neck_Press', //
       'One-Arm_Kettlebell_Floor_Press', 'One_Arm_Dumbbell_Bench_Press', 'One_Arm_Floor_Press', //
       'Pin_Presses', 'Plyo_Kettlebell_Pushups', 'Plyo_Push-up', 'Push-Up_Wide', //
       'Push-Ups_With_Feet_Elevated', 'Push-Ups_With_Feet_On_An_Exercise_Ball', 'Push_Up_to_Side_Plank', //
-      'Pushups_Close_and_Wide_Hand_Positions', 'Reverse_Band_Bench_Press', 'Reverse_Triceps_Bench_Press', //
-      'Single-Arm_Push-Up', 'Smith_Machine_Decline_Press', 'Standing_Cable_Chest_Press', //
-      'Suspended_Push-Up', 'Svend_Press', 'Wide-Grip_Barbell_Bench_Press', //
-      'Wide-Grip_Decline_Barbell_Bench_Press', //
+      'Pushups_Close_and_Wide_Hand_Positions', 'Reverse_Band_Bench_Press', 'Single-Arm_Push-Up', //
+      'Smith_Machine_Decline_Press', 'Standing_Cable_Chest_Press', 'Suspended_Push-Up', 'Svend_Press', //
+      'Wide-Grip_Barbell_Bench_Press', 'Wide-Grip_Decline_Barbell_Bench_Press', //
     },
   ),
   Movement.fly: (
@@ -257,6 +254,16 @@ const movements = <Movement, ({Set<String> common, Set<String> others})>{
       'Standing_One-Arm_Cable_Curl', 'Standing_One-Arm_Dumbbell_Curl_Over_Incline_Bench', //
       'Two-Arm_Dumbbell_Preacher_Curl', 'Wide-Grip_Standing_Barbell_Curl', 'Zottman_Curl', //
       'Zottman_Preacher_Curl', //
+    },
+  ),
+  Movement.tricepsPress: (
+    common: {
+      'Close-Grip_Barbell_Bench_Press', 'Close-Grip_Dumbbell_Press', 'Push-Ups_-_Close_Triceps_Position', //
+      'Smith_Machine_Close-Grip_Bench_Press', //
+    },
+    others: {
+      'Close-Grip_EZ-Bar_Press', 'Close-Grip_Push-Up_off_of_a_Dumbbell', 'Incline_Push-Up_Close-Grip', //
+      'JM_Press', 'Reverse_Triceps_Bench_Press', //
     },
   ),
   Movement.tricepsExtension: (

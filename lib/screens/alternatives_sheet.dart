@@ -24,7 +24,7 @@ Future<Exercise?> showAlternatives(BuildContext context, {required RoutineExerci
       useSafeArea: true,
       // The list takes the drags, so this closes it, and so does a tap above.
       showDragHandle: true,
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.88),
+      constraints: BoxConstraints(maxWidth: 640, maxHeight: MediaQuery.sizeOf(context).height * 0.88),
       builder: (_) => _AlternativesSheet(exercise: exercise, original: original),
     );
 

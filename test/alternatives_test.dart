@@ -40,6 +40,14 @@ void main() {
     expect(found.take(4).map((e) => e.equipment.first), isNot(contains('barbell')));
   });
 
+  test('a push-up for the triceps becomes another press for the triceps', () {
+    for (final id in ['Push-Ups_-_Close_Triceps_Position', 'Reverse_Triceps_Bench_Press', 'Close-Grip_Push-Up_off_of_a_Dumbbell']) {
+      final found = alternativesTo(catalog.byId(id)!, catalog.all);
+      expect(found.map((e) => e.primaryMuscles.first), everyElement(Muscle.triceps));
+      expect(movementOf(found.first), Movement.tricepsPress);
+    }
+  });
+
   test('the equipment chosen is the only one shown', () {
     final bench = catalog.byId('Barbell_Bench_Press_-_Medium_Grip')!;
     expect(alternativeEquipment(bench, catalog.all), containsAll(['dumbbell', 'cable', 'machine', 'body only']));
