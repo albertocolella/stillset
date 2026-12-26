@@ -343,6 +343,57 @@ class AppLocalizationsEs extends AppLocalizations {
   String get routineNameHint => 'P. ej. Piernas y core';
 
   @override
+  String get routineOptions => 'Tiempos y opciones';
+
+  @override
+  String optionsRests(String sets, String exercises) {
+    return 'Descanso $sets entre series, $exercises entre ejercicios';
+  }
+
+  @override
+  String optionsReady(String time) {
+    return 'Preparación $time';
+  }
+
+  @override
+  String roundCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vueltas',
+      one: '1 vuelta',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get optionsWarmUp => 'Calentamiento de todos los días';
+
+  @override
+  String get optionsWarmUpGoesOn => 'luego directo al entrenamiento';
+
+  @override
+  String whatIsIt(String name) {
+    return 'Qué es: $name';
+  }
+
+  @override
+  String get restBetweenSetsInfo =>
+      'La pausa después de cada serie, antes de la siguiente del mismo ejercicio. Si un ejercicio tiene su propio descanso, vale ese.';
+
+  @override
+  String get restBetweenExercisesInfo =>
+      'La pausa cuando terminas un ejercicio, antes de pasar al siguiente.';
+
+  @override
+  String get readyInfo =>
+      'La cuenta atrás para colocarte antes de cada ejercicio.';
+
+  @override
+  String get roundsInfo =>
+      'Cuántas veces repites toda la rutina, del primer ejercicio al último.';
+
+  @override
   String get restBetweenExercises => 'Descanso entre ejercicios';
 
   @override
@@ -1260,6 +1311,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get prefStartDelayHint => 'Antes del primer ejercicio';
+
+  @override
+  String get prefStartDelayInfo =>
+      'La cuenta atrás después de pulsar «Empezar», antes del primer ejercicio. Vale para todas las rutinas.';
 
   @override
   String get prefKeepScreenOn => 'Pantalla siempre encendida';

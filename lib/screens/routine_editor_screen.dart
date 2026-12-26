@@ -78,6 +78,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
 
   bool _dirty = false;
 
+  /// The rests, the countdown, the rounds and the warm-up are folded away
+  /// each time the screen opens: most of the time one comes for the exercises.
+  bool _optionsOpen = false;
+
   /// The first row has shown that it can be swiped, even if another one has
   /// taken its place since.
   bool _peeked = false;
@@ -372,118 +376,134 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
               ),
               ])),
               const SizedBox(height: 20),
-              Row(
+              _OptionsHeader(
+                key: const Key('routine.options'),
+                open: _optionsOpen,
+                routine: _draft,
+                onTap: () => setState(() => _optionsOpen = !_optionsOpen),
+              ),
+              _Unfold(
+                open: _optionsOpen,
                 children: [
-                  Expanded(
-                    child: _SettingBlock(
-                      label: l.restBetweenSets,
-                      child: ValueStepper(
-                        key: const Key('routine.setRest'),
-                        value: Fmt.duration(_draft.restBetweenSets),
-                        semanticLabel: l.restBetweenSets,
-                        width: 56,
-                        onMinus: _draft.restBetweenSets.inSeconds <= 0
-                            ? null
-                            : () => _change(
-                                _draft.copyWith(restBetweenSets: _nextRest(_draft.restBetweenSets, -1)),
-                              ),
-                        onPlus: _draft.restBetweenSets.inMinutes >= 10
-                            ? null
-                            : () => _change(
-                                _draft.copyWith(restBetweenSets: _nextRest(_draft.restBetweenSets, 1)),
-                              ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _SettingBlock(
-                      label: l.restBetweenExercises,
-                      child: ValueStepper(
-                        value: Fmt.duration(_draft.restBetweenExercises),
-                        semanticLabel: l.restBetweenExercises,
-                        width: 56,
-                        onMinus: _draft.restBetweenExercises.inSeconds <= 0
-                            ? null
-                            : () => _change(
-                                _draft.copyWith(
-                                  restBetweenExercises: _nextRest(_draft.restBetweenExercises, -1),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _SettingBlock(
+                        label: l.restBetweenSets,
+                        info: l.restBetweenSetsInfo,
+                        child: ValueStepper(
+                          key: const Key('routine.setRest'),
+                          value: Fmt.duration(_draft.restBetweenSets),
+                          semanticLabel: l.restBetweenSets,
+                          width: 56,
+                          onMinus: _draft.restBetweenSets.inSeconds <= 0
+                              ? null
+                              : () => _change(
+                                  _draft.copyWith(restBetweenSets: _nextRest(_draft.restBetweenSets, -1)),
                                 ),
-                              ),
-                        onPlus: _draft.restBetweenExercises.inMinutes >= 10
-                            ? null
-                            : () => _change(
-                                _draft.copyWith(
-                                  restBetweenExercises: _nextRest(_draft.restBetweenExercises, 1),
+                          onPlus: _draft.restBetweenSets.inMinutes >= 10
+                              ? null
+                              : () => _change(
+                                  _draft.copyWith(restBetweenSets: _nextRest(_draft.restBetweenSets, 1)),
                                 ),
-                              ),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: _SettingBlock(
-                      label: l.readyBeforeEach,
-                      child: ValueStepper(
-                        value: _draft.readyCountdown == Duration.zero ? l.off : Fmt.duration(_draft.readyCountdown),
-                        semanticLabel: l.readyBeforeEachLong,
-                        width: 56,
-                        onMinus: _draft.readyCountdown.inSeconds <= 0
-                            ? null
-                            : () => _change(
-                                _draft.copyWith(readyCountdown: _draft.readyCountdown - const Duration(seconds: 1)),
-                              ),
-                        onPlus: _draft.readyCountdown.inSeconds >= 10
-                            ? null
-                            : () => _change(
-                                _draft.copyWith(readyCountdown: _draft.readyCountdown + const Duration(seconds: 1)),
-                              ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _SettingBlock(
+                        label: l.restBetweenExercises,
+                        info: l.restBetweenExercisesInfo,
+                        child: ValueStepper(
+                          value: Fmt.duration(_draft.restBetweenExercises),
+                          semanticLabel: l.restBetweenExercises,
+                          width: 56,
+                          onMinus: _draft.restBetweenExercises.inSeconds <= 0
+                              ? null
+                              : () => _change(
+                                  _draft.copyWith(
+                                    restBetweenExercises: _nextRest(_draft.restBetweenExercises, -1),
+                                  ),
+                                ),
+                          onPlus: _draft.restBetweenExercises.inMinutes >= 10
+                              ? null
+                              : () => _change(
+                                  _draft.copyWith(
+                                    restBetweenExercises: _nextRest(_draft.restBetweenExercises, 1),
+                                  ),
+                                ),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _SettingBlock(
-                      label: l.rounds,
-                      child: ValueStepper(
-                        key: const Key('routine.rounds'),
-                        value: '${_draft.rounds}',
-                        semanticLabel: l.rounds,
-                        width: 56,
-                        onMinus: _draft.rounds <= 1 ? null : () => _change(_draft.copyWith(rounds: _draft.rounds - 1)),
-                        onPlus: _draft.rounds >= Routine.maxRounds
-                            ? null
-                            : () => _change(_draft.copyWith(rounds: _draft.rounds + 1)),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              // One switch: a warm-up always starts before the day's first
-              // workout, so it needn't be added to every day by hand.
-              SwitchListTile(
-                key: const Key('routine.warmUp'),
-                contentPadding: EdgeInsets.zero,
-                title: Text(l.warmUpRoutine),
-                subtitle: Text(l.prependWarmUpHint),
-                value: _draft.isWarmUp && _draft.prependToEveryWorkout,
-                onChanged: (v) => _change(_draft.copyWith(isWarmUp: v, prependToEveryWorkout: v)),
-              ),
-              if (_draft.isWarmUp && _draft.prependToEveryWorkout)
-                SwitchListTile(
-                  key: const Key('routine.continueAfterWarmUp'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l.continueAfterWarmUp),
-                  subtitle: Text(l.continueAfterWarmUpHint),
-                  value: _draft.continueAfterWarmUp,
-                  onChanged: (v) => _change(_draft.copyWith(continueAfterWarmUp: v)),
+                  ],
                 ),
-              const SizedBox(height: 12),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _SettingBlock(
+                        label: l.readyBeforeEach,
+                        info: l.readyInfo,
+                        child: ValueStepper(
+                          value: _draft.readyCountdown == Duration.zero ? l.off : Fmt.duration(_draft.readyCountdown),
+                          semanticLabel: l.readyBeforeEachLong,
+                          width: 56,
+                          onMinus: _draft.readyCountdown.inSeconds <= 0
+                              ? null
+                              : () => _change(
+                                  _draft.copyWith(readyCountdown: _draft.readyCountdown - const Duration(seconds: 1)),
+                                ),
+                          onPlus: _draft.readyCountdown.inSeconds >= 10
+                              ? null
+                              : () => _change(
+                                  _draft.copyWith(readyCountdown: _draft.readyCountdown + const Duration(seconds: 1)),
+                                ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _SettingBlock(
+                        label: l.rounds,
+                        info: l.roundsInfo,
+                        child: ValueStepper(
+                          key: const Key('routine.rounds'),
+                          value: '${_draft.rounds}',
+                          semanticLabel: l.rounds,
+                          width: 56,
+                          onMinus: _draft.rounds <= 1 ? null : () => _change(_draft.copyWith(rounds: _draft.rounds - 1)),
+                          onPlus: _draft.rounds >= Routine.maxRounds
+                              ? null
+                              : () => _change(_draft.copyWith(rounds: _draft.rounds + 1)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                // One switch: a warm-up always starts before the day's first
+                // workout, so it needn't be added to every day by hand.
+                SwitchListTile(
+                  key: const Key('routine.warmUp'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.warmUpRoutine),
+                  subtitle: Text(l.prependWarmUpHint),
+                  value: _draft.isWarmUp && _draft.prependToEveryWorkout,
+                  onChanged: (v) => _change(_draft.copyWith(isWarmUp: v, prependToEveryWorkout: v)),
+                ),
+                if (_draft.isWarmUp && _draft.prependToEveryWorkout)
+                  SwitchListTile(
+                    key: const Key('routine.continueAfterWarmUp'),
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l.continueAfterWarmUp),
+                    subtitle: Text(l.continueAfterWarmUpHint),
+                    value: _draft.continueAfterWarmUp,
+                    onChanged: (v) => _change(_draft.copyWith(continueAfterWarmUp: v)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -674,27 +694,159 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
 Duration _nextRest(Duration rest, int direction) =>
     nextTimeSetting(rest, direction, small: const Duration(seconds: 15));
 
-class _SettingBlock extends StatelessWidget {
-  const _SettingBlock({required this.label, required this.child});
+/// Opens and closes the options of the routine. While they are closed it
+/// says what they are set to.
+class _OptionsHeader extends StatelessWidget {
+  const _OptionsHeader({super.key, required this.open, required this.routine, required this.onTap});
 
-  final String label;
-  final Widget child;
+  final bool open;
+  final Routine routine;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SurfaceCard(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-      child: Column(
-        children: [
-          WholeWords(label.toUpperCase(), textAlign: TextAlign.center, style: StillsetFonts.label()),
-          const SizedBox(height: 8),
-          FittedBox(child: child),
-        ],
+    final l = context.l10n;
+    final r = routine;
+    return Semantics(
+      button: true,
+      expanded: open,
+      child: SurfaceCard(
+        onTap: onTap,
+        padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.routineOptions, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
+                  if (!open) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      [
+                        l.optionsRests(Fmt.duration(r.restBetweenSets), Fmt.duration(r.restBetweenExercises)),
+                        l.optionsReady(Fmt.duration(r.readyCountdown)),
+                        l.roundCount(r.rounds),
+                      ].join(' · '),
+                      style: const TextStyle(fontSize: 13, height: 1.35, color: StillsetColors.textSecondary),
+                    ),
+                    if (r.isWarmUp && r.prependToEveryWorkout) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        [l.optionsWarmUp, if (r.continueAfterWarmUp) l.optionsWarmUpGoesOn].join(', '),
+                        style: TextStyle(fontSize: 13, height: 1.35, color: StillsetColors.work),
+                      ),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            AnimatedRotation(
+              turns: open ? 0.5 : 0,
+              duration: _unfoldTime(context),
+              child: const Icon(Icons.expand_more_rounded, color: StillsetColors.textSecondary),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
+Duration _unfoldTime(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200);
+
+/// [children] in a column, that opens downwards.
+class _Unfold extends StatefulWidget {
+  const _Unfold({required this.open, required this.children});
+
+  final bool open;
+  final List<Widget> children;
+
+  @override
+  State<_Unfold> createState() => _UnfoldState();
+}
+
+class _UnfoldState extends State<_Unfold> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, value: widget.open ? 1 : 0)
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.dismissed) setState(() {});
+    });
+  late final _size = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+
+  @override
+  void didUpdateWidget(_Unfold old) {
+    super.didUpdateWidget(old);
+    if (old.open == widget.open) return;
+    _c.duration = _unfoldTime(context);
+    widget.open ? _c.forward() : _c.reverse();
+  }
+
+  @override
+  void dispose() {
+    _size.dispose();
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.open && _c.isDismissed) return const SizedBox(width: double.infinity);
+    return SizeTransition(
+      sizeFactor: _size,
+      alignment: Alignment.topCenter,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: widget.children),
+    );
+  }
+}
+
+/// One value of the routine. Its name, with the "i" beside it, tells what it is.
+class _SettingBlock extends StatelessWidget {
+  const _SettingBlock({required this.label, required this.info, required this.child});
+
+  final String label;
+  final String info;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return SurfaceCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: [
+          Semantics(
+            button: true,
+            label: context.l10n.whatIsIt(label),
+            excludeSemantics: true,
+            onTap: () => showInfo(context, title: label, text: info),
+            child: InkWell(
+              onTap: () => showInfo(context, title: label, text: info),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44, minWidth: double.infinity),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(28, 12, 28, 8),
+                      child: WholeWords(label.toUpperCase(), textAlign: TextAlign.center, style: StillsetFonts.label()),
+                    ),
+                    const Positioned(
+                      top: 9,
+                      right: 9,
+                      child: Icon(Icons.info_outline_rounded, size: 18, color: StillsetColors.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(padding: const EdgeInsets.fromLTRB(12, 0, 12, 10), child: FittedBox(child: child)),
+        ],
+      ),
+    );
+  }
+}
 
 /// The chain on an exercise of the list: lime when it makes a superset
 /// with the next one.

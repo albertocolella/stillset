@@ -130,6 +130,7 @@ void main() {
     final pro = TestUnlockPro(FakePro());
     await tester.pumpWidget(profileWith(pro));
     await tester.scrollUntilVisible(find.text('Versione 0.9.0 (60)'), 300);
+    await tester.pumpAndSettle();
     await tester.longPress(find.byKey(const Key('profile.version')));
     await tester.pumpAndSettle();
     expect(pro.unlocked, isTrue);

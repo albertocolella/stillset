@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
@@ -143,6 +145,17 @@ class SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) =>
       Text(text.toUpperCase(), style: StillsetFonts.label());
 }
+
+/// What the "i" beside a setting opens: a few words on what it is.
+void showInfo(BuildContext context, {required String title, required String text}) => unawaited(showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(title),
+        scrollable: true,
+        content: Text(text),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.ok))],
+      ),
+    ));
 
 /// "− value +" control for reps, seconds, kilos and rests.
 class ValueStepper extends StatelessWidget {

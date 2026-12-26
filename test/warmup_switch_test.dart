@@ -28,6 +28,8 @@ void main() {
         home: RoutineEditorScreen(routine: routine, units: UnitSystem.metric),
       ),
     ));
+    await tester.tap(find.byKey(const Key('routine.options')));
+    await tester.pumpAndSettle();
     expect(find.text('Usa questa routine come riscaldamento per tutti i giorni'), findsOneWidget);
     await tester.tap(find.byKey(const Key('routine.warmUp')));
     await tester.pump();

@@ -199,6 +199,48 @@
   "leave": "Esci",
   "routineName": "Nome routine",
   "routineNameHint": "Es. Gambe e core",
+  "routineOptions": "Tempi e opzioni",
+  "optionsRests": "Recupero {sets} tra le serie, {exercises} tra gli esercizi",
+  "@optionsRests": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      },
+      "exercises": {
+        "type": "String"
+      }
+    }
+  },
+  "optionsReady": "Preparazione {time}",
+  "@optionsReady": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "roundCount": "{count, plural, =1{1 giro} other{{count} giri}}",
+  "@roundCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "optionsWarmUp": "Riscaldamento di tutti i giorni",
+  "optionsWarmUpGoesOn": "poi subito l'allenamento",
+  "whatIsIt": "Che cos'è: {name}",
+  "@whatIsIt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "restBetweenSetsInfo": "La pausa dopo ogni serie, prima della successiva dello stesso esercizio. Se un esercizio ha un recupero suo, vale quello.",
+  "restBetweenExercisesInfo": "La pausa quando finisci un esercizio, prima di passare al prossimo.",
+  "readyInfo": "Il conto alla rovescia per metterti in posizione prima di ogni esercizio.",
+  "roundsInfo": "Quante volte ripeti tutta la routine, dal primo all'ultimo esercizio.",
   "restBetweenExercises": "Recupero tra esercizi",
   "readyBeforeEach": "Preparazione",
   "readyBeforeEachLong": "Preparazione prima di ogni esercizio",
@@ -875,6 +917,7 @@
   "prefVibrationHint": "A ogni cambio di fase",
   "prefStartDelay": "Tempo di avvio",
   "prefStartDelayHint": "Prima del primo esercizio",
+  "prefStartDelayInfo": "Il conto alla rovescia dopo che premi «Inizia», prima del primo esercizio. Vale per tutte le routine.",
   "prefKeepScreenOn": "Schermo sempre acceso",
   "prefKeepScreenOnHint": "Durante l'allenamento",
   "duplicateRoutine": "Duplica routine",

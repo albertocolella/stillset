@@ -685,6 +685,72 @@ abstract class AppLocalizations {
   /// **'Es. Gambe e core'**
   String get routineNameHint;
 
+  /// No description provided for @routineOptions.
+  ///
+  /// In it, this message translates to:
+  /// **'Tempi e opzioni'**
+  String get routineOptions;
+
+  /// No description provided for @optionsRests.
+  ///
+  /// In it, this message translates to:
+  /// **'Recupero {sets} tra le serie, {exercises} tra gli esercizi'**
+  String optionsRests(String sets, String exercises);
+
+  /// No description provided for @optionsReady.
+  ///
+  /// In it, this message translates to:
+  /// **'Preparazione {time}'**
+  String optionsReady(String time);
+
+  /// No description provided for @roundCount.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 giro} other{{count} giri}}'**
+  String roundCount(int count);
+
+  /// No description provided for @optionsWarmUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Riscaldamento di tutti i giorni'**
+  String get optionsWarmUp;
+
+  /// No description provided for @optionsWarmUpGoesOn.
+  ///
+  /// In it, this message translates to:
+  /// **'poi subito l\'allenamento'**
+  String get optionsWarmUpGoesOn;
+
+  /// No description provided for @whatIsIt.
+  ///
+  /// In it, this message translates to:
+  /// **'Che cos\'è: {name}'**
+  String whatIsIt(String name);
+
+  /// No description provided for @restBetweenSetsInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'La pausa dopo ogni serie, prima della successiva dello stesso esercizio. Se un esercizio ha un recupero suo, vale quello.'**
+  String get restBetweenSetsInfo;
+
+  /// No description provided for @restBetweenExercisesInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'La pausa quando finisci un esercizio, prima di passare al prossimo.'**
+  String get restBetweenExercisesInfo;
+
+  /// No description provided for @readyInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'Il conto alla rovescia per metterti in posizione prima di ogni esercizio.'**
+  String get readyInfo;
+
+  /// No description provided for @roundsInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'Quante volte ripeti tutta la routine, dal primo all\'ultimo esercizio.'**
+  String get roundsInfo;
+
   /// No description provided for @restBetweenExercises.
   ///
   /// In it, this message translates to:
@@ -2106,6 +2172,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Prima del primo esercizio'**
   String get prefStartDelayHint;
+
+  /// No description provided for @prefStartDelayInfo.
+  ///
+  /// In it, this message translates to:
+  /// **'Il conto alla rovescia dopo che premi «Inizia», prima del primo esercizio. Vale per tutte le routine.'**
+  String get prefStartDelayInfo;
 
   /// No description provided for @prefKeepScreenOn.
   ///

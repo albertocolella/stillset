@@ -441,20 +441,38 @@ class _StartDelayRow extends StatelessWidget {
     final l = context.l10n;
     return Padding(
       key: const Key('prefs.startDelay'),
-      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+      padding: const EdgeInsets.only(right: 8),
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l.prefStartDelay, style: const TextStyle(fontSize: 15)),
-                const SizedBox(height: 2),
-                Text(
-                  l.prefStartDelayHint,
-                  style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+            child: Semantics(
+              button: true,
+              label: l.whatIsIt(l.prefStartDelay),
+              excludeSemantics: true,
+              onTap: () => showInfo(context, title: l.prefStartDelay, text: l.prefStartDelayInfo),
+              child: InkWell(
+                onTap: () => showInfo(context, title: l.prefStartDelay, text: l.prefStartDelayInfo),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(child: Text(l.prefStartDelay, style: const TextStyle(fontSize: 15))),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.info_outline_rounded, size: 18, color: StillsetColors.textSecondary),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l.prefStartDelayHint,
+                        style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
+              ),
             ),
           ),
           ValueStepper(

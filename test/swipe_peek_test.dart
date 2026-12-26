@@ -120,7 +120,7 @@ void main() {
   });
 
   testWidgets('the first exercise slides when it comes into view, until one is swiped away', (tester) async {
-    tester.view.physicalSize = const Size(1080, 1500);
+    tester.view.physicalSize = const Size(1080, 1100);
     screen = editor();
     await open(tester);
     await tester.pumpAndSettle();
