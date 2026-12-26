@@ -7,7 +7,6 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
-- Changing a routine, the rests, the countdown, the rounds and the warm-up switches are folded under "Tempi e opzioni", closed at first, with one line that says what they are set to. In each box an "i" explains what the value is.
 - First launch: the first screen says that a short tutorial on the first steps is about to start. Android's back asks whether to leave it, from the first screen on: the page stays as it is, without shade and halo. The first questions are asked either way. The arrow at the top still goes back.
 - The first questions no longer ask the name, which can be added in Profilo. The others are all needed again. Whoever had skipped them keeps using the app as before.
 - Exercise details have a "Muscoli" section under "Come si fa": the body from the front and from behind, large, with the main muscles in full colour, the secondary ones dimmer, and their names. A tap on the small figure in the drawing goes there. Under the exercise name only the main muscles are left.
@@ -36,6 +35,7 @@ that section into the GitHub release notes.
 - The notification that stays during a workout has Stillset's lime too, like the others. On phones with the light theme Android turns it into a dark green, so it stays readable.
 - Before Android 12, with the phone's light theme, the window behind the app is black instead of white, so it cannot flash while the app opens or the keyboard appears.
 - Fix: exercises brought in by a restored copy or an import stayed separate from the same ones in the list, without a picture. They are now linked when their name matches, in any of the app's languages, on import, on restore and when the app opens. Sets, weights, notes, history and records stay. Your own exercises with a photo, or with different equipment, are left alone.
+- Changing a routine, the rests, the countdown, the rounds and the warm-up switches are folded under "Tempi e opzioni", closed at first, with one line that says what they are set to. In each box an "i" explains what the value is.
 - In a routine and in the sets of an exercise, the first row slides a little to the left and shows the bin behind it, to tell that a swipe deletes it, during the first-launch guide too. Exercises stop once one has been deleted that way, sets once a set has.
 - While typing the name of a new routine, the keyboard shows "next" instead of a tick: it leads to "Aggiungi esercizio". Searching an exercise, it shows the lens.
 - The notifications, and on newer phones the permission for alerts on time, are offered right after the first screen, on one screen that says what they are for: one "Attiva" asks for both, "Salta" goes on. Whoever skipped it is asked the first time a reminder is set, and once on coming back to a workout left while a timer ran, which waits meanwhile. The first workout starts without interruptions. Later, Profilo → Allenamento says when alerts are off and opens the settings.
