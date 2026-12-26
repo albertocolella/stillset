@@ -17,7 +17,7 @@ that section into the GitHub release notes.
 - A weight changed in one round stays for the next ones, and for "Un altro giro".
 - Fix: the warm-up sets of an extra round were counted as normal ones.
 - Five exercises have a clearer name, in every language: the old ones spoke of a chair, or of two dumbbells where there is one.
-- Exercise details tell how to do the exercise, in a few short steps, under your notes if there are any. All 949 are there in Italian, English and Spanish; the other languages will follow.
+- Exercise details tell how to do the exercise, in a few short steps, under your notes if there are any. All 949 are there in Italian, English, Spanish and Portuguese; German and French will follow.
 - Notes can be written, changed and taken away from the exercise details too, during a workout and while editing a routine. A note written during a workout stays in the routine.
 - The first-launch guide finds today in the week on small screens at the weekend too.
 - Choosing exercises, a line under the filters says how many there are, and how many the search and the filters leave.
