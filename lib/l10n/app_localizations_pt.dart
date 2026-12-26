@@ -611,6 +611,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Deslize uma série para a esquerda para remover';
 
   @override
+  String get plusSet => '+ série';
+
+  @override
   String get addSet => 'Adicionar série';
 
   @override
@@ -1681,6 +1684,43 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get anotherRound => 'Fazer mais uma volta';
+
+  @override
+  String updateRoutineTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Atualizar as rotinas?',
+      one: 'Atualizar a rotina?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get updateRoutineHint => 'Toque em + para salvar uma alteração.';
+
+  @override
+  String get updateRoutine => 'Atualizar a rotina';
+
+  @override
+  String get routineUpdated => 'Rotina atualizada';
+
+  @override
+  String get routineChangeUndone => 'Alteração desfeita';
+
+  @override
+  String changedSets(int count, String sets) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'séries $sets',
+      one: 'série $sets',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get anotherRoundShort => 'Mais uma volta';
 
   @override
   String get tryIt => 'Testar';

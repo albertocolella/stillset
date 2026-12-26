@@ -277,6 +277,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await wait(6, 'reps');
+      await tester.tap(find.byTooltip(l.moreReps));
+      await tester.tap(find.byKey(const Key('player.weight')).first, warnIfMissed: false);
+      await tester.tap(find.byTooltip(l.moreWeight));
+      await tester.pump();
+      await look('repsChanged');
       await tester.tap(find.byKey(const Key('player.done')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));
