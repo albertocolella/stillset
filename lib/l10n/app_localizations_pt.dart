@@ -420,6 +420,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get typePlyometrics => 'Pliometria';
 
   @override
+  String exerciseCountOf(int count, int total) {
+    return '$count de $total exercícios';
+  }
+
+  @override
   String showNExercises(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
