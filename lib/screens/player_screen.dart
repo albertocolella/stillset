@@ -200,6 +200,42 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
   late final _fill = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
   static const _filled = Interval(0, 0.75, curve: Curves.easeInOut);
 
+  /// In a set with reps the tick comes well after the rest: seen at once, new
+  /// people take it for a button that starts the time, and nobody ends a set
+  /// sooner. Its place stays empty, so nothing moves. Kept here, not in the
+  /// button: shrinking or locking the screen must not start the wait again.
+  late final _tickIn = AnimationController(
+    vsync: this,
+    duration: _tickWait + _tickFade,
+    // The wait stays the same with the phone's animations off.
+    animationBehavior: AnimationBehavior.preserve,
+  );
+  static const _tickWait = Duration(seconds: 5);
+  static const _tickFade = Duration(milliseconds: 400);
+
+  /// How visible the tick is, from 0 to 1.
+  late final _tickShown = CurvedAnimation(
+    parent: _tickIn,
+    curve: Interval(_tickWait.inMilliseconds / (_tickWait + _tickFade).inMilliseconds, 1, curve: Curves.easeOut),
+  );
+
+  /// Starts the tick's wait when a set begins. Not when going back to one, or
+  /// with a screen reader, where a button that turns up later is easily missed.
+  void _awaitTick(int before) {
+    final s = _engine.step;
+    if (s == null || s.kind != StepKind.work || s.isTimed || _engine.stepIndex == before) return;
+    if (_engine.stepIndex < before || MediaQuery.accessibleNavigationOf(context)) {
+      _tickIn.value = 1;
+    } else {
+      _tickIn.forward(from: 0);
+    }
+  }
+
+  /// Back from elsewhere: the wait stood still meanwhile.
+  void _endTickWait() {
+    if (_tickIn.isAnimating) _tickIn.value = 1;
+  }
+
   bool get _filling => _fill.isAnimating;
 
   void _fillThenDone() {
@@ -264,7 +300,9 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
       _intro
         ..addListener(() => setState(() {}))
         ..addStatusListener((status) {
-          if (status == AnimationStatus.completed && mounted) _act(_engine.resume);
+          if (status != AnimationStatus.completed || !mounted) return;
+          _act(_engine.resume);
+          _awaitTick(-1);
         })
         ..forward();
     }
@@ -280,9 +318,21 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     WidgetsBinding.instance.addPostFrameCallback((_) => _save());
   }
 
+  bool _begun = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (!_begun) {
+      _begun = true;
+      // A set brought back is already under way; after the lead-in the wait
+      // starts with the set.
+      if (widget.restored != null) {
+        _tickIn.value = 1;
+      } else if (!_withIntro) {
+        _awaitTick(-1);
+      }
+    }
     final keepOn = _prefs.keepScreenOn;
     if (keepOn != _wakelock) {
       _wakelock = keepOn;
@@ -295,6 +345,8 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     if (identical(_current, this)) _current = null;
     if (_withIntro) _intro.dispose();
     _fill.dispose();
+    _tickShown.dispose();
+    _tickIn.dispose();
     _timer?.cancel();
     _lifecycle.dispose();
     if (_wakelock) unawaited(WakelockPlus.disable().catchError((_) {}));
@@ -356,6 +408,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                   _Controls(
                     paused: paused,
                     repWork: isRepWork,
+                    doneShown: _tickShown,
                     mainOnly: true,
                     onPrevious: () {},
                     onNext: () {},
@@ -427,6 +480,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
 
   void _onShow() {
     _hidden = false;
+    _endTickWait();
     unawaited(widget.alerts.cancelAll());
     _tick();
     if (_leftDuringTimer && !_closing) unawaited(_offerAlerts());
@@ -462,6 +516,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     final now = _now;
     final before = _engine.stepIndex;
     _engine.tick(now);
+    _awaitTick(before);
     if (_engine.stepIndex != before) {
       _lastBeepSecond = null;
       // A timer ended by itself. In the background the scheduled alerts
@@ -509,6 +564,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     final before = _engine.stepIndex;
     action(now);
     if (_engine.stepIndex != before) _lastBeepSecond = null;
+    _awaitTick(before);
     if (_engine.isFinished) {
       _finish(save: true, fromNotification: fromNotification);
       return;
@@ -689,7 +745,9 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         ),
       ),
     );
-    if (mounted && !wasPaused) _act(_engine.resume);
+    if (!mounted) return;
+    _endTickWait();
+    if (!wasPaused) _act(_engine.resume);
   }
 
   /// Puts [other] in the place of the exercise on screen, only for today.
@@ -988,6 +1046,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                 fade(_Controls(
                   paused: paused,
                   repWork: isRepWork,
+                  doneShown: _tickShown,
                   onPrevious: () => _act(_engine.previous),
                   onNext: () => _act(_engine.next),
                   onMain: () => _onMain(paused, isRepWork),
@@ -1959,6 +2018,7 @@ class _Controls extends StatelessWidget {
   const _Controls({
     required this.paused,
     required this.repWork,
+    required this.doneShown,
     required this.onPrevious,
     required this.onNext,
     required this.onMain,
@@ -1969,6 +2029,9 @@ class _Controls extends StatelessWidget {
   final bool mainOnly;
   final bool paused;
   final bool repWork;
+
+  /// How visible the tick is: it comes later than the other buttons.
+  final Animation<double> doneShown;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
   final VoidCallback onMain;
@@ -1984,16 +2047,21 @@ class _Controls extends StatelessWidget {
     final Widget main;
     if (repWork && !paused) {
       // Lime, like "Inizia": the workout waits for this tap.
-      main = IconButton(
-        key: const Key('player.done'),
-        tooltip: l.done,
-        onPressed: onMain,
-        style: IconButton.styleFrom(
-          backgroundColor: StillsetColors.work,
-          foregroundColor: StillsetColors.background,
-          fixedSize: const Size(84, 84),
+      main = AnimatedBuilder(
+        animation: doneShown,
+        // Not there at all while it waits, for touches and screen readers too.
+        builder: (_, child) => doneShown.value == 0 ? const SizedBox.shrink() : Opacity(opacity: doneShown.value, child: child),
+        child: IconButton(
+          key: const Key('player.done'),
+          tooltip: l.done,
+          onPressed: onMain,
+          style: IconButton.styleFrom(
+            backgroundColor: StillsetColors.work,
+            foregroundColor: StillsetColors.background,
+            fixedSize: const Size(84, 84),
+          ),
+          icon: const Icon(Icons.check_rounded, size: 40),
         ),
-        icon: const Icon(Icons.check_rounded, size: 40),
       );
     } else {
       main = IconButton(

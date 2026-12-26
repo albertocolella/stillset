@@ -254,6 +254,7 @@ void main() {
     await tap(tester, 'detail.toggle');
     expect(find.text('Solo per oggi, al posto di $bench'), findsOneWidget);
 
+    await tester.pump(const Duration(seconds: 6)); // the tick arrives late
     await tap(tester, 'player.done');
     await tap(tester, 'player.main');
     await tap(tester, 'player.stop');

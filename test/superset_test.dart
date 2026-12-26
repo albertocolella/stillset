@@ -166,6 +166,7 @@ void main() {
 
     Future<void> fatto() async {
       now = now.add(const Duration(seconds: 20));
+      await tester.pump(const Duration(seconds: 6)); // the tick arrives late
       await tester.tap(find.byKey(const Key('player.done')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 650));
