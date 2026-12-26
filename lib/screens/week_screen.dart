@@ -37,6 +37,9 @@ class WeekScreen extends StatelessWidget {
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+      // Every row exists from the start: the first-launch guide scrolls to
+      // today's, even at the end of the week on a short screen.
+      scrollCacheExtent: const ScrollCacheExtent.pixels(2000),
       children: [
         Row(
           children: [
