@@ -36,6 +36,23 @@ class DayPlan {
     return DayPlan(routineIds: ids, linkedToNext: links, reminder: reminder);
   }
 
+  /// This day with the routines of [other] after its own. A routine it already
+  /// has is not repeated, and its own reminder stays.
+  DayPlan adding(DayPlan other) {
+    if (isRest) return other;
+    final ids = [...routineIds];
+    final links = {...linkedToNext};
+    for (var i = 0; i < other.routineIds.length; i++) {
+      if (routineIds.contains(other.routineIds[i])) continue;
+      ids.add(other.routineIds[i]);
+      final linked = other.linkedToNext.contains(i) &&
+          i + 1 < other.routineIds.length &&
+          !routineIds.contains(other.routineIds[i + 1]);
+      if (linked) links.add(ids.length - 1);
+    }
+    return DayPlan(routineIds: ids, linkedToNext: links, reminder: reminder ?? other.reminder);
+  }
+
   Map<String, Object?> toJson() => {
         'routines': routineIds,
         if (linkedToNext.isNotEmpty) 'linked': (linkedToNext.toList()..sort()),
@@ -108,6 +125,10 @@ class WeekPlan {
     RangeError.checkValueInInterval(weekday, DateTime.monday, DateTime.sunday);
     return WeekPlan(weekdays: {..._weekdays, weekday: plan}, overrides: _overrides);
   }
+
+  /// Every week on [weekday], after what it already holds. Rest empties it.
+  WeekPlan addToWeekday(int weekday, DayPlan plan) =>
+      setWeekday(weekday, plan.isRest ? plan : forWeekday(weekday).adding(plan));
 
   /// Only on [date] ("Solo questa settimana").
   WeekPlan setDate(DateTime date, DayPlan plan) =>

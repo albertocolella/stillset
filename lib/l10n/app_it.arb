@@ -43,14 +43,6 @@
       }
     }
   },
-  "everyWeekday": "{weekday, select, 1{Tutti i lunedì} 2{Tutti i martedì} 3{Tutti i mercoledì} 4{Tutti i giovedì} 5{Tutti i venerdì} 6{Tutti i sabati} other{Tutte le domeniche}}",
-  "@everyWeekday": {
-    "placeholders": {
-      "weekday": {
-        "type": "String"
-      }
-    }
-  },
   "tabWeek": "Settimana",
   "tabRoutines": "Routine",
   "tabHistory": "Storico",
@@ -124,6 +116,61 @@
   "linkToNext": "Collega al successivo",
   "appliesTo": "Vale per",
   "thisWeekOnly": "Solo questa settimana",
+  "everyWeek": "Ogni settimana",
+  "allDays": "Tutti i giorni",
+  "onlyDay": "Solo {day}",
+  "@onlyDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "saveOnDays": "Salva su {count} giorni",
+  "@saveOnDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysAdded": "Si aggiunge",
+  "daysThen": "{before}, poi {added}",
+  "@daysThen": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "added": {
+        "type": "String"
+      }
+    }
+  },
+  "daysRemoved": "Salvando togli",
+  "daysKept": "Questa settimana resta",
+  "thisWeekOnlyNote": "Solo {date}. Dalla settimana dopo torna: {plan}.",
+  "@thisWeekOnlyNote": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderManyDays": "In tutti i giorni accesi, solo se non ti sei ancora allenato",
+  "reminderKept": "{day} resta alle {time}",
+  "@reminderKept": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "routinesTitle": "Routine",
   "noRoutines": "Ancora nessuna routine.\nCreane una e poi assegnala ai giorni della settimana.",
   "warmUpTag": "riscaldamento",

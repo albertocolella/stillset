@@ -79,20 +79,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String everyWeekday(String weekday) {
-    String _temp0 = intl.Intl.selectLogic(weekday, {
-      '1': 'Every Monday',
-      '2': 'Every Tuesday',
-      '3': 'Every Wednesday',
-      '4': 'Every Thursday',
-      '5': 'Every Friday',
-      '6': 'Every Saturday',
-      'other': 'Every Sunday',
-    });
-    return '$_temp0';
-  }
-
-  @override
   String get tabWeek => 'Week';
 
   @override
@@ -264,6 +250,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get thisWeekOnly => 'This week only';
+
+  @override
+  String get everyWeek => 'Every week';
+
+  @override
+  String get allDays => 'Every day';
+
+  @override
+  String onlyDay(String day) {
+    return 'Only $day';
+  }
+
+  @override
+  String saveOnDays(int count) {
+    return 'Save on $count days';
+  }
+
+  @override
+  String get daysAdded => 'Added to these days';
+
+  @override
+  String daysThen(String before, String added) {
+    return '$before, then $added';
+  }
+
+  @override
+  String get daysRemoved => 'Saving removes';
+
+  @override
+  String get daysKept => 'Unchanged this week';
+
+  @override
+  String thisWeekOnlyNote(String date, String plan) {
+    return 'Only $date. From the week after, back to: $plan.';
+  }
+
+  @override
+  String get reminderManyDays =>
+      'On all the selected days, only if you haven\'t trained yet';
+
+  @override
+  String reminderKept(String day, String time) {
+    return '$day stays at $time';
+  }
 
   @override
   String get routinesTitle => 'Routines';

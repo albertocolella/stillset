@@ -375,10 +375,18 @@ class AppState extends ChangeNotifier {
 
   /// Sets what [date] holds: every week on that weekday, or only on that date.
   /// Choosing every week also drops any one-off change for [date].
-  Future<void> assignDay(DateTime date, DayPlan plan, {required bool everyWeek}) {
-    final updated = everyWeek
-        ? weekPlan.clearDate(date).setWeekday(date.weekday, plan)
-        : weekPlan.setDate(date, plan);
+  /// Puts [plan] on [date]: every week, or that week only. Every week it goes
+  /// to the weekdays in [alsoOn] too, added to what they already hold.
+  Future<void> assignDay(DateTime date, DayPlan plan, {required bool everyWeek, Iterable<int> alsoOn = const []}) {
+    var updated = weekPlan;
+    if (everyWeek) {
+      updated = updated.clearDate(date).setWeekday(date.weekday, plan);
+      for (final d in alsoOn) {
+        updated = updated.addToWeekday(d, plan);
+      }
+    } else {
+      updated = updated.setDate(date, plan);
+    }
     return _update(_data.copyWith(weekPlan: updated));
   }
 

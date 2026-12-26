@@ -217,12 +217,6 @@ abstract class AppLocalizations {
   /// **'{sets} × {amount}'**
   String setsSummary(String sets, String amount);
 
-  /// No description provided for @everyWeekday.
-  ///
-  /// In it, this message translates to:
-  /// **'{weekday, select, 1{Tutti i lunedì} 2{Tutti i martedì} 3{Tutti i mercoledì} 4{Tutti i giovedì} 5{Tutti i venerdì} 6{Tutti i sabati} other{Tutte le domeniche}}'**
-  String everyWeekday(String weekday);
-
   /// No description provided for @tabWeek.
   ///
   /// In it, this message translates to:
@@ -540,6 +534,72 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Solo questa settimana'**
   String get thisWeekOnly;
+
+  /// No description provided for @everyWeek.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni settimana'**
+  String get everyWeek;
+
+  /// No description provided for @allDays.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti i giorni'**
+  String get allDays;
+
+  /// No description provided for @onlyDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo {day}'**
+  String onlyDay(String day);
+
+  /// No description provided for @saveOnDays.
+  ///
+  /// In it, this message translates to:
+  /// **'Salva su {count} giorni'**
+  String saveOnDays(int count);
+
+  /// No description provided for @daysAdded.
+  ///
+  /// In it, this message translates to:
+  /// **'Si aggiunge'**
+  String get daysAdded;
+
+  /// No description provided for @daysThen.
+  ///
+  /// In it, this message translates to:
+  /// **'{before}, poi {added}'**
+  String daysThen(String before, String added);
+
+  /// No description provided for @daysRemoved.
+  ///
+  /// In it, this message translates to:
+  /// **'Salvando togli'**
+  String get daysRemoved;
+
+  /// No description provided for @daysKept.
+  ///
+  /// In it, this message translates to:
+  /// **'Questa settimana resta'**
+  String get daysKept;
+
+  /// No description provided for @thisWeekOnlyNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Solo {date}. Dalla settimana dopo torna: {plan}.'**
+  String thisWeekOnlyNote(String date, String plan);
+
+  /// No description provided for @reminderManyDays.
+  ///
+  /// In it, this message translates to:
+  /// **'In tutti i giorni accesi, solo se non ti sei ancora allenato'**
+  String get reminderManyDays;
+
+  /// No description provided for @reminderKept.
+  ///
+  /// In it, this message translates to:
+  /// **'{day} resta alle {time}'**
+  String reminderKept(String day, String time);
 
   /// No description provided for @routinesTitle.
   ///

@@ -73,7 +73,7 @@ void main() {
     expect(find.text('MON'), findsOneWidget);
     expect(find.text('Rest'), findsWidgets);
     expect(fmt.number(22.5), '22.5');
-    expect(fmt.everyWeekday(DateTime.friday), 'Every Friday');
+    expect(fmt.weekday(DateTime.friday), 'Friday');
     expect(fmt.exercises(1), '1 exercise');
   });
 
@@ -146,7 +146,8 @@ void main() {
     expect(fmt.number(22.5), '22,5');
     expect(fmt.date(DateTime(2026, 12, 21)), 'lunedì 21 dicembre');
     expect(fmt.weekdayShort(DateTime(2026, 12, 21)), 'LUN');
-    expect(fmt.everyWeekday(DateTime.sunday), 'Tutte le domeniche');
+    expect(fmt.weekday(DateTime.sunday), 'domenica');
+    expect([for (var d = 1; d <= 7; d++) fmt.weekdayLetter(d)].join(), 'LMMGVSD');
     expect(fmt.exercises(6), '6 esercizi');
     expect(fmt.dayMonth(DateTime(2026, 12, 1)), '1 dicembre');
     expect(fmt.weekRange(DateTime(2026, 12, 28)), '28 dic–3 gen');
