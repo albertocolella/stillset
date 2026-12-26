@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
@@ -10,6 +11,7 @@ import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/screens/exercise_detail_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+import 'package:stillset/widgets/exercise_steps.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
 
@@ -36,6 +38,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(360, 1600);
     addTearDown(tester.view.reset);
+    // A file this big is decoded in an isolate, which needs real time.
+    await tester.runAsync(() => ExerciseSteps.load(rootBundle, locale.languageCode, id));
     await tester.pumpWidget(AppScope(
       state: AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
       child: MaterialApp(
