@@ -105,7 +105,7 @@ void onWorkoutButton(NotificationResponse response) {
       if (await sendToWorkoutScreen(tap)) return;
       DartPluginRegistrant.ensureInitialized();
       final alerts = LocalRestAlerts();
-      await alerts.prepare(ask: false);
+      await alerts.prepare();
       await tapWithoutApp(
         tap,
         store: LocalStore(await getApplicationSupportDirectory()),

@@ -1435,16 +1435,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alertFinishedBody => 'Open Stillset to save it';
 
   @override
-  String get exactAlarmTitle => 'On-time alerts';
-
-  @override
-  String get exactAlarmBody =>
-      'With the app in the background, Stillset tells you when a set or a rest starts. To do it on the dot, Android asks you to allow “Alarms & reminders”.';
-
-  @override
-  String get exactAlarmAllow => 'Allow';
-
-  @override
   String get notNow => 'Not now';
 
   @override

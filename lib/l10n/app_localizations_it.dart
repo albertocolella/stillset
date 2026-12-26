@@ -1439,16 +1439,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get alertFinishedBody => 'Apri Stillset per salvarlo';
 
   @override
-  String get exactAlarmTitle => 'Avvisi puntuali';
-
-  @override
-  String get exactAlarmBody =>
-      'Con l\'app in background Stillset ti avvisa quando inizia una serie o un recupero. Per farlo al secondo giusto, Android chiede di consentire «Sveglie e promemoria».';
-
-  @override
-  String get exactAlarmAllow => 'Consenti';
-
-  @override
   String get notNow => 'Non ora';
 
   @override

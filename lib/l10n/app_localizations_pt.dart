@@ -1438,16 +1438,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get alertFinishedBody => 'Abra o Stillset para salvar';
 
   @override
-  String get exactAlarmTitle => 'Avisos na hora certa';
-
-  @override
-  String get exactAlarmBody =>
-      'Com o app em segundo plano, o Stillset avisa quando começa uma série ou um descanso. Para fazer isso no segundo exato, o Android pede que você permita “Alarmes e lembretes”.';
-
-  @override
-  String get exactAlarmAllow => 'Permitir';
-
-  @override
   String get notNow => 'Agora não';
 
   @override
