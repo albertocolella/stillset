@@ -91,8 +91,9 @@ class StillsetApp extends StatefulWidget {
   State<StillsetApp> createState() => _StillsetAppState();
 }
 
-/// Loads the profile and the saved data, then shows the first-launch
-/// questions until a profile exists, and the tabs after that.
+/// Loads the profile and the saved data. Until a profile exists it announces
+/// the tutorial, asks for the alerts and then the first-launch questions;
+/// after that it shows the tabs.
 class _StillsetAppState extends State<StillsetApp> {
   late final Future<(Profile?, AppState, AppLanguage)> _loading =
       (widget.profileStore.load(), widget.loadState(), widget.profileStore.loadLanguage(), _loadGuide()).wait
@@ -109,24 +110,26 @@ class _StillsetAppState extends State<StillsetApp> {
   }
   Profile? _profile;
 
-  /// The permission to ask for after the first questions, while its screen
+  /// Whether the person wants the tutorial; null until they have chosen, on
+  /// the very first screen.
+  bool? _tutorial;
+
+  /// The permission to ask for before the first questions, while its screen
   /// is open.
   AlertPermission? _alertsIntro;
 
-  Future<void> _finishOnboarding(Profile profile) async {
-    _alertsIntro = await widget.alertPermissions.missing();
+  Future<void> _chooseTutorial(bool wanted) async {
+    final missing = await widget.alertPermissions.missing();
     if (!mounted) return;
-    _guide.begin();
-    await _saveProfile(profile);
+    setState(() {
+      _alertsIntro = missing;
+      _tutorial = wanted;
+    });
   }
 
-  /// The tutorial has been announced since the app was opened. Someone who
-  /// closed the app before its first step finds the announcement again.
-  bool _tutorialAnnounced = false;
-
-  void _announced({required bool skip}) {
-    if (skip) _guide.finish();
-    setState(() => _tutorialAnnounced = true);
+  Future<void> _finishOnboarding(Profile profile) async {
+    if (_tutorial ?? false) _guide.begin();
+    await _saveProfile(profile);
   }
 
   AppLanguage? _language;
@@ -194,22 +197,20 @@ class _StillsetAppState extends State<StillsetApp> {
           // The launch ring covers it until the data is loaded.
           home = const Scaffold();
         } else if (profile == null) {
-          home = OnboardingScreen(onDone: _finishOnboarding);
-        } else if (_alertsIntro case final first?) {
-          home = AlertsIntroScreen(
-            first: first,
-            permissions: widget.alertPermissions,
-            onDone: () => setState(() => _alertsIntro = null),
-          );
-        } else if (!_tutorialAnnounced &&
-            _guide.step == GuideStep.values.first &&
-            // With something already there HomeShell ends the guide.
-            state!.routines.isEmpty &&
-            state.sessions.isEmpty) {
-          home = TutorialIntroScreen(
-            onStart: () => _announced(skip: false),
-            onSkip: () => _announced(skip: true),
-          );
+          if (_tutorial == null) {
+            home = TutorialIntroScreen(
+              onStart: () => _chooseTutorial(true),
+              onSkip: () => _chooseTutorial(false),
+            );
+          } else if (_alertsIntro case final first?) {
+            home = AlertsIntroScreen(
+              first: first,
+              permissions: widget.alertPermissions,
+              onDone: () => setState(() => _alertsIntro = null),
+            );
+          } else {
+            home = OnboardingScreen(guided: _tutorial!, onDone: _finishOnboarding);
+          }
         } else {
           home = HomeShell(
             profile: profile,

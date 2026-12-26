@@ -79,33 +79,32 @@ void main() {
 
   setUp(() => SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty());
 
-  Future<void> answerQuestions(WidgetTester tester, FakePermissions permissions, {bool skip = false}) async {
+  /// Opens the app for the first time and answers the tutorial's screen.
+  Future<void> openFirst(WidgetTester tester, FakePermissions permissions, {bool tutorial = true}) async {
     tester.view.physicalSize = const Size(1080, 3000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     // The guide's halo never stops: with the animations off it settles.
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(StillsetApp(
       profileStore: ProfileStore(SharedPreferencesAsync()),
       loadState: () async => AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
       alertPermissions: permissions,
     ));
     await tester.pumpAndSettle();
-    if (skip) {
-      await tester.tap(find.byKey(const Key('onboarding.skip')));
-    } else {
-      tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).onDone(profile);
-    }
+    if (find.byType(TutorialIntroScreen).evaluate().isEmpty) return;
+    await tester.tap(find.byKey(Key(tutorial ? 'tutorial.start' : 'tutorial.skip')));
     await tester.pumpAndSettle();
   }
 
   Future<List<bool>> asked() async => [for (final p in AlertPermission.values) await AlertPermissions.asked(p)];
 
-  testWidgets('"Attiva" asks Android, then for exact alarms, then goes on to the tutorial', (tester) async {
+  testWidgets('"Attiva" asks Android, then for exact alarms, then goes on to the questions', (tester) async {
     final permissions = FakePermissions({...both});
-    await answerQuestions(tester, permissions);
-    expect(find.byType(HomeShell), findsNothing);
+    await openFirst(tester, permissions);
+    expect(find.byType(OnboardingScreen), findsNothing);
     expect(permissions.calls, isEmpty, reason: 'Android asks only after "Attiva"');
     await tester.tap(allow);
     await tester.pumpAndSettle();
@@ -114,17 +113,17 @@ void main() {
     await tester.tap(allow);
     await tester.pumpAndSettle();
     expect(permissions.calls, ['ask', 'settings exactAlarms']);
-    expect(find.byType(TutorialIntroScreen), findsOneWidget);
+    expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(await asked(), [true, true]);
   });
 
-  testWidgets('"Non ora" goes on to the tutorial without Android asking anything', (tester) async {
+  testWidgets('"Non ora" goes on to the questions without Android asking anything', (tester) async {
     final permissions = FakePermissions({...both});
-    await answerQuestions(tester, permissions);
+    await openFirst(tester, permissions);
     await tester.tap(skip);
     await tester.pumpAndSettle();
     expect(permissions.calls, isEmpty);
-    expect(find.byType(TutorialIntroScreen), findsOneWidget);
+    expect(find.byType(OnboardingScreen), findsOneWidget);
     expect(await asked(), [true, true]);
   });
 
@@ -134,66 +133,43 @@ void main() {
       FakePermissions({AlertPermission.notifications}),
     ]) {
       SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
-      await answerQuestions(tester, permissions);
+      await openFirst(tester, permissions);
       await tester.tap(allow);
       await tester.pumpAndSettle();
       expect(permissions.calls, ['ask']);
-      expect(find.byType(TutorialIntroScreen), findsOneWidget);
+      expect(find.byType(OnboardingScreen), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     }
   });
 
-  testWidgets('with nothing to allow the questions lead straight to the tutorial', (tester) async {
-    await answerQuestions(tester, FakePermissions({}));
-    expect(find.byType(TutorialIntroScreen), findsOneWidget);
+  testWidgets('with nothing to allow the questions come at once', (tester) async {
+    await openFirst(tester, FakePermissions({}));
+    expect(find.byType(OnboardingScreen), findsOneWidget);
   });
 
-  testWidgets('"Salta" leads on in the same way, and the questions do not come back', (tester) async {
-    await answerQuestions(tester, FakePermissions({...both}), skip: true);
-    expect(find.byType(AlertsIntroScreen), findsOneWidget);
-    await tester.tap(skip);
-    await tester.pumpAndSettle();
-    expect(find.byType(TutorialIntroScreen), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-    await tester.pumpWidget(StillsetApp(
-      profileStore: ProfileStore(SharedPreferencesAsync()),
-      loadState: () async => AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
-      alertPermissions: FakePermissions({}),
-    ));
-    await tester.pumpAndSettle();
-    expect(find.byType(TutorialIntroScreen), findsOneWidget);
-  });
-
-  testWidgets('the tutorial is announced until it is started or skipped, and starts or goes with it', (tester) async {
-    final start = find.byKey(const Key('tutorial.start'));
-    final skip = find.byKey(const Key('tutorial.skip'));
-    final halo = find.byKey(const Key('guide.halo.today'));
-    Future<void> reopen() async {
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(StillsetApp(
-        profileStore: ProfileStore(SharedPreferencesAsync()),
-        loadState: () async => AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
-        alertPermissions: FakePermissions({}),
-      ));
+  testWidgets('the tutorial can be skipped, the alerts and the questions cannot', (tester) async {
+    for (final tutorial in [true, false]) {
+      SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+      await openFirst(tester, FakePermissions({...both}), tutorial: tutorial);
+      expect(find.byType(AlertsIntroScreen), findsOneWidget);
+      await tester.tap(skip);
       await tester.pumpAndSettle();
+      final questions = tester.widget<OnboardingScreen>(find.byType(OnboardingScreen));
+      expect(questions.guided, tutorial);
+
+      // Closed halfway, it starts over; the alerts are not asked again.
+      await openFirst(tester, FakePermissions({}), tutorial: tutorial);
+      tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).onDone(profile);
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeShell), findsOneWidget);
+      final halo = find.byKey(const Key('guide.halo.today'));
+      expect(halo, tutorial ? findsOneWidget : findsNothing);
+
+      // From then on the app opens on Settimana.
+      await openFirst(tester, FakePermissions({}));
+      expect(find.byType(HomeShell), findsOneWidget);
+      expect(halo, tutorial ? findsOneWidget : findsNothing);
     }
-
-    await answerQuestions(tester, FakePermissions({}));
-    // Closed before choosing: it is still there.
-    await reopen();
-    await tester.tap(start);
-    await tester.pumpAndSettle();
-    expect(find.byType(HomeShell), findsOneWidget);
-    expect(halo, findsOneWidget);
-
-    await reopen();
-    await tester.tap(skip);
-    await tester.pumpAndSettle();
-    expect(find.byType(HomeShell), findsOneWidget);
-    expect(halo, findsNothing);
-    await reopen();
-    expect(find.byType(TutorialIntroScreen), findsNothing);
-    expect(halo, findsNothing);
   });
 
   Future<void> pump(WidgetTester tester, Widget home) => tester.pumpWidget(AppScope(

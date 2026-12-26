@@ -143,11 +143,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get onboardingTitle => 'Ciao!';
 
   @override
-  String onboardingTitleNamed(String name) {
-    return 'Ciao, $name!';
-  }
-
-  @override
   String get onboardingBody =>
       'I dati servono a stimare le calorie e restano sul tuo telefono.';
 

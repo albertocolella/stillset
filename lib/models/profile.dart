@@ -7,16 +7,13 @@ enum UnitSystem {
   metric,
 
   /// lb and ft/in.
-  imperial;
-
-  /// The usual one in a country (an ISO code, such as "US").
-  static UnitSystem of(String? country) => const {'US', 'LR', 'MM'}.contains(country) ? imperial : metric;
+  imperial
 }
 
 /// The person using the app, asked once on first launch.
 ///
-/// The questions can be skipped: an empty [name] and the nulls are answers
-/// not given.
+/// An empty [name] and the nulls are answers not given: they can be taken
+/// away later, and older versions let people skip the questions.
 ///
 /// Height and weight are always stored in metric; [units] only changes how
 /// they are shown and typed.

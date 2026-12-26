@@ -313,12 +313,6 @@ abstract class AppLocalizations {
   /// **'Ciao!'**
   String get onboardingTitle;
 
-  /// No description provided for @onboardingTitleNamed.
-  ///
-  /// In it, this message translates to:
-  /// **'Ciao, {name}!'**
-  String onboardingTitleNamed(String name);
-
   /// No description provided for @onboardingBody.
   ///
   /// In it, this message translates to:

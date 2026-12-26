@@ -35,7 +35,6 @@
   "alertsOffNote": "Les notifications sont désactivées : écran éteint ou dans une autre app, tu ne reçois pas les alertes de l'entraînement.",
   "alertsLateNote": "Les alertes de l'entraînement peuvent arriver en retard. Autorise « Alarmes et rappels ».",
   "onboardingTitle": "Salut !",
-  "onboardingTitleNamed": "Salut, {name} !",
   "onboardingBody": "Les données servent à estimer les calories et restent sur ton téléphone.",
   "name": "Prénom",
   "gender": "Genre",

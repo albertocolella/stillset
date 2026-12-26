@@ -35,7 +35,6 @@
   "alertsOffNote": "As notificações estão desativadas: com a tela apagada ou em outro app, você não recebe os avisos do treino.",
   "alertsLateNote": "Os avisos do treino podem chegar atrasados. Permita “Alarmes e lembretes”.",
   "onboardingTitle": "Oi!",
-  "onboardingTitleNamed": "Oi, {name}!",
   "onboardingBody": "Os dados servem para estimar as calorias e ficam no seu celular.",
   "name": "Nome",
   "gender": "Gênero",

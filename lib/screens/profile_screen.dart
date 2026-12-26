@@ -118,8 +118,8 @@ class ProfileScreen extends StatelessWidget {
                           style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
                         ),
                       ],
-                      // Skipped on first launch, or a profile made before the
-                      // date was asked.
+                      // Skipped on first launch, when that was possible, or a
+                      // profile made before the date was asked.
                       if (skipped || profile.birthDate == null) ...[
                         const SizedBox(height: 2),
                         Text(

@@ -35,7 +35,6 @@
   "alertsOffNote": "Notifications are off: with the screen off or in another app, you don't get the workout alerts.",
   "alertsLateNote": "Workout alerts may come late. Allow “Alarms & reminders”.",
   "onboardingTitle": "Hi!",
-  "onboardingTitleNamed": "Hi, {name}!",
   "onboardingBody": "Your data is used to estimate calories and stays on your phone.",
   "name": "Name",
   "gender": "Gender",

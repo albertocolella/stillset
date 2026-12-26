@@ -13,13 +13,14 @@ import 'package:stillset/screens/exercise_picker_screen.dart';
 import 'package:stillset/widgets/common.dart';
 import 'package:stillset/widgets/equipment_field.dart';
 import 'package:stillset/widgets/first_run_guide.dart';
+import 'package:stillset/widgets/profile_fields.dart';
 import 'package:stillset/widgets/tap_away.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
 import 'test_locale.dart';
 
 void main() {
-  testWidgets('a tap away from the name closes the keyboard and lights up the next question', (tester) async {
+  testWidgets('a tap away from a question closes the keyboard and lights up the next one', (tester) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -33,19 +34,32 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    final name = find.byKey(const Key('onboarding.name'));
+    await tester.tap(find.byKey(const Key('tutorial.start')));
+    await tester.pumpAndSettle();
+    Future<void> show(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+    }
+
+    await show(find.text('kg · cm'));
+    await tester.tap(find.text('kg · cm'));
+    await tester.pumpAndSettle();
+    final height = find.byKey(const Key('onboarding.height'));
     final gender = find.byKey(const Key('onboarding.halo.gender'));
     for (final away in [
-      find.byKey(const Key('onboarding.greeting')),
+      find.descendant(of: find.byType(NumberField).first, matching: find.byType(SectionLabel)),
       // Off while there are questions to answer: no more than a part of the page.
       find.byType(GradientButton),
     ]) {
-      await tester.tap(name);
-      await tester.enterText(name, 'Ada');
+      await show(height);
+      await tester.tap(height);
+      await tester.enterText(height, '178');
       await tester.pumpAndSettle();
       expect(gender, findsNothing);
-      // A tap in the field is not away from it.
-      await tester.tap(name);
+      // A tap in the field is not away from it. Too late for a double tap,
+      // which would open the copy menu over the label.
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(height);
       await tester.pumpAndSettle();
       expect(tester.testTextInput.isVisible, isTrue);
 

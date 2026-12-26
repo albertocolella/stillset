@@ -6,9 +6,9 @@ import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import '../widgets/wordmark.dart';
 
-/// Before the first-run guide: says that a short tutorial is about to start,
-/// so that the shade and the halo are no surprise, and lets the person skip
-/// all of it.
+/// The very first screen: says that a short tutorial is about to start, so
+/// that the shade and the halo are no surprise, and lets the person skip it.
+/// The questions that follow are asked either way.
 class TutorialIntroScreen extends StatelessWidget {
   const TutorialIntroScreen({super.key, required this.onStart, required this.onSkip});
 

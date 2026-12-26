@@ -35,7 +35,6 @@
   "alertsOffNote": "Benachrichtigungen sind aus: Bei ausgeschaltetem Display oder in einer anderen App bekommst du keine Trainingshinweise.",
   "alertsLateNote": "Die Trainingshinweise können verspätet kommen. Erlaube „Wecker und Erinnerungen“.",
   "onboardingTitle": "Hallo!",
-  "onboardingTitleNamed": "Hallo, {name}!",
   "onboardingBody": "Mit den Daten werden die Kalorien geschätzt. Sie bleiben auf deinem Handy.",
   "name": "Name",
   "gender": "Geschlecht",

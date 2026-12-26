@@ -143,11 +143,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboardingTitle => 'Hallo!';
 
   @override
-  String onboardingTitleNamed(String name) {
-    return 'Hallo, $name!';
-  }
-
-  @override
   String get onboardingBody =>
       'Mit den Daten werden die Kalorien geschätzt. Sie bleiben auf deinem Handy.';
 

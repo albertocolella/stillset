@@ -189,11 +189,6 @@ void main() {
       final l = await AppLocalizations.delegate.load(locale);
 
       await open('onboarding', OnboardingScreen(onDone: (_) {}), scroll: true);
-      await open('greeting', OnboardingScreen(onDone: (_) {}));
-      for (final (k, name) in ['Alberto', 'Massimiliano', 'Maria Francesca Alessandra De Santis'].indexed) {
-        tester.widget<TextField>(find.byKey(const Key('onboarding.name'))).controller!.text = name;
-        await look('greeting$k');
-      }
       for (final p in AlertPermission.values) {
         await open('alerts.${p.name}', AlertsIntroScreen(first: p, permissions: const LocalAlertPermissions(), onDone: () {}));
       }

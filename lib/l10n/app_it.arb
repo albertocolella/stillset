@@ -66,14 +66,6 @@
   "alertsOffNote": "Le notifiche sono spente: a schermo spento o in un'altra app non ricevi gli avvisi dell'allenamento.",
   "alertsLateNote": "Gli avvisi dell'allenamento possono arrivare in ritardo. Consenti «Sveglie e promemoria».",
   "onboardingTitle": "Ciao!",
-  "onboardingTitleNamed": "Ciao, {name}!",
-  "@onboardingTitleNamed": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "onboardingBody": "I dati servono a stimare le calorie e restano sul tuo telefono.",
   "name": "Nome",
   "gender": "Genere",
