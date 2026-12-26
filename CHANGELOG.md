@@ -7,7 +7,6 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
-- "Assegna routine" can fill more days at once: under "Ogni settimana" there are the seven days, and "Tutti i giorni". A day that already has a routine keeps it, and the new one goes after it; the page says so before saving. A change made for this week only stays.
 - First launch: the first screen says that a short tutorial on the first steps is about to start. "Salta" skips it: no shade and no halo, neither in the first questions nor after them. During the tutorial, Android's back asks whether to leave it: the page stays as it is, without the tutorial. The arrow at the top still goes back.
 - The first questions no longer ask the name, which can be added in Profilo. The others are all needed again, and come after the permission for the notifications. Whoever had skipped them keeps using the app as before.
 - Exercise details have a "Muscoli" section under "Come si fa": the body from the front and from behind, large, with the main muscles in full colour, the secondary ones dimmer, and their names. A tap on the small figure in the drawing goes there. Under the exercise name only the main muscles are left.
@@ -17,6 +16,7 @@ that section into the GitHub release notes.
 - In the last set of an exercise, "+ serie" adds one more. It can be saved in the routine too.
 - A weight changed in one round stays for the next ones, and for "Un altro giro".
 - Fix: the warm-up sets of an extra round were counted as normal ones.
+- "Assegna routine" can fill more days at once: under "Ogni settimana" there are the seven days, and "Tutti i giorni". A day that already has a routine keeps it, and the new one goes after it; the page says so before saving. A change made for this week only stays.
 - Five exercises have a clearer name, in every language: the old ones spoke of a chair, or of two dumbbells where there is one.
 - Exercise details tell how to do the exercise, in a few short steps, under your notes if there are any. All 949 are there in all six languages.
 - Notes can be written, changed and taken away from the exercise details too, during a workout and while editing a routine. A note written during a workout stays in the routine.
