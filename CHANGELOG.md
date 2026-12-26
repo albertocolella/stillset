@@ -8,6 +8,7 @@ that section into the GitHub release notes.
 ## Unreleased
 
 - At the end of a workout, "Aggiornare la routine?" lists what was changed with − and +: weight, reps and time. A + beside each exercise saves its change at once, and another tap takes it back. Fewer reps or less time at the same weight are not listed. Without changes nothing is asked.
+- At the end of a workout "Chiudi" is the full button, and one more round is outlined.
 - In the last set of an exercise, "+ serie" adds one more. It can be saved in the routine too.
 - A weight changed in one round stays for the next ones, and for "Un altro giro".
 - Fix: the warm-up sets of an extra round were counted as normal ones.

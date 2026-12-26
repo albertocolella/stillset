@@ -2054,43 +2054,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (changes.isNotEmpty)
-                    _buttonsBelowQuestion(context)
-                  else ...[
-                    if (onAnotherRound case final again?) ...[
-                      Text(l.anotherRoundTitle, style: StillsetFonts.heading(24)),
-                      const SizedBox(height: 4),
-                      Text(l.anotherRoundHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
-                      const SizedBox(height: 16),
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          key: const Key('summary.anotherRound'),
-                          onPressed: again,
-                          icon: const Icon(Icons.replay_rounded),
-                          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                          label: Text(l.anotherRound),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    SizedBox(
-                      width: double.infinity,
-                      child: onAnotherRound == null
-                          ? FilledButton(
-                              key: const Key('summary.close'),
-                              onPressed: () => Navigator.of(context).pop(),
-                              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                              child: Text(l.close),
-                            )
-                          : OutlinedButton(
-                              key: const Key('summary.close'),
-                              onPressed: () => Navigator.of(context).pop(),
-                              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                              child: Text(l.close),
-                            ),
-                    ),
-                  ],
+                  ..._buttons(context),
                 ],
               ),
             ),
@@ -2100,33 +2064,50 @@ class WorkoutSummaryScreen extends StatelessWidget {
     );
   }
 
-  /// Smaller than usual, to leave room for the question: side by side, or one
-  /// above the other with large text.
-  Widget _buttonsBelowQuestion(BuildContext context) {
+  /// "Chiudi" is the full one, as the workout is over; one more round is
+  /// outlined. When there are changes to save they leave room for them: side
+  /// by side, or one above the other with large text.
+  List<Widget> _buttons(BuildContext context) {
     final l = context.l10n;
-    final style = OutlinedButton.styleFrom(
-      minimumSize: const Size.fromHeight(56),
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-    );
-    final close = OutlinedButton(
+    const size = Size.fromHeight(56);
+    const padding = EdgeInsets.symmetric(horizontal: 8);
+    final close = FilledButton(
       key: const Key('summary.close'),
       onPressed: () => Navigator.of(context).pop(),
-      style: style,
+      style: FilledButton.styleFrom(minimumSize: size, padding: padding),
       child: Text(l.close),
     );
     final again = onAnotherRound;
-    if (again == null) return close;
+    if (again == null) return [close];
+    final small = changes.isNotEmpty;
     final round = OutlinedButton.icon(
       key: const Key('summary.anotherRound'),
       onPressed: again,
       icon: const Icon(Icons.replay_rounded),
-      style: style,
-      label: Text(l.anotherRoundShort),
+      style: OutlinedButton.styleFrom(
+        minimumSize: size,
+        padding: padding,
+        foregroundColor: StillsetColors.textPrimary,
+        side: const BorderSide(color: StillsetColors.textTertiary),
+      ),
+      label: Text(small ? l.anotherRoundShort : l.anotherRound),
     );
-    if (MediaQuery.textScalerOf(context).scale(14) > 14 * 1.3) {
-      return Column(children: [round, const SizedBox(height: 10), close]);
+    if (small && MediaQuery.textScalerOf(context).scale(14) <= 14 * 1.3) {
+      return [
+        Row(children: [Expanded(child: round), const SizedBox(width: 10), Expanded(child: close)]),
+      ];
     }
-    return Row(children: [Expanded(child: round), const SizedBox(width: 10), Expanded(child: close)]);
+    return [
+      if (!small) ...[
+        Text(l.anotherRoundTitle, style: StillsetFonts.heading(24)),
+        const SizedBox(height: 4),
+        Text(l.anotherRoundHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+        const SizedBox(height: 16),
+      ],
+      round,
+      const SizedBox(height: 10),
+      close,
+    ];
   }
 }
 
