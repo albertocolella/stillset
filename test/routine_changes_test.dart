@@ -299,7 +299,7 @@ void main() {
     return state;
   }
 
-  testWidgets('each Salva in the summary saves one change, and takes back only that one', (tester) async {
+  testWidgets('each tick in the summary saves one change, and takes back only that one', (tester) async {
     Future<void> tap(String key) async {
       await tester.tap(find.byKey(Key(key)));
       await tester.pump();
@@ -377,7 +377,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 650));
     });
     final row = find.semantics.byLabel(RegExp('Bench'));
-    expect(row, isSemantics(label: 'Bench\n20 kg → 22,5 kg ·\u00a0serie\u00a01\nSalva', isButton: true, hasToggledState: true, isToggled: false, hint: 'Aggiorna la routine'));
+    expect(row, isSemantics(label: 'Bench\n20 kg → 22,5 kg ·\u00a0serie\u00a01', isButton: true, hasToggledState: true, isToggled: false, hint: 'Aggiorna la routine'));
     await tester.tap(find.byKey(const Key('summary.change.r.0')));
     await tester.pumpAndSettle();
     expect(row, isSemantics(isToggled: true, hint: 'Annulla'));

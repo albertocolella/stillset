@@ -1826,10 +1826,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Enregistre ce que tu veux garder.';
-
-  @override
-  String get changeSaved => 'Enregistré';
+  String get updateRoutineHint => 'Touche la coche pour enregistrer.';
 
   @override
   String get updateRoutine => 'Mettre à jour la routine';
