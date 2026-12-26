@@ -1816,10 +1816,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Salve as mudanças para a próxima vez.';
-
-  @override
-  String get changeSaved => 'Salvo';
+  String get updateRoutineHint => 'Toque na marca para salvar.';
 
   @override
   String get updateRoutine => 'Atualizar a rotina';

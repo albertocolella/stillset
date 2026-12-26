@@ -1822,10 +1822,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Speichere, was bleiben soll.';
-
-  @override
-  String get changeSaved => 'Gespeichert';
+  String get updateRoutineHint => 'Zum Speichern Häkchen antippen.';
 
   @override
   String get updateRoutine => 'Routine anpassen';

@@ -3046,14 +3046,8 @@ abstract class AppLocalizations {
   /// No description provided for @updateRoutineHint.
   ///
   /// In it, this message translates to:
-  /// **'Salva le modifiche per la prossima volta.'**
+  /// **'Tocca la spunta per salvare.'**
   String get updateRoutineHint;
-
-  /// No description provided for @changeSaved.
-  ///
-  /// In it, this message translates to:
-  /// **'Salvata'**
-  String get changeSaved;
 
   /// No description provided for @updateRoutine.
   ///

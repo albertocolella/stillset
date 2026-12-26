@@ -1811,10 +1811,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get updateRoutineHint => 'Save the changes for next time.';
-
-  @override
-  String get changeSaved => 'Saved';
+  String get updateRoutineHint => 'Tap the tick to save.';
 
   @override
   String get updateRoutine => 'Update the routine';
