@@ -6,8 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
 import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/l10n/app_localizations.dart';
+import 'package:stillset/l10n/verb_names.dart';
 import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
+import 'package:stillset/models/ring_verb.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/models/sides.dart';
 import 'package:stillset/screens/player_screen.dart';
@@ -17,10 +19,13 @@ import 'package:stillset/workout/rest_alerts.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
 
-/// "Gamba destra" and the like, in every language: whole, on one line, inside
+/// "Gamba destra", "Spingi" and the like, in every language: whole, on one line, inside
 /// the ring and never so small as to be hard to read from afar.
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late ExerciseCatalog catalog;
   setUpAll(() async {
+    catalog = await ExerciseCatalog.load(rootBundle);
     for (final f in ['Inter', 'SpaceGrotesk']) {
       final bytes = File('assets/fonts/$f.ttf').readAsBytesSync();
       await (FontLoader(f)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
@@ -33,7 +38,18 @@ void main() {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = size;
         addTearDown(tester.view.reset);
+        // The longest verb of the language, on a real exercise.
+        final l = lookupAppLocalizations(locale);
+        double width(RingVerb v) => (TextPainter(
+              text: TextSpan(text: l.verb(v).toUpperCase(), style: StillsetFonts.label().copyWith(fontSize: 17)),
+              textDirection: TextDirection.ltr,
+            )..layout())
+                .width;
+        final longest = RingVerb.values.reduce((a, b) => width(a) >= width(b) ? a : b);
+        final verbId = catalog.all.firstWhere((e) => RingVerb.of(e) == longest).id;
         for (final (id, kind) in [
+          (verbId, ExerciseKind.reps),
+          (verbId, ExerciseKind.time),
           ('Bodyweight_Split_Squat', ExerciseKind.reps),
           ('One-Arm_Dumbbell_Row', ExerciseKind.reps),
           ('Side_Bridge', ExerciseKind.time),
@@ -41,9 +57,10 @@ void main() {
         ]) {
           var now = DateTime(2026, 12, 27, 9);
           final alternating = id == 'Dumbbell_Lunges';
+          final verb = id == verbId;
           await tester.pumpWidget(AppScope(
             key: UniqueKey(),
-            state: AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+            state: AppState(catalog: catalog, store: MemoryStore()),
             child: MaterialApp(
               locale: locale,
               localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -65,7 +82,11 @@ void main() {
                             ? const PlannedSet.reps(113)
                             : const PlannedSet.timed(Duration(seconds: 30)),
                       ],
-                      sideMode: alternating ? SideMode.alternating : SideMode.oneAtATime,
+                      sideMode: switch (id) {
+                        _ when verb => SideMode.together,
+                        _ when alternating => SideMode.alternating,
+                        _ => SideMode.oneAtATime,
+                      },
                     ),
                   ]),
                 ],
@@ -106,6 +127,10 @@ void main() {
           await later(100);
           await later(5500);
           check();
+          if (verb) {
+            expect(find.text(l.verb(longest).toUpperCase()), findsOneWidget);
+            continue;
+          }
           if (kind == ExerciseKind.time) {
             await later(30000);
             check();

@@ -123,7 +123,8 @@ void main() {
 
   testWidgets('an alternating exercise says how many for each side', (tester) async {
     await show(tester, player(_lunge));
-    expect(find.text('RIPETIZIONI'), findsOneWidget);
+    expect(find.byKey(const Key('player.ringLabel')), findsOneWidget);
+    expect(find.text('SPINGI'), findsOneWidget);
     expect(find.text('5 per lato'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

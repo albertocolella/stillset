@@ -680,5 +680,21 @@
   "askSidesYes": "Yes, split it",
   "oneSideToday": "Do one side only",
   "bothSidesToday": "Do both sides",
-  "onlySide": "{side} only"
+  "onlySide": "{side} only",
+  "verbPush": "Push",
+  "verbPull": "Pull",
+  "verbLift": "Lift",
+  "verbSqueeze": "Squeeze",
+  "verbTwist": "Twist",
+  "verbHold": "Hold",
+  "verbJump": "Jump",
+  "verbRun": "Run",
+  "verbWalk": "Walk",
+  "verbPedal": "Pedal",
+  "verbRow": "Row",
+  "verbClimb": "Climb",
+  "verbSwim": "Swim",
+  "verbToss": "Throw",
+  "verbBreathe": "Breathe",
+  "verbGo": "Go"
 }

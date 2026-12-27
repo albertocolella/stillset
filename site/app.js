@@ -755,13 +755,14 @@ class Demo extends Page {
       thenInk: reps ? '#F4F4F5' : '#B4B4BC',
       // in pausa cerchio, scritta e pulsante sono azzurri, come nel recupero
       rest: paused ? 'respira' : '',
-      phaseInk: paused ? '#6EA8FF' : '#F4F4F5',
+      phaseInk: paused ? '#6EA8FF' : reps || s.k === 'work' ? '#B5F23D' : '#F4F4F5',
       phase: (paused
         ? ['In pausa', 'Paused', 'En pausa', 'Em pausa', 'Pausiert', 'En pause']
         : {
-            work: ['Lavoro', 'Work', 'Trabajo', 'Trabalho', 'Training', 'Travail'],
+            // il verbo dell'esercizio, come nell'app
+            work: ['Corri', 'Run', 'Corre', 'Corra', 'Lauf', 'Cours'],
             rest: ['Recupero', 'Rest', 'Descanso', 'Descanso', 'Pause', 'Repos'],
-            reps: ['Ripetizioni', 'Reps', 'Repeticiones', 'Repetições', 'Wiederholungen', 'Répétitions'],
+            reps: ['Spingi', 'Push', 'Empuja', 'Empurre', 'Drück', 'Pousse'],
             end: BLANK,
           }[s.k])[L],
       big: end ? '3/3' : reps ? String(st.reps) : clock(st.left),

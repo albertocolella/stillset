@@ -2478,4 +2478,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String onlySide(String side) {
     return 'só $side';
   }
+
+  @override
+  String get verbPush => 'Empurre';
+
+  @override
+  String get verbPull => 'Puxe';
+
+  @override
+  String get verbLift => 'Levante';
+
+  @override
+  String get verbSqueeze => 'Contraia';
+
+  @override
+  String get verbTwist => 'Gire';
+
+  @override
+  String get verbHold => 'Aguente';
+
+  @override
+  String get verbJump => 'Salte';
+
+  @override
+  String get verbRun => 'Corra';
+
+  @override
+  String get verbWalk => 'Caminhe';
+
+  @override
+  String get verbPedal => 'Pedale';
+
+  @override
+  String get verbRow => 'Reme';
+
+  @override
+  String get verbClimb => 'Suba';
+
+  @override
+  String get verbSwim => 'Nade';
+
+  @override
+  String get verbToss => 'Arremesse';
+
+  @override
+  String get verbBreathe => 'Respire';
+
+  @override
+  String get verbGo => 'Vamos';
 }

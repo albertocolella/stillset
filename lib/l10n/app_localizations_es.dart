@@ -2485,4 +2485,52 @@ class AppLocalizationsEs extends AppLocalizations {
   String onlySide(String side) {
     return 'solo $side';
   }
+
+  @override
+  String get verbPush => 'Empuja';
+
+  @override
+  String get verbPull => 'Tira';
+
+  @override
+  String get verbLift => 'Levanta';
+
+  @override
+  String get verbSqueeze => 'Aprieta';
+
+  @override
+  String get verbTwist => 'Gira';
+
+  @override
+  String get verbHold => 'Aguanta';
+
+  @override
+  String get verbJump => 'Salta';
+
+  @override
+  String get verbRun => 'Corre';
+
+  @override
+  String get verbWalk => 'Camina';
+
+  @override
+  String get verbPedal => 'Pedalea';
+
+  @override
+  String get verbRow => 'Rema';
+
+  @override
+  String get verbClimb => 'Sube';
+
+  @override
+  String get verbSwim => 'A nadar';
+
+  @override
+  String get verbToss => 'Lanza';
+
+  @override
+  String get verbBreathe => 'Respira';
+
+  @override
+  String get verbGo => 'Vamos';
 }

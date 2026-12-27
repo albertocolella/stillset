@@ -83,7 +83,7 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.byKey(const Key('player.intro')), findsNothing);
-    expect(find.text('LAVORO'), findsOneWidget);
+    expect(find.text('VAI'), findsOneWidget);
     now = now.add(const Duration(seconds: 10));
     await tester.pump(const Duration(milliseconds: 250));
     expect(find.text('0:30'), findsOneWidget);
@@ -113,7 +113,7 @@ void main() {
 
     now = now.add(const Duration(seconds: 5));
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.text('LAVORO'), findsOneWidget);
+    expect(find.text('VAI'), findsOneWidget);
     expect(ring(), RingColors.work);
   });
 
@@ -158,14 +158,14 @@ void main() {
       expect(introRing, findsOneWidget, reason: '$seconds s');
       await tester.pump(const Duration(milliseconds: 600));
       expect(introRing, findsNothing, reason: '$seconds s');
-      expect(find.text('LAVORO'), findsOneWidget);
+      expect(find.text('VAI'), findsOneWidget);
     }
   });
 
   testWidgets('no start delay: the first set starts at once', (tester) async {
     await tester.pumpWidget(player(Duration.zero, () => DateTime(2026, 12, 24, 7)));
     expect(introRing, findsNothing);
-    expect(find.text('LAVORO'), findsOneWidget);
+    expect(find.text('VAI'), findsOneWidget);
   });
 
   testWidgets('without animations a "Pronto" lasts the start delay', (tester) async {
@@ -190,7 +190,7 @@ void main() {
     expect(introRing, findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
     expect(introRing, findsNothing);
-    expect(find.text('LAVORO'), findsOneWidget);
+    expect(find.text('VAI'), findsOneWidget);
   });
 
   test('a session saved before the start delay could be set comes back the same', () {

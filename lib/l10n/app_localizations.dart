@@ -4188,6 +4188,102 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'solo {side}'**
   String onlySide(String side);
+
+  /// No description provided for @verbPush.
+  ///
+  /// In it, this message translates to:
+  /// **'Spingi'**
+  String get verbPush;
+
+  /// No description provided for @verbPull.
+  ///
+  /// In it, this message translates to:
+  /// **'Tira'**
+  String get verbPull;
+
+  /// No description provided for @verbLift.
+  ///
+  /// In it, this message translates to:
+  /// **'Solleva'**
+  String get verbLift;
+
+  /// No description provided for @verbSqueeze.
+  ///
+  /// In it, this message translates to:
+  /// **'Stringi'**
+  String get verbSqueeze;
+
+  /// No description provided for @verbTwist.
+  ///
+  /// In it, this message translates to:
+  /// **'Ruota'**
+  String get verbTwist;
+
+  /// No description provided for @verbHold.
+  ///
+  /// In it, this message translates to:
+  /// **'Resisti'**
+  String get verbHold;
+
+  /// No description provided for @verbJump.
+  ///
+  /// In it, this message translates to:
+  /// **'Salta'**
+  String get verbJump;
+
+  /// No description provided for @verbRun.
+  ///
+  /// In it, this message translates to:
+  /// **'Corri'**
+  String get verbRun;
+
+  /// No description provided for @verbWalk.
+  ///
+  /// In it, this message translates to:
+  /// **'Cammina'**
+  String get verbWalk;
+
+  /// No description provided for @verbPedal.
+  ///
+  /// In it, this message translates to:
+  /// **'Pedala'**
+  String get verbPedal;
+
+  /// No description provided for @verbRow.
+  ///
+  /// In it, this message translates to:
+  /// **'Rema'**
+  String get verbRow;
+
+  /// No description provided for @verbClimb.
+  ///
+  /// In it, this message translates to:
+  /// **'Sali'**
+  String get verbClimb;
+
+  /// No description provided for @verbSwim.
+  ///
+  /// In it, this message translates to:
+  /// **'Nuota'**
+  String get verbSwim;
+
+  /// No description provided for @verbToss.
+  ///
+  /// In it, this message translates to:
+  /// **'Lancia'**
+  String get verbToss;
+
+  /// No description provided for @verbBreathe.
+  ///
+  /// In it, this message translates to:
+  /// **'Respira'**
+  String get verbBreathe;
+
+  /// No description provided for @verbGo.
+  ///
+  /// In it, this message translates to:
+  /// **'Vai'**
+  String get verbGo;
 }
 
 class _AppLocalizationsDelegate
