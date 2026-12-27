@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The exercise drawings move at the pace of the exercise: about two seconds each way for most of them, and as long for each side in the ones that alternate. Jumps, throws, Olympic lifts, carries and cardio stay quick. In the exercise details the movement between one pose and the next is filled in, so that slow does not mean jerky.
 - The "Tipo" filter has "Strongman": 21 exercises, which stay in "Forza" too. Own exercises can have it.
 - An exercise's page says its type and its equipment, in the workout too. The 140 exercises whose equipment was unknown now have the real one, such as a pull-up bar, a sled or a kickboard, or "Corpo libero" when they need nothing. Bodyweight exercises that need a bar, a bench or a chair say so. The "Attrezzo" filter has eight more: bar, parallel bars, plates, box or step, suspension straps, stretching strap, sled and cones.
 - During the workout, the calories stay open or closed as they were left, from one workout to the next, after closing the app too.
