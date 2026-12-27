@@ -24,6 +24,7 @@ enum ExerciseTempo {
     if (exercise == null) return steady;
     final id = exercise.id;
     if (_twofold.contains(id)) return twofold;
+    if (_steady.contains(id)) return steady;
     final quickly = exercise.category == 'cardio' ||
         _quick.contains(id) ||
         _quickMovements.any((m) => movements[m]!.common.contains(id) || movements[m]!.others.contains(id));
@@ -42,16 +43,21 @@ enum ExerciseTempo {
     'Speed_Band_Overhead_Triceps', 'Speed_Box_Squat', 'Speed_Squats', //
   };
 
+  /// Quick lifts, but one arm and then the other in the same cycle.
+  static const _steady = {'Alternating_Hang_Clean', 'Double_Kettlebell_Alternating_Hang_Clean'};
+
   @visibleForTesting
-  static const listed = {..._quick, ..._twofold};
+  static const listed = {..._quick, ..._steady, ..._twofold};
 
   /// Get-ups are among the Olympic lifts, but they are slow.
   static const _twofold = {
     'Alternate_Hammer_Curl', 'Alternate_Heel_Touchers', 'Alternate_Incline_Dumbbell_Curl', //
     'Alternating_Cable_Shoulder_Press', //
-    'Alternating_Deltoid_Raise', 'Alternating_Kettlebell_Press', 'Alternating_Renegade_Row', //
+    'Alternating_Deltoid_Raise', 'Alternating_Floor_Press', 'Alternating_Kettlebell_Press', //
+    'Alternating_Kettlebell_Row', 'Alternating_Renegade_Row', //
     'Archer_Pull-Up', 'Archer_Push-Up', 'Barbell_Side_Bend', 'Barbell_Walking_Lunge', //
-    'Bodyweight_Walking_Lunge', 'Bradford_Rocky_Presses', 'Clock_Push-Up', 'Cross-Body_Crunch', 'Dead_Bug', //
+    'Bodyweight_Walking_Lunge', 'Bradford_Rocky_Presses', 'Clock_Push-Up', 'Cross-Body_Crunch', //
+    'Cross_Body_Hammer_Curl', 'Dead_Bug', //
     'Dumbbell_Alternate_Bicep_Curl', 'Dumbbell_Side_Bend', 'Iron_Crosses_stretch', 'Kettlebell_Seesaw_Press', //
     'Kettlebell_Turkish_Get-Up_Lunge_style', 'Kettlebell_Turkish_Get-Up_Squat_style', //
     'Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists', 'Lunge_Pass_Through', 'Muscle_Up', //
