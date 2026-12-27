@@ -79,7 +79,7 @@ player=f'''<div class="palco {{{{ stage }}}}"><div role="group" aria-label="Prov
 <div style="{MUTED};font-size:max(13px,calc(var(--d) * .065))">{{{{ under }}}}</div>
 </div></div></div>
 <div style="display:flex;justify-content:center"><div style="display:flex;align-items:center;gap:6px;padding:4px;border-radius:26px;background:#141416;border:1px solid #2A2A2E">{btn("{{ lessLabel }}","pillLess",minus,"width:42px;height:42px;border:0;background:#1F1F22;")}<div style="min-width:78px;text-align:center;{G};font-weight:600;font-size:20px;font-variant-numeric:tabular-nums">{{{{ pill }}}}</div>{btn("{{ moreLabel }}","pillMore",plus,"width:42px;height:42px;border:0;background:#1F1F22;")}</div></div>
-<div class="poi" style="{MUTED};font-size:15px;text-align:center;min-height:24px;margin-top:8px">{{{{ then }}}}</div>
+<div class="poi" style="color:{{{{ thenInk }}}};font-size:15px;text-align:center;min-height:24px;margin-top:8px">{{{{ then }}}}</div>
 <div class="comandi">{btn("Indietro","back",prev)}<button type="button" class="principale {{{{ look }}}}" aria-label="{{{{ action }}}}" onClick="{{{{ main }}}}">{principale}</button>{btn("Avanti","skip",nxt)}</div></div>
 </div>
 {fine}
@@ -312,6 +312,9 @@ strong{font-weight:600;color:#F4F4F5}
 .principale{min-width:150px;height:64px;border-radius:32px;border:0;background:#F4F4F5;color:#0B0B0C;font:600 19px Inter,sans-serif;cursor:pointer;padding:0 26px}
 /* come nell'app: lime "tocca a te", bianco la pausa, azzurro per riprendere; sempre tinta piena, mai sfumature sui tasti */
 .principale.tocca{background:#B5F23D}
+/* La spunta arriva piano, con gli stessi tempi dell'app: si vede da 3 secondi, si tocca da 5. */
+.arriva{animation:arriva 2s 3s ease-in backwards}
+@keyframes arriva{0%{opacity:0;pointer-events:none}99%{pointer-events:none}}
 /* in pausa l'alone attorno al cerchio respira, con lo stesso ritmo dell'app */
 .alone-pausa{opacity:0}
 @media (prefers-reduced-motion:no-preference){.alone-pausa.respira{animation:respira 1.4s ease-in-out infinite alternate}}
