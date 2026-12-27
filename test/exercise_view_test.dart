@@ -65,8 +65,7 @@ void main() {
 
     // Looking alone picks nothing.
     await open();
-    expect(find.text('Type: Strength, functional'), findsOneWidget);
-    expect(find.text('Equipment: Dumbbells, Sandbag'), findsOneWidget);
+    expect(find.text('Quads\u00a0· strength, functional\u00a0· dumbbells, Sandbag'), findsOneWidget);
     expect(find.text('Heels down'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();
