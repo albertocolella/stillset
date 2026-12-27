@@ -4,6 +4,7 @@ import 'package:stillset/data/app_state.dart';
 import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/data/local_store.dart';
 import 'package:stillset/l10n/app_localizations.dart';
+import 'package:stillset/models/common_exercises.dart';
 import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
@@ -157,6 +158,41 @@ void main() {
     await tester.enterText(find.byKey(const Key('picker.search')), 'leg');
     await tester.pump();
     expect(count(), '1 of 4 exercises');
+  });
+
+  testWidgets('the list starts with the common exercises, or goes by name, as last chosen', (tester) async {
+    Exercise exercise(String id, String name) => Exercise(id: id, name: name, primaryMuscles: const [Muscle.chest]);
+    final state = AppState(
+      catalog: ExerciseCatalog([exercise('a', 'Arm swing'), exercise('Pushups', 'Push-ups'), exercise('z', 'Zigzag')]),
+      store: MemoryStore(),
+      data: StoredData(routines: [
+        Routine(id: 'r', name: 'Mine', exercises: [
+          RoutineExercise(exerciseId: 'z', name: 'Zigzag', kind: ExerciseKind.reps, sets: const [PlannedSet.reps(5)]),
+        ]),
+      ]),
+    );
+    await tester.pumpWidget(AppScope(
+      state: state,
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: const ExercisePickerScreen(),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    List<String> shown() => ['Arm swing', 'Push-ups', 'Zigzag']
+      ..sort((a, b) => tester.getTopLeft(find.text(a)).dy.compareTo(tester.getTopLeft(find.text(b)).dy));
+
+    expect(shown(), ['Zigzag', 'Push-ups', 'Arm swing']);
+    await tester.tap(find.text('Most common'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('A-Z'));
+    await tester.pumpAndSettle();
+    expect(shown(), ['Arm swing', 'Push-ups', 'Zigzag']);
+    expect(find.text('Most common'), findsNothing);
+    expect(StoredData.fromJson(state.storedData.toJson()).exerciseOrder, ExerciseOrder.name);
   });
 
   testWidgets('the list can be filtered by type, with the own exercises beside', (tester) async {

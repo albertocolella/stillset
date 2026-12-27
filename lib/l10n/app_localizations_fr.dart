@@ -535,6 +535,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get typePlyometrics => 'Pliométrie';
 
   @override
+  String get orderCommon => 'Les plus courants';
+
+  @override
+  String get orderName => 'A-Z';
+
+  @override
+  String get orderTooltip => 'Trier';
+
+  @override
   String exerciseCountOf(int count, int total) {
     return '$count exercices sur $total';
   }
