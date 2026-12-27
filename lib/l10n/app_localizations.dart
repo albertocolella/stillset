@@ -1009,6 +1009,24 @@ abstract class AppLocalizations {
   /// **'Pliometria'**
   String get typePlyometrics;
 
+  /// No description provided for @orderCommon.
+  ///
+  /// In it, this message translates to:
+  /// **'Più comuni'**
+  String get orderCommon;
+
+  /// No description provided for @orderName.
+  ///
+  /// In it, this message translates to:
+  /// **'A-Z'**
+  String get orderName;
+
+  /// No description provided for @orderTooltip.
+  ///
+  /// In it, this message translates to:
+  /// **'Ordina'**
+  String get orderTooltip;
+
   /// No description provided for @exerciseCountOf.
   ///
   /// In it, this message translates to:

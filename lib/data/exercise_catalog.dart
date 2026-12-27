@@ -31,12 +31,17 @@ class ExerciseCatalog {
   /// of [query] (case and accents ignored), optionally limited to a muscle
   /// [group]. Names in [languageCode] that start with the query come first,
   /// then the others found in that language or in English, then the rest;
-  /// each in alphabetical order.
-  List<Exercise> search(String query, {MuscleGroup? group, String languageCode = 'en'}) {
+  /// each by [place], the lowest first, and then in alphabetical order.
+  List<Exercise> search(
+    String query, {
+    MuscleGroup? group,
+    String languageCode = 'en',
+    int Function(Exercise)? place,
+  }) {
     final words = _normalize(query).split(' ').where((w) => w.isNotEmpty).toList();
     final q = words.join(' ');
     bool found(String name) => words.every(name.contains);
-    final hits = <({int rank, String shown, Exercise exercise})>[];
+    final hits = <({int rank, int place, String shown, Exercise exercise})>[];
     for (final e in _exercises) {
       if (group != null && !e.primaryMuscles.any((m) => m.group == group)) continue;
       final names = _normalized[e] ??= {
@@ -52,9 +57,13 @@ class ExerciseCatalog {
               : names.values.any(found)
                   ? 2
                   : null;
-      if (rank != null) hits.add((rank: rank, shown: shown, exercise: e));
+      if (rank != null) hits.add((rank: rank, place: place?.call(e) ?? 0, shown: shown, exercise: e));
     }
-    hits.sort((a, b) => a.rank != b.rank ? a.rank - b.rank : a.shown.compareTo(b.shown));
+    hits.sort((a, b) => a.rank != b.rank
+        ? a.rank - b.rank
+        : a.place != b.place
+            ? a.place - b.place
+            : a.shown.compareTo(b.shown));
     return [for (final hit in hits) hit.exercise];
   }
 

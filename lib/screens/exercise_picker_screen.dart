@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
+import '../models/common_exercises.dart';
 import '../models/exercise.dart';
 import '../models/muscle_parts.dart';
 import '../theme/stillset_theme.dart';
@@ -77,9 +78,13 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     final state = AppScope.of(context);
     final types = _typesIn(state);
     final equipment = _equipmentIn(state);
+    final yours = state.usedExercises(DateTime.now());
     return [
-      for (final e
-          in state.allExercises.search(_query.text, languageCode: Localizations.localeOf(context).languageCode))
+      for (final e in state.allExercises.search(
+        _query.text,
+        languageCode: Localizations.localeOf(context).languageCode,
+        place: state.exerciseOrder == ExerciseOrder.common ? (e) => commonPlace(e, yours) : null,
+      ))
         if ((types.isEmpty || e.types.any(types.contains) || e.custom && types.contains(null)) &&
             (_muscles.isEmpty || matchesMuscles(e, _muscles)) &&
             (equipment.isEmpty || e.equipment.any(equipment.contains)))
@@ -232,18 +237,27 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               ),
             ]),
           ),
-          // How many there are, and how many the search and the filters leave.
-          if (!nothing)
-            Container(
-              alignment: AlignmentDirectional.centerStart,
-              padding: const EdgeInsets.fromLTRB(24, 10, 20, 0),
-              child: Text(
-                results.length == total ? l.exerciseCount(total) : l.exerciseCountOf(results.length, total),
-                key: const Key('picker.count'),
-                style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+          // How many there are, how many the search and the filters leave, and
+          // in which order.
+          if (nothing)
+            const SizedBox(height: 8)
+          else
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 12, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      results.length == total ? l.exerciseCount(total) : l.exerciseCountOf(results.length, total),
+                      key: const Key('picker.count'),
+                      style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  _order(state),
+                ],
               ),
             ),
-          const SizedBox(height: 8),
           if (own)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
@@ -302,6 +316,43 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  /// The order of the list, and the menu to change it.
+  Widget _order(AppState state) {
+    final l = context.l10n;
+    final names = {ExerciseOrder.common: l.orderCommon, ExerciseOrder.name: l.orderName};
+    return PopupMenuButton<ExerciseOrder>(
+      key: const Key('picker.order'),
+      tooltip: l.orderTooltip,
+      initialValue: state.exerciseOrder,
+      onSelected: state.saveExerciseOrder,
+      itemBuilder: (_) => [
+        for (final MapEntry(:key, :value) in names.entries)
+          PopupMenuItem(
+            key: Key('picker.order.${key.name}'),
+            value: key,
+            child: Text(
+              value,
+              style: key == state.exerciseOrder ? TextStyle(fontWeight: FontWeight.w600, color: StillsetColors.work) : null,
+            ),
+          ),
+      ],
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              names[state.exerciseOrder]!,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: StillsetColors.textPrimary),
+            ),
+            const Icon(Icons.expand_more_rounded, size: 18, color: StillsetColors.textSecondary),
+          ],
+        ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stillset/data/app_state.dart';
 import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/data/local_store.dart';
+import 'package:stillset/models/common_exercises.dart';
 import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/routine.dart';
 
@@ -32,6 +33,35 @@ void main() {
   test('names that start with the query come first', () {
     final hits = catalog.search('squat');
     expect(hits.first.name.toLowerCase().startsWith('squat'), isTrue);
+  });
+
+  test('the common exercises are all in the catalog, each there once', () {
+    final ids = commonExerciseIds.toList();
+    expect(ids.toSet(), hasLength(ids.length));
+    for (final id in ids) {
+      expect(catalog.byId(id), isNotNull, reason: id);
+    }
+  });
+
+  test('the common order puts the used ones first, then the common ones, then the rest by name', () {
+    List<Exercise> list(String query, [Set<String> yours = const {}]) =>
+        catalog.search(query, languageCode: 'it', place: (e) => commonPlace(e, yours));
+    final all = list('', {'Zottman_Curl'});
+    expect(all, hasLength(catalog.all.length));
+    expect(all.first.id, 'Zottman_Curl');
+    // One for each muscle before the second of any.
+    expect(all[1].id, 'Barbell_Bench_Press_-_Medium_Grip');
+    expect(all.skip(1).take(12).map((e) => e.primaryMuscles.first).toSet(), hasLength(12));
+    final common = commonExerciseIds.toSet();
+    expect(all.skip(1).take(common.length).map((e) => e.id).toSet(), common);
+    final rest = [for (final e in all.skip(1 + common.length)) e.id];
+    expect(rest, [
+      for (final e in catalog.search('', languageCode: 'it'))
+        if (!common.contains(e.id) && e.id != 'Zottman_Curl') e.id,
+    ]);
+    // A search still puts first the names that start with it.
+    expect(list('panca').first.id, 'Barbell_Bench_Press_-_Medium_Grip');
+    expect(list('bulgaro').map((e) => e.id), contains('Split_Squat_with_Dumbbells'));
   });
 
   test('the muscle filter keeps only that group', () {
