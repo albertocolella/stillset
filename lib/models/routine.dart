@@ -1,4 +1,6 @@
 import 'exercise.dart';
+import 'exercise_sides.dart';
+import 'sides.dart';
 
 /// One planned set: a number of reps or a duration, with an optional weight.
 /// What a set is for. Warm-up sets count neither in records nor in the
@@ -46,6 +48,22 @@ class PlannedSet {
           ? PlannedSet.reps(10, weightKg: weightKg, type: type)
           : PlannedSet.timed(const Duration(seconds: 30), weightKg: weightKg, type: type);
 
+  /// Half of it, rounded up.
+  PlannedSet get half => PlannedSet(
+        reps: reps == null ? null : (reps! + 1) ~/ 2,
+        duration: duration == null ? null : Duration(seconds: (duration!.inSeconds + 1) ~/ 2),
+        weightKg: weightKg,
+        type: type,
+      );
+
+  /// Twice as much.
+  PlannedSet get twice => PlannedSet(
+        reps: reps == null ? null : reps! * 2,
+        duration: duration == null ? null : duration! * 2,
+        weightKg: weightKg,
+        type: type,
+      );
+
   PlannedSet withType(SetType t) => PlannedSet(reps: reps, duration: duration, weightKg: weightKg, type: t);
 
   Map<String, Object?> toJson() => {
@@ -84,6 +102,9 @@ class RoutineExercise {
     this.restBetweenSets,
     this.note,
     this.linkedToNext = false,
+    this.sideMode,
+    this.sides,
+    this.firstSide,
   })  : assert(sets.isNotEmpty, 'An exercise needs at least one set'),
         assert(sets.every((s) => s.kind == kind),
             'Every set must match the exercise kind'),
@@ -103,6 +124,47 @@ class RoutineExercise {
   /// sets alternate with no rest in between.
   final bool linkedToNext;
 
+  /// How it uses the two sides; null when nobody was asked, as in the
+  /// routines saved before the app could split a set: it is not split then.
+  final SideMode? sideMode;
+
+  /// The sides to train and the one to start from, for this exercise only;
+  /// null follows Profilo.
+  final SideChoice? sides;
+  final BodySide? firstSide;
+
+  bool get isOneAtATime => sideMode == SideMode.oneAtATime;
+  bool get isAlternating => sideMode == SideMode.alternating;
+
+  Limb get limb => sidesById[exerciseId]?.limb ?? Limb.trunk;
+
+  /// Whether it could be split, but the person was never asked.
+  bool get asksForSides => sideMode == null && sidesById[exerciseId]?.mode == SideMode.oneAtATime;
+
+  /// The only side to train, null for both or when it isn't split.
+  BodySide? onlySide(SidePrefs prefs) =>
+      isOneAtATime || isAlternating ? (sides ?? prefs.forLimb(limb)).only : null;
+
+  /// The side to start from; null when it isn't split.
+  BodySide? startSide(SidePrefs prefs) =>
+      isOneAtATime || isAlternating ? onlySide(prefs) ?? firstSide ?? prefs.first : null;
+
+  /// The parts of each set, in order: one per side, or a single null one when
+  /// the set isn't split.
+  List<BodySide?> partsOfSet(SidePrefs prefs) {
+    final only = onlySide(prefs);
+    if (only != null) return [only];
+    final start = startSide(prefs);
+    return isOneAtATime ? [start, start!.other] : const [null];
+  }
+
+  /// Whether a set done today is half of the planned one: an exercise that
+  /// alternates the sides, done with one only.
+  bool halvesSets(SidePrefs prefs) => isAlternating && onlySide(prefs) != null;
+
+  /// [set] as it is to be done with [prefs].
+  PlannedSet setToDo(PlannedSet set, SidePrefs prefs) => halvesSets(prefs) ? set.half : set;
+
   /// Default sets for a newly added exercise: 3 × 10 reps or 3 × 30 s.
   static List<PlannedSet> defaultSets(ExerciseKind kind) => switch (kind) {
         ExerciseKind.reps => List.filled(3, const PlannedSet.reps(10)),
@@ -118,6 +180,7 @@ class RoutineExercise {
       name: exercise.nameFor(languageCode),
       kind: kind,
       sets: exercise.isEndurance ? const [PlannedSet.timed(Duration(minutes: 10))] : defaultSets(kind),
+      sideMode: sidesById[exercise.id]?.mode,
     );
   }
 
@@ -134,6 +197,7 @@ class RoutineExercise {
       sets: [for (final s in sets) s.withKind(to).withWeight(null)],
       restBetweenSets: restBetweenSets,
       linkedToNext: linkedToNext,
+      sideMode: sidesById[other.id]?.mode,
     );
   }
 
@@ -144,6 +208,9 @@ class RoutineExercise {
     Duration? Function()? restBetweenSets,
     String? Function()? note,
     bool? linkedToNext,
+    SideMode? sideMode,
+    SideChoice? Function()? sides,
+    BodySide? Function()? firstSide,
   }) =>
       RoutineExercise(
         exerciseId: exerciseId,
@@ -154,6 +221,9 @@ class RoutineExercise {
             restBetweenSets != null ? restBetweenSets() : this.restBetweenSets,
         note: note != null ? note() : this.note,
         linkedToNext: linkedToNext ?? this.linkedToNext,
+        sideMode: sideMode ?? this.sideMode,
+        sides: sides != null ? sides() : this.sides,
+        firstSide: firstSide != null ? firstSide() : this.firstSide,
       );
 
   Map<String, Object?> toJson() => {
@@ -165,6 +235,9 @@ class RoutineExercise {
           'rest_between_sets_s': restBetweenSets!.inSeconds,
         if (note != null) 'note': note,
         if (linkedToNext) 'superset_with_next': true,
+        'side_mode': ?sideMode?.code,
+        'sides': ?sides?.name,
+        'first_side': ?firstSide?.name,
       };
 
   factory RoutineExercise.fromJson(Map<String, Object?> json) => RoutineExercise(
@@ -180,6 +253,9 @@ class RoutineExercise {
         },
         note: json['note'] as String?,
         linkedToNext: json['superset_with_next'] as bool? ?? false,
+        sideMode: SideMode.fromCode(json['side_mode']),
+        sides: SideChoice.fromName(json['sides']),
+        firstSide: BodySide.fromName(json['first_side']),
       );
 }
 
@@ -248,13 +324,14 @@ class Routine {
   }
 
   /// Rough length: work, rests and the ready countdowns. Rep sets count as
-  /// 3 s per rep.
-  Duration get estimatedDuration {
-    final one = _oneRound;
+  /// 3 s per rep, and a set done one side at a time counts for each side
+  /// trained with [sides].
+  Duration estimatedDuration([SidePrefs sides = const SidePrefs()]) {
+    final one = _oneRound(sides);
     return one * rounds + restBetweenExercises * (rounds - 1);
   }
 
-  Duration get _oneRound {
+  Duration _oneRound(SidePrefs sides) {
     var seconds = 0;
     final starts = groups.map((g) => g.$1).toSet().toList();
     for (final (n, first) in starts.indexed) {
@@ -263,8 +340,12 @@ class Routine {
       seconds += readyCountdown.inSeconds;
       var rounds = 0;
       for (final e in members) {
-        for (final s in e.sets) {
-          seconds += s.duration?.inSeconds ?? (s.reps ?? 0) * 3;
+        final parts = e.partsOfSet(sides).length;
+        for (final planned in e.sets) {
+          final s = e.setToDo(planned, sides);
+          seconds += (s.duration?.inSeconds ?? (s.reps ?? 0) * 3) * parts;
+          // A timed set leaves a moment to change side.
+          if (s.duration != null) seconds += readyCountdown.inSeconds * (parts - 1);
         }
         if (e.sets.length > rounds) rounds = e.sets.length;
       }

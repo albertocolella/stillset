@@ -7,6 +7,8 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/exercise.dart';
+import '../models/sides.dart';
+import '../models/exercise_sides.dart';
 import '../models/exercise_tempo.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
@@ -146,6 +148,7 @@ class ExerciseDrawing extends StatefulWidget {
     this.smooth = false,
     this.bodyMap,
     this.onBodyMapTap,
+    this.side,
   });
 
   final String exerciseId;
@@ -162,6 +165,10 @@ class ExerciseDrawing extends StatefulWidget {
   /// none.
   final Exercise? bodyMap;
   final VoidCallback? onBodyMapTap;
+
+  /// The side to show at work: the drawing is mirrored when it shows the
+  /// other one.
+  final BodySide? side;
 
   /// Where the movement is at [t], from 0 to 1 along the cycle of [tempo]: 0 is
   /// the first of the [poses], 1 the second and so on. It slows down where it
@@ -288,11 +295,13 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
         ),
       ),
     );
-    if (map == null) return drawing;
+    final mirror = widget.side != null && drawnSide(widget.exerciseId) == widget.side!.other;
+    final facing = mirror ? Transform.flip(flipX: true, child: drawing) : drawing;
+    if (map == null) return facing;
     return Stack(
       fit: StackFit.expand,
       children: [
-        drawing,
+        facing,
         Align(
           alignment: _data!.mapCorner,
           child: BodyMuscles(

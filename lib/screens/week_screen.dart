@@ -172,7 +172,7 @@ class _TodayCard extends StatelessWidget {
     }
     final first = sessions[nextIndex];
     final exercises = first.fold<int>(0, (n, r) => n + r.exercises.length);
-    final duration = first.fold<Duration>(Duration.zero, (d, r) => d + r.estimatedDuration);
+    final duration = first.fold<Duration>(Duration.zero, (d, r) => d + r.estimatedDuration(AppScope.of(context).workoutPrefs.sides));
     return SurfaceCard(
       padding: const EdgeInsets.all(20),
       child: Column(

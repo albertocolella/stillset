@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
+import '../l10n/side_names.dart';
+import '../models/exercise_sides.dart';
 import '../models/profile.dart';
+import '../models/sides.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/format.dart';
 import '../workout/session_log.dart';
@@ -69,23 +72,20 @@ class SessionDetailScreen extends StatelessWidget {
           for (final entry in groups.entries) ...[
             Text(context.exerciseName(entry.value.first.exerciseId, entry.value.first.name), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
-            for (final s in entry.value)
+            for (final sides in wholeSets(entry.value))
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 3),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(
                       width: 28,
-                      child: Text('${s.setIndex + 1}', style: const TextStyle(color: StillsetColors.textTertiary)),
+                      child: Text(
+                        '${sides.first.setIndex + 1}',
+                        style: const TextStyle(color: StillsetColors.textTertiary),
+                      ),
                     ),
-                    Text(
-                      [
-                        if (s.reps != null) '× ${s.reps}',
-                        if (s.duration != null) Fmt.duration(s.duration!),
-                        if (s.weightKg != null) fmt.weight(s.weightKg!, units),
-                      ].join(' · '),
-                      style: const TextStyle(fontSize: 15),
-                    ),
+                    Expanded(child: Text(_set(sides, fmt), style: const TextStyle(fontSize: 15))),
                   ],
                 ),
               ),
@@ -94,6 +94,31 @@ class SessionDetailScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  /// "× 10 · 20 kg", or side by side: "Destra 10 · Sinistra 8 · 20 kg". The
+  /// weight goes with each side when it was not the same.
+  String _set(List<PerformedSet> sides, Fmt fmt) {
+    final first = sides.first;
+    String? weight(PerformedSet s) => s.weightKg == null ? null : fmt.weight(s.weightKg!, units);
+    if (first.side == null) {
+      return [
+        if (first.reps != null) '× ${first.reps}',
+        if (first.duration != null) Fmt.duration(first.duration!),
+        ?weight(first),
+      ].join(' · ');
+    }
+    final limb = sidesById[first.exerciseId]?.limb ?? Limb.trunk;
+    final same = sides.every((s) => s.weightKg == first.weightKg);
+    return [
+      for (final s in sides)
+        [
+          fmt.l10n.sideShort(s.side!, limb),
+          s.reps != null ? '${s.reps}' : Fmt.duration(s.duration ?? Duration.zero),
+          if (!same) '× ${weight(s) ?? '—'}',
+        ].join(' '),
+      if (same) ?weight(first),
+    ].join(' · ');
   }
 
   static String toCapitalized(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);

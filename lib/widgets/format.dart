@@ -1,11 +1,14 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_state.dart';
 import '../l10n/app_localizations.dart';
+import '../l10n/side_names.dart';
 import '../models/exercise.dart';
 import '../models/muscle_parts.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
+import '../models/sides.dart';
 import '../workout/session_log.dart';
 
 extension L10nContext on BuildContext {
@@ -14,13 +17,20 @@ extension L10nContext on BuildContext {
 
 /// Dates, numbers and workout amounts in the app's language.
 class Fmt {
-  Fmt(this.l10n, this.locale);
+  Fmt(this.l10n, this.locale, {this.sides = const SidePrefs()});
 
   factory Fmt.of(BuildContext context) =>
-      Fmt(AppLocalizations.of(context), Localizations.localeOf(context).toLanguageTag());
+      Fmt(
+        AppLocalizations.of(context),
+        Localizations.localeOf(context).toLanguageTag(),
+        sides: AppScope.maybeOf(context)?.workoutPrefs.sides ?? const SidePrefs(),
+      );
 
   final AppLocalizations l10n;
   final String locale;
+
+  /// The sides trained, as chosen in Profilo.
+  final SidePrefs sides;
 
   /// "lunedì 21 dicembre" / "Monday, December 21".
   String date(DateTime d) => DateFormat.MMMMEEEEd(locale).format(d);
@@ -73,13 +83,26 @@ class Fmt {
 
   String weight(double kg, UnitSystem units) => '${number(weightValue(kg, units))} ${weightUnit(units)}';
 
-  /// "4 × 10 · 20 kg", "3 × 45 s". With mixed values the first set is shown.
+  /// "4 × 10 · 20 kg", "3 × 45 s", "3 × 10 per lato". With mixed values the
+  /// first set is shown.
   String sets(RoutineExercise e, UnitSystem units) {
-    final first = e.sets.first;
+    final first = e.setToDo(e.sets.first, sides);
     final amount = first.reps != null ? '${first.reps}' : duration(first.duration!);
     final w = first.weightKg == null ? '' : ' · ${weight(first.weightKg!, units)}';
-    return '${l10n.setsSummary('${e.sets.length}', amount)}$w';
+    final summary = l10n.setsSummary('${e.sets.length}', amount);
+    final only = e.onlySide(sides);
+    if (only != null) return '$summary · ${onlySide(only, e.limb)}$w';
+    if (e.isOneAtATime) return '${l10n.perSide(summary)}$w';
+    if (e.isAlternating) return '${l10n.inTotal(summary)}$w';
+    return '$summary$w';
   }
+
+  /// "solo sinistra".
+  String onlySide(BodySide side, Limb limb) => l10n.onlySide(midSentence(l10n.sideShort(side, limb)));
+
+  /// The reps of each side when they alternate: "6 per lato", or "6-7 per
+  /// lato" for an odd number.
+  String eachSide(int reps) => l10n.perSide(reps.isEven ? '${reps ~/ 2}' : '${reps ~/ 2}-${reps ~/ 2 + 1}');
 
   /// A set as it was done: "24 kg × 10", "16 ripetizioni", "1:15".
   String performed(PerformedSet s, UnitSystem units) {

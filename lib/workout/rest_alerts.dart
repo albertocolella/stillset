@@ -6,6 +6,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../l10n/app_localizations.dart';
+import '../l10n/side_names.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import 'notification_taps.dart';
@@ -75,13 +76,15 @@ OngoingWorkout ongoingWorkout(
 ) {
   final step = engine.step!;
   final e = engine.exercises[step.exerciseIndex].exercise;
+  final side = step.side == null ? '' : ' · ${l.sideName(step.side!, e.limb)}';
   final paused = engine.isPaused;
   final left = engine.remaining(now);
   final countdownTo = paused || left == null ? null : now.add(left);
   final (title, body) = switch (step.kind) {
-    StepKind.ready => (name(e), l.ready),
-    StepKind.work => (name(e), l.setOfLong(step.setIndex + 1, e.sets.length)),
-    StepKind.restSet => (l.rest, l.ongoingThen(l.nextSetOf(name(e), step.setIndex + 1))),
+    StepKind.ready when step.isSideChange => (name(e), l.nowSide(step.side!)),
+    StepKind.ready => (name(e), '${l.ready}$side'),
+    StepKind.work => (name(e), '${l.setOfLong(step.setIndex + 1, e.sets.length)}$side'),
+    StepKind.restSet => (l.rest, '${l.ongoingThen(l.nextSetOf(name(e), step.setIndex + 1))}$side'),
     StepKind.restExercise => (l.rest, l.ongoingThen(name(e))),
     StepKind.warmUpDone => (l.warmUpDoneTitle, l.warmUpDoneQuestion),
   };
@@ -113,16 +116,18 @@ String actionLabel(WorkoutAction action, AppLocalizations l) => switch (action) 
 
 /// The title and body of a background alert, in the app's language.
 (String, String) alertTexts(UpcomingAlert a, AppLocalizations l) {
+  final side = a.side == null ? null : l.sideName(a.side!, a.exercise!.limb);
   switch (a.kind) {
     case AlertKind.work:
       final set = a.setNumber != null && a.setCount != null && a.setCount! > 1
           ? l.setOfLong(a.setNumber!, a.setCount!)
           : null;
-      return (a.exerciseName, set == null ? l.alertWorkBody : '$set · ${l.alertWorkBody.toLowerCase()}');
+      final where = [?set, ?side].join(' · ');
+      return (a.exerciseName, where.isEmpty ? l.alertWorkBody : '$where · ${l.alertWorkBody.toLowerCase()}');
     case AlertKind.rest:
       final next = a.setNumber == null ? a.exerciseName : l.nextSetOf(a.exerciseName, a.setNumber!);
       final length = a.restLength == null ? '' : ' ${_clock(a.restLength!)}';
-      return ('${l.rest}$length', l.ongoingThen(next));
+      return ('${l.rest}$length', [l.ongoingThen(next), ?side].join(' · '));
     case AlertKind.warmUpDone:
       return (l.warmUpDoneTitle, l.alertWarmUpDoneBody);
     case AlertKind.finished:

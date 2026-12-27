@@ -2324,4 +2324,157 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get chooseThisExercise => 'Escolher este exercício';
+
+  @override
+  String get legLeft => 'Perna esquerda';
+
+  @override
+  String get legRight => 'Perna direita';
+
+  @override
+  String get armLeft => 'Braço esquerdo';
+
+  @override
+  String get armRight => 'Braço direito';
+
+  @override
+  String get bodyLeft => 'Lado esquerdo';
+
+  @override
+  String get bodyRight => 'Lado direito';
+
+  @override
+  String get legLeftShort => 'Esquerda';
+
+  @override
+  String get legRightShort => 'Direita';
+
+  @override
+  String get sideLeftShort => 'Esquerdo';
+
+  @override
+  String get sideRightShort => 'Direito';
+
+  @override
+  String get nowLeft => 'Agora esquerda';
+
+  @override
+  String get nowRight => 'Agora direita';
+
+  @override
+  String thenSide(String side) {
+    return 'Depois: $side';
+  }
+
+  @override
+  String perSide(String amount) {
+    return '$amount por lado';
+  }
+
+  @override
+  String inTotal(String amount) {
+    return '$amount no total';
+  }
+
+  @override
+  String get startFromLeft => 'Comece pela esquerda';
+
+  @override
+  String get startFromRight => 'Comece pela direita';
+
+  @override
+  String get repsPerSide => 'Rep. por lado';
+
+  @override
+  String get durationPerSide => 'Tempo por lado';
+
+  @override
+  String get prefStartSide => 'Começar por';
+
+  @override
+  String get prefStartSideHint => 'Nos exercícios de um lado de cada vez';
+
+  @override
+  String get prefTrainedSides => 'Lados a treinar';
+
+  @override
+  String get prefTrainedSidesHint => 'Pernas e braços';
+
+  @override
+  String get allSides => 'Todos';
+
+  @override
+  String get trainedSidesBody =>
+      'Nos exercícios de um lado de cada vez, o app guia você só nos que escolher.';
+
+  @override
+  String get trainedSidesNote =>
+      'Suas rotinas não mudam: se voltar a \"Ambas\", tudo fica como antes.';
+
+  @override
+  String get bothLimbs => 'Ambas';
+
+  @override
+  String get bothArms => 'Ambos';
+
+  @override
+  String get bothSides => 'Ambos';
+
+  @override
+  String get rightAndLeft => 'Direita e esquerda';
+
+  @override
+  String get sideModeOne => 'Um lado de cada vez';
+
+  @override
+  String sideModeOneHint(String amount) {
+    return '$amount de um lado, depois $amount do outro.';
+  }
+
+  @override
+  String get sideModeAlternating => 'Alternados';
+
+  @override
+  String sideModeAlternatingHint(String amount) {
+    return 'Troca a cada repetição, $amount no total.';
+  }
+
+  @override
+  String get sideModeTogether => 'Não dividir';
+
+  @override
+  String get sideModeTogetherHint => 'Você conta.';
+
+  @override
+  String get sidesToDo => 'Lados a fazer';
+
+  @override
+  String get asInProfile => 'Como no Perfil';
+
+  @override
+  String askSidesTitle(String name) {
+    return '$name se faz um lado de cada vez';
+  }
+
+  @override
+  String askSidesBody(String sets) {
+    return 'Quer que o app guie você primeiro em um lado e depois no outro? Fica $sets.';
+  }
+
+  @override
+  String get askSidesNo => 'Deixar assim';
+
+  @override
+  String get askSidesYes => 'Sim, dividir';
+
+  @override
+  String get oneSideToday => 'Fazer um lado só';
+
+  @override
+  String get bothSidesToday => 'Fazer os dois lados';
+
+  @override
+  String onlySide(String side) {
+    return 'só $side';
+  }
 }

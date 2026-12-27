@@ -1,3 +1,5 @@
+import 'sides.dart';
+
 /// How workouts start and signal the person, changed in Profilo.
 class WorkoutPrefs {
   const WorkoutPrefs({
@@ -6,6 +8,7 @@ class WorkoutPrefs {
     this.keepScreenOn = true,
     this.startDelay = defaultStartDelay,
     this.showCalories = false,
+    this.sides = const SidePrefs(),
   });
 
   static const defaultStartDelay = Duration(seconds: 5);
@@ -26,12 +29,16 @@ class WorkoutPrefs {
   /// one workout to the next.
   final bool showCalories;
 
+  /// Where to start from and what to train, one side at a time.
+  final SidePrefs sides;
+
   WorkoutPrefs copyWith({
     bool? sound,
     bool? vibration,
     bool? keepScreenOn,
     Duration? startDelay,
     bool? showCalories,
+    SidePrefs? sides,
   }) =>
       WorkoutPrefs(
         sound: sound ?? this.sound,
@@ -39,6 +46,7 @@ class WorkoutPrefs {
         keepScreenOn: keepScreenOn ?? this.keepScreenOn,
         startDelay: startDelay ?? this.startDelay,
         showCalories: showCalories ?? this.showCalories,
+        sides: sides ?? this.sides,
       );
 
   Map<String, Object?> toJson() => {
@@ -47,6 +55,7 @@ class WorkoutPrefs {
         'keep_screen_on': keepScreenOn,
         'start_delay_s': startDelay.inSeconds,
         'show_calories': showCalories,
+        'sides': sides.toJson(),
       };
 
   factory WorkoutPrefs.fromJson(Map<String, Object?> json) => WorkoutPrefs(
@@ -57,5 +66,6 @@ class WorkoutPrefs {
           seconds: (json['start_delay_s'] as int? ?? defaultStartDelay.inSeconds).clamp(0, maxStartDelay.inSeconds),
         ),
         showCalories: json['show_calories'] as bool? ?? false,
+        sides: SidePrefs.fromJson(json['sides']),
       );
 }

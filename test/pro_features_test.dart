@@ -63,6 +63,7 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.byIcon(Icons.person_outline_rounded));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('extra row'), 300, scrollable: find.byType(Scrollable).first);
     await tester.tap(find.text('extra row'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('pro.buy')), findsOneWidget);
