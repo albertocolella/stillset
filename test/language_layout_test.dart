@@ -29,10 +29,12 @@ import 'package:stillset/screens/home_shell.dart';
 import 'package:stillset/screens/import_screen.dart';
 import 'package:stillset/screens/info_screens.dart';
 import 'package:stillset/screens/onboarding_screen.dart';
+import 'package:stillset/screens/pause_screen.dart';
 import 'package:stillset/screens/player_screen.dart';
 import 'package:stillset/screens/routine_editor_screen.dart';
 import 'package:stillset/screens/session_detail_screen.dart';
 import 'package:stillset/screens/week_recap_screen.dart';
+import 'package:stillset/screens/week_screen.dart';
 import 'package:stillset/screens/tutorial_intro_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/format.dart';
@@ -236,6 +238,25 @@ void main() {
       await look('language');
 
       await open('assign', AssignDayScreen(date: now, units: UnitSystem.metric), scroll: true);
+      // The pause: choosing the day, let go too early, then during and after.
+      await open('pause', PauseScreen(now: now));
+      await tester.tap(find.byKey(const Key('pause.day.28')));
+      await tester.pump();
+      final held = await tester.startGesture(tester.getCenter(find.byKey(const Key('pause.hold'))));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1500));
+      await held.up();
+      await look('pauseChosen');
+      await tester.tap(find.byKey(const Key('pause.otherWay')));
+      await tester.pumpAndSettle();
+      await look('pauseConfirm');
+      await state.pauseUntil(DateTime(2026, 12, 28), now: now);
+      Widget week(int day) => Scaffold(body: WeekScreen(units: UnitSystem.metric, today: DateTime(2026, 12, day, 9)));
+      await open('weekPauseAhead', week(21), scroll: true);
+      await open('weekPaused', week(23), scroll: true);
+      await open('weekResume', week(29));
+      await state.endPause(now);
+      await open('weekMissed', week(22));
       await open('editor', RoutineEditorScreen(routine: legs, units: UnitSystem.metric), scroll: true);
       for (final (name, info) in [('editorOptions', false), ('editorInfo', true)]) {
         await open(name, RoutineEditorScreen(routine: legs.copyWith(rounds: 2), units: UnitSystem.metric));

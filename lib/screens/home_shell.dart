@@ -154,6 +154,8 @@ class _HomeShellState extends State<HomeShell> {
     if (!mounted) return;
     setState(() => _tab = 0);
     if (!DateUtils.isSameDay(day, widget.clock())) return;
+    // The day's card asks where to start again from: nothing starts by itself.
+    if (AppScope.of(context).resume(day)?.asks ?? false) return;
     startPlannedWorkout(context, day: day, units: widget.profile.units);
   }
 

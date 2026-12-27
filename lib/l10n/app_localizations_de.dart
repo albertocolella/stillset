@@ -2534,4 +2534,64 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get verbGo => 'Los';
+
+  @override
+  String get pauseStart => 'Pause einlegen';
+
+  @override
+  String get pauseTitle => 'Pause';
+
+  @override
+  String get pauseQuestion => 'Wann geht es weiter?';
+
+  @override
+  String get pauseFromTomorrow => 'Die Pause beginnt morgen.';
+
+  @override
+  String pauseTodayStays(String routine) {
+    return 'Heute bleibt $routine.';
+  }
+
+  @override
+  String get pauseStops => 'Solange ausgesetzt';
+
+  @override
+  String get pausePickDay => 'Tag auswählen';
+
+  @override
+  String get pauseHold => 'Für die Pause gedrückt halten';
+
+  @override
+  String get pauseOtherWay => 'Gedrückt halten klappt nicht?';
+
+  @override
+  String get pauseConfirm => 'Pause einlegen?';
+
+  @override
+  String get pausedNow => 'In Pause';
+
+  @override
+  String get pausedTag => 'in Pause';
+
+  @override
+  String pausedBack(String date) {
+    return 'Weiter geht es am $date.';
+  }
+
+  @override
+  String get pauseEnd => 'Früher weitermachen';
+
+  @override
+  String get pauseCallOff => 'Pause absagen';
+
+  @override
+  String get resumeQuestion => 'Womit machst du weiter?';
+
+  @override
+  String resumeOr(String routine) {
+    return 'Oder mit $routine weitermachen';
+  }
+
+  @override
+  String get resumeReminder => 'Wähle, womit du weitermachst';
 }

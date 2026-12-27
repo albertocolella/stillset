@@ -47,7 +47,7 @@ class WeekSummary {
   /// Workouts done, newest first.
   final List<SessionLog> sessions;
 
-  /// Sessions the weekly plan held for these seven days.
+  /// Sessions the weekly plan held for these seven days, pauses left out.
   final int planned;
   final Duration activeTime;
   final double volumeKg;
@@ -56,7 +56,8 @@ class WeekSummary {
   /// the week before had no volume.
   final double? volumeChange;
 
-  /// Weeks in a row, ending with this one, with at least one workout.
+  /// Weeks in a row, ending with this one, with at least one workout; those
+  /// of a pause are skipped.
   final int streak;
 
   /// One per exercise that got better, in the order they were done.
@@ -97,16 +98,24 @@ class HistoryStats {
   static int level(int sets) => sets == 0 ? 0 : (sets < 10 ? 1 : (sets < 20 ? 2 : 3));
 
   /// Weeks in a row with at least one workout, counting back from the week
-  /// of [monday]. The current week counts only once it has a workout.
+  /// of [monday]. The current week counts only once it has a workout. A week
+  /// without any that a pause falls in suspends the count: it adds nothing
+  /// and breaks nothing.
   int streakAt(DateTime monday) {
     var week = weekStart(monday);
     var count = 0;
-    while (inWeek(week).isNotEmpty) {
-      count++;
+    while (true) {
+      if (inWeek(week).isNotEmpty) {
+        count++;
+      } else if (!_pausedIn(week)) {
+        return count;
+      }
       week = addDays(week, -7);
     }
-    return count;
   }
+
+  bool _pausedIn(DateTime monday) =>
+      plan.pauses.any((p) => p.from.isBefore(addDays(monday, 7)) && p.back.isAfter(monday));
 
   /// The current streak: the running week if it has a workout already,
   /// otherwise the weeks up to the last one.
@@ -116,12 +125,20 @@ class HistoryStats {
     return here > 0 ? here : streakAt(addDays(thisWeek, -7));
   }
 
+  /// The week worth showing: the running one or, until it has a workout, the
+  /// last one that had any. A holiday is not shown as a week of zeros.
+  DateTime lastTrainedWeek(DateTime now) {
+    final thisWeek = weekStart(now);
+    final last = sessions.where((s) => s.startedAt.isBefore(addDays(thisWeek, 7))).lastOrNull;
+    return last == null ? addDays(thisWeek, -7) : weekStart(last.startedAt);
+  }
+
   WeekSummary week(DateTime anyDay) {
     final monday = weekStart(anyDay);
     final done = inWeek(monday).reversed.toList();
     var planned = 0;
     for (var i = 0; i < 7; i++) {
-      planned += plan.forDate(addDays(monday, i)).sessions.length;
+      planned += plan.dueOn(addDays(monday, i)).sessions.length;
     }
     final volume = done.fold(0.0, (v, s) => v + sessionVolumeKg(s));
     final before = inWeek(addDays(monday, -7)).fold(0.0, (v, s) => v + sessionVolumeKg(s));

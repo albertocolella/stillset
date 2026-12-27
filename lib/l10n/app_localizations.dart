@@ -4284,6 +4284,114 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Vai'**
   String get verbGo;
+
+  /// No description provided for @pauseStart.
+  ///
+  /// In it, this message translates to:
+  /// **'Metti in pausa'**
+  String get pauseStart;
+
+  /// No description provided for @pauseTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Pausa'**
+  String get pauseTitle;
+
+  /// No description provided for @pauseQuestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando riprendi?'**
+  String get pauseQuestion;
+
+  /// No description provided for @pauseFromTomorrow.
+  ///
+  /// In it, this message translates to:
+  /// **'La pausa parte da domani.'**
+  String get pauseFromTomorrow;
+
+  /// No description provided for @pauseTodayStays.
+  ///
+  /// In it, this message translates to:
+  /// **'Oggi resta {routine}.'**
+  String pauseTodayStays(String routine);
+
+  /// No description provided for @pauseStops.
+  ///
+  /// In it, this message translates to:
+  /// **'Intanto si fermano'**
+  String get pauseStops;
+
+  /// No description provided for @pausePickDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli il giorno'**
+  String get pausePickDay;
+
+  /// No description provided for @pauseHold.
+  ///
+  /// In it, this message translates to:
+  /// **'Tieni premuto per la pausa'**
+  String get pauseHold;
+
+  /// No description provided for @pauseOtherWay.
+  ///
+  /// In it, this message translates to:
+  /// **'Non riesci a tenere premuto?'**
+  String get pauseOtherWay;
+
+  /// No description provided for @pauseConfirm.
+  ///
+  /// In it, this message translates to:
+  /// **'Mettere in pausa?'**
+  String get pauseConfirm;
+
+  /// No description provided for @pausedNow.
+  ///
+  /// In it, this message translates to:
+  /// **'In pausa'**
+  String get pausedNow;
+
+  /// No description provided for @pausedTag.
+  ///
+  /// In it, this message translates to:
+  /// **'in pausa'**
+  String get pausedTag;
+
+  /// No description provided for @pausedBack.
+  ///
+  /// In it, this message translates to:
+  /// **'Si riparte {date}.'**
+  String pausedBack(String date);
+
+  /// No description provided for @pauseEnd.
+  ///
+  /// In it, this message translates to:
+  /// **'Riprendi prima'**
+  String get pauseEnd;
+
+  /// No description provided for @pauseCallOff.
+  ///
+  /// In it, this message translates to:
+  /// **'Annulla la pausa'**
+  String get pauseCallOff;
+
+  /// No description provided for @resumeQuestion.
+  ///
+  /// In it, this message translates to:
+  /// **'Da dove riprendi?'**
+  String get resumeQuestion;
+
+  /// No description provided for @resumeOr.
+  ///
+  /// In it, this message translates to:
+  /// **'Oppure riprendi da {routine}'**
+  String resumeOr(String routine);
+
+  /// No description provided for @resumeReminder.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli da dove riprendere'**
+  String get resumeReminder;
 }
 
 class _AppLocalizationsDelegate
