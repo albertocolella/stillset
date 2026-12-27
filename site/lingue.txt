@@ -120,6 +120,7 @@ Done. I'll write to you as soon as it's ready.|Hecho. Te escribo en cuanto esté
 Your next workout, with {{ nome }}|Tu próximo entrenamiento, con {{ nome }}|Seu próximo treino, com o {{ nome }}|Dein nächstes Training, mit {{ nome }}|Ton prochain entraînement, avec {{ nome }}
 For Android, free.|Para Android, gratis.|Para Android, grátis.|Für Android, kostenlos.|Pour Android, gratuit.
 {{ nome }} is open source, Apache 2.0 licence.|{{ nome }} es de código abierto, licencia Apache 2.0.|O {{ nome }} é de código aberto, licença Apache 2.0.|{{ nome }} ist Open Source, Apache-2.0-Lizenz.|{{ nome }} est open source, licence Apache 2.0.
+Safety notice|Advertencias|Avisos|Sicherheitshinweise|Avertissements
 Privacy policy|Política de privacidad|Política de privacidade|Datenschutzerklärung|Politique de confidentialité
 The code on GitHub|El código en GitHub|O código no GitHub|Der Code auf GitHub|Le code sur GitHub
 Exercise drawings © 2026 Alberto Colella, all rights reserved.|Dibujos de los ejercicios © 2026 Alberto Colella, todos los derechos reservados.|Desenhos dos exercícios © 2026 Alberto Colella, todos os direitos reservados.|Übungszeichnungen © 2026 Alberto Colella, alle Rechte vorbehalten.|Dessins des exercices © 2026 Alberto Colella, tous droits réservés.

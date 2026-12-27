@@ -2623,6 +2623,48 @@ abstract class AppLocalizations {
   /// **'Cosa fa Stillset con i tuoi dati'**
   String get privacyTileHint;
 
+  /// No description provided for @noticesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Avvertenze'**
+  String get noticesTitle;
+
+  /// No description provided for @noticesTileHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Allenarsi in sicurezza e responsabilità'**
+  String get noticesTileHint;
+
+  /// No description provided for @noticesLine.
+  ///
+  /// In it, this message translates to:
+  /// **'Disegni e testi sono indicazioni generali. Verifica gli esercizi con un personal trainer.'**
+  String get noticesLine;
+
+  /// No description provided for @noticesTrainTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Prima di allenarti'**
+  String get noticesTrainTitle;
+
+  /// No description provided for @noticesTrainBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Disegni e testi di Stillset sono indicazioni generali: non sostituiscono un personal trainer o un medico. Verifica sempre con un personal trainer come fare un esercizio. Se hai un infortunio, un problema di salute o sei in gravidanza, chiedi prima al medico. Se senti dolore, fermati.'**
+  String get noticesTrainBody;
+
+  /// No description provided for @noticesLiabilityTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Responsabilità'**
+  String get noticesLiabilityTitle;
+
+  /// No description provided for @noticesLiabilityBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizi, pesi e intensità li scegli tu. Nei limiti consentiti dalla legge, l\'autore di Stillset non è responsabile di infortuni o altri danni derivati dall\'aver seguito disegni o testi.'**
+  String get noticesLiabilityBody;
+
   /// No description provided for @creditsTitle.
   ///
   /// In it, this message translates to:

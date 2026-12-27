@@ -39,6 +39,24 @@ class PrivacyScreen extends StatelessWidget {
   }
 }
 
+/// That the drawings and texts are general guidance, and who answers for what.
+/// Published too, from docs/notices*.md.
+class NoticesScreen extends StatelessWidget {
+  const NoticesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return _TextPage(
+      title: l.noticesTitle,
+      sections: [
+        (l.noticesTrainTitle, l.noticesTrainBody),
+        (l.noticesLiabilityTitle, l.noticesLiabilityBody),
+      ],
+    );
+  }
+}
+
 /// Where the data and fonts come from, and every package's licence.
 class CreditsScreen extends StatefulWidget {
   const CreditsScreen({super.key});
