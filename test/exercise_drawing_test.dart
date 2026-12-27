@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/models/exercise.dart';
+import 'package:stillset/models/exercise_tempo.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/body_muscles.dart';
@@ -20,7 +21,11 @@ class _Bundle extends CachingAssetBundle {
       };
       return ByteData.sublistView(utf8.encode(jsonEncode({'female': muscles, 'male': muscles})));
     }
-    if (!['Squat', 'Curl'].map(ExerciseDrawingData.assetFor).contains(key)) throw FlutterError('Unable to load asset: $key');
+    if (!['Squat', 'Curl', 'Walk'].map(ExerciseDrawingData.assetFor).contains(key)) throw FlutterError('Unable to load asset: $key');
+    if (key.contains('Walk')) {
+      final box = [for (var i = 0; i < 3; i++) 'M${100 + i * 20} 100l80 0l0 120l-80 0l0-120'];
+      return ByteData.sublistView(utf8.encode(jsonEncode({'female': box, 'male': box})));
+    }
     final json = jsonEncode({
       'female': ['M0 0l10 0', 'M0 0l20 0', 'M0 0l30 0'],
       'male': ['M0 0l110 0', 'M0 0l120 0', 'M0 0l130 0'],
@@ -42,6 +47,7 @@ void main() {
     Sex? sex,
     bool still = false,
     bool thumbnail = false,
+    bool smooth = false,
     Exercise? bodyMap,
   }) async {
     await tester.pumpWidget(MediaQuery(
@@ -55,6 +61,7 @@ void main() {
             sex: sex,
             placeholder: const Text('none'),
             still: thumbnail,
+            smooth: smooth,
             bodyMap: bodyMap,
           ),
         ),
@@ -82,17 +89,37 @@ void main() {
     await show(tester, 'Squat', sex: Sex.female);
     final seen = [width(tester)];
     for (var i = 0; i < 4; i++) {
-      await tester.pump(ExerciseDrawing.cycle * .25);
+      await tester.pump(ExerciseTempo.steady.cycle * .25);
       seen.add(width(tester));
     }
     expect(seen, [10, 20, 30, 20, 10]);
   });
 
   test('every pose is shown, one after the other, whatever their number', () {
-    for (final poses in [2, 3, 13]) {
-      final there = <int>{for (var i = 0; i <= 500; i++) ExerciseDrawing.poseAt(i / 1000, poses)};
-      expect(there.toList(), [for (var i = 0; i < poses; i++) i]);
-      expect(ExerciseDrawing.poseAt(1, poses), 0);
+    for (final tempo in ExerciseTempo.values) {
+      for (final poses in [2, 3, 13]) {
+        final there = <int>{for (var i = 0; i <= 500; i++) ExerciseDrawing.placeAt(i / 1000, poses, tempo).round()};
+        expect(there.toList(), [for (var i = 0; i < poses; i++) i]);
+        expect(ExerciseDrawing.placeAt(1, poses, tempo), 0);
+      }
+    }
+  });
+
+  testWidgets('large pictures move between the poses too', (tester) async {
+    await show(tester, 'Walk', smooth: true);
+    // The way between the poses is worked out in an isolate.
+    await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+    final lefts = <double>[];
+    for (var i = 0; i < 50; i++) {
+      await tester.pump(ExerciseTempo.steady.cycle * .01);
+      final box = pose(tester).path.getBounds();
+      lefts.add(box.left);
+      expect(box.size.width, closeTo(80, 2));
+    }
+    expect(lefts.toSet().length, greaterThan(20));
+    expect(lefts.last, closeTo(140, .1));
+    for (var i = 1; i < lefts.length; i++) {
+      expect(lefts[i] - lefts[i - 1], inInclusiveRange(-.5, 4));
     }
   });
 
@@ -105,7 +132,7 @@ void main() {
 
   testWidgets('still when animations are off', (tester) async {
     await show(tester, 'Squat', sex: Sex.female, still: true);
-    await tester.pump(ExerciseDrawing.cycle * .4);
+    await tester.pump(ExerciseTempo.steady.cycle * .4);
     expect(width(tester), 10);
     expect(tester.hasRunningAnimations, isFalse);
   });
@@ -162,7 +189,7 @@ void main() {
   testWidgets('thumbnails stand still at the end of the movement', (tester) async {
     await show(tester, 'Squat', sex: Sex.female, thumbnail: true);
     expect(width(tester), 30);
-    await tester.pump(ExerciseDrawing.cycle * .4);
+    await tester.pump(ExerciseTempo.steady.cycle * .4);
     expect(width(tester), 30);
     expect(tester.hasRunningAnimations, isFalse);
   });

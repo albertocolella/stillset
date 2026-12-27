@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
 import '../models/exercise.dart';
+import '../models/exercise_tempo.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
@@ -163,6 +164,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                   exercise: catalogEntry,
                   placeholder: ExerciseDrawing(
                     exerciseId: id,
+                    tempo: ExerciseTempo.of(catalogEntry),
+                    smooth: true,
                     sex: AppScope.maybeOf(context)?.profile?.drawings,
                     bodyMap: catalogEntry,
                     onBodyMapTap: _showMuscles,

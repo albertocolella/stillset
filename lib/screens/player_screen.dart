@@ -6,6 +6,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/app_state.dart';
 import '../models/exercise.dart';
+import '../models/exercise_tempo.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
 import '../models/workout_prefs.dart';
@@ -1681,6 +1682,7 @@ class _ImageNoteCard extends StatelessWidget {
                       exercise: catalogEntry,
                       placeholder: ExerciseDrawing(
                         exerciseId: exercise.exerciseId,
+                        tempo: ExerciseTempo.of(catalogEntry),
                         sex: AppScope.maybeOf(context)?.profile?.drawings,
                         placeholder: ExercisePlaceholder(exercise: catalogEntry),
                       ),
