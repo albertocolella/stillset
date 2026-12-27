@@ -48,8 +48,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 250));
   }
 
-  testWidgets('minimized, the workout is a bar and the screen under it works', (tester) async {
-    var taps = 0;
+  /// Opens the workout and shrinks it to its bar, ten seconds in.
+  Future<AppState> minimized(WidgetTester tester, {VoidCallback? onUnder}) async {
     final state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore());
     await tester.pumpWidget(AppScope(
       state: state,
@@ -60,7 +60,7 @@ void main() {
         theme: buildStillsetTheme(),
         home: Builder(
           builder: (context) => Scaffold(
-            body: Center(child: TextButton(onPressed: () => taps++, child: const Text('Sotto'))),
+            body: Center(child: TextButton(onPressed: onUnder ?? () {}, child: const Text('Sotto'))),
             floatingActionButton: FloatingActionButton(
               onPressed: () => Navigator.of(context).push(playerRoute((_) => PlayerScreen(
                     routines: [routine],
@@ -78,9 +78,14 @@ void main() {
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await wait(tester, 10);
     expect(find.text('LAVORO'), findsOneWidget);
-
     await tester.tap(find.byKey(const Key('player.minimize')));
     await wait(tester, 0);
+    return state;
+  }
+
+  testWidgets('minimized, the workout is a bar and the screen under it works', (tester) async {
+    var taps = 0;
+    await minimized(tester, onUnder: () => taps++);
     expect(find.byKey(const Key('player.mini')), findsOneWidget);
     expect(find.text('LAVORO'), findsOneWidget, reason: 'the bar says what is going on');
     expect(find.text('0:30'), findsOneWidget);
@@ -110,5 +115,52 @@ void main() {
     await wait(tester, 0);
     expect(find.byKey(const Key('player.mini')), findsNothing);
     expect(find.byKey(const Key('player.minimize')), findsOneWidget);
+  });
+
+  Future<void> swipe(WidgetTester tester, double dx) async {
+    await tester.drag(find.byKey(const Key('player.mini')), Offset(dx, 0));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+  }
+
+  testWidgets('a swipe on the bar asks, and the workout can go on', (tester) async {
+    await minimized(tester);
+
+    await swipe(tester, 300);
+    expect(find.text("Terminare l'allenamento?"), findsNothing, reason: 'only to the left');
+
+    await swipe(tester, -300);
+    expect(find.text("Terminare l'allenamento?"), findsOneWidget);
+    // It stands still during the question.
+    await wait(tester, 10);
+    await tester.tap(find.text('Continua'));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.text("Terminare l'allenamento?"), findsNothing);
+    expect(find.text('LAVORO'), findsOneWidget);
+    expect(find.text('0:30'), findsOneWidget);
+
+    // The bar is back in its place, still minimized.
+    await tester.tap(find.byKey(const Key('player.miniAction')));
+    await wait(tester, 0);
+    expect(find.text('IN PAUSA'), findsOneWidget);
+  });
+
+  testWidgets('swiped away and discarded, the workout is gone', (tester) async {
+    final state = await minimized(tester);
+    await swipe(tester, -300);
+    await tester.tap(find.byKey(const Key('player.discard')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('player.mini')), findsNothing);
+    expect(find.text('Sotto'), findsOneWidget);
+    expect(state.sessions, isEmpty);
+  });
+
+  testWidgets('swiped away and saved, the workout is in the history', (tester) async {
+    final state = await minimized(tester);
+    await wait(tester, 30);
+    await swipe(tester, -300);
+    await tester.tap(find.byKey(const Key('player.saveAndEnd')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(find.byKey(const Key('player.mini')), findsNothing);
+    expect(state.sessions, hasLength(1));
   });
 }

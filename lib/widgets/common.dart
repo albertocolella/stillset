@@ -265,12 +265,24 @@ class BottomAction extends StatelessWidget {
 
 /// The tinted strip behind a swiped card: lime to duplicate, red to delete.
 class SwipeBackground extends StatelessWidget {
-  const SwipeBackground({super.key, required this.alignment, required this.color, required this.icon, required this.label});
+  const SwipeBackground({super.key, required this.alignment, required this.color, required this.icon, required this.label, this.radius = 16});
 
   final Alignment alignment;
   final Color color;
   final IconData icon;
   final String label;
+
+  /// The corners, the same as the row's.
+  final double radius;
+
+  /// On two lines when the phone's text is large.
+  Widget _text(TextAlign align) => Text(
+        label,
+        textAlign: align,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(color: color, fontWeight: FontWeight.w600),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -279,18 +291,18 @@ class SwipeBackground extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.14),
         border: Border.all(color: color.withValues(alpha: 0.4)),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(radius),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20),
       alignment: alignment,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!left) Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+          if (!left) Flexible(child: _text(TextAlign.end)),
           if (!left) const SizedBox(width: 8),
           Icon(icon, color: color),
           if (left) const SizedBox(width: 8),
-          if (left) Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+          if (left) Flexible(child: _text(TextAlign.start)),
         ],
       ),
     );

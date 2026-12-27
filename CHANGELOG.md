@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- A minimized workout can be ended from its bar: a swipe to the left opens the usual question, to save it, go on or discard it. The workout stands still meanwhile.
 - In the first workout, a set with reps says what to do: "Fai 12 ripetizioni, poi tocca la spunta".
 - In a set with reps the tick fades in from three to five seconds after the other buttons, at every set. New people took it for a button that starts the time. With a screen reader it is there at once.
 - The "Tipo" filter has "In coppia": the 18 exercises that need a second person. Own exercises can have it too.
