@@ -39,7 +39,7 @@ enum ExerciseTempo {
     'Kettlebell_Sumo_High_Pull', 'Kettlebell_Swing', 'Kipping_Muscle_Up', 'Lunge_Sprint', //
     'One-Arm_Kettlebell_Push_Press', 'One-Arm_Kettlebell_Swings', 'Plyo_Kettlebell_Pushups', //
     'Plyo_Push-up', 'Push_Press', 'Push_Press_-_Behind_the_Neck', 'Snatch_Shrug', //
-    'Speed_Band_Overhead_Triceps', 'Speed_Box_Squat', 'Speed_Squats', 'Wind_Sprints', //
+    'Speed_Band_Overhead_Triceps', 'Speed_Box_Squat', 'Speed_Squats', //
   };
 
   @visibleForTesting
@@ -47,7 +47,8 @@ enum ExerciseTempo {
 
   /// Get-ups are among the Olympic lifts, but they are slow.
   static const _twofold = {
-    'Alternate_Hammer_Curl', 'Alternate_Incline_Dumbbell_Curl', 'Alternating_Cable_Shoulder_Press', //
+    'Alternate_Hammer_Curl', 'Alternate_Heel_Touchers', 'Alternate_Incline_Dumbbell_Curl', //
+    'Alternating_Cable_Shoulder_Press', //
     'Alternating_Deltoid_Raise', 'Alternating_Kettlebell_Press', 'Alternating_Renegade_Row', //
     'Archer_Pull-Up', 'Archer_Push-Up', 'Barbell_Side_Bend', 'Barbell_Walking_Lunge', //
     'Bodyweight_Walking_Lunge', 'Bradford_Rocky_Presses', 'Clock_Push-Up', 'Cross-Body_Crunch', 'Dead_Bug', //

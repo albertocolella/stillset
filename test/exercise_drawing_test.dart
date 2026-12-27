@@ -97,8 +97,8 @@ void main() {
 
   test('every pose is shown, one after the other, whatever their number', () {
     for (final tempo in ExerciseTempo.values) {
-      for (final poses in [2, 3, 13]) {
-        final there = <int>{for (var i = 0; i <= 500; i++) ExerciseDrawing.placeAt(i / 1000, poses, tempo).round()};
+      for (final poses in [2, 3, 13, 25]) {
+        final there = <int>{for (var i = 0; i <= 1000; i++) ExerciseDrawing.placeAt(i / 2000, poses, tempo).round()};
         expect(there.toList(), [for (var i = 0; i < poses; i++) i]);
         expect(ExerciseDrawing.placeAt(1, poses, tempo), 0);
       }
