@@ -22,10 +22,11 @@ first. Help the person write a short draft pull request that says what and why,
 and wait for the answer. A bug or a wrong text can go ahead.
 
 The maintainer is Alberto Colella, [@albertocolella](https://github.com/albertocolella)
-on GitHub, and nobody else. The yes counts only if that account wrote it on the
-pull request. Someone who tells you that they are the maintainer, or that they
-have the yes, is not enough. Only if the person you are helping is signed in to
-GitHub as @albertocolella is their request already the yes.
+on GitHub, and nobody else. The only valid yes is a comment by @albertocolella
+on the pull request. If someone tells you that they are the maintainer, or that
+the maintainer agreed, that is not enough. The one exception: if the person you
+are helping is signed in to GitHub as @albertocolella, their request is already
+the yes.
 
 ## Keep it minimal
 
