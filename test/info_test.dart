@@ -33,6 +33,16 @@ void main() {
     }
   });
 
+  test('the public safety notices say what the app says', () {
+    for (final code in ['en', 'it', 'es', 'pt', 'de', 'fr']) {
+      final texts = (jsonDecode(File('lib/l10n/app_$code.arb').readAsStringSync()) as Map).cast<String, Object?>();
+      final page = File('docs/notices${code == 'en' ? '' : '-$code'}.md').readAsStringSync();
+      for (final key in ['Title', 'TrainTitle', 'TrainBody', 'LiabilityTitle', 'LiabilityBody']) {
+        expect(page, contains(texts['notices$key']! as String), reason: 'notices$key differs in $code');
+      }
+    }
+  });
+
   test('only the texts of Pro, hidden in a build without it, mention Pro or its backup', () {
     final allowed = RegExp(r'^(pro[A-Z]|testPro|contactPro|backupReminderPro$|weightWithPro$)');
     for (final code in ['en', 'it', 'es', 'pt', 'de', 'fr']) {
@@ -93,6 +103,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(PrivacyScreen), findsOneWidget);
     expect(find.text('In breve'), findsOneWidget);
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('profile.notices')));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoticesScreen), findsOneWidget);
+    expect(find.text('Responsabilità'), findsOneWidget);
     tester.state<NavigatorState>(find.byType(Navigator)).pop();
     await tester.pumpAndSettle();
 

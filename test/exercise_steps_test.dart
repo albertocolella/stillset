@@ -68,12 +68,16 @@ void main() {
     final step = find.textContaining('Piega i gomiti');
     expect(step, findsOneWidget);
     expect(tester.getTopLeft(step).dy, greaterThan(tester.getTopLeft(find.text('La mia nota')).dy));
+    // Under the steps: they are general guidance.
+    final notice = find.textContaining('indicazioni generali');
+    expect(tester.getTopLeft(notice).dy, greaterThan(tester.getTopLeft(step).dy));
   });
 
   testWidgets('without the steps there are only the notes', (tester) async {
     await open(tester, 'custom_1', const Locale('it'));
     expect(find.text('COME SI FA'), findsNothing);
     expect(find.text('Come si fa'), findsNothing);
+    expect(find.textContaining('indicazioni generali'), findsNothing);
     expect(find.text('La mia nota'), findsOneWidget);
   });
 }

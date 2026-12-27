@@ -1554,6 +1554,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyTileHint => 'What Stillset does with your data';
 
   @override
+  String get noticesTitle => 'Safety notice';
+
+  @override
+  String get noticesTileHint => 'Training safely, and liability';
+
+  @override
+  String get noticesLine =>
+      'Drawings and texts are general guidance. Check the exercises with a personal trainer.';
+
+  @override
+  String get noticesTrainTitle => 'Before you train';
+
+  @override
+  String get noticesTrainBody =>
+      'Stillset\'s drawings and texts are general guidance: they do not replace a personal trainer or a doctor. Always check with a personal trainer how to do an exercise. If you have an injury or a health problem, or if you are pregnant, ask your doctor first. If you feel pain, stop.';
+
+  @override
+  String get noticesLiabilityTitle => 'Liability';
+
+  @override
+  String get noticesLiabilityBody =>
+      'You choose the exercises, the weights and the intensity. To the extent permitted by law, the author of Stillset is not liable for injuries or other damage resulting from following the drawings or texts.';
+
+  @override
   String get creditsTitle => 'Credits';
 
   @override

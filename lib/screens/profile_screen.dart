@@ -247,6 +247,14 @@ class ProfileScreen extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         _LinkTile(
+          key: const Key('profile.notices'),
+          icon: Icons.health_and_safety_outlined,
+          title: l.noticesTitle,
+          hint: l.noticesTileHint,
+          open: (_) => const NoticesScreen(),
+        ),
+        const SizedBox(height: 10),
+        _LinkTile(
           key: const Key('profile.credits'),
           icon: Icons.info_outline_rounded,
           title: l.creditsTitle,

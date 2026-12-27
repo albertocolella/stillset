@@ -11,8 +11,8 @@ When this folder changes on `main`, `.github/workflows/site.yml` publishes it on
   (one line per English sentence), the workout demo and the scrolling in `app.js`.
   After a change run `python3 site/home.py` (needs Node too) and commit the result.
 - **Demo beeps:** `suoni/` has the same files as the app's `assets/sounds/`.
-- **Privacy:** `privacy/` and `privacy-*/` are generated from `docs/privacy.md`
-  and `docs/privacy-*.md`: `python3 site/build.py`, then commit.
+- **Privacy and safety notice:** `privacy*/` and `notices*/` are generated from
+  `docs/privacy*.md` and `docs/notices*.md`: `python3 site/build.py`, then commit.
 
 The site loads nothing from other servers and collects no data.
 

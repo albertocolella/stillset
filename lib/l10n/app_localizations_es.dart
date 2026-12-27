@@ -1564,6 +1564,30 @@ class AppLocalizationsEs extends AppLocalizations {
   String get privacyTileHint => 'Qué hace Stillset con tus datos';
 
   @override
+  String get noticesTitle => 'Advertencias';
+
+  @override
+  String get noticesTileHint => 'Entrenar con seguridad y responsabilidad';
+
+  @override
+  String get noticesLine =>
+      'Los dibujos y los textos son indicaciones generales. Consulta los ejercicios con un entrenador personal.';
+
+  @override
+  String get noticesTrainTitle => 'Antes de entrenar';
+
+  @override
+  String get noticesTrainBody =>
+      'Los dibujos y los textos de Stillset son indicaciones generales: no sustituyen a un entrenador personal ni a un médico. Consulta siempre con un entrenador personal cómo hacer un ejercicio. En caso de lesión, problema de salud o embarazo, pregunta antes a tu médico. Si sientes dolor, para.';
+
+  @override
+  String get noticesLiabilityTitle => 'Responsabilidad';
+
+  @override
+  String get noticesLiabilityBody =>
+      'Los ejercicios, los pesos y la intensidad los eliges tú. En la medida en que lo permita la ley, el autor de Stillset no es responsable de lesiones u otros daños derivados de haber seguido los dibujos o los textos.';
+
+  @override
   String get creditsTitle => 'Créditos';
 
   @override

@@ -1,4 +1,5 @@
-"""Builds the site's privacy pages from docs/privacy.md and docs/privacy-*.md.
+"""Builds the site's privacy and safety notice pages from docs/privacy*.md and
+docs/notices*.md.
 
 Usage: python3 site/build.py
 The app keeps those texts in step with its own; run this after they change and
@@ -62,12 +63,15 @@ def page(md, lang, home, links):
 """
 
 OTHERS = ["it", "es", "pt", "de", "fr"]
-LINKS = {"privacy.md": "../privacy/", **{f"privacy-{code}.md": f"../privacy-{code}/" for code in OTHERS}}
+LINKS = {
+    f"{name}{end}.md": f"../{name}{end}/" for name in ("privacy", "notices") for end in ("", *(f"-{code}" for code in OTHERS))
+}
 
 pages = {
-    "privacy/index.html": ("privacy.md", "en", "../", LINKS),
+    **{f"{name}/index.html": (f"{name}.md", "en", "../", LINKS) for name in ("privacy", "notices")},
     **{
-        f"privacy-{code}/index.html": (f"privacy-{code}.md", "pt-BR" if code == "pt" else code, f"../{code}/", LINKS)
+        f"{name}-{code}/index.html": (f"{name}-{code}.md", "pt-BR" if code == "pt" else code, f"../{code}/", LINKS)
+        for name in ("privacy", "notices")
         for code in OTHERS
     },
 }
