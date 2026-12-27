@@ -35,7 +35,8 @@ A pull request that breaks one of these is closed, however good the code is.
 
 - One thing at a time, as small as it can be.
 - Say what was wrong, what you changed and how you tried it, on which phone.
-  Add a screenshot if the screen changes.
+  Add a screenshot if the screen changes, and follow
+  [how Stillset looks](docs/DESIGN.md).
 - `flutter analyze` and `flutter test` pass. A fixed bug comes with a test
   that failed before.
 - Texts are in English, Italian, Spanish, Brazilian Portuguese, German and

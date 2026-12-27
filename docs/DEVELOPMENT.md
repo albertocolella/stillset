@@ -31,6 +31,13 @@ The site is in `site/` and has its own [README](../site/README.md). A change to
 `site/` alone publishes the site and builds no APK; its pull requests skip the
 app's tests. The privacy pages come from `docs/privacy*.md`.
 
+## Android permissions
+
+`android/permissions.txt` lists what the finished app may ask for, libraries
+included. When a pull request could change it, CI merges the release manifest
+and fails on anything else. Pull requests from others are checked against the
+list on `main`, so a new permission always starts from the maintainer.
+
 ## Data format
 
 Routines are exchanged as [OpenSet](https://github.com/getdiby/openset)

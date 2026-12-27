@@ -15,17 +15,19 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  test:
+  app:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
           fetch-depth: 2
-      # main requires this job, so a pull request that only touches the website
-      # has to run it too: it passes without testing the app. When in doubt the
-      # tests run.
+      # A pull request that only touches the website passes without testing the
+      # app. When in doubt the tests run.
       - name: Does the app change?
         id: app
         run: |
@@ -46,3 +48,85 @@ jobs:
         run: flutter analyze
       - if: steps.app.outputs.changed
         run: flutter test
+
+  # The app has no internet permission, and that is a promise to the people who
+  # use it. This merges the manifest of the release app, with all its libraries,
+  # and fails if it asks Android for something that android/permissions.txt
+  # doesn't list. It runs beside the tests, and builds no APK.
+  permissions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      # These folders can't add a permission. Anything else might, a library
+      # above all: when in doubt the check runs.
+      - name: Can the permissions change?
+        id: app
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] &&
+             git diff --quiet HEAD^1 HEAD -- . ':!lib' ':!test' ':!assets' ':!docs' ':!site' ':!spec' ':!*.md'; then
+            echo "Nothing here can change the permissions."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.app.outputs.changed
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - if: steps.app.outputs.changed
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          cache: true
+      # A pull request from someone else is checked against the list on main:
+      # adding a permission to the list there doesn't make it pass.
+      - name: Which permissions are allowed?
+        if: steps.app.outputs.changed
+        env:
+          OUTSIDE: ${{ github.event_name == 'pull_request' && github.event.pull_request.user.login != github.repository_owner }}
+        run: |
+          if [ "$OUTSIDE" = true ]; then
+            git show HEAD^1:android/permissions.txt > "$RUNNER_TEMP/allowed.txt"
+          else
+            cp android/permissions.txt "$RUNNER_TEMP/allowed.txt"
+          fi
+      - name: Merge the release manifest
+        if: steps.app.outputs.changed
+        run: |
+          flutter build apk --release --config-only
+          cd android && ./gradlew -q :app:processReleaseMainManifest
+      - name: Does the app ask for more?
+        if: steps.app.outputs.changed
+        run: |
+          python3 - build/app/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml "$RUNNER_TEMP/allowed.txt" <<'EOF'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          name = '{http://schemas.android.com/apk/res/android}name'
+          asked = {e.get(name) for e in ET.parse(sys.argv[1]).getroot() if e.tag.startswith('uses-permission')}
+          lines = (line.split('#')[0].strip() for line in open(sys.argv[2]))
+          allowed = {line for line in lines if line}
+          print('The app asks for:', *sorted(asked), sep='\n  ')
+          for p in sorted(allowed - asked):
+              print(f'::warning::{p} is in android/permissions.txt, but the app no longer asks for it.')
+          new = sorted(asked - allowed)
+          for p in new:
+              print(f'::error::New Android permission: {p}. If a library brought it, the app may not need that library. Only the maintainer adds permissions to android/permissions.txt.')
+          sys.exit(1 if new else 0)
+          EOF
+
+  # The check that main requires. It passes only if both jobs above did.
+  test:
+    needs: [app, permissions]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          APP: ${{ needs.app.result }}
+          PERMISSIONS: ${{ needs.permissions.result }}
+        run: |
+          echo "Tests: $APP. Permissions: $PERMISSIONS."
+          [ "$APP" = success ] && [ "$PERMISSIONS" = success ]

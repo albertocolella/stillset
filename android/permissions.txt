@@ -1,0 +1,13 @@
+# What the finished app may ask Android for, libraries included. CI (the job
+# "permissions" in .github/workflows/ci.yml) fails on anything that is not here.
+# Only the maintainer adds a line, with its reason. Never the internet: Stillset
+# sends nothing off the phone, and this is how people can tell.
+
+android.permission.POST_NOTIFICATIONS     # rest and workout alerts, the reminder
+android.permission.VIBRATE                # the same alerts
+android.permission.SCHEDULE_EXACT_ALARM   # rests that end on time in the background
+android.permission.health.WRITE_EXERCISE  # workouts to Health Connect, if turned on
+
+# Not a real request: AndroidX adds it so that other apps can't send messages
+# to Stillset's own receivers.
+app.stillset.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
