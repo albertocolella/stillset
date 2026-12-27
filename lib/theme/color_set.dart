@@ -16,8 +16,8 @@ enum ColorSet {
   ),
   pink(
     free: true,
-    work: [Color(0xFFFF85C8), Color(0xFFFF2E9A), Color(0xFFC01CE0)],
-    history: [Color(0xFF622446), Color(0xFFAA286C)],
+    work: [Color(0xFFFFC4B8), Color(0xFFFF7AB8), Color(0xFFB84FE0)],
+    history: [Color(0xFF623A4F), Color(0xFFAA577F)],
     danger: Color(0xFFFF6B4A),
   ),
   orange(
