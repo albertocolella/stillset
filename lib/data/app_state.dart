@@ -13,6 +13,7 @@ import '../models/routine.dart';
 import '../models/week_plan.dart';
 import '../models/workout_prefs.dart';
 import '../workout/routine_changes.dart';
+import '../workout/resume.dart';
 import '../workout/session_log.dart';
 import 'exercise_catalog.dart';
 import 'exercise_matcher.dart';
@@ -475,6 +476,35 @@ class AppState extends ChangeNotifier {
     final name = '${newId('photo')}.jpg';
     await store.savePhoto(name, bytes);
     return name;
+  }
+
+  /// "Metti in pausa", from tomorrow until [back].
+  Future<void> pauseUntil(DateTime back, {required DateTime now}) =>
+      _update(_data.copyWith(weekPlan: weekPlan.pauseUntil(back, now: now)));
+
+  /// "Riprendi prima", or a pause called off before it starts.
+  Future<void> endPause(DateTime now) => _update(_data.copyWith(weekPlan: weekPlan.endPause(now)));
+
+  bool trainedOn(DateTime day) => sessions.any((s) =>
+      s.startedAt.year == day.year && s.startedAt.month == day.month && s.startedAt.day == day.day);
+
+  /// "Riscaldamento + Petto · Core": the routines of [plan], the joined ones
+  /// with a plus. Empty on a rest day.
+  String planNames(DayPlan plan) => [
+        for (final s in plan.sessions) [for (final id in s) ?routineById(id)?.name].join(' + '),
+      ].where((s) => s.isNotEmpty).join(' · ');
+
+  /// What today can start again from; see [resumeOn].
+  Resume? resume(DateTime now) => resumeOn(now, plan: weekPlan, sessions: sessions);
+
+  /// Answers "Da dove riprendi?": today takes the workout of [missed], or
+  /// keeps its own when null. The days after stay as they are.
+  Future<void> resumeFrom(MissedDay? missed, {required DateTime now}) {
+    var plan = weekPlan;
+    if (missed != null) {
+      plan = plan.setDate(now, missed.plan.withReminder(plan.forDate(now).reminder ?? missed.plan.reminder));
+    }
+    return _update(_data.copyWith(weekPlan: plan.resumed(now)));
   }
 
   /// Works out what importing [data] would add, without saving anything.

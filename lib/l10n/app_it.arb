@@ -1508,5 +1508,38 @@
   "verbSwim": "Nuota",
   "verbToss": "Lancia",
   "verbBreathe": "Respira",
-  "verbGo": "Vai"
+  "verbGo": "Vai",
+  "pauseStart": "Metti in pausa",
+  "pauseTitle": "Pausa",
+  "pauseQuestion": "Quando riprendi?",
+  "pauseFromTomorrow": "La pausa parte da domani.",
+  "pauseTodayStays": "Oggi resta {routine}.",
+  "@pauseTodayStays": {
+    "placeholders": {
+      "routine": { "type": "String" }
+    }
+  },
+  "pauseStops": "Intanto si fermano",
+  "pausePickDay": "Scegli il giorno",
+  "pauseHold": "Tieni premuto per la pausa",
+  "pauseOtherWay": "Non riesci a tenere premuto?",
+  "pauseConfirm": "Mettere in pausa?",
+  "pausedNow": "In pausa",
+  "pausedTag": "in pausa",
+  "pausedBack": "Si riparte {date}.",
+  "@pausedBack": {
+    "placeholders": {
+      "date": { "type": "String" }
+    }
+  },
+  "pauseEnd": "Riprendi prima",
+  "pauseCallOff": "Annulla la pausa",
+  "resumeQuestion": "Da dove riprendi?",
+  "resumeOr": "Oppure riprendi da {routine}",
+  "@resumeOr": {
+    "placeholders": {
+      "routine": { "type": "String" }
+    }
+  },
+  "resumeReminder": "Scegli da dove riprendere"
 }

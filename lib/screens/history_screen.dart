@@ -33,10 +33,7 @@ class HistoryScreen extends StatelessWidget {
     final state = AppScope.of(context);
     final now = today ?? DateTime.now();
     final stats = HistoryStats(state.sessions, plan: state.weekPlan);
-    final thisWeek = weekStart(now);
-    // The running week once it has a workout, otherwise the one before.
-    final shown = stats.inWeek(thisWeek).isNotEmpty ? thisWeek : addDays(thisWeek, -7);
-    final summary = stats.week(shown);
+    final summary = stats.week(stats.lastTrainedWeek(now));
     final streak = stats.currentStreak(now);
     final list = stats.sessions.reversed.toList();
 

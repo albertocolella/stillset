@@ -2526,4 +2526,64 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get verbGo => 'Vamos';
+
+  @override
+  String get pauseStart => 'Fazer uma pausa';
+
+  @override
+  String get pauseTitle => 'Pausa';
+
+  @override
+  String get pauseQuestion => 'Quando você volta?';
+
+  @override
+  String get pauseFromTomorrow => 'A pausa começa amanhã.';
+
+  @override
+  String pauseTodayStays(String routine) {
+    return 'Hoje continua $routine.';
+  }
+
+  @override
+  String get pauseStops => 'Enquanto isso ficam parados';
+
+  @override
+  String get pausePickDay => 'Escolha o dia';
+
+  @override
+  String get pauseHold => 'Segure para fazer a pausa';
+
+  @override
+  String get pauseOtherWay => 'Não consegue segurar?';
+
+  @override
+  String get pauseConfirm => 'Fazer uma pausa?';
+
+  @override
+  String get pausedNow => 'Em pausa';
+
+  @override
+  String get pausedTag => 'em pausa';
+
+  @override
+  String pausedBack(String date) {
+    return 'Volta em: $date.';
+  }
+
+  @override
+  String get pauseEnd => 'Voltar antes';
+
+  @override
+  String get pauseCallOff => 'Cancelar a pausa';
+
+  @override
+  String get resumeQuestion => 'De onde você retoma?';
+
+  @override
+  String resumeOr(String routine) {
+    return 'Ou retome com $routine';
+  }
+
+  @override
+  String get resumeReminder => 'Escolha de onde retomar';
 }

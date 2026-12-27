@@ -31,6 +31,9 @@ that section into the GitHub release notes.
 - A weight changed in one round stays for the next ones, and for "Un altro giro".
 - Fix: the warm-up sets of an extra round were counted as normal ones.
 - "Assegna routine" can fill more days at once: under "Ogni settimana" there are the seven days, and "Tutti i giorni". A day that already has a routine keeps it, and the new one goes after it; the page says so before saving. A change made for this week only stays.
+- "Metti in pausa", at the end of the week, stops the workouts for a few days, a week at most. It starts tomorrow, never today, and takes the day to come back and three seconds of holding the button: simple, but decided. With a screen reader, or for whoever cannot hold it, there is a question instead. No reminders meanwhile, paused workouts are not counted as missing, and the weeks in a row are suspended, not lost.
+- After a pause, or after two workouts missed or more, today asks "Da dove riprendi?": from today's workout or from one of those left behind, each there once. The choice is for today only. After a single one missed there is just a line under "Inizia". The reminder of that day says so, and its "Inizia" opens the question.
+- Storico shows the last week with a workout, instead of zeros after a week without any.
 - Five exercises have a clearer name, in every language: the old ones spoke of a chair, or of two dumbbells where there is one.
 - Exercise details tell how to do the exercise, in a few short steps, under your notes if there are any. All 949 are there in all six languages.
 - Notes can be written, changed and taken away from the exercise details too, during a workout and while editing a routine. A note written during a workout stays in the routine.
