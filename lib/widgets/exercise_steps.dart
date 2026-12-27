@@ -71,6 +71,11 @@ class _ExerciseStepsState extends State<ExerciseSteps> {
             ),
           ),
         ],
+        const SizedBox(height: 16),
+        Text(
+          context.l10n.noticesLine,
+          style: const TextStyle(fontSize: 13, height: 1.45, color: StillsetColors.textTertiary),
+        ),
       ],
     );
   }

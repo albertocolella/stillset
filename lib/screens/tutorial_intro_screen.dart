@@ -44,6 +44,13 @@ class TutorialIntroScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 12),
+              Text(
+                l.noticesLine,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, height: 1.45, color: StillsetColors.textTertiary),
+              ),
+              const SizedBox(height: 14),
               GradientButton(key: const Key('tutorial.start'), label: l.tutorialIntroStart, onPressed: onStart),
             ],
           ),
