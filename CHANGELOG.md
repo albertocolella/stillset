@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- The data is kept in an SQLite database instead of one JSON file. Changes made at the same moment are saved one after the other, each one whole or not at all, and a finished workout is added without writing the whole history again. A checked copy follows every save: if the database gets damaged, the app starts again from the copy by itself. The data already on the phone moves at the first launch, and its old file stays where it is. Exported files are the same as before, and the older ones can still be restored.
 - The exercise list starts with the ones people look for: first your own, those in your routines and those done in the last two months, then the 94 most common, a few for each muscle, then all the others by name. The list of the common ones is chosen by hand: the app does not measure what people do. Beside the number of exercises, "Più comuni" can be changed to "A-Z", and the choice stays.
 - Three exercises have a clearer name: "Split squat con manubri" is now "Split squat bulgaro con manubri", and the one-leg split squat on the Smith machine is "Split squat bulgaro al multipower", in every language. "Air bike", which sounded like an exercise bike, is "Crunch a bicicletta" ("Bicycle Crunch" in English).
 - Profilo has "Colore": the app can be lime, as before, or pink. Buttons, rings, muscles and notifications follow. The app icon stays lime.

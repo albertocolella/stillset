@@ -7,12 +7,17 @@
      Moving to a new phone directly is free for everyone: it takes the
      person's data and profile, and that key. The preferences stay behind,
      because they hold what belongs to this phone and account (the Pro check,
-     the Drive link). -->
+     the Drive link). The database goes with its journal, which undoes a save
+     cut short, and with its copy. stillset.json comes from phones with a
+     version before the database. -->
 <data-extraction-rules>
     <cloud-backup disableIfNoEncryptionCapabilities="true">
         <include domain="file" path="backup_key/" />
     </cloud-backup>
     <device-transfer>
+        <include domain="file" path="stillset.db" />
+        <include domain="file" path="stillset.db-journal" />
+        <include domain="file" path="stillset-copy.db" />
         <include domain="file" path="stillset.json" />
         <include domain="file" path="profile.json" />
         <include domain="file" path="exercise_photos/" />

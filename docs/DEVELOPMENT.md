@@ -37,6 +37,16 @@ Routines are exchanged as [OpenSet](https://github.com/getdiby/openset)
 workout documents (see `lib/openset/openset_codec.dart`). The schema files
 in `spec/openset/` are vendored from OpenSet under the MIT licence.
 
+On the phone the data is in an SQLite database, `stillset.db`, with a checked
+copy beside it: `lib/data/database.dart` says which files there are and when
+each one is used. Workouts, sets and weigh-ins have tables; routines, week and
+settings are JSON inside it, in the format of the exported file.
+
+- A new field in a routine or a setting needs nothing.
+- A new field in a workout, a set or a weigh-in needs a column: raise
+  `schemaVersion`, add it to the schema, and add the step that brings older
+  databases up to date. `test/database_test.dart` fails without the column.
+
 ## Versions
 
 The version lives in `pubspec.yaml` as `MAJOR.MINOR.PATCH`:

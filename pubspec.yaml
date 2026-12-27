@@ -51,6 +51,9 @@ dependencies:
   health: ^14.0.0
   package_info_plus: ^10.2.2
   image_picker: ^1.2.4
+  # Brings its own SQLite, the same on every phone and in the tests. The build
+  # downloads it from the package's GitHub releases and checks its hash.
+  sqlite3: ^3.9.4
 
 dev_dependencies:
   flutter_test:
