@@ -115,7 +115,7 @@ class HistoryStats {
   }
 
   bool _pausedIn(DateTime monday) =>
-      plan.pauses.any((p) => p.from.isBefore(addDays(monday, 7)) && p.back.isAfter(monday));
+      plan.pauses.any((p) => p.from.isBefore(addDays(monday, 7)) && !p.endedBy(monday));
 
   /// The current streak: the running week if it has a workout already,
   /// otherwise the weeks up to the last one.
@@ -138,7 +138,10 @@ class HistoryStats {
     final done = inWeek(monday).reversed.toList();
     var planned = 0;
     for (var i = 0; i < 7; i++) {
-      planned += plan.dueOn(addDays(monday, i)).sessions.length;
+      final day = addDays(monday, i);
+      // A day of pause counts only if there was a workout all the same.
+      final trained = done.any((s) => _day(s.startedAt) == day);
+      planned += (trained ? plan.forDate(day) : plan.dueOn(day)).sessions.length;
     }
     final volume = done.fold(0.0, (v, s) => v + sessionVolumeKg(s));
     final before = inWeek(addDays(monday, -7)).fold(0.0, (v, s) => v + sessionVolumeKg(s));
