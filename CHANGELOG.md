@@ -7,7 +7,6 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
-- A minimized workout can be ended from its bar: a swipe to the left opens the usual question, to save it, go on or discard it. The workout stands still meanwhile.
 - In the first workout, a set with reps says what to do: "Fai 12 ripetizioni, poi tocca la spunta".
 - In a set with reps the tick fades in from three to five seconds after the other buttons, at every set. New people took it for a button that starts the time. With a screen reader it is there at once.
 - The "Tipo" filter has "In coppia": the 18 exercises that need a second person. Own exercises can have it too.
@@ -19,6 +18,7 @@ that section into the GitHub release notes.
 - At the end of a workout "Chiudi" is the full button, and one more round is outlined.
 - During the workout, a button in the exercise's box opens a menu: "Aggiungi serie" adds one more set, like the last one. It can be saved in the routine too. The workout stands still while the menu is open.
 - An exercise can be swapped for an alternative: up to six are proposed, that make the same movement for the same muscles, first with other equipment, and can be narrowed to one piece of equipment; or any other, through the search. Sets and rest stay, the weight is left empty. During the workout it is in the menu of the exercise's box and in the exercise details, and lasts only for that day: the routine's exercise can be taken back, and at the end the new one can be saved in the routine. While editing a routine it is in the exercise details and in its settings, and stays.
+- A minimized workout can be ended from its bar: a swipe to the left opens the usual question, to save it, go on or discard it. The workout stands still meanwhile.
 - A weight changed in one round stays for the next ones, and for "Un altro giro".
 - Fix: the warm-up sets of an extra round were counted as normal ones.
 - "Assegna routine" can fill more days at once: under "Ogni settimana" there are the seven days, and "Tutti i giorni". A day that already has a routine keeps it, and the new one goes after it; the page says so before saving. A change made for this week only stays.
