@@ -270,6 +270,6 @@ enum ExerciseType {
   withPartner,
 }
 
-/// The muscle filter of the exercise search. Labels come from the
-/// translations.
-enum MuscleGroup { legs, core, chest, back, neck, shoulders, arms }
+/// The muscle filter of the exercise search, from the top of the body down.
+/// Labels come from the translations.
+enum MuscleGroup { neck, shoulders, chest, back, arms, core, legs }

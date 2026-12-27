@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/exercise.dart';
+import '../models/muscle_parts.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
 import '../workout/session_log.dart';
@@ -149,6 +150,43 @@ class Fmt {
         Muscle.shoulders => l10n.muscleShoulders,
         Muscle.traps => l10n.muscleTraps,
         Muscle.triceps => l10n.muscleTriceps,
+      };
+
+  /// A single muscle of the filter.
+  String musclePart(MusclePart p) => switch (p) {
+        MusclePart.upperChest => l10n.muscleUpperChest,
+        MusclePart.middleChest => l10n.muscleMiddleChest,
+        MusclePart.lowerChest => l10n.muscleLowerChest,
+        MusclePart.frontDelts => l10n.muscleFrontDelts,
+        MusclePart.sideDelts => l10n.muscleSideDelts,
+        MusclePart.rearDelts => l10n.muscleRearDelts,
+        MusclePart.obliques => l10n.muscleObliques,
+        _ => muscle(p.muscle),
+      };
+
+  /// Where it is, in everyday words.
+  String musclePartHint(MusclePart p) => switch (p) {
+        MusclePart.quadriceps => l10n.hintQuadriceps,
+        MusclePart.hamstrings => l10n.hintHamstrings,
+        MusclePart.glutes => l10n.hintGlutes,
+        MusclePart.calves => l10n.hintCalves,
+        MusclePart.adductors => l10n.hintAdductors,
+        MusclePart.abductors => l10n.hintAbductors,
+        MusclePart.lats => l10n.hintLats,
+        MusclePart.middleBack => l10n.hintMiddleBack,
+        MusclePart.traps => l10n.hintTraps,
+        MusclePart.lowerBack => l10n.hintLowerBack,
+        MusclePart.upperChest => l10n.hintUpperChest,
+        MusclePart.middleChest => l10n.hintMiddleChest,
+        MusclePart.lowerChest => l10n.hintLowerChest,
+        MusclePart.frontDelts => l10n.hintFrontDelts,
+        MusclePart.sideDelts => l10n.hintSideDelts,
+        MusclePart.rearDelts => l10n.hintRearDelts,
+        MusclePart.biceps => l10n.hintBiceps,
+        MusclePart.triceps => l10n.hintTriceps,
+        MusclePart.forearms => l10n.hintForearms,
+        MusclePart.abdominals => l10n.hintAbdominals,
+        MusclePart.obliques => l10n.hintObliques,
       };
 
   String type(ExerciseType t) => switch (t) {

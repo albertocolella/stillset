@@ -1050,7 +1050,7 @@
   "muscleChest": "Petto",
   "muscleForearms": "Avambracci",
   "muscleGlutes": "Glutei",
-  "muscleHamstrings": "Femorali",
+  "muscleHamstrings": "Bicipiti femorali",
   "muscleLats": "Dorsali",
   "muscleLowerBack": "Lombari",
   "muscleMiddleBack": "Schiena media",
@@ -1059,6 +1059,50 @@
   "muscleShoulders": "Spalle",
   "muscleTraps": "Trapezi",
   "muscleTriceps": "Tricipiti",
+  "muscleUpperChest": "Petto alto",
+  "muscleMiddleChest": "Petto centrale",
+  "muscleLowerChest": "Petto basso",
+  "muscleFrontDelts": "Deltoide anteriore",
+  "muscleSideDelts": "Deltoide laterale",
+  "muscleRearDelts": "Deltoide posteriore",
+  "muscleObliques": "Obliqui",
+  "hintQuadriceps": "davanti alla coscia",
+  "hintHamstrings": "dietro la coscia",
+  "hintGlutes": "sedere",
+  "hintCalves": "sotto il ginocchio",
+  "hintAdductors": "interno coscia",
+  "hintAbductors": "esterno anca",
+  "hintLats": "ai lati della schiena",
+  "hintMiddleBack": "fra le scapole",
+  "hintTraps": "fra collo e spalle",
+  "hintLowerBack": "in fondo alla schiena",
+  "hintUpperChest": "verso le clavicole",
+  "hintMiddleChest": "al centro",
+  "hintLowerChest": "verso le costole",
+  "hintFrontDelts": "davanti alla spalla",
+  "hintSideDelts": "di lato",
+  "hintRearDelts": "dietro la spalla",
+  "hintBiceps": "davanti al braccio",
+  "hintTriceps": "dietro il braccio",
+  "hintForearms": "dal gomito al polso",
+  "hintAbdominals": "davanti alla pancia",
+  "hintObliques": "ai lati della pancia",
+  "muscleGroupWhole": "{group}: tutto il gruppo. Se vuoi, solo:",
+  "@muscleGroupWhole": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
+  "muscleGroupOnly": "{group}: solo",
+  "@muscleGroupOnly": {
+    "placeholders": {
+      "group": {
+        "type": "String"
+      }
+    }
+  },
   "groupLegs": "Gambe",
   "groupCore": "Core",
   "groupChest": "Petto",
