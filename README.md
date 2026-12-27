@@ -52,9 +52,10 @@ a file and restore it. Read the [privacy policy](docs/privacy.md).
 The whole app is free: no subscription, no purchases, no ads. Its code is all
 here, open source.
 
-I build Stillset in my spare time. If it is useful to you, you can
-[buy me a coffee](https://buymeacoffee.com/albertocolella). It unlocks nothing,
-the app is already complete, but I'd really appreciate it.
+Is Stillset useful to you? I build it in my spare time. A coffee unlocks
+nothing, the app is already complete, but I'd really appreciate it.
+
+<a href="https://buymeacoffee.com/albertocolella"><img src="docs/readme/buy-me-a-coffee.svg" height="48" alt="Buy me a coffee"></a>
 
 ## Build it yourself
 
