@@ -52,6 +52,10 @@ a file and restore it. Read the [privacy policy](docs/privacy.md).
 The whole app is free: no subscription, no purchases, no ads. Its code is all
 here, open source.
 
+If Stillset is useful to you, you can
+[buy me a coffee](https://buymeacoffee.com/albertocolella). It unlocks nothing:
+the app is already complete.
+
 ## Build it yourself
 
 You need [Flutter](https://docs.flutter.dev/get-started/install) (stable) and
