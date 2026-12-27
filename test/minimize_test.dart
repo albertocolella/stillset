@@ -125,11 +125,9 @@ void main() {
   testWidgets('a swipe on the bar asks, and the workout can go on', (tester) async {
     await minimized(tester);
 
-    await swipe(tester, 300);
-    expect(find.text("Terminare l'allenamento?"), findsNothing, reason: 'only to the left');
-
     await swipe(tester, -300);
     expect(find.text("Terminare l'allenamento?"), findsOneWidget);
+    expect(tester.getRect(find.byKey(const Key('player.mini'))).right, lessThanOrEqualTo(0), reason: 'all out of view');
     // It stands still during the question.
     await wait(tester, 10);
     await tester.tap(find.text('Continua'));
@@ -146,7 +144,7 @@ void main() {
 
   testWidgets('swiped away and discarded, the workout is gone', (tester) async {
     final state = await minimized(tester);
-    await swipe(tester, -300);
+    await swipe(tester, 300);
     await tester.tap(find.byKey(const Key('player.discard')));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(find.byKey(const Key('player.mini')), findsNothing);

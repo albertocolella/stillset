@@ -2349,7 +2349,7 @@ enum _MiniState { ready, work, reps, rest, paused, warmUpDone }
 /// The workout minimized: a bar above the tabs with what is going on, the
 /// time or the reps, one button, and a line along its bottom edge that fills
 /// as the exercise goes on. Tap it to open the workout again,
-/// swipe it to the left to end the workout.
+/// swipe it aside to end the workout.
 class _MiniBar extends StatelessWidget {
   const _MiniBar({
     required this.state,
@@ -2395,101 +2395,92 @@ class _MiniBar extends StatelessWidget {
     return Align(
       alignment: Alignment.bottomCenter,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(12, 0, 12, MediaQuery.paddingOf(context).bottom + navigationBarHeight + 8),
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + navigationBarHeight + 8),
         child: Dismissible(
           key: const Key('player.miniSwipe'),
-          direction: DismissDirection.endToStart,
           // The bar waits aside for the answer, and comes back if the workout
           // goes on. Otherwise the whole screen closes.
           confirmDismiss: (_) async {
             await onStop();
             return false;
           },
-          // Solid: the screen underneath must not show through.
-          background: Material(
-            color: StillsetColors.surface,
-            borderRadius: BorderRadius.circular(20),
-            child: SwipeBackground(
-              alignment: Alignment.centerRight,
-              color: StillsetColors.danger,
-              icon: Icons.stop_rounded,
-              label: l.endSession,
-              radius: 20,
-            ),
-          ),
-          child: Material(
-            key: const Key('player.mini'),
-            color: StillsetColors.surfaceRaised,
-            clipBehavior: Clip.antiAlias,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: const BorderSide(color: StillsetColors.border),
-            ),
-            child: InkWell(
-              onTap: onOpen,
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 10, 12, 12),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(label.toUpperCase(), style: StillsetFonts.label(color: color).copyWith(fontSize: 11)),
-                              const SizedBox(height: 2),
-                              Text(
-                                title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                              ),
-                              Text(
-                                detail,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(value, key: const Key('player.miniValue'), style: StillsetFonts.heading(24, weight: FontWeight.w600)),
-                        const SizedBox(width: 10),
-                        IconButton(
-                          key: const Key('player.miniAction'),
-                          tooltip: tooltip,
-                          onPressed: onAction,
-                          style: IconButton.styleFrom(
-                            backgroundColor: buttonColor,
-                            foregroundColor: StillsetColors.background,
-                            fixedSize: const Size(44, 44),
-                          ),
-                          icon: Icon(icon, size: 26),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    height: 3,
-                    child: LayoutBuilder(
-                      builder: (context, c) => Stack(
+          // The margins move too, or a strip of the bar would stay in view.
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Material(
+              key: const Key('player.mini'),
+              color: StillsetColors.surfaceRaised,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+                side: const BorderSide(color: StillsetColors.border),
+              ),
+              child: InkWell(
+                onTap: onOpen,
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 10, 12, 12),
+                      child: Row(
                         children: [
-                          const Positioned.fill(child: ColoredBox(color: StillsetColors.border)),
-                          Container(
-                            width: c.maxWidth * progress.clamp(0.0, 1.0),
-                            decoration: BoxDecoration(gradient: line),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(label.toUpperCase(), style: StillsetFonts.label(color: color).copyWith(fontSize: 11)),
+                                const SizedBox(height: 2),
+                                Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                                ),
+                                Text(
+                                  detail,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(value, key: const Key('player.miniValue'), style: StillsetFonts.heading(24, weight: FontWeight.w600)),
+                          const SizedBox(width: 10),
+                          IconButton(
+                            key: const Key('player.miniAction'),
+                            tooltip: tooltip,
+                            onPressed: onAction,
+                            style: IconButton.styleFrom(
+                              backgroundColor: buttonColor,
+                              foregroundColor: StillsetColors.background,
+                              fixedSize: const Size(44, 44),
+                            ),
+                            icon: Icon(icon, size: 26),
                           ),
                         ],
                       ),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 3,
+                      child: LayoutBuilder(
+                        builder: (context, c) => Stack(
+                          children: [
+                            const Positioned.fill(child: ColoredBox(color: StillsetColors.border)),
+                            Container(
+                              width: c.maxWidth * progress.clamp(0.0, 1.0),
+                              decoration: BoxDecoration(gradient: line),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
