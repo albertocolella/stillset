@@ -129,30 +129,32 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // A build without Pro has two sets, and doesn't tell of the others.
+    List<ColorSet> offered() => [for (final set in ColorSet.values) if (tile(set).evaluate().isNotEmpty) set];
+
+    // Without Pro there are two sets, and nothing tells of the others.
     await launch(NoPro());
     await everyTab(ColorSet.lime, ColorSet.pink);
     await openProfile();
     await tap(row);
-    expect([for (final set in ColorSet.values) if (tile(set).evaluate().isNotEmpty) set], [ColorSet.lime, ColorSet.pink]);
+    expect(offered(), [ColorSet.lime, ColorSet.pink]);
     await tap(tile(ColorSet.pink));
     expect(row, findsOneWidget, reason: 'still on Profilo');
     expect(await pixels(tester, ColorSet.lime.work[1]), 0);
     expect(notificationColor, ColorSet.pink.work[1]);
     await everyTab(ColorSet.pink, ColorSet.lime);
 
-    // Until Pro is bought, its sets show what it offers.
+    // The same where Pro can be bought, until it is.
     final pro = FakePro();
     await launch(pro);
     await everyTab(ColorSet.pink, ColorSet.lime);
     await openProfile();
     await tap(row);
-    await tap(tile(ColorSet.mint));
-    expect((await store.load())!.colors, ColorSet.pink);
-    await tap(find.byKey(const Key('pro.buy')));
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    expect(offered(), [ColorSet.lime, ColorSet.pink]);
+    await tap(tile(ColorSet.pink));
+    await pro.buy();
     await tester.pumpAndSettle();
     await tap(row);
+    expect(offered(), ColorSet.values);
     await tap(tile(ColorSet.mint));
     await everyTab(ColorSet.mint, ColorSet.pink);
 

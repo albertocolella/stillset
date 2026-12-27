@@ -128,8 +128,8 @@ void main() {
       await state.markRecapShown(DateTime(2026, 12, 14));
 
       final key = GlobalKey();
-      Future<void> pump(Widget home) => tester.pumpWidget(ProScope(
-            pro: FakePro(),
+      Future<void> pump(Widget home, {bool pro = false}) => tester.pumpWidget(ProScope(
+            pro: FakePro(unlocked: pro),
             child: AppScope(
               state: state,
               child: RepaintBoundary(
@@ -212,7 +212,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.text(l.tabProfile).last);
       await look('profileSkipped');
-      await pump(home());
+      await pump(home(), pro: true);
       await tester.pump(const Duration(milliseconds: 400));
       await tester.tap(find.text(l.tabProfile).last);
       await tester.pump(const Duration(milliseconds: 400));

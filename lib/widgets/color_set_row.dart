@@ -2,14 +2,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../pro/pro.dart';
-import '../pro/pro_screen.dart';
 import '../theme/color_set.dart';
 import '../theme/stillset_theme.dart';
 import 'common.dart';
 import 'format.dart';
 
 /// "Colore" in Profilo: shows the set in use, and tapping it opens the sets.
-/// A build that has no Pro shows only the free ones.
+/// Those that come with Pro are there only when it is unlocked.
 class ColorSetRow extends StatelessWidget {
   const ColorSetRow({super.key, required this.chosen, required this.onChanged});
 
@@ -26,8 +25,7 @@ class ColorSetRow extends StatelessWidget {
         ColorSet.mint => l.colorMint,
       };
 
-  Future<void> _choose(BuildContext context, ColorSet selected, Pro pro) async {
-    final navigator = Navigator.of(context);
+  Future<void> _choose(BuildContext context, ColorSet selected, {required bool pro}) async {
     final picked = await showModalBottomSheet<ColorSet>(
       context: context,
       backgroundColor: StillsetColors.surface,
@@ -36,28 +34,22 @@ class ColorSetRow extends StatelessWidget {
       builder: (_) => _ColorSetSheet(
         sets: [
           for (final set in ColorSet.values)
-            if (set.free || pro.available || pro.unlocked) set,
+            if (set.allowed(pro: pro) == set) set,
         ],
         selected: selected,
-        pro: pro.unlocked,
       ),
     );
-    if (picked == null || picked == selected) return;
-    if (picked.allowed(pro: pro.unlocked) != picked) {
-      await navigator.push(MaterialPageRoute<void>(builder: (_) => const ProScreen()));
-    } else {
-      onChanged(picked);
-    }
+    if (picked != null && picked != selected) onChanged(picked);
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final pro = ProScope.of(context);
-    final selected = chosen.allowed(pro: pro.unlocked);
+    final pro = ProScope.of(context).unlocked;
+    final selected = chosen.allowed(pro: pro);
     return SurfaceCard(
       padding: const EdgeInsets.all(12),
-      onTap: () => _choose(context, selected, pro),
+      onTap: () => _choose(context, selected, pro: pro),
       child: Row(
         children: [
           Container(
@@ -81,11 +73,10 @@ class ColorSetRow extends StatelessWidget {
 }
 
 class _ColorSetSheet extends StatelessWidget {
-  const _ColorSetSheet({required this.sets, required this.selected, required this.pro});
+  const _ColorSetSheet({required this.sets, required this.selected});
 
   final List<ColorSet> sets;
   final ColorSet selected;
-  final bool pro;
 
   static const _perRow = 3;
 
@@ -110,9 +101,7 @@ class _ColorSetSheet extends StatelessWidget {
                   spacing: 10,
                   children: [
                     for (final set in sets.skip(i).take(_perRow))
-                      Expanded(
-                        child: _ColorSetTile(set: set, selected: set == selected, locked: !set.free && !pro),
-                      ),
+                      Expanded(child: _ColorSetTile(set: set, selected: set == selected)),
                   ],
                 ),
               ),
@@ -125,13 +114,10 @@ class _ColorSetSheet extends StatelessWidget {
 
 /// A set as a ring in its work colours around a dot in its rest colour.
 class _ColorSetTile extends StatelessWidget {
-  const _ColorSetTile({required this.set, required this.selected, required this.locked});
+  const _ColorSetTile({required this.set, required this.selected});
 
   final ColorSet set;
   final bool selected;
-
-  /// Needs Pro: a tap shows what it offers.
-  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -176,10 +162,6 @@ class _ColorSetTile extends StatelessWidget {
                       children: [
                         if (selected) ...[
                           Icon(Icons.check_rounded, size: 16, color: color),
-                          const SizedBox(width: 4),
-                        ] else if (locked) ...[
-                          const Icon(Icons.lock_rounded,
-                              size: 14, color: StillsetColors.textTertiary, semanticLabel: 'Pro'),
                           const SizedBox(width: 4),
                         ],
                         Text(
