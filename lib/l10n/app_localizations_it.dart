@@ -1618,7 +1618,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get muscleGlutes => 'Glutei';
 
   @override
-  String get muscleHamstrings => 'Femorali';
+  String get muscleHamstrings => 'Bicipiti femorali';
 
   @override
   String get muscleLats => 'Dorsali';
@@ -1643,6 +1643,100 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get muscleTriceps => 'Tricipiti';
+
+  @override
+  String get muscleUpperChest => 'Petto alto';
+
+  @override
+  String get muscleMiddleChest => 'Petto centrale';
+
+  @override
+  String get muscleLowerChest => 'Petto basso';
+
+  @override
+  String get muscleFrontDelts => 'Deltoide anteriore';
+
+  @override
+  String get muscleSideDelts => 'Deltoide laterale';
+
+  @override
+  String get muscleRearDelts => 'Deltoide posteriore';
+
+  @override
+  String get muscleObliques => 'Obliqui';
+
+  @override
+  String get hintQuadriceps => 'davanti alla coscia';
+
+  @override
+  String get hintHamstrings => 'dietro la coscia';
+
+  @override
+  String get hintGlutes => 'sedere';
+
+  @override
+  String get hintCalves => 'sotto il ginocchio';
+
+  @override
+  String get hintAdductors => 'interno coscia';
+
+  @override
+  String get hintAbductors => 'esterno anca';
+
+  @override
+  String get hintLats => 'ai lati della schiena';
+
+  @override
+  String get hintMiddleBack => 'fra le scapole';
+
+  @override
+  String get hintTraps => 'fra collo e spalle';
+
+  @override
+  String get hintLowerBack => 'in fondo alla schiena';
+
+  @override
+  String get hintUpperChest => 'verso le clavicole';
+
+  @override
+  String get hintMiddleChest => 'al centro';
+
+  @override
+  String get hintLowerChest => 'verso le costole';
+
+  @override
+  String get hintFrontDelts => 'davanti alla spalla';
+
+  @override
+  String get hintSideDelts => 'di lato';
+
+  @override
+  String get hintRearDelts => 'dietro la spalla';
+
+  @override
+  String get hintBiceps => 'davanti al braccio';
+
+  @override
+  String get hintTriceps => 'dietro il braccio';
+
+  @override
+  String get hintForearms => 'dal gomito al polso';
+
+  @override
+  String get hintAbdominals => 'davanti alla pancia';
+
+  @override
+  String get hintObliques => 'ai lati della pancia';
+
+  @override
+  String muscleGroupWhole(String group) {
+    return '$group: tutto il gruppo. Se vuoi, solo:';
+  }
+
+  @override
+  String muscleGroupOnly(String group) {
+    return '$group: solo';
+  }
 
   @override
   String get groupLegs => 'Gambe';

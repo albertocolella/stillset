@@ -2674,7 +2674,7 @@ abstract class AppLocalizations {
   /// No description provided for @muscleHamstrings.
   ///
   /// In it, this message translates to:
-  /// **'Femorali'**
+  /// **'Bicipiti femorali'**
   String get muscleHamstrings;
 
   /// No description provided for @muscleLats.
@@ -2724,6 +2724,186 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tricipiti'**
   String get muscleTriceps;
+
+  /// No description provided for @muscleUpperChest.
+  ///
+  /// In it, this message translates to:
+  /// **'Petto alto'**
+  String get muscleUpperChest;
+
+  /// No description provided for @muscleMiddleChest.
+  ///
+  /// In it, this message translates to:
+  /// **'Petto centrale'**
+  String get muscleMiddleChest;
+
+  /// No description provided for @muscleLowerChest.
+  ///
+  /// In it, this message translates to:
+  /// **'Petto basso'**
+  String get muscleLowerChest;
+
+  /// No description provided for @muscleFrontDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'Deltoide anteriore'**
+  String get muscleFrontDelts;
+
+  /// No description provided for @muscleSideDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'Deltoide laterale'**
+  String get muscleSideDelts;
+
+  /// No description provided for @muscleRearDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'Deltoide posteriore'**
+  String get muscleRearDelts;
+
+  /// No description provided for @muscleObliques.
+  ///
+  /// In it, this message translates to:
+  /// **'Obliqui'**
+  String get muscleObliques;
+
+  /// No description provided for @hintQuadriceps.
+  ///
+  /// In it, this message translates to:
+  /// **'davanti alla coscia'**
+  String get hintQuadriceps;
+
+  /// No description provided for @hintHamstrings.
+  ///
+  /// In it, this message translates to:
+  /// **'dietro la coscia'**
+  String get hintHamstrings;
+
+  /// No description provided for @hintGlutes.
+  ///
+  /// In it, this message translates to:
+  /// **'sedere'**
+  String get hintGlutes;
+
+  /// No description provided for @hintCalves.
+  ///
+  /// In it, this message translates to:
+  /// **'sotto il ginocchio'**
+  String get hintCalves;
+
+  /// No description provided for @hintAdductors.
+  ///
+  /// In it, this message translates to:
+  /// **'interno coscia'**
+  String get hintAdductors;
+
+  /// No description provided for @hintAbductors.
+  ///
+  /// In it, this message translates to:
+  /// **'esterno anca'**
+  String get hintAbductors;
+
+  /// No description provided for @hintLats.
+  ///
+  /// In it, this message translates to:
+  /// **'ai lati della schiena'**
+  String get hintLats;
+
+  /// No description provided for @hintMiddleBack.
+  ///
+  /// In it, this message translates to:
+  /// **'fra le scapole'**
+  String get hintMiddleBack;
+
+  /// No description provided for @hintTraps.
+  ///
+  /// In it, this message translates to:
+  /// **'fra collo e spalle'**
+  String get hintTraps;
+
+  /// No description provided for @hintLowerBack.
+  ///
+  /// In it, this message translates to:
+  /// **'in fondo alla schiena'**
+  String get hintLowerBack;
+
+  /// No description provided for @hintUpperChest.
+  ///
+  /// In it, this message translates to:
+  /// **'verso le clavicole'**
+  String get hintUpperChest;
+
+  /// No description provided for @hintMiddleChest.
+  ///
+  /// In it, this message translates to:
+  /// **'al centro'**
+  String get hintMiddleChest;
+
+  /// No description provided for @hintLowerChest.
+  ///
+  /// In it, this message translates to:
+  /// **'verso le costole'**
+  String get hintLowerChest;
+
+  /// No description provided for @hintFrontDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'davanti alla spalla'**
+  String get hintFrontDelts;
+
+  /// No description provided for @hintSideDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'di lato'**
+  String get hintSideDelts;
+
+  /// No description provided for @hintRearDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'dietro la spalla'**
+  String get hintRearDelts;
+
+  /// No description provided for @hintBiceps.
+  ///
+  /// In it, this message translates to:
+  /// **'davanti al braccio'**
+  String get hintBiceps;
+
+  /// No description provided for @hintTriceps.
+  ///
+  /// In it, this message translates to:
+  /// **'dietro il braccio'**
+  String get hintTriceps;
+
+  /// No description provided for @hintForearms.
+  ///
+  /// In it, this message translates to:
+  /// **'dal gomito al polso'**
+  String get hintForearms;
+
+  /// No description provided for @hintAbdominals.
+  ///
+  /// In it, this message translates to:
+  /// **'davanti alla pancia'**
+  String get hintAbdominals;
+
+  /// No description provided for @hintObliques.
+  ///
+  /// In it, this message translates to:
+  /// **'ai lati della pancia'**
+  String get hintObliques;
+
+  /// No description provided for @muscleGroupWhole.
+  ///
+  /// In it, this message translates to:
+  /// **'{group}: tutto il gruppo. Se vuoi, solo:'**
+  String muscleGroupWhole(String group);
+
+  /// No description provided for @muscleGroupOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'{group}: solo'**
+  String muscleGroupOnly(String group);
 
   /// No description provided for @groupLegs.
   ///

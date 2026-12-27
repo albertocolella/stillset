@@ -82,13 +82,20 @@ class FilterButton extends StatelessWidget {
   }
 }
 
+/// What an option can be narrowed to, with a line that explains each.
+typedef FilterParts<T> = Map<T, ({String label, String hint})>;
+
 /// The choices of one filter, as tiles; more than one can be on. [onChanged]
 /// is told at every tap and [count] says how many exercises are left.
+///
+/// An option with [parts] opens them under its row once it is on: with none
+/// of them on it counts whole, otherwise only for those.
 Future<void> showFilterSheet<T>(
   BuildContext context, {
   required String title,
   required Map<T, String> options,
   required Set<T> chosen,
+  Map<T, FilterParts<T>> parts = const {},
   Equipment? Function(T option)? outline,
   required int Function() count,
   required ValueChanged<Set<T>> onChanged,
@@ -102,6 +109,7 @@ Future<void> showFilterSheet<T>(
         title: title,
         options: options,
         initial: chosen,
+        parts: parts,
         outline: outline,
         count: count,
         onChanged: onChanged,
@@ -113,6 +121,7 @@ class _FilterSheet<T> extends StatefulWidget {
     required this.title,
     required this.options,
     required this.initial,
+    required this.parts,
     required this.outline,
     required this.count,
     required this.onChanged,
@@ -121,6 +130,7 @@ class _FilterSheet<T> extends StatefulWidget {
   final String title;
   final Map<T, String> options;
   final Set<T> initial;
+  final Map<T, FilterParts<T>> parts;
   final Equipment? Function(T option)? outline;
   final int Function() count;
   final ValueChanged<Set<T>> onChanged;
@@ -136,6 +146,17 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
         change();
         widget.onChanged({..._chosen});
       });
+
+  /// An option that goes off takes its parts with it.
+  void _toggle(T option) => _change(() {
+        if (_chosen.remove(option)) {
+          _chosen.removeAll(_parts(option).keys);
+        } else {
+          _chosen.add(option);
+        }
+      });
+
+  FilterParts<T> _parts(T option) => widget.parts[option] ?? const {};
 
   @override
   Widget build(BuildContext context) {
@@ -169,25 +190,11 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
               child: Column(
                 children: [
-                  for (var i = 0; i < entries.length; i += 3)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var j = i; j < i + 3; j++) ...[
-                              if (j > i) const SizedBox(width: 10),
-                              Expanded(
-                                child: j < entries.length
-                                    ? _tile(entries[j].key, entries[j].value)
-                                    : const SizedBox.shrink(),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
+                  for (var i = 0; i < entries.length; i += 3) ...[
+                    _row(3, [for (final e in entries.skip(i).take(3)) _tile(e.key, e.value)]),
+                    for (final e in entries.skip(i).take(3))
+                      if (_chosen.contains(e.key) && _parts(e.key).isNotEmpty) _partsOf(e.key, e.value),
+                  ],
                 ],
               ),
             ),
@@ -205,7 +212,50 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
     );
   }
 
-  Widget _tile(T option, String label) {
+  /// [columns] tiles side by side, as tall as the tallest.
+  Widget _row(int columns, List<Widget> tiles) => Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < columns; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                Expanded(child: i < tiles.length ? tiles[i] : const SizedBox.shrink()),
+              ],
+            ],
+          ),
+        ),
+      );
+
+  Widget _partsOf(T option, String name) {
+    final l = context.l10n;
+    final parts = _parts(option).entries.toList();
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 2),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: StillsetColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(2, 0, 2, 10),
+            child: Text(
+              parts.any((p) => _chosen.contains(p.key)) ? l.muscleGroupOnly(name) : l.muscleGroupWhole(name),
+              style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+            ),
+          ),
+          for (var i = 0; i < parts.length; i += 2)
+            _row(2, [for (final p in parts.skip(i).take(2)) _tile(p.key, p.value.label, hint: p.value.hint)]),
+        ],
+      ),
+    );
+  }
+
+  Widget _tile(T option, String label, {String? hint}) {
     final on = _chosen.contains(option);
     final accent = StillsetColors.work;
     return Semantics(
@@ -221,10 +271,10 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => _change(() => _chosen.remove(option) || _chosen.add(option)),
+          onTap: () => _toggle(option),
           child: Container(
             constraints: const BoxConstraints(minHeight: 56),
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+            padding: EdgeInsets.symmetric(horizontal: 6, vertical: hint == null ? 12 : 8),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -244,10 +294,11 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
                   maxScaleFactor: 1.3,
                   child: _wholeWord(
                     label,
+                    oneLine: hint != null,
                     Text(
                       label,
                       textAlign: TextAlign.center,
-                      maxLines: 2,
+                      maxLines: hint == null ? 2 : 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13.5,
@@ -257,6 +308,18 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
                     ),
                   ),
                 ),
+                if (hint != null)
+                  MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.3,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        hint,
+                        maxLines: 1,
+                        style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -265,7 +328,8 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
     );
   }
 
-  /// A single word shrinks to its tile rather than breaking in two.
-  Widget _wholeWord(String label, Widget text) =>
-      label.contains(' ') ? text : FittedBox(fit: BoxFit.scaleDown, child: text);
+  /// A single word shrinks to its tile rather than breaking in two, and so
+  /// does what stays on [oneLine].
+  Widget _wholeWord(String label, Widget text, {bool oneLine = false}) =>
+      label.contains(' ') && !oneLine ? text : FittedBox(fit: BoxFit.scaleDown, child: text);
 }

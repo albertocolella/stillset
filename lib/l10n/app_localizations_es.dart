@@ -1652,6 +1652,100 @@ class AppLocalizationsEs extends AppLocalizations {
   String get muscleTriceps => 'Tríceps';
 
   @override
+  String get muscleUpperChest => 'Pecho superior';
+
+  @override
+  String get muscleMiddleChest => 'Pecho medio';
+
+  @override
+  String get muscleLowerChest => 'Pecho inferior';
+
+  @override
+  String get muscleFrontDelts => 'Deltoides anterior';
+
+  @override
+  String get muscleSideDelts => 'Deltoides lateral';
+
+  @override
+  String get muscleRearDelts => 'Deltoides posterior';
+
+  @override
+  String get muscleObliques => 'Oblicuos';
+
+  @override
+  String get hintQuadriceps => 'delante del muslo';
+
+  @override
+  String get hintHamstrings => 'detrás del muslo';
+
+  @override
+  String get hintGlutes => 'nalgas';
+
+  @override
+  String get hintCalves => 'debajo de la rodilla';
+
+  @override
+  String get hintAdductors => 'interior del muslo';
+
+  @override
+  String get hintAbductors => 'exterior de la cadera';
+
+  @override
+  String get hintLats => 'lados de la espalda';
+
+  @override
+  String get hintMiddleBack => 'entre los omóplatos';
+
+  @override
+  String get hintTraps => 'entre cuello y hombros';
+
+  @override
+  String get hintLowerBack => 'abajo en la espalda';
+
+  @override
+  String get hintUpperChest => 'hacia las clavículas';
+
+  @override
+  String get hintMiddleChest => 'en el centro';
+
+  @override
+  String get hintLowerChest => 'hacia las costillas';
+
+  @override
+  String get hintFrontDelts => 'delante del hombro';
+
+  @override
+  String get hintSideDelts => 'a un lado del hombro';
+
+  @override
+  String get hintRearDelts => 'detrás del hombro';
+
+  @override
+  String get hintBiceps => 'delante del brazo';
+
+  @override
+  String get hintTriceps => 'detrás del brazo';
+
+  @override
+  String get hintForearms => 'del codo a la muñeca';
+
+  @override
+  String get hintAbdominals => 'delante del vientre';
+
+  @override
+  String get hintObliques => 'lados del vientre';
+
+  @override
+  String muscleGroupWhole(String group) {
+    return '$group: todo el grupo. Si quieres, solo:';
+  }
+
+  @override
+  String muscleGroupOnly(String group) {
+    return '$group: solo';
+  }
+
+  @override
   String get groupLegs => 'Piernas';
 
   @override
