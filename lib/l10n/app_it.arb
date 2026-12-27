@@ -1492,5 +1492,21 @@
   "oneSideToday": "Fai un lato solo",
   "bothSidesToday": "Fai entrambi i lati",
   "onlySide": "solo {side}",
-  "@onlySide": {"placeholders": {"side": {"type": "String"}}}
+  "@onlySide": {"placeholders": {"side": {"type": "String"}}},
+  "verbPush": "Spingi",
+  "verbPull": "Tira",
+  "verbLift": "Solleva",
+  "verbSqueeze": "Stringi",
+  "verbTwist": "Ruota",
+  "verbHold": "Resisti",
+  "verbJump": "Salta",
+  "verbRun": "Corri",
+  "verbWalk": "Cammina",
+  "verbPedal": "Pedala",
+  "verbRow": "Rema",
+  "verbClimb": "Sali",
+  "verbSwim": "Nuota",
+  "verbToss": "Lancia",
+  "verbBreathe": "Respira",
+  "verbGo": "Vai"
 }

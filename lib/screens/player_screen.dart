@@ -8,9 +8,11 @@ import '../data/app_state.dart';
 import '../widgets/sides.dart';
 import '../models/sides.dart';
 import '../l10n/side_names.dart';
+import '../l10n/verb_names.dart';
 import '../models/exercise.dart';
 import '../models/exercise_tempo.dart';
 import '../models/profile.dart';
+import '../models/ring_verb.dart';
 import '../models/routine.dart';
 import '../models/workout_prefs.dart';
 import '../theme/stillset_theme.dart';
@@ -1251,12 +1253,12 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
             StepKind.ready when step.isSideChange => l.nowSide(step.side!).toUpperCase(),
             StepKind.ready => l.ready.toUpperCase(),
             StepKind.work when step.side != null => l.sideName(step.side!, e.limb).toUpperCase(),
-            StepKind.work => (step.isTimed ? l.work : l.reps).toUpperCase(),
+            StepKind.work => l.verb(RingVerb.of(AppScope.of(context).catalog.byId(e.exerciseId))).toUpperCase(),
             _ => l.rest.toUpperCase(),
           };
-    // Which side the set is on is read from afar.
-    final onSide = !paused && step.side != null && (step.kind == StepKind.work || step.isSideChange);
-    final labelStyle = onSide
+    // What to do, or which side the set is on, is read from afar.
+    final large = !paused && (step.kind == StepKind.work || step.isSideChange);
+    final labelStyle = large
         ? StillsetFonts.label(color: step.kind == StepKind.work ? StillsetColors.work : StillsetColors.rest)
             .copyWith(fontSize: 17)
         : StillsetFonts.label(color: paused ? StillsetColors.rest : StillsetColors.textPrimary);
@@ -1341,7 +1343,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
           labelText,
           // In a small ring the round top leaves no room beside the name: a
           // wider content gets a little smaller as a whole.
-          SizedBox(width: onSide ? 190 : null, height: 2),
+          SizedBox(width: step.side != null && large ? 190 : null, height: 2),
           FittedBox(
             child: Text(
               big,

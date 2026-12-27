@@ -680,5 +680,21 @@
   "askSidesYes": "Sí, dividir",
   "oneSideToday": "Hacer un solo lado",
   "bothSidesToday": "Hacer los dos lados",
-  "onlySide": "solo {side}"
+  "onlySide": "solo {side}",
+  "verbPush": "Empuja",
+  "verbPull": "Tira",
+  "verbLift": "Levanta",
+  "verbSqueeze": "Aprieta",
+  "verbTwist": "Gira",
+  "verbHold": "Aguanta",
+  "verbJump": "Salta",
+  "verbRun": "Corre",
+  "verbWalk": "Camina",
+  "verbPedal": "Pedalea",
+  "verbRow": "Rema",
+  "verbClimb": "Sube",
+  "verbSwim": "A nadar",
+  "verbToss": "Lanza",
+  "verbBreathe": "Respira",
+  "verbGo": "Vamos"
 }

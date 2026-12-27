@@ -77,7 +77,7 @@ void main() {
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await wait(tester, 10);
-    expect(find.text('LAVORO'), findsOneWidget);
+    expect(find.text('VAI'), findsOneWidget);
     await tester.tap(find.byKey(const Key('player.minimize')));
     await wait(tester, 0);
     return state;

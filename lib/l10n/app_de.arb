@@ -680,5 +680,21 @@
   "askSidesYes": "Ja, aufteilen",
   "oneSideToday": "Nur eine Seite machen",
   "bothSidesToday": "Beide Seiten machen",
-  "onlySide": "nur {side}"
+  "onlySide": "nur {side}",
+  "verbPush": "Drück",
+  "verbPull": "Zieh",
+  "verbLift": "Heb an",
+  "verbSqueeze": "Spann an",
+  "verbTwist": "Dreh",
+  "verbHold": "Halt durch",
+  "verbJump": "Spring",
+  "verbRun": "Lauf",
+  "verbWalk": "Geh",
+  "verbPedal": "Tritt rein",
+  "verbRow": "Rudere",
+  "verbClimb": "Steig",
+  "verbSwim": "Schwimm",
+  "verbToss": "Wirf",
+  "verbBreathe": "Atme",
+  "verbGo": "Los"
 }

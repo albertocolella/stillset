@@ -148,7 +148,7 @@ void main() {
     expect(find.descendant(of: find.byKey(const Key('player.kcal')), matching: find.text('0')), findsOneWidget);
 
     await wait(tester, 5);
-    expect(find.text('RIPETIZIONI'), findsOneWidget);
+    expect(find.text('VAI'), findsOneWidget);
     expect(find.byKey(const Key('player.done')), findsNothing, reason: 'the tick arrives late');
 
     // One rep fewer and 2.5 kg more, then Fatto.
@@ -177,7 +177,7 @@ void main() {
 
     // Rest between exercises (1:00), countdown (5 s), plank 45 s.
     await wait(tester, 65);
-    expect(find.text('LAVORO'), findsOneWidget);
+    expect(find.text('VAI'), findsOneWidget);
     expect(find.text('0:45'), findsWidgets);
     await tester.tap(find.byTooltip('15 s in più'));
     await tester.pump();
@@ -218,7 +218,7 @@ void main() {
       await tester.tap(find.byKey(const Key('player.next')), warnIfMissed: false);
       await tester.pump(const Duration(milliseconds: 300));
       expect(ring(tester), 1);
-      expect(find.text('RIPETIZIONI'), findsOneWidget);
+      expect(find.text('VAI'), findsOneWidget);
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('RECUPERO'), findsOneWidget);
       expect(find.text('1:00'), findsOneWidget);
@@ -275,7 +275,7 @@ void main() {
     ));
     await open(tester);
     await wait(tester, 5);
-    expect(find.text('RIPETIZIONI'), findsOneWidget);
+    expect(find.text('VAI'), findsOneWidget);
     expect(find.textContaining('tocca la spunta'), findsNothing);
   });
 
