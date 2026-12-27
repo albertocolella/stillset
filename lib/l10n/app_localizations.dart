@@ -2836,13 +2836,13 @@ abstract class AppLocalizations {
   /// No description provided for @proColorsTitle.
   ///
   /// In it, this message translates to:
-  /// **'Il tuo colore'**
+  /// **'Più colori'**
   String get proColorsTitle;
 
   /// No description provided for @proColorsHint.
   ///
   /// In it, this message translates to:
-  /// **'Scegli il colore dell\'app tra sei.'**
+  /// **'Altri quattro colori per l\'app, oltre a lime e rosa.'**
   String get proColorsHint;
 
   /// No description provided for @proFreeNote.

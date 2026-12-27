@@ -1,20 +1,23 @@
 import 'dart:ui' show Color;
 
-/// The colours of work and progress, chosen in Profilo with Pro (without it
-/// the app is lime), each with a colour for
+/// The colours of work and progress, chosen in Profilo, each with a colour for
 /// rests that can't be mistaken for it, also by who sees few colours. Errors
 /// and warnings move a little where they would look like the work colour.
 ///
 /// All are bright, because they go on the app's near-black ground. The app
 /// icon and the ring at launch stay lime.
+///
+/// The [free] ones are for everyone, the others come with Pro.
 enum ColorSet {
   lime(
+    free: true,
     work: [Color(0xFFF0FF7A), Color(0xFFB5F23D), Color(0xFF22C98A)],
     history: [Color(0xFF2F5B2B), Color(0xFF6CC24A)],
   ),
   pink(
-    work: [Color(0xFFFFC4B8), Color(0xFFFF7AB8), Color(0xFFB84FE0)],
-    history: [Color(0xFF623A4F), Color(0xFFAA577F)],
+    free: true,
+    work: [Color(0xFFFF85C8), Color(0xFFFF2E9A), Color(0xFFC01CE0)],
+    history: [Color(0xFF622446), Color(0xFFAA286C)],
     danger: Color(0xFFFF6B4A),
   ),
   orange(
@@ -40,12 +43,19 @@ enum ColorSet {
   );
 
   const ColorSet({
+    this.free = false,
     required this.work,
     this.rest = const [Color(0xFF8FE3FF), Color(0xFF6EA8FF), Color(0xFF7B5CFF)],
     required this.history,
     this.amber = const Color(0xFFFFB547),
     this.danger = const Color(0xFFFF7A7A),
   });
+
+  /// Whether it needs no Pro.
+  final bool free;
+
+  /// This set where it can be used, else lime.
+  ColorSet allowed({required bool pro}) => free || pro ? this : lime;
 
   /// Light, main and deep: the gradient of rings and bars. The main one is
   /// also the colour of buttons, icons and muscles.

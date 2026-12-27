@@ -1,21 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
+import '../pro/pro.dart';
 import '../pro/pro_screen.dart';
 import '../theme/color_set.dart';
 import '../theme/stillset_theme.dart';
 import 'common.dart';
 import 'format.dart';
 
-/// "Colore" in Profilo, with Pro: shows the set in use, and tapping it opens
-/// the sets.
+/// "Colore" in Profilo: shows the set in use, and tapping it opens the sets.
+/// A build that has no Pro shows only the free ones.
 class ColorSetRow extends StatelessWidget {
-  const ColorSetRow({super.key, required this.selected, required this.onChanged, this.locked = false});
+  const ColorSetRow({super.key, required this.chosen, required this.onChanged});
 
-  final ColorSet selected;
-
-  /// Until Pro is bought, a tap shows what it offers.
-  final bool locked;
+  /// The set in the profile, also when it needs Pro and there is none.
+  final ColorSet chosen;
   final ValueChanged<ColorSet> onChanged;
 
   static String nameOf(ColorSet set, AppLocalizations l) => switch (set) {
@@ -27,27 +26,38 @@ class ColorSetRow extends StatelessWidget {
         ColorSet.mint => l.colorMint,
       };
 
-  Future<void> _choose(BuildContext context) async {
-    if (locked) {
-      await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProScreen()));
-      return;
-    }
-    final chosen = await showModalBottomSheet<ColorSet>(
+  Future<void> _choose(BuildContext context, ColorSet selected, Pro pro) async {
+    final navigator = Navigator.of(context);
+    final picked = await showModalBottomSheet<ColorSet>(
       context: context,
       backgroundColor: StillsetColors.surface,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _ColorSetSheet(selected: selected),
+      builder: (_) => _ColorSetSheet(
+        sets: [
+          for (final set in ColorSet.values)
+            if (set.free || pro.available || pro.unlocked) set,
+        ],
+        selected: selected,
+        pro: pro.unlocked,
+      ),
     );
-    if (chosen != null && chosen != selected) onChanged(chosen);
+    if (picked == null || picked == selected) return;
+    if (picked.allowed(pro: pro.unlocked) != picked) {
+      await navigator.push(MaterialPageRoute<void>(builder: (_) => const ProScreen()));
+    } else {
+      onChanged(picked);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final pro = ProScope.of(context);
+    final selected = chosen.allowed(pro: pro.unlocked);
     return SurfaceCard(
       padding: const EdgeInsets.all(12),
-      onTap: () => _choose(context),
+      onTap: () => _choose(context, selected, pro),
       child: Row(
         children: [
           Container(
@@ -59,13 +69,9 @@ class ColorSetRow extends StatelessWidget {
           ),
           const SizedBox(width: 14),
           Expanded(child: Text(l.color, style: const TextStyle(fontSize: 16))),
-          if (locked)
-            const ProBadge()
-          else ...[
-            _Dot(color: selected.work[1], size: 14),
-            const SizedBox(width: 8),
-            Text(nameOf(selected, l), style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
-          ],
+          _Dot(color: selected.work[1], size: 14),
+          const SizedBox(width: 8),
+          Text(nameOf(selected, l), style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
           const SizedBox(width: 4),
           const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
         ],
@@ -75,9 +81,11 @@ class ColorSetRow extends StatelessWidget {
 }
 
 class _ColorSetSheet extends StatelessWidget {
-  const _ColorSetSheet({required this.selected});
+  const _ColorSetSheet({required this.sets, required this.selected, required this.pro});
 
+  final List<ColorSet> sets;
   final ColorSet selected;
+  final bool pro;
 
   static const _perRow = 3;
 
@@ -95,14 +103,16 @@ class _ColorSetSheet extends StatelessWidget {
             const SizedBox(height: 6),
             Text(l.colorHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
             const SizedBox(height: 8),
-            for (var i = 0; i < ColorSet.values.length; i += _perRow)
+            for (var i = 0; i < sets.length; i += _perRow)
               Padding(
                 padding: const EdgeInsets.only(top: 10),
                 child: Row(
                   spacing: 10,
                   children: [
-                    for (final set in ColorSet.values.skip(i).take(_perRow))
-                      Expanded(child: _ColorSetTile(set: set, selected: set == selected)),
+                    for (final set in sets.skip(i).take(_perRow))
+                      Expanded(
+                        child: _ColorSetTile(set: set, selected: set == selected, locked: !set.free && !pro),
+                      ),
                   ],
                 ),
               ),
@@ -115,10 +125,13 @@ class _ColorSetSheet extends StatelessWidget {
 
 /// A set as a ring in its work colours around a dot in its rest colour.
 class _ColorSetTile extends StatelessWidget {
-  const _ColorSetTile({required this.set, required this.selected});
+  const _ColorSetTile({required this.set, required this.selected, required this.locked});
 
   final ColorSet set;
   final bool selected;
+
+  /// Needs Pro: a tap shows what it offers.
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -163,6 +176,10 @@ class _ColorSetTile extends StatelessWidget {
                       children: [
                         if (selected) ...[
                           Icon(Icons.check_rounded, size: 16, color: color),
+                          const SizedBox(width: 4),
+                        ] else if (locked) ...[
+                          const Icon(Icons.lock_rounded,
+                              size: 14, color: StillsetColors.textTertiary, semanticLabel: 'Pro'),
                           const SizedBox(width: 4),
                         ],
                         Text(

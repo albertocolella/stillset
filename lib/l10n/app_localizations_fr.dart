@@ -1713,10 +1713,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Note ton poids et vois comment il évolue au fil du temps.';
 
   @override
-  String get proColorsTitle => 'Ta couleur';
+  String get proColorsTitle => 'Plus de couleurs';
 
   @override
-  String get proColorsHint => 'Choisis la couleur de l\'app parmi six.';
+  String get proColorsHint =>
+      'Quatre autres couleurs pour l\'app, en plus du citron vert et du rose.';
 
   @override
   String get proFreeNote =>

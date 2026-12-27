@@ -205,11 +205,11 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
   late final Pro _pro = widget.pro ?? NoPro();
   AppDataAccess? _access;
 
-  /// The set in the profile. It stays there, unused, while there is no Pro.
+  /// The set in the profile. One that needs Pro stays there, unused, while
+  /// there is none.
   ColorSet _chosen = ColorSet.lime;
 
-  /// The colours come with Pro; without it the app is lime.
-  ColorSet get _colors => _pro.unlocked ? _chosen : ColorSet.lime;
+  ColorSet get _colors => _chosen.allowed(pro: _pro.unlocked);
 
   void _showColors() => useColorSet(_colors, context);
 

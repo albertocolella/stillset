@@ -65,7 +65,7 @@ void main() {
     }
   });
 
-  testWidgets('choosing a set changes the open screens at once, and the next launch keeps it, with Pro only', (tester) async {
+  testWidgets('choosing a set changes the open screens at once, and the next launch keeps it; most need Pro', (tester) async {
     SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -122,44 +122,52 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // Until it is bought, the row shows what Pro offers.
-    final pro = FakePro();
-    await launch(pro);
+    final row = find.byKey(const Key('profile.colors'));
+    Finder tile(ColorSet set) => find.byKey(Key('colors.${set.name}'));
+    Future<void> tap(Finder what) async {
+      await tester.tap(what);
+      await tester.pumpAndSettle();
+    }
+
+    // A build without Pro has two sets, and doesn't tell of the others.
+    await launch(NoPro());
     await everyTab(ColorSet.lime, ColorSet.pink);
     await openProfile();
-    final row = find.byKey(const Key('profile.colors'));
-    await tester.tap(row);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('pro.buy')));
-    await tester.pumpAndSettle();
-    tester.state<NavigatorState>(find.byType(Navigator)).pop();
-    await tester.pumpAndSettle();
-    await tester.tap(row);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('colors.pink')));
-    await tester.pumpAndSettle();
+    await tap(row);
+    expect([for (final set in ColorSet.values) if (tile(set).evaluate().isNotEmpty) set], [ColorSet.lime, ColorSet.pink]);
+    await tap(tile(ColorSet.pink));
     expect(row, findsOneWidget, reason: 'still on Profilo');
     expect(await pixels(tester, ColorSet.lime.work[1]), 0);
     expect(notificationColor, ColorSet.pink.work[1]);
     await everyTab(ColorSet.pink, ColorSet.lime);
 
-    await launch(FakePro(unlocked: true));
+    // Until Pro is bought, its sets show what it offers.
+    final pro = FakePro();
+    await launch(pro);
     await everyTab(ColorSet.pink, ColorSet.lime);
-
-    // Without Pro the app is lime and says nothing, but keeps the choice.
-    await launch(NoPro());
-    await everyTab(ColorSet.lime, ColorSet.pink);
     await openProfile();
-    expect(row, findsNothing);
+    await tap(row);
+    await tap(tile(ColorSet.mint));
     expect((await store.load())!.colors, ColorSet.pink);
+    await tap(find.byKey(const Key('pro.buy')));
+    tester.state<NavigatorState>(find.byType(Navigator)).pop();
+    await tester.pumpAndSettle();
+    await tap(row);
+    await tap(tile(ColorSet.mint));
+    await everyTab(ColorSet.mint, ColorSet.pink);
+
+    // Without Pro the app goes back to lime, but keeps the choice.
+    await launch(NoPro());
+    await everyTab(ColorSet.lime, ColorSet.mint);
+    expect((await store.load())!.colors, ColorSet.mint);
 
     // It comes back with Pro, at once.
     final again = FakePro();
     await launch(again);
     await openProfile();
-    expect(await pixels(tester, ColorSet.pink.work[1]), 0);
+    expect(await pixels(tester, ColorSet.mint.work[1]), 0);
     await again.buy();
     await tester.pumpAndSettle();
-    await everyTab(ColorSet.pink, ColorSet.lime);
+    await everyTab(ColorSet.mint, ColorSet.lime);
   });
 }

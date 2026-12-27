@@ -1710,10 +1710,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Registra tu peso y mira cómo cambia con el tiempo.';
 
   @override
-  String get proColorsTitle => 'Tu color';
+  String get proColorsTitle => 'Más colores';
 
   @override
-  String get proColorsHint => 'Elige el color de la app entre seis.';
+  String get proColorsHint =>
+      'Otros cuatro colores para la app, además de lima y rosa.';
 
   @override
   String get proFreeNote =>

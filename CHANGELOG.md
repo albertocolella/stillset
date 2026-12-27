@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Profilo has "Colore": the app can be lime, as before, or pink. Buttons, rings, muscles and notifications follow. The app icon stays lime.
 - During the workout, the calories stay open or closed as they were left, from one workout to the next, after closing the app too.
 - In the first workout, a set with reps says what to do: "Fai 12 ripetizioni, poi tocca la spunta".
 - In a set with reps the tick fades in from three to five seconds after the other buttons, at every set. New people took it for a button that starts the time. With a screen reader it is there at once.
