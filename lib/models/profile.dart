@@ -105,7 +105,8 @@ class Profile {
   /// chosen, else by gender, with the male one for [Sex.nonBinary] or none.
   Sex get drawings => drawingsChoice ?? (sex == Sex.female ? Sex.female : Sex.male);
 
-  /// The colours chosen for the app. They are used only with Pro.
+  /// The colours chosen for the app. Without Pro only the free sets
+  /// are used ([ColorSet.allowed]).
   final ColorSet colors;
 
   Profile copyWith({

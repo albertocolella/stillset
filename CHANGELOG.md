@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Profilo has "Colore": the app can be lime, as before, or pink. Buttons, rings, muscles and notifications follow. The app icon stays lime.
 - Exercises done one side at a time, 211 of them, count "3 × 10 per lato": the workout says which leg, arm or side the set is on, mirrors the drawing, and goes to the other side at the tick, with the rest only after both. Timed ones change side by themselves, after a countdown as long as "Preparazione". The 76 that alternate, like lunges, count "in totale" and say how many for each side. Reps and weight are saved for each side, as one set. In Profilo, "Inizia da" chooses the first side and "Lati da allenare" one side only, for legs and arms; both can be changed for a single exercise, and "Fai un lato solo" in the workout's menu lasts only for that day. Saved routines stay as they are: the routine asks once for each exercise. The estimated length counts both sides.
 - The exercise drawings move at the pace of the exercise: about two seconds each way for most of them, and as long for each side in the ones that alternate. Jumps, throws, Olympic lifts, carries and cardio stay quick. In the exercise details the movement between one pose and the next is filled in, so that slow does not mean jerky.
 - The "Tipo" filter has "Strongman": 21 exercises, which stay in "Forza" too. Own exercises can have it.
