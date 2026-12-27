@@ -1,5 +1,6 @@
 import '../models/exercise.dart';
 import '../models/routine.dart';
+import '../models/sides.dart';
 
 /// One set as it was actually done.
 class PerformedSet {
@@ -12,6 +13,7 @@ class PerformedSet {
     this.weightKg,
     this.type = SetType.normal,
     this.insteadOf,
+    this.side,
   });
 
   final String exerciseId;
@@ -25,6 +27,11 @@ class PerformedSet {
   /// The id of the exercise of the routine this one took the place of, for
   /// that day.
   final String? insteadOf;
+
+  /// The side it was done with, when the app told one from the other. A set
+  /// done one side at a time is saved as one for each side, with the same
+  /// [setIndex].
+  final BodySide? side;
 
   /// Warm-up sets count neither in records nor in the sets done.
   bool get isWarmUp => type == SetType.warmUp;
@@ -51,6 +58,7 @@ class PerformedSet {
         if (weightKg != null) 'weight_kg': weightKg,
         'type': ?type.code,
         'instead_of': ?insteadOf,
+        'side': ?side?.name,
       };
 
   factory PerformedSet.fromJson(Map<String, Object?> json) => PerformedSet(
@@ -62,7 +70,29 @@ class PerformedSet {
         weightKg: (json['weight_kg'] as num?)?.toDouble(),
         type: SetType.fromCode(json['type']),
         insteadOf: json['instead_of'] as String?,
+        side: BodySide.fromName(json['side']),
       );
+
+  PerformedSet withIndex(int index) => PerformedSet.fromJson({...toJson(), 'set': index});
+}
+
+/// [sets] with the two sides of the same set together.
+List<List<PerformedSet>> wholeSets(Iterable<PerformedSet> sets) {
+  final result = <List<PerformedSet>>[];
+  for (final s in sets) {
+    final last = result.lastOrNull;
+    if (last != null &&
+        last.length == 1 &&
+        s.side != null &&
+        last.single.side == s.side!.other &&
+        last.single.exerciseId == s.exerciseId &&
+        last.single.setIndex == s.setIndex) {
+      last.add(s);
+    } else {
+      result.add([s]);
+    }
+  }
+  return result;
 }
 
 /// How many exercises of the plan [sets] belong to.
@@ -96,8 +126,8 @@ class SessionLog {
   /// How many exercises the session had, done or not.
   final int plannedExercises;
 
-  /// The sets done, warm-ups left out.
-  int get workSetCount => sets.where((s) => !s.isWarmUp).length;
+  /// The sets done, warm-ups left out; the two sides of one count once.
+  int get workSetCount => wholeSets(sets.where((s) => !s.isWarmUp)).length;
 
   /// Exercises with at least one set done; one swapped with another halfway
   /// is still one.

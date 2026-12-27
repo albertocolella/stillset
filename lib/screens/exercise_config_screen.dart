@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
+import '../l10n/side_names.dart';
+import '../widgets/sides.dart';
+import '../models/sides.dart';
 import '../data/local_store.dart';
 import '../models/exercise.dart';
 import '../models/profile.dart';
@@ -208,12 +211,39 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
             selected: _e.kind,
             onChanged: _setKind,
           ),
+          if (!GuideScope.running(context) &&
+              AppScope.maybeOf(context)?.exerciseById(_e.exerciseId)?.isEndurance != true) ...[
+            const SizedBox(height: 12),
+            SurfaceCard(
+              padding: EdgeInsets.zero,
+              child: SideSettingRow(
+                key: const Key('config.sides'),
+                title: l.rightAndLeft,
+                hint: switch ((_e.onlySide(fmt.sides), _e.startSide(fmt.sides))) {
+                  (final only?, _) => fmt.onlySide(only, _e.limb),
+                  (_, final start?) => l.startFrom(start),
+                  _ => '',
+                },
+                value: switch (_e.sideMode) {
+                  SideMode.oneAtATime => l.sideModeOne,
+                  SideMode.alternating => l.sideModeAlternating,
+                  SideMode.together || null => l.sideModeTogether,
+                },
+                onTap: () => showExerciseSides(context, _e, fmt.sides, (e) => setState(() => _e = e)),
+              ),
+            ),
+          ],
           const SizedBox(height: 20),
           GuideSpot(on: setting, radius: 12, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(
             children: [
               const SizedBox(width: 48, child: SectionLabel('#')),
-              Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SectionLabel(reps ? l.reps : l.duration)))),
+              Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SectionLabel(switch ((reps, _e.isOneAtATime)) {
+                (true, false) => l.reps,
+                (true, true) => l.repsPerSide,
+                (false, false) => l.duration,
+                (false, true) => l.durationPerSide,
+              })))),
               Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SectionLabel(l.weightUnit(Fmt.weightUnit(widget.units)))))),
             ],
           ),

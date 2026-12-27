@@ -3,6 +3,9 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 
 import '../data/app_state.dart';
+import '../widgets/sides.dart';
+import '../models/sides.dart';
+import '../l10n/side_names.dart';
 import '../data/contact.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
@@ -383,6 +386,9 @@ class _WorkoutPrefsCard extends StatelessWidget {
   /// can be checked from here.
   static final _tryBeeper = AudioBeeper();
 
+  Future<void> _saveSides(AppState state, SidePrefs sides) =>
+      state.saveWorkoutPrefs(state.workoutPrefs.copyWith(sides: sides));
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -395,6 +401,34 @@ class _WorkoutPrefsCard extends StatelessWidget {
           _StartDelayRow(
             value: prefs.startDelay,
             onChanged: (v) => state.saveWorkoutPrefs(prefs.copyWith(startDelay: v)),
+          ),
+          SideSettingRow(
+            key: const Key('prefs.startSide'),
+            title: l.prefStartSide,
+            hint: l.prefStartSideHint,
+            value: l.sideShort(prefs.sides.first, Limb.legs),
+            onTap: () async {
+              final side = await showSideChoice(
+                context,
+                title: l.prefStartSide,
+                hint: l.prefStartSideHint,
+                selected: prefs.sides.first,
+              );
+              if (side != null) await _saveSides(state, state.workoutPrefs.sides.copyWith(first: side));
+            },
+          ),
+          SideSettingRow(
+            key: const Key('prefs.trainedSides'),
+            title: l.prefTrainedSides,
+            hint: switch ((prefs.sides.legs.only, prefs.sides.arms.only)) {
+              (null, null) => l.prefTrainedSidesHint,
+              (final leg, final arm) => [
+                  if (leg != null) l.sideName(leg, Limb.legs) else l.groupLegs,
+                  if (arm != null) l.sideName(arm, Limb.arms) else l.groupArms,
+                ].join(' · '),
+            },
+            value: prefs.sides.legs.only == null && prefs.sides.arms.only == null ? l.allSides : '',
+            onTap: () => showTrainedSides(context, prefs.sides, (v) => _saveSides(state, v)),
           ),
           _SwitchRow(
             key: const Key('prefs.sound'),

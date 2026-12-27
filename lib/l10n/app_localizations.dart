@@ -3918,6 +3918,276 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Scegli questo esercizio'**
   String get chooseThisExercise;
+
+  /// No description provided for @legLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Gamba sinistra'**
+  String get legLeft;
+
+  /// No description provided for @legRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Gamba destra'**
+  String get legRight;
+
+  /// No description provided for @armLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Braccio sinistro'**
+  String get armLeft;
+
+  /// No description provided for @armRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Braccio destro'**
+  String get armRight;
+
+  /// No description provided for @bodyLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Lato sinistro'**
+  String get bodyLeft;
+
+  /// No description provided for @bodyRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Lato destro'**
+  String get bodyRight;
+
+  /// No description provided for @legLeftShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Sinistra'**
+  String get legLeftShort;
+
+  /// No description provided for @legRightShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Destra'**
+  String get legRightShort;
+
+  /// No description provided for @sideLeftShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Sinistro'**
+  String get sideLeftShort;
+
+  /// No description provided for @sideRightShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Destro'**
+  String get sideRightShort;
+
+  /// No description provided for @nowLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora a sinistra'**
+  String get nowLeft;
+
+  /// No description provided for @nowRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora a destra'**
+  String get nowRight;
+
+  /// No description provided for @thenSide.
+  ///
+  /// In it, this message translates to:
+  /// **'Poi: {side}'**
+  String thenSide(String side);
+
+  /// No description provided for @perSide.
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} per lato'**
+  String perSide(String amount);
+
+  /// No description provided for @inTotal.
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} in totale'**
+  String inTotal(String amount);
+
+  /// No description provided for @startFromLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia dalla sinistra'**
+  String get startFromLeft;
+
+  /// No description provided for @startFromRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia dalla destra'**
+  String get startFromRight;
+
+  /// No description provided for @repsPerSide.
+  ///
+  /// In it, this message translates to:
+  /// **'Rip. per lato'**
+  String get repsPerSide;
+
+  /// No description provided for @durationPerSide.
+  ///
+  /// In it, this message translates to:
+  /// **'Durata per lato'**
+  String get durationPerSide;
+
+  /// No description provided for @prefStartSide.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia da'**
+  String get prefStartSide;
+
+  /// No description provided for @prefStartSideHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Negli esercizi un lato alla volta'**
+  String get prefStartSideHint;
+
+  /// No description provided for @prefTrainedSides.
+  ///
+  /// In it, this message translates to:
+  /// **'Lati da allenare'**
+  String get prefTrainedSides;
+
+  /// No description provided for @prefTrainedSidesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Gambe e braccia'**
+  String get prefTrainedSidesHint;
+
+  /// No description provided for @allSides.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti'**
+  String get allSides;
+
+  /// No description provided for @trainedSidesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Negli esercizi un lato alla volta l\'app ti guida solo su quelli che scegli.'**
+  String get trainedSidesBody;
+
+  /// No description provided for @trainedSidesNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Le tue routine non cambiano: se torni a \"Entrambe\", torna tutto com\'era.'**
+  String get trainedSidesNote;
+
+  /// No description provided for @bothLimbs.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrambe'**
+  String get bothLimbs;
+
+  /// No description provided for @bothArms.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrambe'**
+  String get bothArms;
+
+  /// No description provided for @bothSides.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrambi'**
+  String get bothSides;
+
+  /// No description provided for @rightAndLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Destra e sinistra'**
+  String get rightAndLeft;
+
+  /// No description provided for @sideModeOne.
+  ///
+  /// In it, this message translates to:
+  /// **'Un lato alla volta'**
+  String get sideModeOne;
+
+  /// No description provided for @sideModeOneHint.
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} da una parte, poi {amount} dall\'altra.'**
+  String sideModeOneHint(String amount);
+
+  /// No description provided for @sideModeAlternating.
+  ///
+  /// In it, this message translates to:
+  /// **'Alternati'**
+  String get sideModeAlternating;
+
+  /// No description provided for @sideModeAlternatingHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambi a ogni ripetizione, {amount} in totale.'**
+  String sideModeAlternatingHint(String amount);
+
+  /// No description provided for @sideModeTogether.
+  ///
+  /// In it, this message translates to:
+  /// **'Non dividere'**
+  String get sideModeTogether;
+
+  /// No description provided for @sideModeTogetherHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Conti tu.'**
+  String get sideModeTogetherHint;
+
+  /// No description provided for @sidesToDo.
+  ///
+  /// In it, this message translates to:
+  /// **'Lati da fare'**
+  String get sidesToDo;
+
+  /// No description provided for @asInProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'Come nel Profilo'**
+  String get asInProfile;
+
+  /// No description provided for @askSidesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} si fa un lato alla volta'**
+  String askSidesTitle(String name);
+
+  /// No description provided for @askSidesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi che l\'app ti guidi prima su un lato e poi sull\'altro? Diventa {sets}.'**
+  String askSidesBody(String sets);
+
+  /// No description provided for @askSidesNo.
+  ///
+  /// In it, this message translates to:
+  /// **'Lascia così'**
+  String get askSidesNo;
+
+  /// No description provided for @askSidesYes.
+  ///
+  /// In it, this message translates to:
+  /// **'Sì, dividi'**
+  String get askSidesYes;
+
+  /// No description provided for @oneSideToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Fai un lato solo'**
+  String get oneSideToday;
+
+  /// No description provided for @bothSidesToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Fai entrambi i lati'**
+  String get bothSidesToday;
+
+  /// No description provided for @onlySide.
+  ///
+  /// In it, this message translates to:
+  /// **'solo {side}'**
+  String onlySide(String side);
 }
 
 class _AppLocalizationsDelegate

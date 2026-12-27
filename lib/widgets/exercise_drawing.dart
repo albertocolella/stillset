@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/exercise.dart';
+import '../models/sides.dart';
+import '../models/exercise_sides.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
 import 'body_muscles.dart';
@@ -121,6 +123,7 @@ class ExerciseDrawing extends StatefulWidget {
     this.still = false,
     this.bodyMap,
     this.onBodyMapTap,
+    this.side,
   });
 
   final String exerciseId;
@@ -132,6 +135,10 @@ class ExerciseDrawing extends StatefulWidget {
   /// none.
   final Exercise? bodyMap;
   final VoidCallback? onBodyMapTap;
+
+  /// The side to show at work: the drawing is mirrored when it shows the
+  /// other one.
+  final BodySide? side;
 
   /// From the first pose to the last and back, however many there are.
   static const cycle = Duration(milliseconds: 2400);
@@ -220,11 +227,13 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
         ),
       ),
     );
-    if (map == null) return drawing;
+    final mirror = widget.side != null && drawnSide(widget.exerciseId) == widget.side!.other;
+    final facing = mirror ? Transform.flip(flipX: true, child: drawing) : drawing;
+    if (map == null) return facing;
     return Stack(
       fit: StackFit.expand,
       children: [
-        drawing,
+        facing,
         Align(
           alignment: _data!.mapCorner,
           child: BodyMuscles(

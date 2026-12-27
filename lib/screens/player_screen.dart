@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../data/app_state.dart';
+import '../widgets/sides.dart';
+import '../models/sides.dart';
+import '../l10n/side_names.dart';
 import '../models/exercise.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
@@ -179,6 +182,8 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         earlierChanges: widget.earlierChanges,
         earlierSwaps: widget.earlierSwaps,
         roundOffset: widget.roundOffset,
+        // Read once: the engine is made before the screen can depend on it.
+        sidePrefs: context.getInheritedWidgetOfExactType<AppScope>()?.notifier?.workoutPrefs.sides ?? const SidePrefs(),
         firstReady: _withIntro ? Duration.zero : _startDelay,
       );
 
@@ -780,6 +785,13 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
             title: l.addSet,
             detail: l.addSetDetail(sets, sets + 1),
           ),
+        if (_engine.canChooseSide)
+          ExerciseMenuItem(
+            action: ExerciseAction.sides,
+            icon: Icons.looks_one_outlined,
+            title: _engine.onlySide == null ? l.oneSideToday : l.bothSidesToday,
+            detail: l.onlyToday,
+          ),
         if (_engine.canSwap)
           ExerciseMenuItem(
             action: ExerciseAction.swap,
@@ -793,6 +805,23 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     switch (action) {
       case ExerciseAction.addSet:
         _act((_) => _engine.addSet());
+      case ExerciseAction.sides:
+        if (_engine.onlySide != null) {
+          _act((now) => _engine.chooseSides(SideChoice.both, now));
+        } else {
+          final side = await showSideChoice(
+            context,
+            title: l.oneSideToday,
+            hint: l.onlyToday,
+            limb: current.limb,
+            whole: true,
+            first: _engine.startSideOf(_engine.step!.exerciseIndex)!,
+          );
+          if (!mounted) return;
+          if (side != null) {
+            _act((now) => _engine.chooseSides(side == BodySide.left ? SideChoice.left : SideChoice.right, now));
+          }
+        }
       case ExerciseAction.swap:
         final other = await showAlternatives(context, exercise: current, original: original);
         if (!mounted) return;
@@ -931,13 +960,16 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
           label: paused
               ? l.paused
               : switch (step.kind) {
-                  StepKind.ready => l.ready,
+                  StepKind.ready => step.isSideChange ? l.nowSide(step.side!) : l.ready,
                   StepKind.work => step.isTimed ? l.work : l.reps,
                   _ => l.rest,
                 },
           title: step.kind == StepKind.work || step.kind == StepKind.ready ? _name(e) : l.nextUp(_name(e)),
           detail: step.kind == StepKind.restExercise
               ? _exerciseCounter()
+              // The side matters more than the place in the routine.
+              : step.side != null
+              ? '${l.setOfLong(step.setIndex + 1, e.sets.length)} · ${l.sideName(step.side!, e.limb)}'
               : '${_exerciseCounter()} · ${Fmt.of(context).midSentence(l.setOfLong(step.setIndex + 1, e.sets.length))}',
           value: isRepWork
               ? '${_engine.currentSet.reps}'
@@ -1006,7 +1038,10 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                   ? _NextCard(
                     exercise: e,
                     units: widget.units,
-                    setLabel: l.setOfLong(step.setIndex + 1, e.sets.length),
+                    setLabel: [
+                      l.setOfLong(step.setIndex + 1, e.sets.length),
+                      if (step.side case final side?) l.sideName(side, e.limb),
+                    ].join(' · '),
                     step: _timeStep,
                     onAdd: () => _act((_) => _engine.addRest(_timeStep)),
                   )
@@ -1015,6 +1050,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                     catalogEntry: AppScope.of(context).exerciseById(e.exerciseId),
                     onTap: _openDetail,
                     onMenu: _openMenu,
+                    side: step.side,
                     insteadOf: switch (_engine.currentExercise) {
                       final s when s.isSwapped => _name(s.planned),
                       _ => null,
@@ -1093,7 +1129,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
   /// "5 esercizi · circa 40 min" for the routines still to do.
   String _routinesInfo(List<Routine> routines) {
     final exercises = routines.fold<int>(0, (n, r) => n + r.exercises.length);
-    final duration = routines.fold<Duration>(Duration.zero, (d, r) => d + r.estimatedDuration);
+    final duration = routines.fold<Duration>(Duration.zero, (d, r) => d + r.estimatedDuration(_engine.sidePrefs));
     return '${fmt.exercises(exercises)} · ${fmt.minutes(duration)}';
   }
 
@@ -1180,10 +1216,11 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
   String? _lastTime(RoutineExercise e) {
     final last = AppScope.of(context).lastPerformance(e.exerciseId);
     if (last == null) return null;
+    final count = wholeSets(last).length;
     final first = last.first;
     final amount = first.reps != null ? '${first.reps}' : Fmt.duration(first.duration ?? Duration.zero);
-    if (first.weightKg == null) return l.lastTime('${last.length}', amount);
-    return l.lastTimeWeight('${last.length}', amount, fmt.weight(first.weightKg!, widget.units));
+    if (first.weightKg == null) return l.lastTime('$count', amount);
+    return l.lastTimeWeight('$count', amount, fmt.weight(first.weightKg!, widget.units));
   }
 
   /// "Record: 25 kg × 8" from every workout so far.
@@ -1210,11 +1247,27 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     final label = paused
         ? l.paused.toUpperCase()
         : switch (step.kind) {
+            StepKind.ready when step.isSideChange => l.nowSide(step.side!).toUpperCase(),
             StepKind.ready => l.ready.toUpperCase(),
+            StepKind.work when step.side != null => l.sideName(step.side!, e.limb).toUpperCase(),
             StepKind.work => (step.isTimed ? l.work : l.reps).toUpperCase(),
             _ => l.rest.toUpperCase(),
           };
-    final labelStyle = StillsetFonts.label(color: paused ? StillsetColors.rest : StillsetColors.textPrimary);
+    // Which side the set is on is read from afar.
+    final onSide = !paused && step.side != null && (step.kind == StepKind.work || step.isSideChange);
+    final labelStyle = onSide
+        ? StillsetFonts.label(color: step.kind == StepKind.work ? StillsetColors.work : StillsetColors.rest)
+            .copyWith(fontSize: 17)
+        : StillsetFonts.label(color: paused ? StillsetColors.rest : StillsetColors.textPrimary);
+    // No wider than the number and its − and +: a long name in some language
+    // gets smaller by itself, not the number with it.
+    final labelText = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: step.isTimed ? 165 : 190),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(label, key: const Key('player.ringLabel'), maxLines: 1, style: labelStyle),
+      ),
+    );
 
     if (step.kind == StepKind.work && !step.isTimed) {
       final reps = _engine.currentSet.reps!;
@@ -1228,7 +1281,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label, style: labelStyle),
+            labelText,
             FittedBox(
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1263,7 +1316,9 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
               ),
             ),
             Text(
-              l.target('${e.sets[step.setIndex].reps}'),
+              e.isAlternating && step.side == null
+                  ? fmt.eachSide(reps)
+                  : l.target('${_engine.targetOf(step.exerciseIndex, step.setIndex).reps}'),
               style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
             ),
           ],
@@ -1282,8 +1337,10 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(label, style: labelStyle),
-          const SizedBox(height: 2),
+          labelText,
+          // In a small ring the round top leaves no room beside the name: a
+          // wider content gets a little smaller as a whole.
+          SizedBox(width: onSide ? 190 : null, height: 2),
           FittedBox(
             child: Text(
               big,
@@ -1370,6 +1427,13 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         if (next == null) return l.lastSet;
         if (next.kind == StepKind.warmUpDone) return l.lastWarmUpSet;
         String auto(String text) => step.isTimed ? l.automatically(text) : text;
+        final exercise = _engine.exercises[step.exerciseIndex].exercise;
+        if (next.part > step.part) {
+          return auto(l.thenSide(fmt.midSentence(l.sideName(next.side!, exercise.limb))));
+        }
+        if (exercise.isAlternating && step.side == null) {
+          return l.startFrom(_engine.startSideOf(step.exerciseIndex)!);
+        }
         final after = _name(_engine.exercises[next.exerciseIndex].exercise);
         // In a superset the next set is another exercise's, with no rest.
         if (next.kind == StepKind.work && next.exerciseIndex != step.exerciseIndex) {
@@ -1636,7 +1700,11 @@ class _ImageNoteCard extends StatelessWidget {
     required this.onTap,
     required this.onMenu,
     this.insteadOf,
+    this.side,
   });
+
+  /// The side at work, for a drawing that shows it.
+  final BodySide? side;
 
   final RoutineExercise exercise;
   final Exercise? catalogEntry;
@@ -1681,6 +1749,7 @@ class _ImageNoteCard extends StatelessWidget {
                       exercise: catalogEntry,
                       placeholder: ExerciseDrawing(
                         exerciseId: exercise.exerciseId,
+                        side: side,
                         sex: AppScope.maybeOf(context)?.profile?.drawings,
                         placeholder: ExercisePlaceholder(exercise: catalogEntry),
                       ),

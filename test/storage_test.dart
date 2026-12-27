@@ -112,7 +112,7 @@ void main() {
 
   test('estimated length counts work, rests and countdowns', () {
     // Countdowns 2 × 3 s; squat 18 reps × 3 s + 90 s rest; plank 45 s; 75 s between.
-    expect(legs().estimatedDuration, const Duration(seconds: 6 + 54 + 90 + 45 + 75));
+    expect(legs().estimatedDuration(), const Duration(seconds: 6 + 54 + 90 + 45 + 75));
   });
 
   test('the running workout is kept in its own file until it ends', () async {

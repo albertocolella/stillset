@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
+import '../widgets/sides.dart';
+import '../models/sides.dart';
 import '../data/local_store.dart';
 import '../models/exercise.dart';
 import '../models/profile.dart';
@@ -517,6 +519,23 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                 ],
               ),
               const SizedBox(height: 20),
+              // Not in the first-run guide, which has its own path.
+              if (!GuideScope.running(context))
+                if (exercises.indexWhere((e) => e.asksForSides) case final i when i >= 0) ...[
+                  AskSidesCard(
+                    name: context.exerciseName(exercises[i].exerciseId, exercises[i].name),
+                    sets: fmt.sets(
+                      exercises[i].copyWith(sideMode: SideMode.oneAtATime, sides: () => SideChoice.both),
+                      widget.units,
+                    ),
+                    onAnswer: (mode) => _change(_draft.copyWith(exercises: [
+                      // The same exercise is asked about once.
+                      for (final e in exercises)
+                        e.asksForSides && e.exerciseId == exercises[i].exerciseId ? e.copyWith(sideMode: mode) : e,
+                    ])),
+                  ),
+                  const SizedBox(height: 20),
+                ],
               Wrap(
                 alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
@@ -567,7 +586,9 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                         Text(
                           [
                             fmt.sets(e, widget.units),
-                            e.kind == ExerciseKind.reps ? l.kindRepsShort : l.kindTimeShort,
+                            // "3 × 10 per lato" already says enough.
+                            if (!e.isOneAtATime && !e.isAlternating)
+                              e.kind == ExerciseKind.reps ? l.kindRepsShort : l.kindTimeShort,
                             if (e.sets.length > 1 && e.restBetweenSets != null)
                               l.restBetweenSetsShort(Fmt.duration(e.restBetweenSets!)),
                           ].join(' · '),

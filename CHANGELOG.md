@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- Exercises done one side at a time, 211 of them, count "3 × 10 per lato": the workout says which leg, arm or side the set is on, mirrors the drawing, and goes to the other side at the tick, with the rest only after both. Timed ones change side by themselves, after a countdown as long as "Preparazione". The 76 that alternate, like lunges, count "in totale" and say how many for each side. Reps and weight are saved for each side, as one set. In Profilo, "Inizia da" chooses the first side and "Lati da allenare" one side only, for legs and arms; both can be changed for a single exercise, and "Fai un lato solo" in the workout's menu lasts only for that day. Saved routines stay as they are: the routine asks once for each exercise. The estimated length counts both sides.
 - The "Tipo" filter has "Strongman": 21 exercises, which stay in "Forza" too. Own exercises can have it.
 - An exercise's page says its type and its equipment, in the workout too. The 140 exercises whose equipment was unknown now have the real one, such as a pull-up bar, a sled or a kickboard, or "Corpo libero" when they need nothing. Bodyweight exercises that need a bar, a bench or a chair say so. The "Attrezzo" filter has eight more: bar, parallel bars, plates, box or step, suspension straps, stretching strap, sled and cones.
 - During the workout, the calories stay open or closed as they were left, from one workout to the next, after closing the app too.
