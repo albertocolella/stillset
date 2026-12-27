@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../data/app_state.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
-import '../models/week_plan.dart';
 import '../pro/pro.dart';
 import '../pro/pro_screen.dart';
 import '../theme/stillset_theme.dart';
@@ -11,10 +10,10 @@ import '../widgets/backup_actions.dart';
 import '../widgets/common.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
+import '../widgets/hold_button.dart';
 import '../workout/resume.dart';
 import '../workout/session_log.dart';
 import 'assign_day_screen.dart';
-import 'pause_screen.dart';
 import 'player_screen.dart';
 import '../widgets/whole_words.dart';
 
@@ -37,9 +36,7 @@ class WeekScreen extends StatelessWidget {
     final day = DateTime(now.year, now.month, now.day);
     final monday = day.subtract(Duration(days: day.weekday - 1));
     final (sessions, nextIndex) = _sessionsOf(state, day);
-    final pause = state.weekPlan.pauseFrom(day);
-    final paused = pause != null && pause.covers(day);
-    final resume = state.resume(day);
+    final paused = state.weekPlan.pauseOn(day) != null;
     // Nothing to pause without a weekly plan, nor during the first steps.
     final canPause = !paused &&
         !GuideScope.running(context) &&
@@ -61,15 +58,13 @@ class WeekScreen extends StatelessWidget {
         Text(fmt.date(day).toUpperCase(), style: StillsetFonts.label()),
         const SizedBox(height: 18),
         if (paused)
-          _PausedCard(pause: pause, onResume: () => state.endPause(now))
-        else if (resume != null && resume.asks)
-          _ResumeCard(day: day, resume: resume, onChosen: (missed) => state.resumeFrom(missed, now: now))
+          _PausedCard(onEnd: () => state.endPause(now))
         else
           _TodayCard(
             sessions: sessions,
             nextIndex: nextIndex,
             onStart: (session) => _startSession(context, session, day: day, units: units),
-            missed: resume?.missed.last,
+            missed: state.missed(day),
             onResume: (missed) => state.resumeFrom(missed, now: now),
           ),
         if (state.backupReminderDue(now)) ...[
@@ -94,20 +89,25 @@ class WeekScreen extends StatelessWidget {
             isToday: i == day.weekday - 1,
             units: units,
           ),
-        if (canPause)
-          pause == null
-              ? _QuietButton(
-                  key: const Key('week.pause'),
-                  label: l.pauseStart,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => PauseScreen(now: now)),
-                  ),
-                )
-              : _QuietButton(
-                  key: const Key('week.callOffPause'),
-                  label: l.pauseCallOff,
-                  onPressed: () => state.endPause(now),
-                ),
+        if (canPause) ...[
+          const SizedBox(height: 16),
+          Builder(
+            builder: (context) => HoldOrConfirm(
+              key: const Key('week.pause'),
+              label: l.pauseStart,
+              question: l.pauseConfirm,
+              onDone: () {
+                // Up to today, which now says it, with the way back.
+                final page = Scrollable.of(context).position;
+                final still = MediaQuery.disableAnimationsOf(context);
+                state.pause(now);
+                still
+                    ? page.jumpTo(0)
+                    : page.animateTo(0, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
+              },
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -155,19 +155,18 @@ Future<void> startPlannedWorkout(BuildContext context, {required DateTime day, r
   return _startSession(context, sessions[next], day: day, units: units);
 }
 
-/// Today during a pause: when training starts again.
+/// Today during a pause, with the way out of it.
 class _PausedCard extends StatelessWidget {
-  const _PausedCard({required this.pause, required this.onResume});
+  const _PausedCard({required this.onEnd});
 
-  final Pause pause;
-  final VoidCallback onResume;
+  final VoidCallback onEnd;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     return SurfaceCard(
       key: const Key('week.paused'),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -175,85 +174,18 @@ class _PausedCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(l.pausedNow, style: StillsetFonts.heading(28, color: StillsetColors.rest)),
           const SizedBox(height: 6),
-          Text(l.pausedBack(Fmt.of(context).date(pause.back)),
-              style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
-          _QuietButton(key: const Key('week.endPause'), label: l.pauseEnd, onPressed: onResume),
+          Text(l.pausedNote, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+          const SizedBox(height: 18),
+          HoldOrConfirm(
+            key: const Key('week.endPause'),
+            label: l.pauseEnd,
+            question: l.pauseEndConfirm,
+            onDone: onEnd,
+          ),
         ],
       ),
     );
   }
-}
-
-/// "Da dove riprendi?", after a pause or more than one workout missed: from
-/// today's, or from one left behind. No answer stands out from the others.
-class _ResumeCard extends StatelessWidget {
-  const _ResumeCard({required this.day, required this.resume, required this.onChosen});
-
-  final DateTime day;
-  final Resume resume;
-
-  /// Null for today's own workout.
-  final ValueChanged<MissedDay?> onChosen;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final fmt = Fmt.of(context);
-    final state = AppScope.of(context);
-    final today = state.planNames(state.weekPlan.forDate(day));
-    return SurfaceCard(
-      key: const Key('week.resume'),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l.today.toUpperCase(), style: StillsetFonts.label()),
-          const SizedBox(height: 8),
-          Text(l.resumeQuestion, style: StillsetFonts.heading(28)),
-          const SizedBox(height: 14),
-          _choice(const Key('week.resume.today'), today.isEmpty ? l.restDay : today, fmt.midSentence(l.today),
-              StillsetColors.work, () => onChosen(null)),
-          for (final m in resume.missed)
-            if (state.planNames(m.plan) case final names when names.isNotEmpty)
-              _choice(Key('week.resume.${m.date.day}'), names, fmt.midSentence(fmt.dayShort(m.date)),
-                  StillsetColors.textSecondary, () => onChosen(m)),
-        ],
-      ),
-    );
-  }
-
-  Widget _choice(Key key, String names, String when, Color whenColor, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Material(
-          color: StillsetColors.surfaceRaised,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: StillsetColors.border),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: MergeSemantics(
-            child: Semantics(
-              button: true,
-              child: InkWell(
-                key: key,
-                onTap: onTap,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(names, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(when, style: TextStyle(fontSize: 13, color: whenColor)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
 }
 
 /// A centred line that can be tapped, for what should not stand out.

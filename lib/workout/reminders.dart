@@ -7,25 +7,21 @@ import '../l10n/app_localizations.dart';
 import '../models/week_plan.dart';
 import 'notification_taps.dart';
 import 'rest_alerts.dart' show notificationColor;
-import 'resume.dart';
 import 'session_log.dart';
 
 /// One "È ora di allenarti" notification: when, and the day's routines.
 class PlannedReminder {
-  const PlannedReminder({required this.at, required this.routineNames, this.asks = false});
+  const PlannedReminder({required this.at, required this.routineNames});
 
   final DateTime at;
   final List<String> routineNames;
 
-  /// That day starts with "Da dove riprendi?" instead of its routines.
-  final bool asks;
-
   @override
   bool operator ==(Object other) =>
-      other is PlannedReminder && other.at == at && other.asks == asks && listEquals(other.routineNames, routineNames);
+      other is PlannedReminder && other.at == at && listEquals(other.routineNames, routineNames);
 
   @override
-  int get hashCode => Object.hash(at, asks, Object.hashAll(routineNames));
+  int get hashCode => Object.hash(at, Object.hashAll(routineNames));
 
   @override
   String toString() => 'PlannedReminder($at, $routineNames)';
@@ -33,8 +29,7 @@ class PlannedReminder {
 
 /// The reminders of the next [days] days, from today. A day gets one when it
 /// has routines and a reminder time that is still ahead; today's is skipped
-/// once a workout is done. Days of pause get none: with a pause ahead the
-/// count goes on past it, so that the day training starts again has its own.
+/// once a workout is done. A pause has none.
 List<PlannedReminder> upcomingReminders({
   required WeekPlan plan,
   required List<SessionLog> sessions,
@@ -45,17 +40,13 @@ List<PlannedReminder> upcomingReminders({
   final today = DateTime(now.year, now.month, now.day);
   final trainedToday = sessions.any((s) =>
       s.startedAt.year == today.year && s.startedAt.month == today.month && s.startedAt.day == today.day);
-  final back = plan.pauseFrom(now)?.back;
-  final last = back == null ? today : DateTime(back.year, back.month, back.day);
-  final end = DateTime(last.year, last.month, last.day + days);
   return [
-    for (var d = 0; DateTime(today.year, today.month, today.day + d).isBefore(end); d++)
+    for (var d = 0; d < days; d++)
       if (_reminderOn(plan, DateTime(today.year, today.month, today.day + d), now, skip: d == 0 && trainedToday)
           case final r?)
         PlannedReminder(
           at: r.$1,
           routineNames: [for (final id in r.$2.routineIds) ?routineName(id)],
-          asks: resumeOn(r.$1, plan: plan, sessions: sessions)?.asks ?? false,
         ),
   ];
 }
@@ -177,7 +168,7 @@ class LocalWorkoutReminders implements WorkoutReminders {
         await _plugin.zonedSchedule(
           id: id++,
           title: l10n.reminderTitle,
-          body: r.asks ? l10n.resumeReminder : r.routineNames.join(' · '),
+          body: r.routineNames.join(' · '),
           payload: DateTime(r.at.year, r.at.month, r.at.day).toIso8601String(),
           scheduledDate: tz.TZDateTime.from(r.at.toUtc(), tz.UTC),
           notificationDetails: details,

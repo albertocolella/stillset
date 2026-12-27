@@ -2538,29 +2538,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pauseStart => 'Metti in pausa';
 
   @override
-  String get pauseTitle => 'Pausa';
-
-  @override
-  String get pauseQuestion => 'Quando riprendi?';
-
-  @override
-  String get pauseFromTomorrow => 'La pausa parte da domani.';
-
-  @override
-  String pauseTodayStays(String routine) {
-    return 'Oggi resta $routine.';
-  }
-
-  @override
-  String get pauseStops => 'Intanto si fermano';
-
-  @override
-  String get pausePickDay => 'Scegli il giorno';
-
-  @override
-  String get pauseHold => 'Tieni premuto per la pausa';
-
-  @override
   String get pauseOtherWay => 'Non riesci a tenere premuto?';
 
   @override
@@ -2573,24 +2550,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pausedTag => 'in pausa';
 
   @override
-  String pausedBack(String date) {
-    return 'Si riparte $date.';
-  }
-
-  @override
-  String get pauseEnd => 'Riprendi prima';
-
-  @override
-  String get pauseCallOff => 'Annulla la pausa';
-
-  @override
-  String get resumeQuestion => 'Da dove riprendi?';
-
-  @override
   String resumeOr(String routine) {
     return 'Oppure riprendi da $routine';
   }
 
   @override
-  String get resumeReminder => 'Scegli da dove riprendere';
+  String get pauseEnd => 'Togli la pausa';
+
+  @override
+  String get pauseEndConfirm => 'Togliere la pausa?';
+
+  @override
+  String get pausedNote => 'Nessun promemoria finché non togli la pausa.';
+
+  @override
+  String get holdHint => 'tieni premuto';
 }

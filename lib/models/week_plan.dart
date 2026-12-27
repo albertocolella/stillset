@@ -99,23 +99,23 @@ class DayPlan {
   }
 }
 
-/// Days off chosen in advance ("Metti in pausa"): from [from] up to the day
-/// before [back], when training starts again.
+/// Days without training ("Metti in pausa"): from [from] up to the day before
+/// [back], or until it is taken away when [back] is null.
 class Pause {
-  Pause({required DateTime from, required DateTime back})
+  Pause({required DateTime from, DateTime? back})
       : from = DateTime(from.year, from.month, from.day),
-        back = DateTime(back.year, back.month, back.day);
-
-  /// The most days a pause can last.
-  static const maxDays = 7;
+        back = back == null ? null : DateTime(back.year, back.month, back.day);
 
   final DateTime from;
-  final DateTime back;
+  final DateTime? back;
 
   bool covers(DateTime date) {
     final day = DateTime(date.year, date.month, date.day);
-    return !day.isBefore(from) && day.isBefore(back);
+    return !day.isBefore(from) && !endedBy(day);
   }
+
+  /// Whether training had started again by [day].
+  bool endedBy(DateTime day) => back != null && !back!.isAfter(day);
 
   @override
   bool operator ==(Object other) => other is Pause && other.from == from && other.back == back;
@@ -131,7 +131,6 @@ class WeekPlan {
     Map<int, DayPlan>? weekdays,
     Map<DateTime, DayPlan>? overrides,
     this.pauses = const [],
-    this.resumedOn,
   })  : _weekdays = {...?weekdays},
         _overrides = {
           for (final e in (overrides ?? const <DateTime, DayPlan>{}).entries)
@@ -146,20 +145,15 @@ class WeekPlan {
   /// workouts that were not due.
   final List<Pause> pauses;
 
-  /// The last day on which "Da dove riprendi?" was answered.
-  final DateTime? resumedOn;
-
   WeekPlan _with({
     Map<int, DayPlan>? weekdays,
     Map<DateTime, DayPlan>? overrides,
     List<Pause>? pauses,
-    DateTime? resumedOn,
   }) =>
       WeekPlan(
         weekdays: weekdays ?? _weekdays,
         overrides: overrides ?? _overrides,
         pauses: pauses ?? this.pauses,
-        resumedOn: resumedOn ?? this.resumedOn,
       );
 
   static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -175,33 +169,21 @@ class WeekPlan {
   /// The pause [date] falls in, if any.
   Pause? pauseOn(DateTime date) => pauses.where((p) => p.covers(date)).firstOrNull;
 
-  /// The pause running on [now] or still to come, if any.
-  Pause? pauseFrom(DateTime now) => pauses.where((p) => p.back.isAfter(_day(now))).firstOrNull;
-
-  /// Pauses from tomorrow until [back], in place of a pause not over yet.
-  /// Never from today: a pause is not a way out of tonight's workout.
-  WeekPlan pauseUntil(DateTime back, {required DateTime now}) {
-    final pause = Pause(from: DateTime(now.year, now.month, now.day + 1), back: back);
-    final days = DateTime.utc(back.year, back.month, back.day)
-        .difference(DateTime.utc(now.year, now.month, now.day + 1))
-        .inDays;
-    RangeError.checkValueInInterval(days, 1, Pause.maxDays, 'back');
+  /// A pause from today until it is taken away.
+  WeekPlan pause(DateTime now) {
     final before = endPause(now);
-    return before._with(pauses: [...before.pauses, pause]);
+    return before._with(pauses: [...before.pauses, Pause(from: now)]);
   }
 
-  /// Ends today the pause that is running, and drops one still to come. The
-  /// days already passed stay paused.
+  /// Ends today the pause that is running. The days already passed stay
+  /// paused; one taken away the day it began leaves nothing.
   WeekPlan endPause(DateTime now) {
     final today = _day(now);
     return _with(pauses: [
       for (final p in pauses)
-        if (!p.back.isAfter(today)) p else if (p.from.isBefore(today)) Pause(from: p.from, back: today),
+        if (p.endedBy(today)) p else if (p.from.isBefore(today)) Pause(from: p.from, back: today),
     ]);
   }
-
-  /// Remembers that today's workout was chosen, after days without any.
-  WeekPlan resumed(DateTime now) => _with(resumedOn: _day(now));
 
   /// Every week on [weekday] ("Tutti i venerdì").
   WeekPlan setWeekday(int weekday, DayPlan plan) {
@@ -233,8 +215,7 @@ class WeekPlan {
         'weekdays': {for (final e in _weekdays.entries) '${e.key}': e.value.toJson()},
         'dates': {for (final e in _overrides.entries) _iso(e.key): e.value.toJson()},
         if (pauses.isNotEmpty)
-          'pauses': [for (final p in pauses) {'from': _iso(p.from), 'back': _iso(p.back)}],
-        if (resumedOn != null) 'resumed_on': _iso(resumedOn!),
+          'pauses': [for (final p in pauses) {'from': _iso(p.from), if (p.back case final back?) 'back': _iso(back)}],
       };
 
   factory WeekPlan.fromJson(Map<String, Object?> json) => WeekPlan(
@@ -248,9 +229,11 @@ class WeekPlan {
         },
         pauses: [
           for (final p in json['pauses'] as List? ?? const [])
-            Pause(from: DateTime.parse((p as Map)['from'] as String), back: DateTime.parse(p['back'] as String)),
+            Pause(
+              from: DateTime.parse((p as Map)['from'] as String),
+              back: DateTime.tryParse(p['back'] as String? ?? ''),
+            ),
         ],
-        resumedOn: DateTime.tryParse(json['resumed_on'] as String? ?? ''),
       );
 
   static String _iso(DateTime d) =>

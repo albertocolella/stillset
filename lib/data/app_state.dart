@@ -494,15 +494,10 @@ class AppState extends ChangeNotifier {
     return name;
   }
 
-  /// "Metti in pausa", from tomorrow until [back].
-  Future<void> pauseUntil(DateTime back, {required DateTime now}) =>
-      _update(_data.copyWith(weekPlan: weekPlan.pauseUntil(back, now: now)));
+  /// "Metti in pausa", from today until it is taken away.
+  Future<void> pause(DateTime now) => _update(_data.copyWith(weekPlan: weekPlan.pause(now)));
 
-  /// "Riprendi prima", or a pause called off before it starts.
   Future<void> endPause(DateTime now) => _update(_data.copyWith(weekPlan: weekPlan.endPause(now)));
-
-  bool trainedOn(DateTime day) => sessions.any((s) =>
-      s.startedAt.year == day.year && s.startedAt.month == day.month && s.startedAt.day == day.day);
 
   /// "Riscaldamento + Petto · Core": the routines of [plan], the joined ones
   /// with a plus. Empty on a rest day.
@@ -510,18 +505,16 @@ class AppState extends ChangeNotifier {
         for (final s in plan.sessions) [for (final id in s) ?routineById(id)?.name].join(' + '),
       ].where((s) => s.isNotEmpty).join(' · ');
 
-  /// What today can start again from; see [resumeOn].
-  Resume? resume(DateTime now) => resumeOn(now, plan: weekPlan, sessions: sessions);
+  /// The workout today can pick up from; see [leftBehind].
+  MissedDay? missed(DateTime now) => leftBehind(now, plan: weekPlan, sessions: sessions);
 
-  /// Answers "Da dove riprendi?": today takes the workout of [missed], or
-  /// keeps its own when null. The days after stay as they are.
-  Future<void> resumeFrom(MissedDay? missed, {required DateTime now}) {
-    var plan = weekPlan;
-    if (missed != null) {
-      plan = plan.setDate(now, missed.plan.withReminder(plan.forDate(now).reminder ?? missed.plan.reminder));
-    }
-    return _update(_data.copyWith(weekPlan: plan.resumed(now)));
-  }
+  /// Today takes the workout of [missed]. The days after stay as they are.
+  Future<void> resumeFrom(MissedDay missed, {required DateTime now}) => _update(_data.copyWith(
+        weekPlan: weekPlan.setDate(
+          now,
+          missed.plan.withReminder(weekPlan.forDate(now).reminder ?? missed.plan.reminder),
+        ),
+      ));
 
   /// Works out what importing [data] would add, without saving anything.
   ImportPlan planImport(ImportedData data) => ImportPlan.build(

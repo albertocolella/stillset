@@ -2554,29 +2554,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pauseStart => 'Faire une pause';
 
   @override
-  String get pauseTitle => 'Pause';
-
-  @override
-  String get pauseQuestion => 'Quand reprends-tu ?';
-
-  @override
-  String get pauseFromTomorrow => 'La pause commence demain.';
-
-  @override
-  String pauseTodayStays(String routine) {
-    return 'Aujourd\'hui, il reste $routine.';
-  }
-
-  @override
-  String get pauseStops => 'En attendant, à l\'arrêt';
-
-  @override
-  String get pausePickDay => 'Choisis le jour';
-
-  @override
-  String get pauseHold => 'Maintiens appuyé pour la pause';
-
-  @override
   String get pauseOtherWay => 'Tu n\'arrives pas à maintenir ?';
 
   @override
@@ -2589,24 +2566,19 @@ class AppLocalizationsFr extends AppLocalizations {
   String get pausedTag => 'en pause';
 
   @override
-  String pausedBack(String date) {
-    return 'Reprise le $date.';
-  }
-
-  @override
-  String get pauseEnd => 'Reprendre plus tôt';
-
-  @override
-  String get pauseCallOff => 'Annuler la pause';
-
-  @override
-  String get resumeQuestion => 'Par où reprends-tu ?';
-
-  @override
   String resumeOr(String routine) {
     return 'Ou reprends avec $routine';
   }
 
   @override
-  String get resumeReminder => 'Choisis par où reprendre';
+  String get pauseEnd => 'Arrêter la pause';
+
+  @override
+  String get pauseEndConfirm => 'Arrêter la pause ?';
+
+  @override
+  String get pausedNote => 'Aucun rappel tant que la pause dure.';
+
+  @override
+  String get holdHint => 'maintiens appuyé';
 }
