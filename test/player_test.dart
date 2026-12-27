@@ -103,9 +103,33 @@ void main() {
     expect(saved, const Profile(units: UnitSystem.metric, weightKg: 80));
     expect(find.descendant(of: find.byKey(const Key('player.kcal')), matching: find.text('0')), findsOneWidget);
     expect(find.text('PAUSA'), findsNothing);
-    // Closed again: the panel is remembered from one workout to the next.
+  });
+
+  testWidgets('the calories stay as they were left, after closing the app too', (tester) async {
+    const profile = Profile(units: UnitSystem.metric, weightKg: 76);
+    final kcal = find.byKey(const Key('player.kcal'));
+    Future<void> restart() async {
+      await tester.pumpWidget(const SizedBox());
+      state = await AppState.load(catalog: state.catalog, store: state.store);
+      state.profile = profile;
+      await open(tester);
+    }
+
+    state.profile = profile;
+    await open(tester);
+    expect(kcal, findsNothing);
     await tester.tap(find.byKey(const Key('player.stats')));
     await tester.pump();
+    expect(kcal, findsOneWidget);
+
+    await restart();
+    expect(kcal, findsOneWidget);
+    await tester.tap(find.byKey(const Key('player.stats')));
+    await tester.pump();
+    expect(kcal, findsNothing);
+
+    await restart();
+    expect(kcal, findsNothing);
   });
 
   Future<void> wait(WidgetTester tester, int seconds) async {

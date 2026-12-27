@@ -267,10 +267,6 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
   /// Shrunk to a bar above the tabs.
   bool _minimized = false;
 
-  /// The side panel with the calories; it stays as it was left while the
-  /// app is open.
-  static bool _statsOpen = false;
-
   /// The ring, which the side panel lines up with.
   final _ringSide = LayerLink();
 
@@ -825,6 +821,11 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
           Calories.estimate(active: _engine.activeTime(now), restingPerHour: resting, met: _met).round(),
       };
 
+  /// Opens or closes the side panel with the calories, for the next workouts
+  /// too.
+  void _showCalories(bool show) =>
+      unawaited(AppScope.of(context).saveWorkoutPrefs(_prefs.copyWith(showCalories: show)));
+
   /// In place of the calories when the weight is unknown.
   Future<void> _askWeight() async {
     final state = AppScope.of(context);
@@ -853,10 +854,8 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     );
     if (edited != null) await state.saveProfile(edited);
     if (!mounted) return;
-    setState(() {
-      _restingPerHour = Calories.restingPerHour(state.profile, DateTime.now());
-      _statsOpen = _restingPerHour != null;
-    });
+    setState(() => _restingPerHour = Calories.restingPerHour(state.profile, DateTime.now()));
+    if (_restingPerHour != null) _showCalories(true);
     resume();
   }
 
@@ -1074,9 +1073,9 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                   // right edge.
                   offset: Offset(MediaQuery.sizeOf(context).width / 2 - MediaQuery.paddingOf(context).left, 0),
                   child: fade(_StatsPanel(
-                    open: _statsOpen,
+                    open: _prefs.showCalories,
                     kcal: _kcal(now),
-                    onToggle: () => _restingPerHour == null ? _askWeight() : setState(() => _statsOpen = !_statsOpen),
+                    onToggle: () => _restingPerHour == null ? _askWeight() : _showCalories(!_prefs.showCalories),
                   )),
                 ),
               ),
