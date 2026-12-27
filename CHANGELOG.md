@@ -7,7 +7,8 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
-- An exercise's page says its type and its equipment, in the workout too. The 140 exercises whose equipment was unknown now have the real one, such as a pull-up bar, a sled or a kickboard, or "Corpo libero" when they need nothing. The "Attrezzo" filter has eight more: bar, parallel bars, plates, box or step, suspension straps, stretching strap, sled and cones.
+- The "Tipo" filter has "Strongman": 21 exercises, which stay in "Forza" too. Own exercises can have it.
+- An exercise's page says its type and its equipment, in the workout too. The 140 exercises whose equipment was unknown now have the real one, such as a pull-up bar, a sled or a kickboard, or "Corpo libero" when they need nothing. Bodyweight exercises that need a bar, a bench or a chair say so. The "Attrezzo" filter has eight more: bar, parallel bars, plates, box or step, suspension straps, stretching strap, sled and cones.
 - During the workout, the calories stay open or closed as they were left, from one workout to the next, after closing the app too.
 - In the first workout, a set with reps says what to do: "Fai 12 ripetizioni, poi tocca la spunta".
 - In a set with reps the tick fades in from three to five seconds after the other buttons, at every set. New people took it for a button that starts the time. With a screen reader it is there at once.

@@ -105,6 +105,7 @@ class Exercise {
             'plyometrics' => {ExerciseType.plyometrics},
             'powerlifting' => {ExerciseType.strength, ExerciseType.powerlifting},
             'olympic weightlifting' => {ExerciseType.strength, ExerciseType.olympicLifting},
+            'strongman' => {ExerciseType.strength, ExerciseType.strongman},
             _ => {ExerciseType.strength},
           },
           if (!custom)
@@ -268,6 +269,7 @@ enum RareEquipment {
   slider('slider'),
   stick('stick'),
   tire('tire'),
+  towel('towel'),
   trapBar('trap bar'),
   trekkingPoles('trekking poles'),
   wristRoller('wrist roller'),
@@ -324,6 +326,7 @@ enum ExerciseType {
   strength,
   powerlifting,
   olympicLifting,
+  strongman,
   calisthenics,
   functional,
   cardio,

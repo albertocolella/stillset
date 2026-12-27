@@ -9,7 +9,7 @@ final equipmentById = {
 
 const _groups = <(List<String>, List<String>)>[
   (['body only', 'pull-up bar'], [
-    'Archer_Pull-Up', 'Bodyweight_Mid_Row', 'Chin-Up', 'Front_Lever', 'Gironda_Sternum_Chins', //
+    'Archer_Pull-Up', 'Body_Tricep_Press', 'Bodyweight_Mid_Row', 'Chin-Up', 'Front_Lever', 'Gironda_Sternum_Chins', //
     'Gorilla_Chin_Crunch', 'Hanging_Leg_Raise', 'Hanging_Pike', 'Inverted_Row', 'Mixed_Grip_Chin', //
     'One_Arm_Chin-Up', 'One_Handed_Hang', 'Pullups', 'Rocky_Pull-Ups_Pulldowns', 'Scapular_Pull-Up', //
     'Side_To_Side_Chins', 'Skin_the_Cat', 'V-Bar_Pullup', 'Wide-Grip_Rear_Pull-Up', 'Wind_Sprints', //
@@ -21,7 +21,7 @@ const _groups = <(List<String>, List<String>)>[
     'Behind_Head_Chest_Stretch', 'Couch_Stretch', 'Doorway_Chest_Stretch', 'Lying_Bent_Leg_Groin', //
     'Lying_Hamstring', 'Overhead_Lat', 'Standing_Biceps_Stretch', //
   ]),
-  (['body only', 'box'], ['Decline_Push-Up', 'Step-up_with_Knee_Raise']),
+  (['body only', 'box'], ['Decline_Push-Up', 'Oblique_Crunches', 'Step-up_with_Knee_Raise']),
   (['box'], [
     'Bench_Sprint', 'Box_Jump_Multiple_Response', 'Box_Skip', 'Depth_Jump_Leap', 'Donkey_Calf_Raises', //
     'Drop_Push', 'Front_Box_Jump', 'Incline_Push-Up_Depth_Jump', 'Lateral_Box_Jump', 'Linear_Depth_Jump', //
@@ -91,6 +91,21 @@ const _groups = <(List<String>, List<String>)>[
   (['climbing rope'], ['London_Bridges', 'Rope_Climb']),
   (['sledgehammer', 'tire'], ['Sledgehammer_Swings']),
   (['backpack', 'trekking poles'], ['Hiking']),
+  (['body only', 'bench'], [
+    'Bench_Dips', 'Bench_Jump', 'Decline_Crunch', 'Decline_Oblique_Crunch', 'Decline_Reverse_Crunch', //
+    'Flat_Bench_Leg_Pull-In', 'Flat_Bench_Lying_Leg_Raise', 'Flutter_Kicks', //
+    'Hyperextensions_With_No_Hyperextension_Bench', 'Incline_Push-Up', 'Push-Ups_With_Feet_Elevated', //
+    'Seated_Flat_Bench_Leg_Pull-In', 'Seated_Leg_Tucks', //
+  ]),
+  (['body only', 'chair'], ['Front_Leg_Raises', 'Leg_Lift', 'Side_Leg_Raises']),
+  // The bar of a Smith machine, locked; the pads of a machine.
+  (['body only', 'machine'], [
+    'Incline_Push-Up_Close-Grip', 'Incline_Push-Up_Medium', 'Incline_Push-Up_Reverse_Grip', //
+    'Incline_Push-Up_Wide', 'Natural_Glute_Ham_Raise', //
+  ]),
+  (['body only', 'dumbbell'], ['Close-Grip_Push-Up_off_of_a_Dumbbell']),
+  (['body only', 'barbell'], ['Floor_Glute-Ham_Raise']),
+  (['body only', 'towel'], ['Standing_Towel_Triceps_Extension']),
   (['ab wheel'], ['Ab_Roller']),
   (['massage stick'], ['Anterior_Tibialis-SMR']),
   (['atlas stone trainer'], ['Atlas_Stone_Trainer']),

@@ -497,6 +497,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get typeOlympicLifting => 'Pesistica';
 
   @override
+  String get typeStrongman => 'Strongman';
+
+  @override
   String get typeCalisthenics => 'Calisthenics';
 
   @override
@@ -756,6 +759,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get equipmentTire => 'Pneumatico';
+
+  @override
+  String get equipmentTowel => 'Asciugamano';
 
   @override
   String get equipmentTrapBar => 'Trap bar';

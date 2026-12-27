@@ -943,6 +943,12 @@ abstract class AppLocalizations {
   /// **'Pesistica'**
   String get typeOlympicLifting;
 
+  /// No description provided for @typeStrongman.
+  ///
+  /// In it, this message translates to:
+  /// **'Strongman'**
+  String get typeStrongman;
+
   /// No description provided for @typeCalisthenics.
   ///
   /// In it, this message translates to:
@@ -1422,6 +1428,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Pneumatico'**
   String get equipmentTire;
+
+  /// No description provided for @equipmentTowel.
+  ///
+  /// In it, this message translates to:
+  /// **'Asciugamano'**
+  String get equipmentTowel;
 
   /// No description provided for @equipmentTrapBar.
   ///
