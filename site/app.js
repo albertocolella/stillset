@@ -67,12 +67,12 @@ class Demo extends Page {
       title: SQUAT,
       sub: [`Serie ${set} di 2`, `Set ${set} of 2`, `Serie ${set} de 2`, `Série ${set} de 2`, `Satz ${set} von 2`, `Série ${set} sur 2`],
       then: [
-        'Quando hai finito, tocca la spunta',
-        "When you're done, tap the check mark",
-        'Cuando termines, toca la marca de verificación',
-        'Quando terminar, toque no sinal de visto',
-        'Wenn du fertig bist, tippe auf das Häkchen',
-        'Quand tu as fini, touche la coche',
+        'Fai 10 ripetizioni, poi tocca la spunta',
+        'Do 10 reps, then tap the check mark',
+        'Haz 10 repeticiones y toca la marca de verificación',
+        'Faça 10 repetições e toque no sinal de visto',
+        'Mach 10 Wiederholungen, dann tippe auf das Häkchen',
+        'Fais 10 répétitions, puis touche la coche',
       ],
     });
     this.steps = [
@@ -106,6 +106,7 @@ class Demo extends Page {
       run: false, // la fa partire Inizia
       reps: 10,
       kg: 40,
+      wait: false, // la spunta arriva piano, ma non se si torna indietro a una serie
       lens: {},
       sets: {},
       fill: 0, // quanto del cerchio ha riempito Fatto
@@ -623,7 +624,7 @@ class Demo extends Page {
   }
   go(i) {
     const n = Math.max(0, Math.min(this.steps.length - 1, i));
-    this.setState({ i: n, left: this.len(n) || 0, reps: 10, run: true, fill: 0 });
+    this.setState({ i: n, left: this.len(n) || 0, reps: 10, run: true, fill: 0, wait: n > this.state.i });
   }
   vals() {
     const st = this.state,
@@ -751,6 +752,7 @@ class Demo extends Page {
       title: s.title[L],
       sub: s.sub[L],
       then: s.then[L],
+      thenInk: reps ? '#F4F4F5' : '#B4B4BC',
       // in pausa cerchio, scritta e pulsante sono azzurri, come nel recupero
       rest: paused ? 'respira' : '',
       phaseInk: paused ? '#6EA8FF' : '#F4F4F5',
@@ -791,7 +793,7 @@ class Demo extends Page {
       isDone: reps,
       isPause: !reps && st.run,
       isResume: paused,
-      look: reps ? 'simbolo tocca' : fresh ? 'tocca' : paused ? 'simbolo ferma' : 'simbolo',
+      look: reps ? 'simbolo tocca' + (st.wait ? ' arriva' : '') : fresh ? 'tocca' : paused ? 'simbolo ferma' : 'simbolo',
       main: free((e) => (reps ? this.done(e) : this.setState({ run: !st.run }))),
       back: free(() => this.go(st.i - 1)),
       skip: free((e) => this.next(e.currentTarget.closest('.telefono'))),
