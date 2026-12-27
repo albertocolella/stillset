@@ -943,6 +943,12 @@ abstract class AppLocalizations {
   /// **'Pesistica'**
   String get typeOlympicLifting;
 
+  /// No description provided for @typeStrongman.
+  ///
+  /// In it, this message translates to:
+  /// **'Strongman'**
+  String get typeStrongman;
+
   /// No description provided for @typeCalisthenics.
   ///
   /// In it, this message translates to:
@@ -1140,6 +1146,318 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Foam roller'**
   String get equipmentFoamRoll;
+
+  /// No description provided for @equipmentPullUpBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Sbarra'**
+  String get equipmentPullUpBar;
+
+  /// No description provided for @equipmentParallelBars.
+  ///
+  /// In it, this message translates to:
+  /// **'Parallele'**
+  String get equipmentParallelBars;
+
+  /// No description provided for @equipmentPlates.
+  ///
+  /// In it, this message translates to:
+  /// **'Dischi'**
+  String get equipmentPlates;
+
+  /// No description provided for @equipmentBox.
+  ///
+  /// In it, this message translates to:
+  /// **'Box o step'**
+  String get equipmentBox;
+
+  /// No description provided for @equipmentSuspension.
+  ///
+  /// In it, this message translates to:
+  /// **'Cinghie da sospensione'**
+  String get equipmentSuspension;
+
+  /// No description provided for @equipmentStretchStrap.
+  ///
+  /// In it, this message translates to:
+  /// **'Cinghia da stretching'**
+  String get equipmentStretchStrap;
+
+  /// No description provided for @equipmentSled.
+  ///
+  /// In it, this message translates to:
+  /// **'Slitta'**
+  String get equipmentSled;
+
+  /// No description provided for @equipmentCones.
+  ///
+  /// In it, this message translates to:
+  /// **'Coni'**
+  String get equipmentCones;
+
+  /// No description provided for @equipmentAbWheel.
+  ///
+  /// In it, this message translates to:
+  /// **'Ruota per addominali'**
+  String get equipmentAbWheel;
+
+  /// No description provided for @equipmentAtlasStone.
+  ///
+  /// In it, this message translates to:
+  /// **'Pietra di Atlante'**
+  String get equipmentAtlasStone;
+
+  /// No description provided for @equipmentAtlasTrainer.
+  ///
+  /// In it, this message translates to:
+  /// **'Attrezzo per pietra di Atlante'**
+  String get equipmentAtlasTrainer;
+
+  /// No description provided for @equipmentThickBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Bilanciere spesso'**
+  String get equipmentThickBar;
+
+  /// No description provided for @equipmentBackExtensionBench.
+  ///
+  /// In it, this message translates to:
+  /// **'Panca per iperestensioni'**
+  String get equipmentBackExtensionBench;
+
+  /// No description provided for @equipmentBackpack.
+  ///
+  /// In it, this message translates to:
+  /// **'Zaino'**
+  String get equipmentBackpack;
+
+  /// No description provided for @equipmentBalanceBoard.
+  ///
+  /// In it, this message translates to:
+  /// **'Tavoletta propriocettiva'**
+  String get equipmentBalanceBoard;
+
+  /// No description provided for @equipmentBattleRope.
+  ///
+  /// In it, this message translates to:
+  /// **'Battle rope'**
+  String get equipmentBattleRope;
+
+  /// No description provided for @equipmentBench.
+  ///
+  /// In it, this message translates to:
+  /// **'Panca'**
+  String get equipmentBench;
+
+  /// No description provided for @equipmentBicycle.
+  ///
+  /// In it, this message translates to:
+  /// **'Bicicletta'**
+  String get equipmentBicycle;
+
+  /// No description provided for @equipmentChains.
+  ///
+  /// In it, this message translates to:
+  /// **'Catene'**
+  String get equipmentChains;
+
+  /// No description provided for @equipmentChair.
+  ///
+  /// In it, this message translates to:
+  /// **'Sedia'**
+  String get equipmentChair;
+
+  /// No description provided for @equipmentCircusBell.
+  ///
+  /// In it, this message translates to:
+  /// **'Manubrio da circo'**
+  String get equipmentCircusBell;
+
+  /// No description provided for @equipmentClimbingRope.
+  ///
+  /// In it, this message translates to:
+  /// **'Fune per arrampicata'**
+  String get equipmentClimbingRope;
+
+  /// No description provided for @equipmentConansWheel.
+  ///
+  /// In it, this message translates to:
+  /// **'Ruota di Conan'**
+  String get equipmentConansWheel;
+
+  /// No description provided for @equipmentDeadliftFrame.
+  ///
+  /// In it, this message translates to:
+  /// **'Telaio con maniglie'**
+  String get equipmentDeadliftFrame;
+
+  /// No description provided for @equipmentDipBelt.
+  ///
+  /// In it, this message translates to:
+  /// **'Cintura per zavorra'**
+  String get equipmentDipBelt;
+
+  /// No description provided for @equipmentFarmersHandles.
+  ///
+  /// In it, this message translates to:
+  /// **'Maniglie con pesi'**
+  String get equipmentFarmersHandles;
+
+  /// No description provided for @equipmentFlotationBelt.
+  ///
+  /// In it, this message translates to:
+  /// **'Cintura galleggiante'**
+  String get equipmentFlotationBelt;
+
+  /// No description provided for @equipmentHarness.
+  ///
+  /// In it, this message translates to:
+  /// **'Imbracatura'**
+  String get equipmentHarness;
+
+  /// No description provided for @equipmentHeadHarness.
+  ///
+  /// In it, this message translates to:
+  /// **'Imbracatura per la testa'**
+  String get equipmentHeadHarness;
+
+  /// No description provided for @equipmentHeavyBag.
+  ///
+  /// In it, this message translates to:
+  /// **'Sacco da boxe'**
+  String get equipmentHeavyBag;
+
+  /// No description provided for @equipmentHurdles.
+  ///
+  /// In it, this message translates to:
+  /// **'Ostacoli'**
+  String get equipmentHurdles;
+
+  /// No description provided for @equipmentJumpRope.
+  ///
+  /// In it, this message translates to:
+  /// **'Corda per saltare'**
+  String get equipmentJumpRope;
+
+  /// No description provided for @equipmentKeg.
+  ///
+  /// In it, this message translates to:
+  /// **'Barile'**
+  String get equipmentKeg;
+
+  /// No description provided for @equipmentKickboard.
+  ///
+  /// In it, this message translates to:
+  /// **'Tavoletta da nuoto'**
+  String get equipmentKickboard;
+
+  /// No description provided for @equipmentLiftingBlock.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso con maniglia'**
+  String get equipmentLiftingBlock;
+
+  /// No description provided for @equipmentLog.
+  ///
+  /// In it, this message translates to:
+  /// **'Tronco'**
+  String get equipmentLog;
+
+  /// No description provided for @equipmentMassageStick.
+  ///
+  /// In it, this message translates to:
+  /// **'Bastone per massaggio'**
+  String get equipmentMassageStick;
+
+  /// No description provided for @equipmentPole.
+  ///
+  /// In it, this message translates to:
+  /// **'Palo'**
+  String get equipmentPole;
+
+  /// No description provided for @equipmentPool.
+  ///
+  /// In it, this message translates to:
+  /// **'Piscina'**
+  String get equipmentPool;
+
+  /// No description provided for @equipmentRings.
+  ///
+  /// In it, this message translates to:
+  /// **'Anelli'**
+  String get equipmentRings;
+
+  /// No description provided for @equipmentRowingBoat.
+  ///
+  /// In it, this message translates to:
+  /// **'Barca a remi'**
+  String get equipmentRowingBoat;
+
+  /// No description provided for @equipmentSandbag.
+  ///
+  /// In it, this message translates to:
+  /// **'Sacco di sabbia'**
+  String get equipmentSandbag;
+
+  /// No description provided for @equipmentSkates.
+  ///
+  /// In it, this message translates to:
+  /// **'Pattini'**
+  String get equipmentSkates;
+
+  /// No description provided for @equipmentSledgehammer.
+  ///
+  /// In it, this message translates to:
+  /// **'Mazza'**
+  String get equipmentSledgehammer;
+
+  /// No description provided for @equipmentSlider.
+  ///
+  /// In it, this message translates to:
+  /// **'Pattino scorrevole'**
+  String get equipmentSlider;
+
+  /// No description provided for @equipmentStick.
+  ///
+  /// In it, this message translates to:
+  /// **'Bastone'**
+  String get equipmentStick;
+
+  /// No description provided for @equipmentTire.
+  ///
+  /// In it, this message translates to:
+  /// **'Pneumatico'**
+  String get equipmentTire;
+
+  /// No description provided for @equipmentTowel.
+  ///
+  /// In it, this message translates to:
+  /// **'Asciugamano'**
+  String get equipmentTowel;
+
+  /// No description provided for @equipmentTrapBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Trap bar'**
+  String get equipmentTrapBar;
+
+  /// No description provided for @equipmentTrekkingPoles.
+  ///
+  /// In it, this message translates to:
+  /// **'Bastoncini da trekking'**
+  String get equipmentTrekkingPoles;
+
+  /// No description provided for @equipmentWristRoller.
+  ///
+  /// In it, this message translates to:
+  /// **'Rullo per polsi'**
+  String get equipmentWristRoller;
+
+  /// No description provided for @equipmentYoke.
+  ///
+  /// In it, this message translates to:
+  /// **'Giogo'**
+  String get equipmentYoke;
 
   /// No description provided for @equipmentTagHint.
   ///
@@ -2674,7 +2992,7 @@ abstract class AppLocalizations {
   /// No description provided for @muscleHamstrings.
   ///
   /// In it, this message translates to:
-  /// **'Femorali'**
+  /// **'Bicipiti femorali'**
   String get muscleHamstrings;
 
   /// No description provided for @muscleLats.
@@ -2724,6 +3042,186 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tricipiti'**
   String get muscleTriceps;
+
+  /// No description provided for @muscleUpperChest.
+  ///
+  /// In it, this message translates to:
+  /// **'Petto alto'**
+  String get muscleUpperChest;
+
+  /// No description provided for @muscleMiddleChest.
+  ///
+  /// In it, this message translates to:
+  /// **'Petto centrale'**
+  String get muscleMiddleChest;
+
+  /// No description provided for @muscleLowerChest.
+  ///
+  /// In it, this message translates to:
+  /// **'Petto basso'**
+  String get muscleLowerChest;
+
+  /// No description provided for @muscleFrontDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'Deltoide anteriore'**
+  String get muscleFrontDelts;
+
+  /// No description provided for @muscleSideDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'Deltoide laterale'**
+  String get muscleSideDelts;
+
+  /// No description provided for @muscleRearDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'Deltoide posteriore'**
+  String get muscleRearDelts;
+
+  /// No description provided for @muscleObliques.
+  ///
+  /// In it, this message translates to:
+  /// **'Obliqui'**
+  String get muscleObliques;
+
+  /// No description provided for @hintQuadriceps.
+  ///
+  /// In it, this message translates to:
+  /// **'davanti alla coscia'**
+  String get hintQuadriceps;
+
+  /// No description provided for @hintHamstrings.
+  ///
+  /// In it, this message translates to:
+  /// **'dietro la coscia'**
+  String get hintHamstrings;
+
+  /// No description provided for @hintGlutes.
+  ///
+  /// In it, this message translates to:
+  /// **'sedere'**
+  String get hintGlutes;
+
+  /// No description provided for @hintCalves.
+  ///
+  /// In it, this message translates to:
+  /// **'sotto il ginocchio'**
+  String get hintCalves;
+
+  /// No description provided for @hintAdductors.
+  ///
+  /// In it, this message translates to:
+  /// **'interno coscia'**
+  String get hintAdductors;
+
+  /// No description provided for @hintAbductors.
+  ///
+  /// In it, this message translates to:
+  /// **'esterno anca'**
+  String get hintAbductors;
+
+  /// No description provided for @hintLats.
+  ///
+  /// In it, this message translates to:
+  /// **'ai lati della schiena'**
+  String get hintLats;
+
+  /// No description provided for @hintMiddleBack.
+  ///
+  /// In it, this message translates to:
+  /// **'fra le scapole'**
+  String get hintMiddleBack;
+
+  /// No description provided for @hintTraps.
+  ///
+  /// In it, this message translates to:
+  /// **'fra collo e spalle'**
+  String get hintTraps;
+
+  /// No description provided for @hintLowerBack.
+  ///
+  /// In it, this message translates to:
+  /// **'in fondo alla schiena'**
+  String get hintLowerBack;
+
+  /// No description provided for @hintUpperChest.
+  ///
+  /// In it, this message translates to:
+  /// **'verso le clavicole'**
+  String get hintUpperChest;
+
+  /// No description provided for @hintMiddleChest.
+  ///
+  /// In it, this message translates to:
+  /// **'al centro'**
+  String get hintMiddleChest;
+
+  /// No description provided for @hintLowerChest.
+  ///
+  /// In it, this message translates to:
+  /// **'verso le costole'**
+  String get hintLowerChest;
+
+  /// No description provided for @hintFrontDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'davanti alla spalla'**
+  String get hintFrontDelts;
+
+  /// No description provided for @hintSideDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'di lato'**
+  String get hintSideDelts;
+
+  /// No description provided for @hintRearDelts.
+  ///
+  /// In it, this message translates to:
+  /// **'dietro la spalla'**
+  String get hintRearDelts;
+
+  /// No description provided for @hintBiceps.
+  ///
+  /// In it, this message translates to:
+  /// **'davanti al braccio'**
+  String get hintBiceps;
+
+  /// No description provided for @hintTriceps.
+  ///
+  /// In it, this message translates to:
+  /// **'dietro il braccio'**
+  String get hintTriceps;
+
+  /// No description provided for @hintForearms.
+  ///
+  /// In it, this message translates to:
+  /// **'dal gomito al polso'**
+  String get hintForearms;
+
+  /// No description provided for @hintAbdominals.
+  ///
+  /// In it, this message translates to:
+  /// **'davanti alla pancia'**
+  String get hintAbdominals;
+
+  /// No description provided for @hintObliques.
+  ///
+  /// In it, this message translates to:
+  /// **'ai lati della pancia'**
+  String get hintObliques;
+
+  /// No description provided for @muscleGroupWhole.
+  ///
+  /// In it, this message translates to:
+  /// **'{group}: tutto il gruppo. Se vuoi, solo:'**
+  String muscleGroupWhole(String group);
+
+  /// No description provided for @muscleGroupOnly.
+  ///
+  /// In it, this message translates to:
+  /// **'{group}: solo'**
+  String muscleGroupOnly(String group);
 
   /// No description provided for @groupLegs.
   ///
@@ -3420,6 +3918,276 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Scegli questo esercizio'**
   String get chooseThisExercise;
+
+  /// No description provided for @legLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Gamba sinistra'**
+  String get legLeft;
+
+  /// No description provided for @legRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Gamba destra'**
+  String get legRight;
+
+  /// No description provided for @armLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Braccio sinistro'**
+  String get armLeft;
+
+  /// No description provided for @armRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Braccio destro'**
+  String get armRight;
+
+  /// No description provided for @bodyLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Lato sinistro'**
+  String get bodyLeft;
+
+  /// No description provided for @bodyRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Lato destro'**
+  String get bodyRight;
+
+  /// No description provided for @legLeftShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Sinistra'**
+  String get legLeftShort;
+
+  /// No description provided for @legRightShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Destra'**
+  String get legRightShort;
+
+  /// No description provided for @sideLeftShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Sinistro'**
+  String get sideLeftShort;
+
+  /// No description provided for @sideRightShort.
+  ///
+  /// In it, this message translates to:
+  /// **'Destro'**
+  String get sideRightShort;
+
+  /// No description provided for @nowLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora a sinistra'**
+  String get nowLeft;
+
+  /// No description provided for @nowRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Ora a destra'**
+  String get nowRight;
+
+  /// No description provided for @thenSide.
+  ///
+  /// In it, this message translates to:
+  /// **'Poi: {side}'**
+  String thenSide(String side);
+
+  /// No description provided for @perSide.
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} per lato'**
+  String perSide(String amount);
+
+  /// No description provided for @inTotal.
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} in totale'**
+  String inTotal(String amount);
+
+  /// No description provided for @startFromLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia dalla sinistra'**
+  String get startFromLeft;
+
+  /// No description provided for @startFromRight.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia dalla destra'**
+  String get startFromRight;
+
+  /// No description provided for @repsPerSide.
+  ///
+  /// In it, this message translates to:
+  /// **'Rip. per lato'**
+  String get repsPerSide;
+
+  /// No description provided for @durationPerSide.
+  ///
+  /// In it, this message translates to:
+  /// **'Durata per lato'**
+  String get durationPerSide;
+
+  /// No description provided for @prefStartSide.
+  ///
+  /// In it, this message translates to:
+  /// **'Inizia da'**
+  String get prefStartSide;
+
+  /// No description provided for @prefStartSideHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Negli esercizi un lato alla volta'**
+  String get prefStartSideHint;
+
+  /// No description provided for @prefTrainedSides.
+  ///
+  /// In it, this message translates to:
+  /// **'Lati da allenare'**
+  String get prefTrainedSides;
+
+  /// No description provided for @prefTrainedSidesHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Gambe e braccia'**
+  String get prefTrainedSidesHint;
+
+  /// No description provided for @allSides.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti'**
+  String get allSides;
+
+  /// No description provided for @trainedSidesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Negli esercizi un lato alla volta l\'app ti guida solo su quelli che scegli.'**
+  String get trainedSidesBody;
+
+  /// No description provided for @trainedSidesNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Le tue routine non cambiano: se torni a \"Entrambe\", torna tutto com\'era.'**
+  String get trainedSidesNote;
+
+  /// No description provided for @bothLimbs.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrambe'**
+  String get bothLimbs;
+
+  /// No description provided for @bothArms.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrambe'**
+  String get bothArms;
+
+  /// No description provided for @bothSides.
+  ///
+  /// In it, this message translates to:
+  /// **'Entrambi'**
+  String get bothSides;
+
+  /// No description provided for @rightAndLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'Destra e sinistra'**
+  String get rightAndLeft;
+
+  /// No description provided for @sideModeOne.
+  ///
+  /// In it, this message translates to:
+  /// **'Un lato alla volta'**
+  String get sideModeOne;
+
+  /// No description provided for @sideModeOneHint.
+  ///
+  /// In it, this message translates to:
+  /// **'{amount} da una parte, poi {amount} dall\'altra.'**
+  String sideModeOneHint(String amount);
+
+  /// No description provided for @sideModeAlternating.
+  ///
+  /// In it, this message translates to:
+  /// **'Alternati'**
+  String get sideModeAlternating;
+
+  /// No description provided for @sideModeAlternatingHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambi a ogni ripetizione, {amount} in totale.'**
+  String sideModeAlternatingHint(String amount);
+
+  /// No description provided for @sideModeTogether.
+  ///
+  /// In it, this message translates to:
+  /// **'Non dividere'**
+  String get sideModeTogether;
+
+  /// No description provided for @sideModeTogetherHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Conti tu.'**
+  String get sideModeTogetherHint;
+
+  /// No description provided for @sidesToDo.
+  ///
+  /// In it, this message translates to:
+  /// **'Lati da fare'**
+  String get sidesToDo;
+
+  /// No description provided for @asInProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'Come nel Profilo'**
+  String get asInProfile;
+
+  /// No description provided for @askSidesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'{name} si fa un lato alla volta'**
+  String askSidesTitle(String name);
+
+  /// No description provided for @askSidesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Vuoi che l\'app ti guidi prima su un lato e poi sull\'altro? Diventa {sets}.'**
+  String askSidesBody(String sets);
+
+  /// No description provided for @askSidesNo.
+  ///
+  /// In it, this message translates to:
+  /// **'Lascia così'**
+  String get askSidesNo;
+
+  /// No description provided for @askSidesYes.
+  ///
+  /// In it, this message translates to:
+  /// **'Sì, dividi'**
+  String get askSidesYes;
+
+  /// No description provided for @oneSideToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Fai un lato solo'**
+  String get oneSideToday;
+
+  /// No description provided for @bothSidesToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Fai entrambi i lati'**
+  String get bothSidesToday;
+
+  /// No description provided for @onlySide.
+  ///
+  /// In it, this message translates to:
+  /// **'solo {side}'**
+  String onlySide(String side);
 }
 
 class _AppLocalizationsDelegate

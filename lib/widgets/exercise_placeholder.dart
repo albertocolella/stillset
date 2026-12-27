@@ -142,6 +142,53 @@ class _EquipmentPainter extends CustomPainter {
           ..lineTo(34, -20)
           ..arcToPoint(const Offset(34, 20), radius: const Radius.elliptical(12, 20))
           ..lineTo(-34, 20);
+      case Equipment.pullUpBar:
+        line([(-38, 46), (-38, -34), (38, -34), (38, 46)]);
+        line([(-48, 46), (-28, 46)]);
+        line([(28, 46), (48, 46)]);
+        for (final s in [-1.0, 1.0]) {
+          box(s * 17, -34, 12, 10, 4);
+        }
+      case Equipment.parallelBars:
+        // One bar behind the other, each on two legs.
+        line([(-46, -14), (22, -14)]);
+        line([(-22, -34), (46, -34)]);
+        for (final x in [-38.0, 14.0]) {
+          line([(x, -14), (x, 44)]);
+        }
+        for (final x in [-14.0, 38.0]) {
+          line([(x, -34), (x, 24)]);
+        }
+      case Equipment.plates:
+        circle(0, 0, 42);
+        circle(0, 0, 30);
+        circle(0, 0, 7);
+      case Equipment.box:
+        line([(-36, -14), (12, -14), (12, 40), (-36, 40), (-36, -14), (-12, -36), (36, -36), (36, 18), (12, 40)]);
+        line([(12, -14), (36, -36)]);
+      case Equipment.suspension:
+        circle(0, -40, 6);
+        for (final s in [-1.0, 1.0]) {
+          line([(s * 3, -34), (s * 24, 14), (s * 36, 38), (s * 12, 38), (s * 24, 14)]);
+        }
+      case Equipment.stretchStrap:
+        // A strap with a loop at each end.
+        p
+          ..addOval(const Rect.fromLTRB(-46, -40, -18, -8))
+          ..addOval(const Rect.fromLTRB(18, 8, 46, 40))
+          ..moveTo(-20, -16)
+          ..cubicTo(16, -2, -16, 2, 20, 16);
+      case Equipment.sled:
+        line([(-46, 24), (-34, 36), (44, 36)]);
+        line([(-30, 36), (-22, 18), (38, 18), (38, 36)]);
+        line([(28, 18), (28, -40)]);
+        line([(8, 18), (8, -40)]);
+        box(-8, 10, 20, 16, 3);
+      case Equipment.cones:
+        line([(-6, -40), (6, -40), (24, 34), (-24, 34), (-6, -40)]);
+        line([(-38, 34), (38, 34), (38, 42), (-38, 42), (-38, 34)]);
+        line([(-12, -14), (12, -14)]);
+        line([(-18, 10), (18, 10)]);
     }
     return p;
   }

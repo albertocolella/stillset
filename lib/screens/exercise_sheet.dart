@@ -232,6 +232,7 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
                     SectionLabel(l.mainMuscle),
                     const SizedBox(height: 8),
                     DropdownButtonFormField<Muscle>(
+                      isExpanded: true,
                       initialValue: _muscle,
                       items: [
                         for (final m in [...Muscle.values]..sort((a, b) => fmt.muscle(a).compareTo(fmt.muscle(b))))

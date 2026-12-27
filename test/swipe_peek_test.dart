@@ -141,6 +141,9 @@ void main() {
     // The sets still have to show it, until one of them is swiped away.
     screen = config();
     await open(tester);
+    // On this short screen the sets are further down.
+    await tester.drag(find.byType(ListView).first, const Offset(0, -150));
+    await tester.pump();
     expect(await furthest(tester, set0), closeTo(SwipePeek.distance, 0.1));
     await tester.drag(set0, const Offset(-400, 0));
     await tester.pumpAndSettle();

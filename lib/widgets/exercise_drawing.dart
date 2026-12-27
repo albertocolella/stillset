@@ -1,12 +1,19 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:isolate';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../models/exercise.dart';
+import '../models/sides.dart';
+import '../models/exercise_sides.dart';
+import '../models/exercise_tempo.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
 import 'body_muscles.dart';
+import 'drawing_motion.dart';
 
 /// The line drawings of an exercise: a few poses from start to end, for each
 /// body, with the muscles at work.
@@ -67,23 +74,27 @@ class ExerciseDrawingData {
     );
   }
 
-  static final _command = RegExp(r'([Mlc])([^Mlc]*)');
-  static final _number = RegExp(r'-?(?:\d+\.?\d*|\.\d+)');
+  static Path parsePath(String d) => _pathOf(Outline.parse(d));
 
-  /// Reads the only three SVG commands the drawings use: M (move to), l and
-  /// c (line and curve, relative). The z that ends a muscle is skipped: filling
-  /// closes the shape anyway.
-  static Path parsePath(String d) {
+  /// The path of [outline], with every point moved by a [part] of [steps].
+  static Path _pathOf(Outline outline, [Float32List? steps, double part = 0]) {
     final path = Path();
-    for (final m in _command.allMatches(d)) {
-      final n = [for (final v in _number.allMatches(m[2]!)) double.parse(v[0]!)];
-      switch (m[1]) {
-        case 'M':
-          path.moveTo(n[0], n[1]);
-        case 'l':
-          path.relativeLineTo(n[0], n[1]);
-        case 'c':
-          path.relativeCubicTo(n[0], n[1], n[2], n[3], n[4], n[5]);
+    final p = outline.points;
+    var i = 0;
+    double next() {
+      final v = steps == null ? p[i] : p[i] + steps[i] * part;
+      i++;
+      return v;
+    }
+
+    for (final verb in outline.verbs) {
+      switch (verb) {
+        case 0:
+          path.moveTo(next(), next());
+        case 1:
+          path.lineTo(next(), next());
+        default:
+          path.cubicTo(next(), next(), next(), next(), next(), next());
       }
     }
     return path;
@@ -93,20 +104,34 @@ class ExerciseDrawingData {
 /// One pose of a drawing. Its paths are read only when it is shown: a picture in
 /// a list needs one pose out of all those of both bodies.
 class DrawingPose {
-  DrawingPose(this._source, [this._primary, this._secondary]);
+  DrawingPose(String source, [String? primary, String? secondary])
+      : this._([source, primary ?? '', secondary ?? ''], null, null, 0);
 
-  final String _source;
-  final String? _primary;
-  final String? _secondary;
+  DrawingPose._(this.sources, this._from, this._steps, this._part);
+
+  /// The white lines, the muscles that work most and the ones that help.
+  final List<String> sources;
+
+  /// Set on a pose on its way to another one, see [towards].
+  final DrawingPose? _from;
+  final List<Float32List>? _steps;
+  final double _part;
+
+  late final List<Outline> _outlines = _from?._outlines ?? [for (final d in sources) Outline.parse(d)];
 
   /// The white lines.
-  late final Path path = ExerciseDrawingData.parsePath(_source);
+  late final Path path = _pathAt(0);
 
   /// The muscles that work most and the ones that help, as shapes to fill.
-  late final Path primary = _area(_primary);
-  late final Path secondary = _area(_secondary);
+  late final Path primary = _pathAt(1)..fillType = PathFillType.evenOdd;
+  late final Path secondary = _pathAt(2)..fillType = PathFillType.evenOdd;
 
-  static Path _area(String? d) => ExerciseDrawingData.parsePath(d ?? '')..fillType = PathFillType.evenOdd;
+  Path _pathAt(int i) => ExerciseDrawingData._pathOf(_outlines[i], _steps?[i], _part);
+
+  /// This pose a [part] of the way to the next or the previous one, which
+  /// [steps] lead to.
+  DrawingPose towards(List<Float32List> steps, double part) =>
+      part == 0 ? this : DrawingPose._(sources, this, steps, part);
 }
 
 /// The drawing of an exercise, moving back and forth between its poses, or
@@ -119,35 +144,56 @@ class ExerciseDrawing extends StatefulWidget {
     required this.sex,
     required this.placeholder,
     this.still = false,
+    this.tempo = ExerciseTempo.steady,
+    this.smooth = false,
     this.bodyMap,
     this.onBodyMapTap,
+    this.side,
   });
 
   final String exerciseId;
   final Sex? sex;
   final Widget placeholder;
   final bool still;
+  final ExerciseTempo tempo;
+
+  /// Fills in the movement between the poses, for large pictures: small ones
+  /// don't show the difference. Quick exercises do without.
+  final bool smooth;
 
   /// The exercise whose muscles a small figure in a corner sums up; null for
   /// none.
   final Exercise? bodyMap;
   final VoidCallback? onBodyMapTap;
 
-  /// From the first pose to the last and back, however many there are.
-  static const cycle = Duration(milliseconds: 2400);
+  /// The side to show at work: the drawing is mirrored when it shows the
+  /// other one.
+  final BodySide? side;
 
-  /// The pose shown at [t], from 0 to 1 along the [cycle]. The movement slows
-  /// down at both ends, like a real one.
-  static int poseAt(double t, int poses) =>
-      ((1 - math.cos(t * 2 * math.pi)) / 2 * (poses - 1)).round();
+  /// Where the movement is at [t], from 0 to 1 along the cycle of [tempo]: 0 is
+  /// the first of the [poses], 1 the second and so on. It slows down where it
+  /// turns, like a real one, and half way too when there are two movements.
+  static double placeAt(double t, int poses, ExerciseTempo tempo) {
+    final way = 1 - (1 - 2 * t).abs();
+    double ease(double x) => (1 - math.cos(x * math.pi)) / 2;
+    final done = switch (tempo) {
+      ExerciseTempo.twofold => way < .5 ? ease(way * 2) / 2 : .5 + ease(way * 2 - 1) / 2,
+      _ => ease(way),
+    };
+    return done * (poses - 1);
+  }
 
   @override
   State<ExerciseDrawing> createState() => _ExerciseDrawingState();
 }
 
 class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProviderStateMixin {
-  late final _controller = AnimationController(vsync: this, duration: ExerciseDrawing.cycle);
+  late final _controller = AnimationController(vsync: this, duration: widget.tempo.cycle);
   ExerciseDrawingData? _data;
+
+  /// The movement between the poses of [_stepsOf], once it is worked out.
+  List<Steps?>? _steps;
+  List<DrawingPose>? _stepsOf;
 
   /// Whether the drawing was looked for: until then the box stays empty, so
   /// the placeholder doesn't flash before a drawing.
@@ -167,6 +213,11 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
       _data = null;
       _looked = false;
       _load();
+    }
+    if (old.tempo != widget.tempo) {
+      _controller
+        ..stop()
+        ..duration = widget.tempo.cycle;
     }
     _animate();
   }
@@ -190,6 +241,30 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
       return;
     }
     if (!_controller.isAnimating) _controller.repeat();
+    if (widget.smooth && widget.tempo != ExerciseTempo.quick) unawaited(_fillIn(_data!.framesFor(widget.sex)));
+  }
+
+  /// Works out the movement between [frames], aside: it takes about a second,
+  /// and until then the bare poses go by.
+  Future<void> _fillIn(List<DrawingPose> frames) async {
+    if (identical(frames, _stepsOf)) return;
+    _stepsOf = frames;
+    _steps = null;
+    final poses = [for (final f in frames) f.sources];
+    final steps = await _stepsAside(poses);
+    if (mounted && identical(frames, _stepsOf)) _steps = steps;
+  }
+
+  /// Static, so that the isolate gets the poses and nothing else.
+  static Future<List<Steps?>> _stepsAside(List<List<String>> poses) => Isolate.run(() => stepsBetween(poses));
+
+  DrawingPose _poseNow(List<DrawingPose> frames) {
+    final place = ExerciseDrawing.placeAt(_controller.value, frames.length, widget.tempo);
+    final i = place.floor(), part = place - i;
+    final steps = identical(frames, _stepsOf) ? _steps : null;
+    if (steps == null || i >= steps.length || steps[i] == null) return frames[place.round()];
+    final (:there, :back) = steps[i]!;
+    return part < .5 ? frames[i].towards(there, part) : frames[i + 1].towards(back, 1 - part);
   }
 
   @override
@@ -213,18 +288,20 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
             painter: DrawingPainter(
               widget.still
                   ? frames.last
-                  : frames[ExerciseDrawing.poseAt(_controller.value, frames.length)],
+                  : _poseNow(frames),
               fill: widget.still,
             ),
           ),
         ),
       ),
     );
-    if (map == null) return drawing;
+    final mirror = widget.side != null && drawnSide(widget.exerciseId) == widget.side!.other;
+    final facing = mirror ? Transform.flip(flipX: true, child: drawing) : drawing;
+    if (map == null) return facing;
     return Stack(
       fit: StackFit.expand,
       children: [
-        drawing,
+        facing,
         Align(
           alignment: _data!.mapCorner,
           child: BodyMuscles(

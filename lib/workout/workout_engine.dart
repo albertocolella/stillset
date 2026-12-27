@@ -2,11 +2,13 @@ import 'dart:collection';
 
 import '../models/exercise.dart';
 import '../models/routine.dart';
+import '../models/sides.dart';
 import 'routine_changes.dart';
 import 'session_log.dart';
 
 enum StepKind {
-  /// The soft "Pronto" countdown before an exercise.
+  /// The soft "Pronto" countdown before an exercise, or between the two
+  /// sides of a timed set (see [WorkoutStep.isSideChange]).
   ready,
 
   /// A set: timed sets end by themselves, rep sets end on "Fatto".
@@ -85,6 +87,8 @@ class WorkoutStep {
     required this.exerciseIndex,
     this.setIndex = 0,
     this.duration,
+    this.side,
+    this.part = 0,
   });
 
   final StepKind kind;
@@ -97,6 +101,14 @@ class WorkoutStep {
   /// Null for rep sets and the end of the warm-up, which have no time limit.
   final Duration? duration;
 
+  /// The side of the set that is being done, or comes next; null when the
+  /// exercise does not split its sets.
+  final BodySide? side;
+
+  /// 1 for the second side of a set.
+  final int part;
+
+  bool get isSideChange => kind == StepKind.ready && part > 0;
   bool get isTimed => duration != null;
   bool get isRest => kind == StepKind.restSet || kind == StepKind.restExercise;
 }
@@ -129,6 +141,8 @@ class UpcomingAlert {
     this.restLength,
     this.stepKey,
     this.lasts,
+    this.exercise,
+    this.side,
   });
 
   final DateTime at;
@@ -151,6 +165,11 @@ class UpcomingAlert {
 
   /// For [AlertKind.rest], how long it lasts.
   final Duration? restLength;
+
+  /// The side of the set that starts, or comes after the rest, and the
+  /// exercise it is about.
+  final RoutineExercise? exercise;
+  final BodySide? side;
 }
 
 /// Runs a workout session: one routine, or several linked ones.
@@ -167,6 +186,7 @@ class WorkoutEngine {
     this.earlierSwaps = const [],
     this.roundOffset = 0,
     this.firstReady,
+    this.sidePrefs = const SidePrefs(),
   })
       : _routines = [...routines],
         startedAt = earlier?.startedAt ?? now,
@@ -191,7 +211,7 @@ class WorkoutEngine {
     }
     exerciseCount = routines.fold(0, (n, r) => n + r.exercises.length);
     _actualSets = [
-      for (final e in exercises) [...e.exercise.sets],
+      for (final e in exercises) _toDo(e.exercise),
     ];
     // An extra round goes on with the weights of the ones before.
     for (final c in earlierChanges) {
@@ -217,6 +237,9 @@ class WorkoutEngine {
   }
 
   final List<Routine> _routines;
+
+  /// What Profilo says of the two sides, as it was when the workout began.
+  final SidePrefs sidePrefs;
   late final List<Routine> routines = UnmodifiableListView(_routines);
   final DateTime startedAt;
 
@@ -261,7 +284,30 @@ class WorkoutEngine {
   /// The values that will be logged for each set: the plan, changed by the
   /// +/− controls during the workout.
   late final List<List<PlannedSet>> _actualSets;
-  final Map<(int, int), PerformedSet> _done = {};
+
+  /// The same for the second side of a set, where it was changed by hand;
+  /// otherwise it is the plan, with the weight of the first side.
+  final Map<(int, int), PlannedSet> _otherSide = {};
+  final Map<(int, int, BodySide?), PerformedSet> _done = {};
+
+  List<PlannedSet> _toDo(RoutineExercise e) => [for (final s in e.sets) e.setToDo(s, sidePrefs)];
+
+  /// The set to do for the exercise at [k], for one side.
+  PlannedSet targetOf(int k, int j) {
+    final e = exercises[k].exercise;
+    return e.setToDo(e.sets[j], sidePrefs);
+  }
+
+  PlannedSet _valueOf(int k, int j, int part) => part == 0
+      ? _actualSets[k][j]
+      : _otherSide[(k, j)] ?? targetOf(k, j).withWeight(_actualSets[k][j].weightKg);
+
+  void _setValue(int k, int j, int part, PlannedSet value) =>
+      part == 0 ? _actualSets[k][j] = value : _otherSide[(k, j)] = value;
+
+  /// The side a set of the exercise at [k] starts from, null when it isn't
+  /// split.
+  BodySide? startSideOf(int k) => exercises[k].exercise.startSide(sidePrefs);
 
   int _index = 0;
   DateTime _stepStartedAt;
@@ -281,7 +327,7 @@ class WorkoutEngine {
       final routine = exercises[first].routine;
       final ready = first == 0 ? firstReady ?? routine.readyCountdown : routine.readyCountdown;
       if (ready > Duration.zero) {
-        steps.add(WorkoutStep(kind: StepKind.ready, exerciseIndex: first, duration: ready));
+        steps.add(WorkoutStep(kind: StepKind.ready, exerciseIndex: first, duration: ready, side: _firstPart(first)));
       }
       var rounds = 0;
       for (var i = first; i <= last; i++) {
@@ -295,7 +341,28 @@ class WorkoutEngine {
         for (var i = first; i <= last; i++) {
           final e = exercises[i].exercise;
           if (j < e.sets.length) {
-            steps.add(WorkoutStep(kind: StepKind.work, exerciseIndex: i, setIndex: j, duration: e.sets[j].duration));
+            final duration = targetOf(i, j).duration;
+            for (final (part, side) in e.partsOfSet(sidePrefs).indexed) {
+              // With reps the person changes side at their own pace.
+              if (part > 0 && duration != null && routine.readyCountdown > Duration.zero) {
+                steps.add(WorkoutStep(
+                  kind: StepKind.ready,
+                  exerciseIndex: i,
+                  setIndex: j,
+                  duration: routine.readyCountdown,
+                  side: side,
+                  part: part,
+                ));
+              }
+              steps.add(WorkoutStep(
+                kind: StepKind.work,
+                exerciseIndex: i,
+                setIndex: j,
+                duration: duration,
+                side: side,
+                part: part,
+              ));
+            }
           }
         }
         // A drop set follows the set before it with no rest.
@@ -304,7 +371,13 @@ class WorkoutEngine {
             upcoming.every((i) => exercises[i].exercise.sets[j + 1].type == SetType.drop);
         if (j < rounds - 1 && rest > Duration.zero && !drop) {
           final next = upcoming.first;
-          steps.add(WorkoutStep(kind: StepKind.restSet, exerciseIndex: next, setIndex: j + 1, duration: rest));
+          steps.add(WorkoutStep(
+            kind: StepKind.restSet,
+            exerciseIndex: next,
+            setIndex: j + 1,
+            duration: rest,
+            side: _firstPart(next),
+          ));
         }
       }
       if (last < exercises.length - 1 &&
@@ -316,10 +389,25 @@ class WorkoutEngine {
           kind: StepKind.restExercise,
           exerciseIndex: last + 1,
           duration: routine.restBetweenExercises,
+          side: _firstPart(last + 1),
         ));
       }
       k = last + 1;
     }
+  }
+
+  BodySide? _firstPart(int k) => exercises[k].exercise.partsOfSet(sidePrefs).first;
+
+  /// Builds the steps again after an exercise changed how it is done, and
+  /// stays on the same one, found by what it is: the steps before it may be
+  /// more or fewer now.
+  void _rebuildAround() {
+    final old = step!;
+    _buildSteps();
+    int find(StepKind kind, int part) => steps.indexWhere(
+        (s) => s.kind == kind && s.exerciseIndex == old.exerciseIndex && s.setIndex == old.setIndex && s.part == part);
+    // The countdown to the other side, or that side itself, may be gone.
+    _index = [find(old.kind, old.part), find(StepKind.work, old.part), find(StepKind.work, 0)].firstWhere((i) => i >= 0);
   }
 
   // ---- State ----
@@ -345,7 +433,7 @@ class WorkoutEngine {
   /// The set being done, or about to be done after a rest or the countdown.
   int get currentSetIndex => step?.setIndex ?? 0;
 
-  PlannedSet get currentSet => _actualSets[step?.exerciseIndex ?? 0][currentSetIndex];
+  PlannedSet get currentSet => _valueOf(step?.exerciseIndex ?? 0, currentSetIndex, step?.part ?? 0);
 
   /// Time spent in the current step, pauses excluded.
   Duration elapsedInStep(DateTime now) => (_pausedAt ?? now).difference(_stepStartedAt);
@@ -398,12 +486,14 @@ class WorkoutEngine {
     for (var k = 0; k < exercises.length; k++) {
       final total = exercises[k].exercise.sets.length;
       var done = 0.0;
+      final parts = exercises[k].exercise.partsOfSet(sidePrefs);
       for (var j = 0; j < total; j++) {
-        if (_done.containsKey((k, j))) done += 1;
+        final sides = _done.keys.where((d) => d.$1 == k && d.$2 == j).length;
+        done += (sides / parts.length).clamp(0.0, 1.0);
       }
       final s = step;
       if (s != null && s.kind == StepKind.work && s.exerciseIndex == k && s.isTimed) {
-        done += (elapsedInStep(now).inMilliseconds / s.duration!.inMilliseconds).clamp(0.0, 1.0);
+        done += (elapsedInStep(now).inMilliseconds / s.duration!.inMilliseconds).clamp(0.0, 1.0) / parts.length;
       }
       result.add(total == 0 ? 0 : (done / total).clamp(0.0, 1.0));
     }
@@ -411,8 +501,14 @@ class WorkoutEngine {
   }
 
   List<PerformedSet> get performedSets {
+    // The two sides of a set stay in the order they were done.
+    final order = {for (final (i, k) in _done.keys.indexed) k: i};
     final keys = _done.keys.toList()
-      ..sort((a, b) => a.$1 != b.$1 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2));
+      ..sort((a, b) => a.$1 != b.$1
+          ? a.$1.compareTo(b.$1)
+          : a.$2 != b.$2
+          ? a.$2.compareTo(b.$2)
+          : order[a]!.compareTo(order[b]!));
     return [for (final k in keys) _done[k]!];
   }
 
@@ -429,13 +525,10 @@ class WorkoutEngine {
       for (final (j, plan) in se.exercise.sets.indexed) {
         final added = j >= se.plannedSets.length;
         final performed = _doneWith(se.exercise, k, j);
-        if (added && performed == null) continue;
-        var value = _actualSets[k][j];
-        if (performed != null) {
+        if (added && performed.isEmpty) continue;
+        var value = _valueForPlan(k, j, plan, performed);
+        if (performed.isNotEmpty) {
           lastDone = value;
-          if (value.duration case final wanted? when performed.duration! < wanted) {
-            value = plan.withWeight(value.weightKg);
-          }
         } else if (lastDone != null && value.weightKg == lastDone.weightKg) {
           // Not done, but the weight chosen before it was for this set too.
           value = plan.withWeight(value.weightKg);
@@ -452,7 +545,7 @@ class WorkoutEngine {
             value: value,
             added: added,
           );
-        } else if (performed != null) {
+        } else if (performed.isNotEmpty) {
           result.remove(key);
         }
       }
@@ -464,10 +557,51 @@ class WorkoutEngine {
     return [...result.values];
   }
 
-  /// The set [j] of the exercise at [k], if it was done with [e] and not with
-  /// what was there before a swap.
-  PerformedSet? _doneWith(RoutineExercise e, int k, int j) =>
-      switch (_done[(k, j)]) { final done? when done.exerciseId == e.exerciseId => done, _ => null };
+  /// The set [j] of the exercise at [k], one for each side done, if it was
+  /// done with [e] and not with what was there before a swap.
+  List<PerformedSet> _doneWith(RoutineExercise e, int k, int j) => [
+        for (final MapEntry(key: (exercise, set, _), value: done) in _done.entries)
+          if (exercise == k && set == j && done.exerciseId == e.exerciseId) done,
+      ];
+
+  /// What the set [j] says about its [plan]. Done one side at a time, a value
+  /// counts as changed only if both sides changed it the same way: a weaker
+  /// side is not a new plan. Half a set of an exercise that alternates counts
+  /// for the whole.
+  PlannedSet _valueForPlan(int k, int j, PlannedSet plan, List<PerformedSet> performed) {
+    final e = exercises[k].exercise;
+    PlannedSet read(PlannedSet value, PerformedSet? done) {
+      // A timed set ended early keeps its planned time.
+      if (value.duration case final wanted? when done != null && done.duration! < wanted) {
+        return plan.withWeight(value.weightKg);
+      }
+      if (!e.isAlternating || (done == null ? !e.halvesSets(sidePrefs) : done.side == null)) return value;
+      final same = value.reps == plan.half.reps && value.duration == plan.half.duration;
+      return same ? plan.withWeight(value.weightKg) : value.twice;
+    }
+
+    final first = read(_valueOf(k, j, 0), performed.firstOrNull);
+    if (performed.length < 2) {
+      final onlySecond = performed.firstOrNull?.side;
+      final parts = e.partsOfSet(sidePrefs);
+      return onlySecond != null && parts.length > 1 && onlySecond == parts[1]
+          ? read(_valueOf(k, j, 1), performed.first)
+          : first;
+    }
+    final second = read(_valueOf(k, j, 1), performed.last);
+    num middle(num a, num b, num c) => ([a, b, c]..sort())[1];
+    final weight = middle(plan.weightKg ?? 0, first.weightKg ?? 0, second.weightKg ?? 0).toDouble();
+    return PlannedSet(
+      reps: plan.reps == null ? null : middle(plan.reps!, first.reps!, second.reps!).toInt(),
+      duration: plan.duration == null
+          ? null
+          : Duration(
+              seconds:
+                  middle(plan.duration!.inSeconds, first.duration!.inSeconds, second.duration!.inSeconds).toInt()),
+      weightKg: weight == 0 ? null : weight,
+      type: plan.type,
+    );
+  }
 
   /// The exercises done in the place of the routine's, to offer them to it,
   /// with the weights used. With more rounds the last one counts.
@@ -477,7 +611,7 @@ class WorkoutEngine {
       final e = se.exercise;
       final done = [
         for (var j = 0; j < e.sets.length; j++)
-          if (_doneWith(e, k, j) != null) j,
+          if (_doneWith(e, k, j).isNotEmpty) j,
       ];
       if (done.isEmpty) continue;
       final key = (se.routine.id, se.number - 1);
@@ -493,7 +627,7 @@ class WorkoutEngine {
         exercise: e.copyWith(sets: [
           for (final (j, plan) in e.sets.indexed)
             if (done.contains(j))
-              mergeSet(plan, _actualSets[k][j])
+              mergeSet(plan, _valueForPlan(k, j, plan, _doneWith(e, k, j)))
             else if (j < se.plannedSets.length)
               plan.withWeight(_actualSets[k][j].weightKg ?? weight),
         ]),
@@ -556,7 +690,7 @@ class WorkoutEngine {
       if (target < 0) target = 0;
     }
     final t = steps[target];
-    if (t.kind == StepKind.work) _done.remove((t.exerciseIndex, t.setIndex));
+    if (t.kind == StepKind.work) _done.remove((t.exerciseIndex, t.setIndex, t.side));
     _jump(target, now);
   }
 
@@ -589,8 +723,8 @@ class WorkoutEngine {
     if (next < minTimed) next = minTimed;
     if (next < floor) next = floor;
     _extra += next - length;
-    final set = _actualSets[s.exerciseIndex][s.setIndex];
-    _actualSets[s.exerciseIndex][s.setIndex] = PlannedSet.timed(next, weightKg: set.weightKg, type: set.type);
+    final set = currentSet;
+    _setValue(s.exerciseIndex, s.setIndex, s.part, PlannedSet.timed(next, weightKg: set.weightKg, type: set.type));
   }
 
   static const minTimed = Duration(seconds: 5);
@@ -601,26 +735,37 @@ class WorkoutEngine {
     if (s == null) return;
     final k = s.exerciseIndex;
     final j = currentSetIndex;
-    final set = _actualSets[k][j];
+    final set = currentSet;
     if (set.reps == null) return;
-    _actualSets[k][j] = PlannedSet.reps((set.reps! + delta).clamp(1, 999), weightKg: set.weightKg, type: set.type);
+    _setValue(k, j, s.part,
+        PlannedSet.reps((set.reps! + delta).clamp(1, 999), weightKg: set.weightKg, type: set.type));
   }
 
   /// +/− on the weight: changes this set and the remaining sets of the same
-  /// exercise that had the same weight planned, also in the next rounds.
+  /// exercise that had the same weight planned, also in the next rounds. On
+  /// the second side it changes that side only: one can be weaker.
   void setWeight(double? kg) {
     final s = step;
     if (s == null) return;
     final k = s.exerciseIndex;
     final from = currentSetIndex;
+    if (s.part > 0) {
+      final old = currentSet.weightKg;
+      for (var i = k; i < exercises.length; i++) {
+        if (!_sameExercise(i, k)) continue;
+        for (var j = i == k ? from : 0; j < _actualSets[i].length; j++) {
+          final value = _valueOf(i, j, 1);
+          if (i == k && j == from || value.weightKg == old) _otherSide[(i, j)] = value.withWeight(kg);
+        }
+      }
+      return;
+    }
     final old = _actualSets[k][from].weightKg;
     for (var j = from; j < _actualSets[k].length; j++) {
       if (j == from || _actualSets[k][j].weightKg == old) {
         _actualSets[k][j] = _actualSets[k][j].withWeight(kg);
         for (var later = k + 1; later < exercises.length; later++) {
-          final se = exercises[later];
-          if (se.routineIndex == exercises[k].routineIndex &&
-              se.number == exercises[k].number &&
+          if (_sameExercise(later, k) &&
               j < _actualSets[later].length &&
               _actualSets[later][j].weightKg == old) {
             _actualSets[later][j] = _actualSets[later][j].withWeight(kg);
@@ -628,6 +773,51 @@ class WorkoutEngine {
         }
       }
     }
+  }
+
+  /// Whether the exercises at [a] and [b] are the same place of the same
+  /// routine, in two rounds.
+  bool _sameExercise(int a, int b) =>
+      exercises[a].routineIndex == exercises[b].routineIndex && exercises[a].number == exercises[b].number;
+
+  /// Whether the exercise on screen can be done with one side only, or back
+  /// with both.
+  bool get canChooseSide =>
+      canAddSet && (currentExercise.exercise.isOneAtATime || currentExercise.exercise.isAlternating);
+
+  /// The side trained by the exercise on screen, null for both.
+  BodySide? get onlySide => currentExercise.exercise.onlySide(sidePrefs);
+
+  /// Trains only one side, or both, from the set on screen on and in the next
+  /// rounds; the sets already done stay. The routine does not change. A set
+  /// that was running starts over.
+  void chooseSides(SideChoice choice, DateTime now) {
+    if (!canChooseSide) return;
+    final at = step!.exerciseIndex;
+    final from = currentSetIndex;
+    // What the second side was going to do, if it stays alone.
+    final others = {
+      for (var k = at; k < exercises.length; k++)
+        if (_sameExercise(k, at) && exercises[k].exercise.partsOfSet(sidePrefs).elementAtOrNull(1) == choice.only)
+          for (var j = k == at ? from : 0; j < _actualSets[k].length; j++) (k, j): _valueOf(k, j, 1),
+    };
+    for (var k = at; k < exercises.length; k++) {
+      if (!_sameExercise(k, at)) continue;
+      exercises[k] = exercises[k].copyWith(exercise: exercises[k].exercise.copyWith(sides: () => choice));
+      for (var j = k == at ? from : 0; j < _actualSets[k].length; j++) {
+        _actualSets[k][j] = others[(k, j)] ?? targetOf(k, j).withWeight(_actualSets[k][j].weightKg);
+        _otherSide.remove((k, j));
+      }
+    }
+    _rebuildAround();
+    final s = step!;
+    if (s.kind != StepKind.work) return;
+    // The only side to do was done before the other one began.
+    final done = _done[(s.exerciseIndex, s.setIndex, s.side)]?.exerciseId == currentExercise.exercise.exerciseId;
+    final paused = isPaused;
+    resume(now);
+    _jump(done ? _index + 1 : _index, now);
+    if (paused && !isFinished) pause(now);
   }
 
   /// Whether the exercise on screen can have one more set: while it is being
@@ -639,7 +829,8 @@ class WorkoutEngine {
   void addSet() {
     if (!canAddSet) return;
     final k = step!.exerciseIndex;
-    final last = _actualSets[k].last;
+    final e = exercises[k].exercise;
+    final last = e.halvesSets(sidePrefs) ? _actualSets[k].last.twice : _actualSets[k].last;
     _addSets(k, [last.type == SetType.warmUp ? last : last.withType(SetType.normal)]);
   }
 
@@ -647,7 +838,7 @@ class WorkoutEngine {
   void _addSets(int k, List<PlannedSet> sets) {
     final e = exercises[k].exercise;
     exercises[k] = exercises[k].copyWith(exercise: e.copyWith(sets: [...e.sets, ...sets]));
-    _actualSets[k].addAll(sets);
+    _actualSets[k].addAll([for (final s in sets) e.setToDo(s, sidePrefs)]);
     _buildSteps();
   }
 
@@ -672,7 +863,7 @@ class WorkoutEngine {
           added.withKind(other.kind).withWeight(other.sets.last.weightKg),
       ]));
     }
-    _buildSteps();
+    _rebuildAround();
     if (step!.kind != StepKind.work) return;
     final paused = isPaused;
     resume(now);
@@ -682,7 +873,8 @@ class WorkoutEngine {
 
   void _setExercise(int k, RoutineExercise e) {
     exercises[k] = exercises[k].copyWith(exercise: e);
-    _actualSets[k] = [...e.sets];
+    _actualSets[k] = _toDo(e);
+    _otherSide.removeWhere((key, _) => key.$1 == k);
   }
 
   /// Ends the workout and returns what was done.
@@ -707,21 +899,12 @@ class WorkoutEngine {
     }
     // An extra round: its sets follow the ones already saved.
     final counts = <String, int>{};
-    for (final s in before.sets) {
-      counts[s.exerciseId] = (counts[s.exerciseId] ?? 0) + 1;
+    for (final sides in wholeSets(before.sets)) {
+      counts.update(sides.first.exerciseId, (n) => n + 1, ifAbsent: () => 1);
     }
     final added = [
       for (final s in performedSets)
-        PerformedSet(
-          exerciseId: s.exerciseId,
-          name: s.name,
-          setIndex: s.setIndex + (counts[s.exerciseId] ?? 0),
-          reps: s.reps,
-          duration: s.duration,
-          weightKg: s.weightKg,
-          type: s.type,
-          insteadOf: s.insteadOf,
-        ),
+        s.withIndex(s.setIndex + (counts[s.exerciseId] ?? 0)),
     ];
     return SessionLog(
       id: id,
@@ -766,6 +949,8 @@ class WorkoutEngine {
           setNumber: next.kind == StepKind.restSet ? next.setIndex + 1 : null,
           setCount: e.sets.length,
           restLength: next.duration,
+          exercise: e,
+          side: next.side,
           stepKey: stepKey(i + 1),
           lasts: next.duration,
         ));
@@ -778,6 +963,8 @@ class WorkoutEngine {
           exerciseName: name?.call(e) ?? e.name,
           setNumber: next.setIndex + 1,
           setCount: e.sets.length,
+          exercise: e,
+          side: next.side,
           stepKey: stepKey(identical(set, next) ? i + 1 : i + 2),
           lasts: set.isTimed && next.kind == StepKind.ready ? next.duration! + set.duration! : set.duration,
         ));
@@ -799,7 +986,9 @@ class WorkoutEngine {
       // its place.
       exercises[k] = se.copyWith(
         routine: routine,
-        exercise: se.isSwapped ? null : routine.exercises[se.number - 1].copyWith(sets: se.exercise.sets),
+        exercise: se.isSwapped
+            ? null
+            : routine.exercises[se.number - 1].copyWith(sets: se.exercise.sets, sides: () => se.exercise.sides),
       );
     }
   }
@@ -816,12 +1005,13 @@ class WorkoutEngine {
         if (earlierChanges.isNotEmpty) 'earlier_changes': [for (final c in earlierChanges) c.toJson()],
         if (earlierSwaps.isNotEmpty) 'earlier_swaps': [for (final s in earlierSwaps) s.toJson()],
         // Also the ones swapped back, if the earlier part had them swapped.
-        if (exercises.any((se) => se.isSwapped) || earlierSwaps.isNotEmpty)
+        if (exercises.any((se) => se.isSwapped || se.exercise.sides != se.planned.sides) || earlierSwaps.isNotEmpty)
           'exercises': [
             for (final se in exercises)
               se.exercise.copyWith(sets: se.exercise.sets.sublist(0, se.plannedSets.length)).toJson(),
           ],
         if (roundOffset > 0) 'round_offset': roundOffset,
+        if (sidePrefs != const SidePrefs()) 'sides': sidePrefs.toJson(),
         if (firstReady != null) 'first_ready_ms': firstReady!.inMilliseconds,
         'index': _index,
         'step_started_at': _stepStartedAt.toUtc().toIso8601String(),
@@ -831,8 +1021,14 @@ class WorkoutEngine {
         'actual_sets': [
           for (final sets in _actualSets) [for (final s in sets) s.toJson()],
         ],
+        if (_otherSide.isNotEmpty)
+          'other_side': [
+            for (final MapEntry(key: (k, j), :value) in _otherSide.entries)
+              {'exercise': k, 'set': j, 'value': value.toJson()},
+          ],
         'done': [
-          for (final e in _done.entries) {'exercise': e.key.$1, 'set': e.key.$2, ...e.value.toJson()},
+          for (final e in _done.entries)
+            {'exercise': e.key.$1, 'set': e.key.$2, ...e.value.toJson(), 'place': e.key.$2},
         ],
       };
 
@@ -867,13 +1063,14 @@ class WorkoutEngine {
           SwappedExercise.fromJson((s as Map).cast<String, Object?>()),
       ],
       roundOffset: json['round_offset'] as int? ?? 0,
+      sidePrefs: SidePrefs.fromJson(json['sides']),
       firstReady: switch (json['first_ready_ms']) {
         final int ms => Duration(milliseconds: ms),
         // Sessions saved by versions before the start delay could be set.
         _ => json['intro'] == true ? Duration.zero : null,
       },
     );
-    // Only if some were swapped.
+    // Only if some were swapped, or done with one side only.
     if (json['exercises'] case final List<Object?> list) {
       for (final (k, e) in list.indexed) {
         engine._setExercise(k, RoutineExercise.fromJson((e as Map).cast<String, Object?>()));
@@ -887,16 +1084,26 @@ class WorkoutEngine {
       final planned = engine._actualSets[k].length;
       if (sets.length > planned) {
         engine._addSets(k, [
-          for (final s in sets.skip(planned)) PlannedSet.fromJson((s as Map).cast<String, Object?>()),
+          for (final s in sets.skip(planned))
+            switch (PlannedSet.fromJson((s as Map).cast<String, Object?>())) {
+              final half when engine.exercises[k].exercise.halvesSets(engine.sidePrefs) => half.twice,
+              final set => set,
+            },
         ]);
       }
       for (var j = 0; j < engine._actualSets[k].length && j < sets.length; j++) {
         engine._actualSets[k][j] = PlannedSet.fromJson((sets[j] as Map).cast<String, Object?>());
       }
     }
+    for (final o in json['other_side'] as List? ?? const []) {
+      final m = (o as Map).cast<String, Object?>();
+      engine._otherSide[(m['exercise'] as int, m['set'] as int)] =
+          PlannedSet.fromJson((m['value'] as Map).cast<String, Object?>());
+    }
     for (final d in json['done'] as List) {
       final m = (d as Map).cast<String, Object?>();
-      engine._done[(m['exercise'] as int, m['set'] as int)] = PerformedSet.fromJson(m);
+      final done = PerformedSet.fromJson(m);
+      engine._done[(m['exercise'] as int, m['place'] as int? ?? done.setIndex, done.side)] = done;
     }
     engine._index = (json['index'] as int).clamp(0, engine.steps.length);
     engine._stepStartedAt = time('step_started_at');
@@ -915,8 +1122,8 @@ class WorkoutEngine {
   void _record(WorkoutStep s, Duration? timed) {
     final se = exercises[s.exerciseIndex];
     final e = se.exercise;
-    final set = _actualSets[s.exerciseIndex][s.setIndex];
-    _done[(s.exerciseIndex, s.setIndex)] = PerformedSet(
+    final set = _valueOf(s.exerciseIndex, s.setIndex, s.part);
+    _done[(s.exerciseIndex, s.setIndex, s.side)] = PerformedSet(
       exerciseId: e.exerciseId,
       name: e.name,
       // Later rounds go on counting: sets 4-6 in the second of three rounds.
@@ -926,6 +1133,7 @@ class WorkoutEngine {
       weightKg: set.weightKg,
       type: set.type,
       insteadOf: se.isSwapped ? se.planned.exerciseId : null,
+      side: s.side,
     );
   }
 
@@ -933,14 +1141,13 @@ class WorkoutEngine {
   /// each exercise counts its own from the first.
   int _doneByOthers(WorkoutStep s) {
     final se = exercises[s.exerciseIndex];
-    return _done.entries.where((d) {
-      final (k, j) = d.key;
-      final other = exercises[k];
-      return (k < s.exerciseIndex || k == s.exerciseIndex && j < s.setIndex) &&
-          other.routineIndex == se.routineIndex &&
-          other.number == se.number &&
-          d.value.exerciseId != se.exercise.exerciseId;
-    }).length;
+    return {
+      for (final MapEntry(key: (k, j, _), value: done) in _done.entries)
+        if ((k < s.exerciseIndex || k == s.exerciseIndex && j < s.setIndex) &&
+            _sameExercise(k, s.exerciseIndex) &&
+            done.exerciseId != se.exercise.exerciseId)
+          (k, j),
+    }.length;
   }
 
   /// How many sets the exercise at [k] has in the rounds before its own.
@@ -958,9 +1165,11 @@ class WorkoutEngine {
     if (isWarmUpDone) _pausedTotal += elapsedInStep(at);
     _index = index;
     // A timed set done again starts from its planned time.
-    if (step case WorkoutStep(kind: StepKind.work, :final duration?, exerciseIndex: final k, setIndex: final j)) {
-      final set = _actualSets[k][j];
-      _actualSets[k][j] = PlannedSet.timed(duration, weightKg: set.weightKg, type: set.type);
+    if (step case WorkoutStep(kind: StepKind.work, :final duration?, exerciseIndex: final k, setIndex: final j, :final part)) {
+      final set = _valueOf(k, j, part);
+      if (part == 0 || _otherSide.containsKey((k, j))) {
+        _setValue(k, j, part, PlannedSet.timed(duration, weightKg: set.weightKg, type: set.type));
+      }
     }
     _extra = Duration.zero;
     _stepStartedAt = at;

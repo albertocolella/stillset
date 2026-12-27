@@ -1,4 +1,5 @@
 import '../models/routine.dart';
+import '../models/sides.dart';
 
 /// Converts routines to and from OpenSet workout documents
 /// (https://github.com/getdiby/openset, MIT), the format used for export,
@@ -40,6 +41,13 @@ abstract final class OpenSetCodec {
           'exercise_names': {
             for (final e in routine.exercises) e.exerciseId: e.name,
           },
+          // By place in the routine: how each exercise uses the two sides.
+          if (routine.exercises.any((e) => e.sideMode != null))
+            'exercise_sides': {
+              for (final (i, e) in routine.exercises.indexed)
+                if (e.sideMode case final mode?)
+                  '$i': {'mode': mode.code, 'train': ?e.sides?.name, 'first': ?e.firstSide?.name},
+            },
         },
         'blocks': [
           {
@@ -102,6 +110,7 @@ abstract final class OpenSetCodec {
     ];
 
     final names = (ext['exercise_names'] as Map?)?.cast<String, Object?>() ?? const {};
+    final sides = (ext['exercise_sides'] as Map?)?.cast<String, Object?>() ?? const {};
     final exercises = <RoutineExercise>[];
     Duration? restBetweenExercises;
     for (final s in series) {
@@ -113,7 +122,13 @@ abstract final class OpenSetCodec {
       final list = (s['exercises'] as List).cast<Map<String, Object?>>();
       for (final (i, e) in list.indexed) {
         final exercise = _decodeExercise(e, names);
-        exercises.add(mode == 'SUPERSET' && i < list.length - 1 ? exercise.copyWith(linkedToNext: true) : exercise);
+        final split = (sides['${exercises.length}'] as Map?)?.cast<String, Object?>() ?? const {};
+        exercises.add(exercise.copyWith(
+          linkedToNext: mode == 'SUPERSET' && i < list.length - 1,
+          sideMode: SideMode.fromCode(split['mode']),
+          sides: () => SideChoice.fromName(split['train']),
+          firstSide: () => BodySide.fromName(split['first']),
+        ));
       }
     }
 

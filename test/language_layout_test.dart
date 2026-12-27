@@ -35,6 +35,7 @@ import 'package:stillset/screens/session_detail_screen.dart';
 import 'package:stillset/screens/week_recap_screen.dart';
 import 'package:stillset/screens/tutorial_intro_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+import 'package:stillset/widgets/format.dart';
 import 'package:stillset/workout/alert_permissions.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 import 'package:stillset/workout/session_log.dart';
@@ -264,6 +265,17 @@ void main() {
         await tester.tap(find.byKey(Key('picker.$filter')));
         await tester.pump();
         await look('filter.$filter');
+        if (filter == 'muscle') {
+          // Every group open, with its single muscles.
+          final fmt = Fmt.of(tester.element(find.byKey(const Key('filter.show'))));
+          for (final g in MuscleGroup.values) {
+            final tile = find.text(fmt.group(g)).last;
+            await tester.ensureVisible(tile);
+            await tester.tap(tile);
+            await tester.pump();
+            await look('filter.muscle.${g.name}');
+          }
+        }
         await tester.pumpWidget(const SizedBox());
       }
       await open('detail', ExerciseDetailScreen(

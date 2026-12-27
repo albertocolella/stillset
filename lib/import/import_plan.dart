@@ -193,7 +193,7 @@ class ImportPlan {
       'arms' || 'bicep' || 'braccia' => Muscle.biceps,
       'tricep' => Muscle.triceps,
       'glute' || 'glutei' => Muscle.glutes,
-      'hamstring' || 'femorali' => Muscle.hamstrings,
+      'hamstring' || 'femorali' || 'bicipiti femorali' => Muscle.hamstrings,
       'calf' || 'polpacci' => Muscle.calves,
       'forearm' => Muscle.forearms,
       'trap' || 'trapezius' => Muscle.traps,

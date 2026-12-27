@@ -234,7 +234,7 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
               child: _ChoiceRow(
               key: Key('assign.routine.${r.id}'),
               title: r.name,
-              subtitle: '${fmt.exercises(r.exercises.length)} · ${fmt.minutes(r.estimatedDuration)}',
+              subtitle: '${fmt.exercises(r.exercises.length)} · ${fmt.minutes(r.estimatedDuration(fmt.sides))}',
               badge: _selected.contains(r.id)
                   ? Text('${_selected.indexOf(r.id) + 1}',
                       style: const TextStyle(

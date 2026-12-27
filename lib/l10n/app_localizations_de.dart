@@ -500,6 +500,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get typeOlympicLifting => 'Gewichtheben';
 
   @override
+  String get typeStrongman => 'Strongman';
+
+  @override
   String get typeCalisthenics => 'Calisthenics';
 
   @override
@@ -618,6 +621,162 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipmentFoamRoll => 'Faszienrolle';
+
+  @override
+  String get equipmentPullUpBar => 'Klimmzugstange';
+
+  @override
+  String get equipmentParallelBars => 'Dipbarren';
+
+  @override
+  String get equipmentPlates => 'Hantelscheiben';
+
+  @override
+  String get equipmentBox => 'Box oder Step';
+
+  @override
+  String get equipmentSuspension => 'Schlingentrainer';
+
+  @override
+  String get equipmentStretchStrap => 'Dehngurt';
+
+  @override
+  String get equipmentSled => 'Schlitten';
+
+  @override
+  String get equipmentCones => 'Hütchen';
+
+  @override
+  String get equipmentAbWheel => 'Bauchroller';
+
+  @override
+  String get equipmentAtlasStone => 'Atlasstein';
+
+  @override
+  String get equipmentAtlasTrainer => 'Atlasstein-Trainer';
+
+  @override
+  String get equipmentThickBar => 'Dicke Stange';
+
+  @override
+  String get equipmentBackExtensionBench => 'Hyperextensionsbank';
+
+  @override
+  String get equipmentBackpack => 'Rucksack';
+
+  @override
+  String get equipmentBalanceBoard => 'Balanceboard';
+
+  @override
+  String get equipmentBattleRope => 'Battle Rope';
+
+  @override
+  String get equipmentBench => 'Bank';
+
+  @override
+  String get equipmentBicycle => 'Fahrrad';
+
+  @override
+  String get equipmentChains => 'Ketten';
+
+  @override
+  String get equipmentChair => 'Stuhl';
+
+  @override
+  String get equipmentCircusBell => 'Circus-Hantel';
+
+  @override
+  String get equipmentClimbingRope => 'Kletterseil';
+
+  @override
+  String get equipmentConansWheel => 'Conan\'s Wheel';
+
+  @override
+  String get equipmentDeadliftFrame => 'Rahmen mit Griffen';
+
+  @override
+  String get equipmentDipBelt => 'Dipgürtel';
+
+  @override
+  String get equipmentFarmersHandles => 'Farmer\'s-Walk-Griffe';
+
+  @override
+  String get equipmentFlotationBelt => 'Auftriebsgürtel';
+
+  @override
+  String get equipmentHarness => 'Geschirr';
+
+  @override
+  String get equipmentHeadHarness => 'Kopfgeschirr';
+
+  @override
+  String get equipmentHeavyBag => 'Boxsack';
+
+  @override
+  String get equipmentHurdles => 'Hürden';
+
+  @override
+  String get equipmentJumpRope => 'Springseil';
+
+  @override
+  String get equipmentKeg => 'Fass';
+
+  @override
+  String get equipmentKickboard => 'Schwimmbrett';
+
+  @override
+  String get equipmentLiftingBlock => 'Gewicht mit Griff';
+
+  @override
+  String get equipmentLog => 'Baumstamm';
+
+  @override
+  String get equipmentMassageStick => 'Massagestab';
+
+  @override
+  String get equipmentPole => 'Stange';
+
+  @override
+  String get equipmentPool => 'Schwimmbecken';
+
+  @override
+  String get equipmentRings => 'Ringe';
+
+  @override
+  String get equipmentRowingBoat => 'Ruderboot';
+
+  @override
+  String get equipmentSandbag => 'Sandsack';
+
+  @override
+  String get equipmentSkates => 'Rollschuhe';
+
+  @override
+  String get equipmentSledgehammer => 'Vorschlaghammer';
+
+  @override
+  String get equipmentSlider => 'Gleiter';
+
+  @override
+  String get equipmentStick => 'Stab';
+
+  @override
+  String get equipmentTire => 'Reifen';
+
+  @override
+  String get equipmentTowel => 'Handtuch';
+
+  @override
+  String get equipmentTrapBar => 'Trap-Bar';
+
+  @override
+  String get equipmentTrekkingPoles => 'Wanderstöcke';
+
+  @override
+  String get equipmentWristRoller => 'Handgelenkroller';
+
+  @override
+  String get equipmentYoke => 'Yoke-Rahmen';
 
   @override
   String get equipmentTagHint => 'Gerät suchen oder eintippen';
@@ -1651,6 +1810,100 @@ class AppLocalizationsDe extends AppLocalizations {
   String get muscleTriceps => 'Trizeps';
 
   @override
+  String get muscleUpperChest => 'Obere Brust';
+
+  @override
+  String get muscleMiddleChest => 'Mittlere Brust';
+
+  @override
+  String get muscleLowerChest => 'Untere Brust';
+
+  @override
+  String get muscleFrontDelts => 'Vordere Schulter';
+
+  @override
+  String get muscleSideDelts => 'Seitliche Schulter';
+
+  @override
+  String get muscleRearDelts => 'Hintere Schulter';
+
+  @override
+  String get muscleObliques => 'Schräge Bauchmuskeln';
+
+  @override
+  String get hintQuadriceps => 'vorne am Oberschenkel';
+
+  @override
+  String get hintHamstrings => 'hinten am Oberschenkel';
+
+  @override
+  String get hintGlutes => 'Po';
+
+  @override
+  String get hintCalves => 'unter dem Knie';
+
+  @override
+  String get hintAdductors => 'innen am Oberschenkel';
+
+  @override
+  String get hintAbductors => 'außen an der Hüfte';
+
+  @override
+  String get hintLats => 'seitlich am Rücken';
+
+  @override
+  String get hintMiddleBack => 'an den Schulterblättern';
+
+  @override
+  String get hintTraps => 'vom Hals zur Schulter';
+
+  @override
+  String get hintLowerBack => 'unten am Rücken';
+
+  @override
+  String get hintUpperChest => 'zum Schlüsselbein hin';
+
+  @override
+  String get hintMiddleChest => 'in der Mitte';
+
+  @override
+  String get hintLowerChest => 'zu den Rippen hin';
+
+  @override
+  String get hintFrontDelts => 'vorne an der Schulter';
+
+  @override
+  String get hintSideDelts => 'seitlich an der Schulter';
+
+  @override
+  String get hintRearDelts => 'hinten an der Schulter';
+
+  @override
+  String get hintBiceps => 'vorne am Oberarm';
+
+  @override
+  String get hintTriceps => 'hinten am Oberarm';
+
+  @override
+  String get hintForearms => 'vom Ellbogen zur Hand';
+
+  @override
+  String get hintAbdominals => 'vorne am Bauch';
+
+  @override
+  String get hintObliques => 'seitlich am Bauch';
+
+  @override
+  String muscleGroupWhole(String group) {
+    return '$group: ganze Gruppe. Oder nur:';
+  }
+
+  @override
+  String muscleGroupOnly(String group) {
+    return '$group: nur';
+  }
+
+  @override
   String get groupLegs => 'Beine';
 
   @override
@@ -2079,4 +2332,158 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get chooseThisExercise => 'Diese Übung wählen';
+
+  @override
+  String get legLeft => 'Linkes Bein';
+
+  @override
+  String get legRight => 'Rechtes Bein';
+
+  @override
+  String get armLeft => 'Linker Arm';
+
+  @override
+  String get armRight => 'Rechter Arm';
+
+  @override
+  String get bodyLeft => 'Linke Seite';
+
+  @override
+  String get bodyRight => 'Rechte Seite';
+
+  @override
+  String get legLeftShort => 'Links';
+
+  @override
+  String get legRightShort => 'Rechts';
+
+  @override
+  String get sideLeftShort => 'Links';
+
+  @override
+  String get sideRightShort => 'Rechts';
+
+  @override
+  String get nowLeft => 'Jetzt links';
+
+  @override
+  String get nowRight => 'Jetzt rechts';
+
+  @override
+  String thenSide(String side) {
+    return 'Danach: $side';
+  }
+
+  @override
+  String perSide(String amount) {
+    return '$amount pro Seite';
+  }
+
+  @override
+  String inTotal(String amount) {
+    return '$amount insgesamt';
+  }
+
+  @override
+  String get startFromLeft => 'Beginne links';
+
+  @override
+  String get startFromRight => 'Beginne rechts';
+
+  @override
+  String get repsPerSide => 'Wdh. pro Seite';
+
+  @override
+  String get durationPerSide => 'Dauer pro Seite';
+
+  @override
+  String get prefStartSide => 'Beginnen mit';
+
+  @override
+  String get prefStartSideHint =>
+      'Bei Übungen mit einer Seite nach der anderen';
+
+  @override
+  String get prefTrainedSides => 'Trainierte Seiten';
+
+  @override
+  String get prefTrainedSidesHint => 'Beine und Arme';
+
+  @override
+  String get allSides => 'Alle';
+
+  @override
+  String get trainedSidesBody =>
+      'Bei Übungen mit einer Seite nach der anderen führt dich die App nur durch die gewählten.';
+
+  @override
+  String get trainedSidesNote =>
+      'Deine Routinen ändern sich nicht: Mit „Beide“ ist alles wieder wie vorher.';
+
+  @override
+  String get bothLimbs => 'Beide';
+
+  @override
+  String get bothArms => 'Beide';
+
+  @override
+  String get bothSides => 'Beide';
+
+  @override
+  String get rightAndLeft => 'Rechts und links';
+
+  @override
+  String get sideModeOne => 'Eine Seite nach der anderen';
+
+  @override
+  String sideModeOneHint(String amount) {
+    return '$amount auf einer Seite, dann $amount auf der anderen.';
+  }
+
+  @override
+  String get sideModeAlternating => 'Abwechselnd';
+
+  @override
+  String sideModeAlternatingHint(String amount) {
+    return 'Seitenwechsel bei jeder Wiederholung, $amount insgesamt.';
+  }
+
+  @override
+  String get sideModeTogether => 'Nicht aufteilen';
+
+  @override
+  String get sideModeTogetherHint => 'Du zählst selbst.';
+
+  @override
+  String get sidesToDo => 'Seiten';
+
+  @override
+  String get asInProfile => 'Wie im Profil';
+
+  @override
+  String askSidesTitle(String name) {
+    return '$name macht man eine Seite nach der anderen';
+  }
+
+  @override
+  String askSidesBody(String sets) {
+    return 'Soll dich die App erst durch die eine und dann durch die andere Seite führen? Daraus wird $sets.';
+  }
+
+  @override
+  String get askSidesNo => 'So lassen';
+
+  @override
+  String get askSidesYes => 'Ja, aufteilen';
+
+  @override
+  String get oneSideToday => 'Nur eine Seite machen';
+
+  @override
+  String get bothSidesToday => 'Beide Seiten machen';
+
+  @override
+  String onlySide(String side) {
+    return 'nur $side';
+  }
 }

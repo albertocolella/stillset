@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
 import '../models/exercise.dart';
+import '../models/muscle_parts.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/exercise_filters.dart';
@@ -35,8 +36,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   /// exercises, whatever their type.
   Set<ExerciseType?> _types = {};
 
-  /// The muscles to show; empty shows all.
-  Set<MuscleGroup> _groups = {};
+  /// The muscles to show, as [MuscleGroup]s and the [MusclePart]s that narrow
+  /// them; empty shows all.
+  Set<Enum> _muscles = {};
 
   /// The equipment to show, by catalog name or as typed; empty shows all.
   Set<String> _equipment = {};
@@ -79,7 +81,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       for (final e
           in state.allExercises.search(_query.text, languageCode: Localizations.localeOf(context).languageCode))
         if ((types.isEmpty || e.types.any(types.contains) || e.custom && types.contains(null)) &&
-            (_groups.isEmpty || e.primaryMuscles.any((m) => _groups.contains(m.group))) &&
+            (_muscles.isEmpty || matchesMuscles(e, _muscles)) &&
             (equipment.isEmpty || e.equipment.any(equipment.contains)))
           e,
     ];
@@ -117,13 +119,17 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   void _filterMuscles() {
     FocusManager.instance.primaryFocus?.unfocus();
     final fmt = Fmt.of(context);
-    showFilterSheet<MuscleGroup>(
+    showFilterSheet<Enum>(
       context,
       title: context.l10n.filterMuscle,
       options: {for (final g in MuscleGroup.values) g: fmt.group(g)},
-      chosen: _groups,
+      parts: {
+        for (final g in MuscleGroup.values)
+          g: {for (final p in MusclePart.of(g)) p: (label: fmt.musclePart(p), hint: fmt.musclePartHint(p))},
+      },
+      chosen: _muscles,
       count: () => _results().length,
-      onChanged: (chosen) => setState(() => _groups = chosen),
+      onChanged: (chosen) => setState(() => _muscles = chosen),
     );
   }
 
@@ -154,7 +160,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     final equipment = _equipmentIn(state);
     final results = _results();
     final total = state.allExercises.all.length;
-    final nothing = results.isEmpty && (types.isNotEmpty || _groups.isNotEmpty || equipment.isNotEmpty);
+    final nothing = results.isEmpty && (types.isNotEmpty || _muscles.isNotEmpty || equipment.isNotEmpty);
     final query = _query.text.trim();
     final n = _picked.length;
     // The guide leaves the search and the list in the light also once
@@ -207,7 +213,11 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 name: l.filterMuscle,
                 chosen: [
                   for (final g in MuscleGroup.values)
-                    if (_groups.contains(g)) fmt.group(g),
+                    if (_muscles.contains(g))
+                      if (MusclePart.of(g).where(_muscles.contains) case final parts when parts.isNotEmpty)
+                        for (final p in parts) fmt.musclePart(p)
+                      else
+                        fmt.group(g),
                 ],
                 onTap: _filterMuscles,
               ),

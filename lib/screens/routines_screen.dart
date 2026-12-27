@@ -80,7 +80,7 @@ class _RoutineTile extends StatelessWidget {
     final fmt = Fmt.of(context);
     final details = [
       fmt.exercises(routine.exercises.length),
-      fmt.minutes(routine.estimatedDuration),
+      fmt.minutes(routine.estimatedDuration(fmt.sides)),
       if (routine.isWarmUp) l.warmUpTag,
     ].join(' · ');
     return SurfaceCard(

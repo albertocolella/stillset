@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
 import '../models/exercise.dart';
+import '../models/exercise_tempo.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
@@ -18,7 +19,7 @@ import 'alternatives_sheet.dart';
 /// it is open.
 ///
 /// [ExerciseDetailScreen.choosing] is the same screen for an exercise of the
-/// list: also its equipment, the notes from the routines that have it, and a
+/// list: also the notes from the routines that have it, and a
 /// button that adds it, or takes it away again. It pops with true when that
 /// is tapped. With [single] the button chooses it, and nothing else.
 class ExerciseDetailScreen extends StatefulWidget {
@@ -112,15 +113,26 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           for (final e in r.exercises)
             if (e.exerciseId == id && (e.note ?? '').isNotEmpty) (routine: r.name, text: e.note!),
     ];
-    final equipment = [
-      for (final q in catalogEntry?.equipment ?? const <String>[])
-        if (q != 'other') fmt.equipment(q),
-    ];
-    // Only the main ones: MuscleSection has them all.
-    final muscles = [
-      for (final (i, m) in (catalogEntry?.primaryMuscles ?? const <Muscle>[]).indexed)
-        i == 0 ? fmt.muscle(m) : fmt.midSentence(fmt.muscle(m)),
-    ];
+    // One line, as under the names in the list: "Quads · cardio · kickboard, pool".
+    // Of the muscles only the main ones: MuscleSection has them all.
+    final facts = [
+      if (catalogEntry != null) ...[
+        [
+          for (final (i, m) in catalogEntry.primaryMuscles.indexed)
+            i == 0 ? fmt.muscle(m) : fmt.midSentence(fmt.muscle(m)),
+        ],
+        // In the order of the filter.
+        [
+          for (final t in ExerciseType.values)
+            if (catalogEntry.types.contains(t))
+              catalogEntry.primaryMuscles.isEmpty ? fmt.type(t) : fmt.midSentence(fmt.type(t)),
+        ],
+        [
+          for (final q in catalogEntry.equipment)
+            if (q != 'other') fmt.equipmentMidSentence(q),
+        ],
+      ],
+    ].where((names) => names.isNotEmpty).map((names) => names.join(', '));
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
@@ -152,6 +164,8 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                   exercise: catalogEntry,
                   placeholder: ExerciseDrawing(
                     exerciseId: id,
+                    tempo: ExerciseTempo.of(catalogEntry),
+                    smooth: true,
                     sex: AppScope.maybeOf(context)?.profile?.drawings,
                     bodyMap: catalogEntry,
                     onBodyMapTap: _showMuscles,
@@ -172,13 +186,10 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             ),
             const SizedBox(height: 20),
             Text(context.exerciseName(id, exercise?.name ?? catalogEntry!.name), style: StillsetFonts.heading(28)),
-            if (muscles.isNotEmpty) ...[
+            if (facts.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text(muscles.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),
-            ],
-            if (exercise == null && equipment.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(equipment.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),
+              // The dot stays with the word before it when the line breaks.
+              Text(facts.join('\u00a0· '), style: const TextStyle(color: StillsetColors.textSecondary)),
             ],
             if (widget.onSwap != null) ...[
               const SizedBox(height: 16),
