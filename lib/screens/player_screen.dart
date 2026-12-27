@@ -9,6 +9,7 @@ import '../widgets/sides.dart';
 import '../models/sides.dart';
 import '../l10n/side_names.dart';
 import '../models/exercise.dart';
+import '../models/exercise_tempo.dart';
 import '../models/profile.dart';
 import '../models/routine.dart';
 import '../models/workout_prefs.dart';
@@ -1750,6 +1751,7 @@ class _ImageNoteCard extends StatelessWidget {
                       placeholder: ExerciseDrawing(
                         exerciseId: exercise.exerciseId,
                         side: side,
+                        tempo: ExerciseTempo.of(catalogEntry),
                         sex: AppScope.maybeOf(context)?.profile?.drawings,
                         placeholder: ExercisePlaceholder(exercise: catalogEntry),
                       ),
