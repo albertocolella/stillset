@@ -1141,6 +1141,312 @@ abstract class AppLocalizations {
   /// **'Foam roller'**
   String get equipmentFoamRoll;
 
+  /// No description provided for @equipmentPullUpBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Sbarra'**
+  String get equipmentPullUpBar;
+
+  /// No description provided for @equipmentParallelBars.
+  ///
+  /// In it, this message translates to:
+  /// **'Parallele'**
+  String get equipmentParallelBars;
+
+  /// No description provided for @equipmentPlates.
+  ///
+  /// In it, this message translates to:
+  /// **'Dischi'**
+  String get equipmentPlates;
+
+  /// No description provided for @equipmentBox.
+  ///
+  /// In it, this message translates to:
+  /// **'Box o step'**
+  String get equipmentBox;
+
+  /// No description provided for @equipmentSuspension.
+  ///
+  /// In it, this message translates to:
+  /// **'Cinghie da sospensione'**
+  String get equipmentSuspension;
+
+  /// No description provided for @equipmentStretchStrap.
+  ///
+  /// In it, this message translates to:
+  /// **'Cinghia da stretching'**
+  String get equipmentStretchStrap;
+
+  /// No description provided for @equipmentSled.
+  ///
+  /// In it, this message translates to:
+  /// **'Slitta'**
+  String get equipmentSled;
+
+  /// No description provided for @equipmentCones.
+  ///
+  /// In it, this message translates to:
+  /// **'Coni'**
+  String get equipmentCones;
+
+  /// No description provided for @equipmentAbWheel.
+  ///
+  /// In it, this message translates to:
+  /// **'Ruota per addominali'**
+  String get equipmentAbWheel;
+
+  /// No description provided for @equipmentAtlasStone.
+  ///
+  /// In it, this message translates to:
+  /// **'Pietra di Atlante'**
+  String get equipmentAtlasStone;
+
+  /// No description provided for @equipmentAtlasTrainer.
+  ///
+  /// In it, this message translates to:
+  /// **'Attrezzo per pietra di Atlante'**
+  String get equipmentAtlasTrainer;
+
+  /// No description provided for @equipmentThickBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Bilanciere spesso'**
+  String get equipmentThickBar;
+
+  /// No description provided for @equipmentBackExtensionBench.
+  ///
+  /// In it, this message translates to:
+  /// **'Panca per iperestensioni'**
+  String get equipmentBackExtensionBench;
+
+  /// No description provided for @equipmentBackpack.
+  ///
+  /// In it, this message translates to:
+  /// **'Zaino'**
+  String get equipmentBackpack;
+
+  /// No description provided for @equipmentBalanceBoard.
+  ///
+  /// In it, this message translates to:
+  /// **'Tavoletta propriocettiva'**
+  String get equipmentBalanceBoard;
+
+  /// No description provided for @equipmentBattleRope.
+  ///
+  /// In it, this message translates to:
+  /// **'Battle rope'**
+  String get equipmentBattleRope;
+
+  /// No description provided for @equipmentBench.
+  ///
+  /// In it, this message translates to:
+  /// **'Panca'**
+  String get equipmentBench;
+
+  /// No description provided for @equipmentBicycle.
+  ///
+  /// In it, this message translates to:
+  /// **'Bicicletta'**
+  String get equipmentBicycle;
+
+  /// No description provided for @equipmentChains.
+  ///
+  /// In it, this message translates to:
+  /// **'Catene'**
+  String get equipmentChains;
+
+  /// No description provided for @equipmentChair.
+  ///
+  /// In it, this message translates to:
+  /// **'Sedia'**
+  String get equipmentChair;
+
+  /// No description provided for @equipmentCircusBell.
+  ///
+  /// In it, this message translates to:
+  /// **'Manubrio da circo'**
+  String get equipmentCircusBell;
+
+  /// No description provided for @equipmentClimbingRope.
+  ///
+  /// In it, this message translates to:
+  /// **'Fune per arrampicata'**
+  String get equipmentClimbingRope;
+
+  /// No description provided for @equipmentConansWheel.
+  ///
+  /// In it, this message translates to:
+  /// **'Ruota di Conan'**
+  String get equipmentConansWheel;
+
+  /// No description provided for @equipmentDeadliftFrame.
+  ///
+  /// In it, this message translates to:
+  /// **'Telaio con maniglie'**
+  String get equipmentDeadliftFrame;
+
+  /// No description provided for @equipmentDipBelt.
+  ///
+  /// In it, this message translates to:
+  /// **'Cintura per zavorra'**
+  String get equipmentDipBelt;
+
+  /// No description provided for @equipmentFarmersHandles.
+  ///
+  /// In it, this message translates to:
+  /// **'Maniglie con pesi'**
+  String get equipmentFarmersHandles;
+
+  /// No description provided for @equipmentFlotationBelt.
+  ///
+  /// In it, this message translates to:
+  /// **'Cintura galleggiante'**
+  String get equipmentFlotationBelt;
+
+  /// No description provided for @equipmentHarness.
+  ///
+  /// In it, this message translates to:
+  /// **'Imbracatura'**
+  String get equipmentHarness;
+
+  /// No description provided for @equipmentHeadHarness.
+  ///
+  /// In it, this message translates to:
+  /// **'Imbracatura per la testa'**
+  String get equipmentHeadHarness;
+
+  /// No description provided for @equipmentHeavyBag.
+  ///
+  /// In it, this message translates to:
+  /// **'Sacco da boxe'**
+  String get equipmentHeavyBag;
+
+  /// No description provided for @equipmentHurdles.
+  ///
+  /// In it, this message translates to:
+  /// **'Ostacoli'**
+  String get equipmentHurdles;
+
+  /// No description provided for @equipmentJumpRope.
+  ///
+  /// In it, this message translates to:
+  /// **'Corda per saltare'**
+  String get equipmentJumpRope;
+
+  /// No description provided for @equipmentKeg.
+  ///
+  /// In it, this message translates to:
+  /// **'Barile'**
+  String get equipmentKeg;
+
+  /// No description provided for @equipmentKickboard.
+  ///
+  /// In it, this message translates to:
+  /// **'Tavoletta da nuoto'**
+  String get equipmentKickboard;
+
+  /// No description provided for @equipmentLiftingBlock.
+  ///
+  /// In it, this message translates to:
+  /// **'Peso con maniglia'**
+  String get equipmentLiftingBlock;
+
+  /// No description provided for @equipmentLog.
+  ///
+  /// In it, this message translates to:
+  /// **'Tronco'**
+  String get equipmentLog;
+
+  /// No description provided for @equipmentMassageStick.
+  ///
+  /// In it, this message translates to:
+  /// **'Bastone per massaggio'**
+  String get equipmentMassageStick;
+
+  /// No description provided for @equipmentPole.
+  ///
+  /// In it, this message translates to:
+  /// **'Palo'**
+  String get equipmentPole;
+
+  /// No description provided for @equipmentPool.
+  ///
+  /// In it, this message translates to:
+  /// **'Piscina'**
+  String get equipmentPool;
+
+  /// No description provided for @equipmentRings.
+  ///
+  /// In it, this message translates to:
+  /// **'Anelli'**
+  String get equipmentRings;
+
+  /// No description provided for @equipmentRowingBoat.
+  ///
+  /// In it, this message translates to:
+  /// **'Barca a remi'**
+  String get equipmentRowingBoat;
+
+  /// No description provided for @equipmentSandbag.
+  ///
+  /// In it, this message translates to:
+  /// **'Sacco di sabbia'**
+  String get equipmentSandbag;
+
+  /// No description provided for @equipmentSkates.
+  ///
+  /// In it, this message translates to:
+  /// **'Pattini'**
+  String get equipmentSkates;
+
+  /// No description provided for @equipmentSledgehammer.
+  ///
+  /// In it, this message translates to:
+  /// **'Mazza'**
+  String get equipmentSledgehammer;
+
+  /// No description provided for @equipmentSlider.
+  ///
+  /// In it, this message translates to:
+  /// **'Pattino scorrevole'**
+  String get equipmentSlider;
+
+  /// No description provided for @equipmentStick.
+  ///
+  /// In it, this message translates to:
+  /// **'Bastone'**
+  String get equipmentStick;
+
+  /// No description provided for @equipmentTire.
+  ///
+  /// In it, this message translates to:
+  /// **'Pneumatico'**
+  String get equipmentTire;
+
+  /// No description provided for @equipmentTrapBar.
+  ///
+  /// In it, this message translates to:
+  /// **'Trap bar'**
+  String get equipmentTrapBar;
+
+  /// No description provided for @equipmentTrekkingPoles.
+  ///
+  /// In it, this message translates to:
+  /// **'Bastoncini da trekking'**
+  String get equipmentTrekkingPoles;
+
+  /// No description provided for @equipmentWristRoller.
+  ///
+  /// In it, this message translates to:
+  /// **'Rullo per polsi'**
+  String get equipmentWristRoller;
+
+  /// No description provided for @equipmentYoke.
+  ///
+  /// In it, this message translates to:
+  /// **'Giogo'**
+  String get equipmentYoke;
+
   /// No description provided for @equipmentTagHint.
   ///
   /// In it, this message translates to:

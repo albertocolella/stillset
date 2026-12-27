@@ -24,7 +24,8 @@ void main() {
       id: 'custom_1',
       name: 'Sandbag squat',
       primaryMuscles: [Muscle.quadriceps],
-      equipment: ['Sandbag'],
+      equipment: ['dumbbell', 'Sandbag'],
+      ownTypes: [ExerciseType.functional, ExerciseType.strength],
       custom: true,
     );
     final state = AppState(
@@ -64,7 +65,8 @@ void main() {
 
     // Looking alone picks nothing.
     await open();
-    expect(find.text('Sandbag'), findsOneWidget);
+    expect(find.text('Type: Strength, functional'), findsOneWidget);
+    expect(find.text('Equipment: Dumbbells, Sandbag'), findsOneWidget);
     expect(find.text('Heels down'), findsOneWidget);
     await tester.tap(find.byIcon(Icons.close_rounded));
     await tester.pumpAndSettle();

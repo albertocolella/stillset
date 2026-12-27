@@ -619,6 +619,159 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipmentFoamRoll => 'Foam roller';
 
   @override
+  String get equipmentPullUpBar => 'Barra de dominadas';
+
+  @override
+  String get equipmentParallelBars => 'Barras paralelas';
+
+  @override
+  String get equipmentPlates => 'Discos';
+
+  @override
+  String get equipmentBox => 'Cajón o step';
+
+  @override
+  String get equipmentSuspension => 'Correas de suspensión';
+
+  @override
+  String get equipmentStretchStrap => 'Correa para estirar';
+
+  @override
+  String get equipmentSled => 'Trineo';
+
+  @override
+  String get equipmentCones => 'Conos';
+
+  @override
+  String get equipmentAbWheel => 'Rueda abdominal';
+
+  @override
+  String get equipmentAtlasStone => 'Piedra de Atlas';
+
+  @override
+  String get equipmentAtlasTrainer => 'Simulador de piedra de Atlas';
+
+  @override
+  String get equipmentThickBar => 'Barra gruesa';
+
+  @override
+  String get equipmentBackExtensionBench => 'Banco de hiperextensiones';
+
+  @override
+  String get equipmentBackpack => 'Mochila';
+
+  @override
+  String get equipmentBalanceBoard => 'Tabla de equilibrio';
+
+  @override
+  String get equipmentBattleRope => 'Cuerda de batalla';
+
+  @override
+  String get equipmentBench => 'Banco';
+
+  @override
+  String get equipmentBicycle => 'Bicicleta';
+
+  @override
+  String get equipmentChains => 'Cadenas';
+
+  @override
+  String get equipmentChair => 'Silla';
+
+  @override
+  String get equipmentCircusBell => 'Mancuerna de circo';
+
+  @override
+  String get equipmentClimbingRope => 'Cuerda de trepar';
+
+  @override
+  String get equipmentConansWheel => 'Rueda de Conan';
+
+  @override
+  String get equipmentDeadliftFrame => 'Marco con asas';
+
+  @override
+  String get equipmentDipBelt => 'Cinturón de lastre';
+
+  @override
+  String get equipmentFarmersHandles => 'Asas con peso';
+
+  @override
+  String get equipmentFlotationBelt => 'Cinturón de flotación';
+
+  @override
+  String get equipmentHarness => 'Arnés';
+
+  @override
+  String get equipmentHeadHarness => 'Arnés para la cabeza';
+
+  @override
+  String get equipmentHeavyBag => 'Saco de boxeo';
+
+  @override
+  String get equipmentHurdles => 'Vallas';
+
+  @override
+  String get equipmentJumpRope => 'Cuerda de saltar';
+
+  @override
+  String get equipmentKeg => 'Barril';
+
+  @override
+  String get equipmentKickboard => 'Tabla de natación';
+
+  @override
+  String get equipmentLiftingBlock => 'Peso con asa';
+
+  @override
+  String get equipmentLog => 'Tronco';
+
+  @override
+  String get equipmentMassageStick => 'Palo de masaje';
+
+  @override
+  String get equipmentPole => 'Poste';
+
+  @override
+  String get equipmentPool => 'Piscina';
+
+  @override
+  String get equipmentRings => 'Anillas';
+
+  @override
+  String get equipmentRowingBoat => 'Bote de remos';
+
+  @override
+  String get equipmentSandbag => 'Saco de arena';
+
+  @override
+  String get equipmentSkates => 'Patines';
+
+  @override
+  String get equipmentSledgehammer => 'Maza';
+
+  @override
+  String get equipmentSlider => 'Deslizador';
+
+  @override
+  String get equipmentStick => 'Palo';
+
+  @override
+  String get equipmentTire => 'Neumático';
+
+  @override
+  String get equipmentTrapBar => 'Barra hexagonal';
+
+  @override
+  String get equipmentTrekkingPoles => 'Bastones de senderismo';
+
+  @override
+  String get equipmentWristRoller => 'Rodillo de muñeca';
+
+  @override
+  String get equipmentYoke => 'Yugo';
+
+  @override
   String get equipmentTagHint => 'Busca o escribe el equipo';
 
   @override

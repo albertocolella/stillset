@@ -18,7 +18,7 @@ import 'alternatives_sheet.dart';
 /// it is open.
 ///
 /// [ExerciseDetailScreen.choosing] is the same screen for an exercise of the
-/// list: also its equipment, the notes from the routines that have it, and a
+/// list: also the notes from the routines that have it, and a
 /// button that adds it, or takes it away again. It pops with true when that
 /// is tapped. With [single] the button chooses it, and nothing else.
 class ExerciseDetailScreen extends StatefulWidget {
@@ -112,15 +112,20 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
           for (final e in r.exercises)
             if (e.exerciseId == id && (e.note ?? '').isNotEmpty) (routine: r.name, text: e.note!),
     ];
+    String list(Iterable<String> names) =>
+        [for (final (i, n) in names.indexed) i == 0 ? n : fmt.midSentence(n)].join(', ');
+    // In the order of the filter.
+    final types = [
+      if (catalogEntry != null)
+        for (final t in ExerciseType.values)
+          if (catalogEntry.types.contains(t)) fmt.type(t),
+    ];
     final equipment = [
-      for (final q in catalogEntry?.equipment ?? const <String>[])
-        if (q != 'other') fmt.equipment(q),
+      for (final (i, q) in (catalogEntry?.equipment ?? const <String>[]).where((q) => q != 'other').indexed)
+        i == 0 ? fmt.equipment(q) : fmt.equipmentMidSentence(q),
     ];
     // Only the main ones: MuscleSection has them all.
-    final muscles = [
-      for (final (i, m) in (catalogEntry?.primaryMuscles ?? const <Muscle>[]).indexed)
-        i == 0 ? fmt.muscle(m) : fmt.midSentence(fmt.muscle(m)),
-    ];
+    final muscles = [for (final m in catalogEntry?.primaryMuscles ?? const <Muscle>[]) fmt.muscle(m)];
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
@@ -174,12 +179,11 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             Text(context.exerciseName(id, exercise?.name ?? catalogEntry!.name), style: StillsetFonts.heading(28)),
             if (muscles.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text(muscles.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),
+              Text(list(muscles), style: const TextStyle(color: StillsetColors.textSecondary)),
             ],
-            if (exercise == null && equipment.isNotEmpty) ...[
-              const SizedBox(height: 4),
-              Text(equipment.join(', '), style: const TextStyle(color: StillsetColors.textSecondary)),
-            ],
+            if (types.isNotEmpty || equipment.isNotEmpty) const SizedBox(height: 12),
+            if (types.isNotEmpty) _Fact(l.filterType, list(types)),
+            if (equipment.isNotEmpty) _Fact(l.filterEquipment, equipment.join(', ')),
             if (widget.onSwap != null) ...[
               const SizedBox(height: 16),
               AlternativesButton(key: const Key('detail.swap'), label: l.alternatives, onPressed: _swap),
@@ -254,4 +258,24 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             ),
     );
   }
+}
+
+/// "Tipo: Cardio", the name fainter than what it says.
+class _Fact extends StatelessWidget {
+  const _Fact(this.name, this.value);
+
+  final String name;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 4),
+        child: Text.rich(
+          TextSpan(
+            text: '$name: ',
+            style: const TextStyle(color: StillsetColors.textSecondary),
+            children: [TextSpan(text: value, style: const TextStyle(color: StillsetColors.textPrimary))],
+          ),
+        ),
+      );
 }
