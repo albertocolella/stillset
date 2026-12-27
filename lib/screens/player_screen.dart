@@ -202,7 +202,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
 
   /// In a set with reps the tick comes well after the rest: seen at once, new
   /// people take it for a button that starts the time, and nobody ends a set
-  /// sooner. Its place stays empty, so nothing moves. Kept here, not in the
+  /// sooner. It fades in from 3 s to 5 s, and takes touches only once whole. Its place stays empty, so nothing moves. Kept here, not in the
   /// button: shrinking or locking the screen must not start the wait again.
   late final _tickIn = AnimationController(
     vsync: this,
@@ -210,13 +210,13 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     // The wait stays the same with the phone's animations off.
     animationBehavior: AnimationBehavior.preserve,
   );
-  static const _tickWait = Duration(seconds: 5);
-  static const _tickFade = Duration(milliseconds: 400);
+  static const _tickWait = Duration(seconds: 3);
+  static const _tickFade = Duration(seconds: 2);
 
   /// How visible the tick is, from 0 to 1.
   late final _tickShown = CurvedAnimation(
     parent: _tickIn,
-    curve: Interval(_tickWait.inMilliseconds / (_tickWait + _tickFade).inMilliseconds, 1, curve: Curves.easeOut),
+    curve: Interval(_tickWait.inMilliseconds / (_tickWait + _tickFade).inMilliseconds, 1, curve: Curves.easeIn),
   );
 
   /// Starts the tick's wait when a set begins. Not when going back to one, or
@@ -2060,7 +2060,9 @@ class _Controls extends StatelessWidget {
       main = AnimatedBuilder(
         animation: doneShown,
         // Not there at all while it waits, for touches and screen readers too.
-        builder: (_, child) => doneShown.value == 0 ? const SizedBox.shrink() : Opacity(opacity: doneShown.value, child: child),
+        builder: (_, child) => doneShown.value == 0
+            ? const SizedBox.shrink()
+            : IgnorePointer(ignoring: doneShown.value < 1, child: Opacity(opacity: doneShown.value, child: child)),
         child: IconButton(
           key: const Key('player.done'),
           tooltip: l.done,
