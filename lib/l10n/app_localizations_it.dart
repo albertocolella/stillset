@@ -497,6 +497,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get typeOlympicLifting => 'Pesistica';
 
   @override
+  String get typeStrongman => 'Strongman';
+
+  @override
   String get typeCalisthenics => 'Calisthenics';
 
   @override
@@ -615,6 +618,162 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get equipmentFoamRoll => 'Foam roller';
+
+  @override
+  String get equipmentPullUpBar => 'Sbarra';
+
+  @override
+  String get equipmentParallelBars => 'Parallele';
+
+  @override
+  String get equipmentPlates => 'Dischi';
+
+  @override
+  String get equipmentBox => 'Box o step';
+
+  @override
+  String get equipmentSuspension => 'Cinghie da sospensione';
+
+  @override
+  String get equipmentStretchStrap => 'Cinghia da stretching';
+
+  @override
+  String get equipmentSled => 'Slitta';
+
+  @override
+  String get equipmentCones => 'Coni';
+
+  @override
+  String get equipmentAbWheel => 'Ruota per addominali';
+
+  @override
+  String get equipmentAtlasStone => 'Pietra di Atlante';
+
+  @override
+  String get equipmentAtlasTrainer => 'Attrezzo per pietra di Atlante';
+
+  @override
+  String get equipmentThickBar => 'Bilanciere spesso';
+
+  @override
+  String get equipmentBackExtensionBench => 'Panca per iperestensioni';
+
+  @override
+  String get equipmentBackpack => 'Zaino';
+
+  @override
+  String get equipmentBalanceBoard => 'Tavoletta propriocettiva';
+
+  @override
+  String get equipmentBattleRope => 'Battle rope';
+
+  @override
+  String get equipmentBench => 'Panca';
+
+  @override
+  String get equipmentBicycle => 'Bicicletta';
+
+  @override
+  String get equipmentChains => 'Catene';
+
+  @override
+  String get equipmentChair => 'Sedia';
+
+  @override
+  String get equipmentCircusBell => 'Manubrio da circo';
+
+  @override
+  String get equipmentClimbingRope => 'Fune per arrampicata';
+
+  @override
+  String get equipmentConansWheel => 'Ruota di Conan';
+
+  @override
+  String get equipmentDeadliftFrame => 'Telaio con maniglie';
+
+  @override
+  String get equipmentDipBelt => 'Cintura per zavorra';
+
+  @override
+  String get equipmentFarmersHandles => 'Maniglie con pesi';
+
+  @override
+  String get equipmentFlotationBelt => 'Cintura galleggiante';
+
+  @override
+  String get equipmentHarness => 'Imbracatura';
+
+  @override
+  String get equipmentHeadHarness => 'Imbracatura per la testa';
+
+  @override
+  String get equipmentHeavyBag => 'Sacco da boxe';
+
+  @override
+  String get equipmentHurdles => 'Ostacoli';
+
+  @override
+  String get equipmentJumpRope => 'Corda per saltare';
+
+  @override
+  String get equipmentKeg => 'Barile';
+
+  @override
+  String get equipmentKickboard => 'Tavoletta da nuoto';
+
+  @override
+  String get equipmentLiftingBlock => 'Peso con maniglia';
+
+  @override
+  String get equipmentLog => 'Tronco';
+
+  @override
+  String get equipmentMassageStick => 'Bastone per massaggio';
+
+  @override
+  String get equipmentPole => 'Palo';
+
+  @override
+  String get equipmentPool => 'Piscina';
+
+  @override
+  String get equipmentRings => 'Anelli';
+
+  @override
+  String get equipmentRowingBoat => 'Barca a remi';
+
+  @override
+  String get equipmentSandbag => 'Sacco di sabbia';
+
+  @override
+  String get equipmentSkates => 'Pattini';
+
+  @override
+  String get equipmentSledgehammer => 'Mazza';
+
+  @override
+  String get equipmentSlider => 'Pattino scorrevole';
+
+  @override
+  String get equipmentStick => 'Bastone';
+
+  @override
+  String get equipmentTire => 'Pneumatico';
+
+  @override
+  String get equipmentTowel => 'Asciugamano';
+
+  @override
+  String get equipmentTrapBar => 'Trap bar';
+
+  @override
+  String get equipmentTrekkingPoles => 'Bastoncini da trekking';
+
+  @override
+  String get equipmentWristRoller => 'Rullo per polsi';
+
+  @override
+  String get equipmentYoke => 'Giogo';
 
   @override
   String get equipmentTagHint => 'Cerca o scrivi un attrezzo';

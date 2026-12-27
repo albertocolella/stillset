@@ -193,6 +193,7 @@ class Fmt {
         ExerciseType.strength => l10n.typeStrength,
         ExerciseType.powerlifting => l10n.typePowerlifting,
         ExerciseType.olympicLifting => l10n.typeOlympicLifting,
+        ExerciseType.strongman => l10n.typeStrongman,
         ExerciseType.calisthenics => l10n.typeCalisthenics,
         ExerciseType.functional => l10n.typeFunctional,
         ExerciseType.cardio => l10n.typeCardio,
@@ -218,13 +219,13 @@ class Fmt {
   String exerciseSubtitle(Exercise e) => [
         if (e.primaryMuscles.isNotEmpty) muscle(e.primaryMuscles.first),
         for (final q in e.equipment)
-          if (q != 'other') _inSentence(q),
+          if (q != 'other') equipmentMidSentence(q),
       ].join(' · ');
 
   /// The name of a piece of equipment on its own tag; free text stays as it
   /// was typed.
   String equipment(String q) => switch (Equipment.fromCatalog(q)) {
-        null => q,
+        null => _rareEquipment(q),
         Equipment.bodyOnly => l10n.equipmentBodyOnly,
         Equipment.dumbbell => l10n.equipmentDumbbell,
         Equipment.barbell => l10n.equipmentBarbell,
@@ -236,11 +237,69 @@ class Fmt {
         Equipment.medicineBall => l10n.equipmentMedicineBall,
         Equipment.exerciseBall => l10n.equipmentExerciseBall,
         Equipment.foamRoll => l10n.equipmentFoamRoll,
+        Equipment.pullUpBar => l10n.equipmentPullUpBar,
+        Equipment.parallelBars => l10n.equipmentParallelBars,
+        Equipment.plates => l10n.equipmentPlates,
+        Equipment.box => l10n.equipmentBox,
+        Equipment.suspension => l10n.equipmentSuspension,
+        Equipment.stretchStrap => l10n.equipmentStretchStrap,
+        Equipment.sled => l10n.equipmentSled,
+        Equipment.cones => l10n.equipmentCones,
       };
 
-  String _inSentence(String q) {
+  String _rareEquipment(String q) => switch (RareEquipment.fromCatalog(q)) {
+        null => q,
+        RareEquipment.abWheel => l10n.equipmentAbWheel,
+        RareEquipment.atlasStone => l10n.equipmentAtlasStone,
+        RareEquipment.atlasTrainer => l10n.equipmentAtlasTrainer,
+        RareEquipment.thickBar => l10n.equipmentThickBar,
+        RareEquipment.backExtensionBench => l10n.equipmentBackExtensionBench,
+        RareEquipment.backpack => l10n.equipmentBackpack,
+        RareEquipment.balanceBoard => l10n.equipmentBalanceBoard,
+        RareEquipment.battleRope => l10n.equipmentBattleRope,
+        RareEquipment.bench => l10n.equipmentBench,
+        RareEquipment.bicycle => l10n.equipmentBicycle,
+        RareEquipment.chains => l10n.equipmentChains,
+        RareEquipment.chair => l10n.equipmentChair,
+        RareEquipment.circusBell => l10n.equipmentCircusBell,
+        RareEquipment.climbingRope => l10n.equipmentClimbingRope,
+        RareEquipment.conansWheel => l10n.equipmentConansWheel,
+        RareEquipment.deadliftFrame => l10n.equipmentDeadliftFrame,
+        RareEquipment.dipBelt => l10n.equipmentDipBelt,
+        RareEquipment.farmersHandles => l10n.equipmentFarmersHandles,
+        RareEquipment.flotationBelt => l10n.equipmentFlotationBelt,
+        RareEquipment.harness => l10n.equipmentHarness,
+        RareEquipment.headHarness => l10n.equipmentHeadHarness,
+        RareEquipment.heavyBag => l10n.equipmentHeavyBag,
+        RareEquipment.hurdles => l10n.equipmentHurdles,
+        RareEquipment.jumpRope => l10n.equipmentJumpRope,
+        RareEquipment.keg => l10n.equipmentKeg,
+        RareEquipment.kickboard => l10n.equipmentKickboard,
+        RareEquipment.liftingBlock => l10n.equipmentLiftingBlock,
+        RareEquipment.log => l10n.equipmentLog,
+        RareEquipment.massageStick => l10n.equipmentMassageStick,
+        RareEquipment.pole => l10n.equipmentPole,
+        RareEquipment.pool => l10n.equipmentPool,
+        RareEquipment.rings => l10n.equipmentRings,
+        RareEquipment.rowingBoat => l10n.equipmentRowingBoat,
+        RareEquipment.sandbag => l10n.equipmentSandbag,
+        RareEquipment.skates => l10n.equipmentSkates,
+        RareEquipment.sledgehammer => l10n.equipmentSledgehammer,
+        RareEquipment.slider => l10n.equipmentSlider,
+        RareEquipment.stick => l10n.equipmentStick,
+        RareEquipment.tire => l10n.equipmentTire,
+        RareEquipment.towel => l10n.equipmentTowel,
+        RareEquipment.trapBar => l10n.equipmentTrapBar,
+        RareEquipment.trekkingPoles => l10n.equipmentTrekkingPoles,
+        RareEquipment.wristRoller => l10n.equipmentWristRoller,
+        RareEquipment.yoke => l10n.equipmentYoke,
+      };
+
+  /// [equipment] after other words; free text stays as it was typed.
+  String equipmentMidSentence(String q) {
     final name = equipment(q);
-    return Equipment.fromCatalog(q) == null ? name : midSentence(name[0]) + name.substring(1);
+    final known = Equipment.fromCatalog(q) != null || RareEquipment.fromCatalog(q) != null;
+    return known ? midSentence(name[0]) + name.substring(1) : name;
   }
 
   /// "2h 34m", or "47 min" under an hour.

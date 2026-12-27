@@ -496,6 +496,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeOlympicLifting => 'Weightlifting';
 
   @override
+  String get typeStrongman => 'Strongman';
+
+  @override
   String get typeCalisthenics => 'Calisthenics';
 
   @override
@@ -614,6 +617,162 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipmentFoamRoll => 'Foam roller';
+
+  @override
+  String get equipmentPullUpBar => 'Pull-up bar';
+
+  @override
+  String get equipmentParallelBars => 'Parallel bars';
+
+  @override
+  String get equipmentPlates => 'Weight plates';
+
+  @override
+  String get equipmentBox => 'Box or step';
+
+  @override
+  String get equipmentSuspension => 'Suspension straps';
+
+  @override
+  String get equipmentStretchStrap => 'Stretching strap';
+
+  @override
+  String get equipmentSled => 'Sled';
+
+  @override
+  String get equipmentCones => 'Cones';
+
+  @override
+  String get equipmentAbWheel => 'Ab wheel';
+
+  @override
+  String get equipmentAtlasStone => 'Atlas stone';
+
+  @override
+  String get equipmentAtlasTrainer => 'Atlas stone trainer';
+
+  @override
+  String get equipmentThickBar => 'Thick bar';
+
+  @override
+  String get equipmentBackExtensionBench => 'Back extension bench';
+
+  @override
+  String get equipmentBackpack => 'Backpack';
+
+  @override
+  String get equipmentBalanceBoard => 'Balance board';
+
+  @override
+  String get equipmentBattleRope => 'Battle rope';
+
+  @override
+  String get equipmentBench => 'Bench';
+
+  @override
+  String get equipmentBicycle => 'Bicycle';
+
+  @override
+  String get equipmentChains => 'Chains';
+
+  @override
+  String get equipmentChair => 'Chair';
+
+  @override
+  String get equipmentCircusBell => 'Circus dumbbell';
+
+  @override
+  String get equipmentClimbingRope => 'Climbing rope';
+
+  @override
+  String get equipmentConansWheel => 'Conan\'s wheel';
+
+  @override
+  String get equipmentDeadliftFrame => 'Frame with handles';
+
+  @override
+  String get equipmentDipBelt => 'Dip belt';
+
+  @override
+  String get equipmentFarmersHandles => 'Farmer\'s walk handles';
+
+  @override
+  String get equipmentFlotationBelt => 'Flotation belt';
+
+  @override
+  String get equipmentHarness => 'Harness';
+
+  @override
+  String get equipmentHeadHarness => 'Head harness';
+
+  @override
+  String get equipmentHeavyBag => 'Heavy bag';
+
+  @override
+  String get equipmentHurdles => 'Hurdles';
+
+  @override
+  String get equipmentJumpRope => 'Jump rope';
+
+  @override
+  String get equipmentKeg => 'Keg';
+
+  @override
+  String get equipmentKickboard => 'Kickboard';
+
+  @override
+  String get equipmentLiftingBlock => 'Weight with a handle';
+
+  @override
+  String get equipmentLog => 'Log';
+
+  @override
+  String get equipmentMassageStick => 'Massage stick';
+
+  @override
+  String get equipmentPole => 'Pole';
+
+  @override
+  String get equipmentPool => 'Pool';
+
+  @override
+  String get equipmentRings => 'Rings';
+
+  @override
+  String get equipmentRowingBoat => 'Rowing boat';
+
+  @override
+  String get equipmentSandbag => 'Sandbag';
+
+  @override
+  String get equipmentSkates => 'Skates';
+
+  @override
+  String get equipmentSledgehammer => 'Sledgehammer';
+
+  @override
+  String get equipmentSlider => 'Slider';
+
+  @override
+  String get equipmentStick => 'Stick';
+
+  @override
+  String get equipmentTire => 'Tire';
+
+  @override
+  String get equipmentTowel => 'Towel';
+
+  @override
+  String get equipmentTrapBar => 'Trap bar';
+
+  @override
+  String get equipmentTrekkingPoles => 'Trekking poles';
+
+  @override
+  String get equipmentWristRoller => 'Wrist roller';
+
+  @override
+  String get equipmentYoke => 'Yoke';
 
   @override
   String get equipmentTagHint => 'Search or type equipment';

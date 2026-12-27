@@ -1,3 +1,4 @@
+import 'exercise_equipment.dart';
 import 'exercise_types.dart';
 
 /// How a set of an exercise ends: the person taps "Fatto" after a number of
@@ -41,7 +42,7 @@ class Exercise {
   final List<Muscle> secondaryMuscles;
 
   /// What it is done with: the catalog's own words ("dumbbell", see
-  /// [Equipment]) or, on custom exercises, also free text.
+  /// [Equipment] and [RareEquipment]) or, on custom exercises, also free text.
   final List<String> equipment;
   final String? category;
 
@@ -63,7 +64,7 @@ class Exercise {
         formerNames: [...?(json['former'] as List?)?.cast<String>()],
         otherNames: [...?(json['also'] as List?)?.cast<String>()],
         category: json['category'] as String?,
-        equipment: _equipment(json['equipment']),
+        equipment: equipmentById[json['id']] ?? _equipment(json['equipment']),
         primaryMuscles: _muscles(json['primary']),
         secondaryMuscles: _muscles(json['secondary']),
       );
@@ -104,6 +105,7 @@ class Exercise {
             'plyometrics' => {ExerciseType.plyometrics},
             'powerlifting' => {ExerciseType.strength, ExerciseType.powerlifting},
             'olympic weightlifting' => {ExerciseType.strength, ExerciseType.olympicLifting},
+            'strongman' => {ExerciseType.strength, ExerciseType.strongman},
             _ => {ExerciseType.strength},
           },
           if (!custom)
@@ -191,8 +193,7 @@ class Exercise {
       ];
 }
 
-/// The equipment the catalog knows, offered as tags. Its "other" is left out:
-/// it says nothing about the exercise.
+/// The equipment many exercises need: offered as tags, and in the filter.
 enum Equipment {
   bodyOnly('body only'),
   dumbbell('dumbbell'),
@@ -204,13 +205,81 @@ enum Equipment {
   ezBar('e-z curl bar'),
   medicineBall('medicine ball'),
   exerciseBall('exercise ball'),
-  foamRoll('foam roll');
+  foamRoll('foam roll'),
+  pullUpBar('pull-up bar'),
+  parallelBars('parallel bars'),
+  plates('weight plates'),
+  box('box'),
+  suspension('suspension straps'),
+  stretchStrap('stretching strap'),
+  sled('sled'),
+  cones('cones');
 
   const Equipment(this.catalogName);
 
   final String catalogName;
 
   static Equipment? fromCatalog(String name) {
+    for (final e in values) {
+      if (e.catalogName == name) return e;
+    }
+    return null;
+  }
+}
+
+/// Equipment of a few catalog exercises only: shown with them, but not a
+/// filter of its own.
+enum RareEquipment {
+  abWheel('ab wheel'),
+  atlasStone('atlas stone'),
+  atlasTrainer('atlas stone trainer'),
+  thickBar('thick bar'),
+  backExtensionBench('back extension bench'),
+  backpack('backpack'),
+  balanceBoard('balance board'),
+  battleRope('battle rope'),
+  bench('bench'),
+  bicycle('bicycle'),
+  chains('chains'),
+  chair('chair'),
+  circusBell('circus dumbbell'),
+  climbingRope('climbing rope'),
+  conansWheel("conan's wheel"),
+  deadliftFrame('deadlift frame'),
+  dipBelt('dip belt'),
+  farmersHandles("farmer's walk handles"),
+  flotationBelt('flotation belt'),
+  harness('harness'),
+  headHarness('head harness'),
+  heavyBag('heavy bag'),
+  hurdles('hurdles'),
+  jumpRope('jump rope'),
+  keg('keg'),
+  kickboard('kickboard'),
+  liftingBlock('weight with a handle'),
+  log('log'),
+  massageStick('massage stick'),
+  pole('pole'),
+  pool('pool'),
+  rings('rings'),
+  rowingBoat('rowing boat'),
+  sandbag('sandbag'),
+  skates('skates'),
+  sledgehammer('sledgehammer'),
+  slider('slider'),
+  stick('stick'),
+  tire('tire'),
+  towel('towel'),
+  trapBar('trap bar'),
+  trekkingPoles('trekking poles'),
+  wristRoller('wrist roller'),
+  yoke('yoke');
+
+  const RareEquipment(this.catalogName);
+
+  final String catalogName;
+
+  static RareEquipment? fromCatalog(String name) {
     for (final e in values) {
       if (e.catalogName == name) return e;
     }
@@ -257,6 +326,7 @@ enum ExerciseType {
   strength,
   powerlifting,
   olympicLifting,
+  strongman,
   calisthenics,
   functional,
   cardio,

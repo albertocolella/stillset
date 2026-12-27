@@ -20,6 +20,7 @@ void main() {
     expect(types('Burpees'), containsAll([ExerciseType.functional, ExerciseType.calisthenics]));
     expect(types('Barbell_Deadlift'), {ExerciseType.strength, ExerciseType.powerlifting, ExerciseType.functional});
     // The foam roller is no stretch.
+    expect(types('Car_Deadlift'), {ExerciseType.strength, ExerciseType.strongman});
     expect(types('Calves-SMR'), {ExerciseType.selfMassage});
     expect(types('Adductor'), {ExerciseType.selfMassage});
     expect(types('Lying_Hamstring'), {ExerciseType.stretching, ExerciseType.withPartner});
