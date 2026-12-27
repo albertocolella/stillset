@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import '../models/body_weight.dart';
+import '../models/common_exercises.dart';
 import '../models/exercise.dart';
 import '../models/routine.dart';
 import '../models/week_plan.dart';
@@ -27,6 +28,7 @@ class StoredData {
     this.lastBackupReminder,
     this.weights = const [],
     this.swipesLearned = const {},
+    this.exerciseOrder = ExerciseOrder.common,
   }) : weekPlan = weekPlan ?? WeekPlan();
 
   final List<Routine> routines;
@@ -56,6 +58,9 @@ class StoredData {
   /// that they can be swiped.
   final Set<SwipeRow> swipesLearned;
 
+  /// The order last chosen for the exercise list.
+  final ExerciseOrder exerciseOrder;
+
   StoredData copyWith({
     List<Routine>? routines,
     WeekPlan? weekPlan,
@@ -68,6 +73,7 @@ class StoredData {
     DateTime? lastBackupReminder,
     List<WeightEntry>? weights,
     Set<SwipeRow>? swipesLearned,
+    ExerciseOrder? exerciseOrder,
   }) =>
       StoredData(
         routines: routines ?? this.routines,
@@ -81,6 +87,7 @@ class StoredData {
         lastBackupReminder: lastBackupReminder ?? this.lastBackupReminder,
         weights: weights ?? this.weights,
         swipesLearned: swipesLearned ?? this.swipesLearned,
+        exerciseOrder: exerciseOrder ?? this.exerciseOrder,
       );
 
   static const formatVersion = 1;
@@ -94,6 +101,7 @@ class StoredData {
         'workout_prefs': workoutPrefs.toJson(),
         if (weights.isNotEmpty) 'body_weights': [for (final w in weights) w.toJson()],
         if (swipesLearned.isNotEmpty) 'swipes_learned': [for (final r in swipesLearned) r.name],
+        if (exerciseOrder != ExerciseOrder.common) 'exercise_order': exerciseOrder.name,
         if (healthConnect) 'health_connect': true,
         if (lastExport != null) 'last_export': lastExport!.toUtc().toIso8601String(),
         if (lastBackupReminder != null) 'last_backup_reminder': lastBackupReminder!.toUtc().toIso8601String(),
@@ -123,6 +131,7 @@ class StoredData {
             ? const WorkoutPrefs()
             : WorkoutPrefs.fromJson((json['workout_prefs'] as Map).cast<String, Object?>()),
         swipesLearned: {for (final r in json['swipes_learned'] as List? ?? const []) ?SwipeRow.values.asNameMap()[r]},
+        exerciseOrder: ExerciseOrder.values.asNameMap()[json['exercise_order']] ?? ExerciseOrder.common,
         healthConnect: json['health_connect'] == true,
         lastExport: DateTime.tryParse(json['last_export'] as String? ?? '')?.toLocal(),
         lastBackupReminder: DateTime.tryParse(json['last_backup_reminder'] as String? ?? '')?.toLocal(),

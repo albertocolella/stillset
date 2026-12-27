@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import '../import/import_plan.dart';
 import '../import/other_apps.dart';
 import '../models/body_weight.dart';
+import '../models/common_exercises.dart';
 import '../models/profile.dart';
 import '../models/exercise.dart';
 import '../models/routine.dart';
@@ -209,6 +210,21 @@ class AppState extends ChangeNotifier {
   Future<void> markSwipeLearned(SwipeRow row) async {
     if (!swipeLearned(row)) await _update(_data.copyWith(swipesLearned: {..._data.swipesLearned, row}));
   }
+
+  /// See [StoredData.exerciseOrder].
+  ExerciseOrder get exerciseOrder => _data.exerciseOrder;
+
+  Future<void> saveExerciseOrder(ExerciseOrder order) => _update(_data.copyWith(exerciseOrder: order));
+
+  /// The exercises in the person's routines and those done in the two months
+  /// before [now], by id: they come first among the common ones.
+  Set<String> usedExercises(DateTime now) => {
+        for (final r in routines)
+          for (final e in r.exercises) e.exerciseId,
+        for (final s in sessions)
+          if (now.difference(s.startedAt) < const Duration(days: 60))
+            for (final p in s.sets) p.exerciseId,
+      };
 
   static const backupReminderEvery = Duration(days: 30);
 
