@@ -74,6 +74,9 @@ without it the pull request can't be merged.
    If your employer may own your code, you have their permission. Name any part
    that comes from someone else.
 
+In return, the code already published here under the Apache License stays under
+it: that can't be taken back.
+
 Nothing here removes rights that the law doesn't let you give up.
 
 If you don't want your work in a paid version, please don't send it. The
