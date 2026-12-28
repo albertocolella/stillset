@@ -254,7 +254,7 @@ void main() {
     testWidgets('a screen reader confirms instead of holding', (tester) async {
       final semantics = tester.ensureSemantics();
       await open(tester, jan(12, 18), profile: true);
-      tester.semantics.performAction(find.semantics.byLabel('Metti in pausa'), SemanticsAction.tap);
+      tester.semantics.performAction(find.semantics.byLabel('Metti in pausa gli allenamenti'), SemanticsAction.tap);
       await tester.pumpAndSettle();
       expect(state.weekPlan.pauses, isEmpty);
       await tap(tester, 'hold.confirm');

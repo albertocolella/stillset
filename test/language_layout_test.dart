@@ -364,7 +364,7 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       }
       await open('detail', ExerciseDetailScreen(
-          exercise: legs.exercises[1], catalogEntry: catalog.byId(legs.exercises[1].exerciseId), header: l.exerciseOf(2, 3), onNote: (_) {}, onSwap: (_) {}), scroll: true);
+          exercise: legs.exercises[1], catalogEntry: catalog.byId(legs.exercises[1].exerciseId), header: '${l.setOfLong(2, 3)} · ${l.paused}'.toUpperCase(), goal: '${l.repCount(12)} · 102,5 kg', onNote: (_) {}, onSwap: (_) {}), scroll: true);
       await open('weight', LogWeightScreen(profile: profile, weights: const [], today: now));
       await open('editProfile', EditProfileScreen(profile: profile.copyWith(birthDate: const BirthDate.full(1990, 9, 27))), scroll: true);
       await open('editSkipped', const EditProfileScreen(profile: skipped, startAtWeight: true));

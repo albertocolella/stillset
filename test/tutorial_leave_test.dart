@@ -105,7 +105,7 @@ void main() {
     expect(closesApp(tester), isFalse);
     await choose(tester, 'Uomo');
     await tap(tester, find.byKey(const Key('onboarding.next')));
-    expect(find.text('Come misuri?'), findsOneWidget);
+    expect(find.text('Chili o libbre?'), findsOneWidget);
 
     await back(tester);
     expect(leave, findsNothing);

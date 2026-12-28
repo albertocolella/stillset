@@ -280,7 +280,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialIntroTurn.
   ///
   /// In it, this message translates to:
-  /// **'Fai un giro del cerchio per cominciare.'**
+  /// **'Trascina il punto e fai tutto il giro.'**
   String get tutorialIntroTurn;
 
   /// No description provided for @tutorialIntroStart.
@@ -334,7 +334,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourUnits.
   ///
   /// In it, this message translates to:
-  /// **'Come misuri?'**
+  /// **'Chili o libbre?'**
   String get yourUnits;
 
   /// No description provided for @yourUnitsBody.
@@ -352,13 +352,13 @@ abstract class AppLocalizations {
   /// No description provided for @slideToChoose.
   ///
   /// In it, this message translates to:
-  /// **'Passa il dito sul cerchio per vedere le scelte. Alzalo sulla tua e premi {button}.'**
+  /// **'Trascina il punto lungo il cerchio. Quando vedi la tua scelta, premi {button}.'**
   String slideToChoose(Object button);
 
   /// No description provided for @turnToChoose.
   ///
   /// In it, this message translates to:
-  /// **'Gira il cerchio e conferma con {button}.'**
+  /// **'Trascina il punto lungo il cerchio, poi premi {button}.'**
   String turnToChoose(Object button);
 
   /// No description provided for @yourWeight.
@@ -370,7 +370,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourWeightBody.
   ///
   /// In it, this message translates to:
-  /// **'Gira ancora. Con − e + aggiusti i decimali.'**
+  /// **'Trascina il punto. Con − e + aggiusti i decimali.'**
   String get yourWeightBody;
 
   /// No description provided for @yourBirthYear.
@@ -394,7 +394,7 @@ abstract class AppLocalizations {
   /// No description provided for @turnForDays.
   ///
   /// In it, this message translates to:
-  /// **'Gira il cerchio per vedere gli altri giorni'**
+  /// **'Trascina il punto per vedere gli altri giorni'**
   String get turnForDays;
 
   /// No description provided for @firstDaysTitle.
@@ -406,7 +406,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstDaysBody.
   ///
   /// In it, this message translates to:
-  /// **'Passa il dito sul cerchio e alzalo sui giorni che vuoi.'**
+  /// **'Trascina il punto su un giorno e alza il dito. Ripeti per gli altri.'**
   String get firstDaysBody;
 
   /// No description provided for @firstDaysNote.
@@ -694,7 +694,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkToNext.
   ///
   /// In it, this message translates to:
-  /// **'Collega al successivo'**
+  /// **'Superserie con il successivo'**
   String get linkToNext;
 
   /// No description provided for @thisWeekOnly.
@@ -712,7 +712,7 @@ abstract class AppLocalizations {
   /// No description provided for @daysKept.
   ///
   /// In it, this message translates to:
-  /// **'Questa settimana resta'**
+  /// **'Questa settimana non cambia'**
   String get daysKept;
 
   /// No description provided for @noRoutines.
@@ -886,7 +886,7 @@ abstract class AppLocalizations {
   /// No description provided for @warmUpRoutine.
   ///
   /// In it, this message translates to:
-  /// **'Usa questa routine come riscaldamento per tutti i giorni'**
+  /// **'Usala come riscaldamento di tutti i giorni'**
   String get warmUpRoutine;
 
   /// No description provided for @prependWarmUpHint.
@@ -922,7 +922,7 @@ abstract class AppLocalizations {
   /// No description provided for @warmUpDoneQuestion.
   ///
   /// In it, this message translates to:
-  /// **'Vuoi partire con la sessione di oggi?'**
+  /// **'Vuoi iniziare l\'allenamento di oggi?'**
   String get warmUpDoneQuestion;
 
   /// No description provided for @startWorkout.
@@ -934,7 +934,7 @@ abstract class AppLocalizations {
   /// No description provided for @endAfterWarmUp.
   ///
   /// In it, this message translates to:
-  /// **'Non ora, salva il riscaldamento'**
+  /// **'Salva il riscaldamento ed esci'**
   String get endAfterWarmUp;
 
   /// No description provided for @alertWarmUpDoneBody.
@@ -2002,7 +2002,7 @@ abstract class AppLocalizations {
   /// No description provided for @discardSession.
   ///
   /// In it, this message translates to:
-  /// **'Scarta allenamento'**
+  /// **'Esci senza salvare'**
   String get discardSession;
 
   /// No description provided for @exerciseOf.
@@ -2212,7 +2212,7 @@ abstract class AppLocalizations {
   /// No description provided for @nothingSaved.
   ///
   /// In it, this message translates to:
-  /// **'Nessuna serie completata: la sessione non è stata salvata.'**
+  /// **'Nessuna serie completata: l\'allenamento non è stato salvato.'**
   String get nothingSaved;
 
   /// No description provided for @exercisesDone.
@@ -2230,7 +2230,7 @@ abstract class AppLocalizations {
   /// No description provided for @restChannelDescription.
   ///
   /// In it, this message translates to:
-  /// **'Con l\'app in background, avvisa quando inizia una serie o un recupero'**
+  /// **'Avvisa quando inizia una serie o un recupero, anche in un\'altra app'**
   String get restChannelDescription;
 
   /// No description provided for @restOverTitle.
@@ -2272,7 +2272,7 @@ abstract class AppLocalizations {
   /// No description provided for @colorHint.
   ///
   /// In it, this message translates to:
-  /// **'Fuori il lavoro, al centro il recupero.'**
+  /// **'Il bordo è il colore dell\'esercizio, il centro quello del recupero.'**
   String get colorHint;
 
   /// No description provided for @colorPink.
@@ -2506,7 +2506,7 @@ abstract class AppLocalizations {
   /// No description provided for @ongoingChannelDescription.
   ///
   /// In it, this message translates to:
-  /// **'Mostra esercizio e timer mentre l\'app è in background'**
+  /// **'Mostra esercizio e timer mentre usi un\'altra app'**
   String get ongoingChannelDescription;
 
   /// No description provided for @ongoingThen.
@@ -2566,13 +2566,13 @@ abstract class AppLocalizations {
   /// No description provided for @prefVibrationHint.
   ///
   /// In it, this message translates to:
-  /// **'A ogni cambio di fase'**
+  /// **'Quando inizia una serie o un recupero'**
   String get prefVibrationHint;
 
   /// No description provided for @prefStartDelay.
   ///
   /// In it, this message translates to:
-  /// **'Tempo di avvio'**
+  /// **'Conto alla rovescia'**
   String get prefStartDelay;
 
   /// No description provided for @prefStartDelayHint.
@@ -2962,7 +2962,7 @@ abstract class AppLocalizations {
   /// No description provided for @exportHint.
   ///
   /// In it, this message translates to:
-  /// **'Routine, piano e storico in un file JSON'**
+  /// **'Routine, settimana e storico in un file'**
   String get exportHint;
 
   /// No description provided for @exportDone.
@@ -2992,7 +2992,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreNotBackup.
   ///
   /// In it, this message translates to:
-  /// **'Questo file non è un export di Stillset'**
+  /// **'Questo file non viene da Stillset'**
   String get restoreNotBackup;
 
   /// No description provided for @restoreConfirmTitle.
@@ -3004,7 +3004,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreConfirmBody.
   ///
   /// In it, this message translates to:
-  /// **'Routine, piano e storico di questo telefono verranno sostituiti da quelli del file: {routines, plural, =1{1 routine} other{{routines} routine}} e {sessions, plural, =1{1 allenamento} other{{sessions} allenamenti}}.'**
+  /// **'Routine, settimana e storico di questo telefono verranno sostituiti da quelli del file: {routines, plural, =1{1 routine} other{{routines} routine}} e {sessions, plural, =1{1 allenamento} other{{sessions} allenamenti}}.'**
   String restoreConfirmBody(int routines, int sessions);
 
   /// No description provided for @restoreConfirm.
@@ -3682,7 +3682,7 @@ abstract class AppLocalizations {
   /// No description provided for @linkToNextHint.
   ///
   /// In it, this message translates to:
-  /// **'Superserie: si alternano serie per serie, senza recupero'**
+  /// **'Si alternano una serie ciascuno, senza recupero'**
   String get linkToNextHint;
 
   /// No description provided for @updateRoutineTitle.
@@ -3784,7 +3784,7 @@ abstract class AppLocalizations {
   /// No description provided for @setTypeFailureHint.
   ///
   /// In it, this message translates to:
-  /// **'Fino a non riuscire più a chiudere una ripetizione'**
+  /// **'Finché non riesci a finire un\'altra ripetizione'**
   String get setTypeFailureHint;
 
   /// No description provided for @setTypeDropHint.
@@ -3922,7 +3922,7 @@ abstract class AppLocalizations {
   /// No description provided for @minimizeWorkout.
   ///
   /// In it, this message translates to:
-  /// **'Riduci allenamento'**
+  /// **'Torna all\'app, l\'allenamento continua'**
   String get minimizeWorkout;
 
   /// No description provided for @nextUp.
@@ -3958,7 +3958,7 @@ abstract class AppLocalizations {
   /// No description provided for @alternativesHint.
   ///
   /// In it, this message translates to:
-  /// **'Serie e recupero restano, il peso no.'**
+  /// **'Serie e recupero restano uguali. Il peso va scelto di nuovo.'**
   String get alternativesHint;
 
   /// No description provided for @noAlternatives.
@@ -4216,7 +4216,7 @@ abstract class AppLocalizations {
   /// No description provided for @sideModeTogetherHint.
   ///
   /// In it, this message translates to:
-  /// **'Conti tu.'**
+  /// **'L\'app non distingue i lati: li conti tu.'**
   String get sideModeTogetherHint;
 
   /// No description provided for @sidesToDo.
@@ -4372,7 +4372,7 @@ abstract class AppLocalizations {
   /// No description provided for @pauseStart.
   ///
   /// In it, this message translates to:
-  /// **'Metti in pausa'**
+  /// **'Metti in pausa gli allenamenti'**
   String get pauseStart;
 
   /// No description provided for @pauseOtherWay.

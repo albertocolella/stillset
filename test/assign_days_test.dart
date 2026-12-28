@@ -229,7 +229,7 @@ void main() {
     testWidgets('has the day over it and what there is to do under it', (tester) async {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
       final ring = tester.getRect(find.byType(WeekRing));
-      const hint = 'Gira il cerchio per vedere gli altri giorni';
+      const hint = 'Trascina il punto per vedere gli altri giorni';
       expect(tester.getRect(find.text('Lunedì 28')).bottom, lessThan(ring.top));
       expect(tester.getRect(find.text(hint)).bottom, lessThan(ring.top));
       expect(tester.getRect(find.byKey(const Key('week.start'))).top, greaterThan(ring.bottom));
@@ -340,7 +340,7 @@ void main() {
       await tap(tester, 'routine.day.1');
       await tap(tester, 'routine.day.2');
       await tap(tester, 'routine.day.5');
-      expect(find.text('Questa settimana resta: venerdì'), findsOneWidget);
+      expect(find.text('Questa settimana non cambia: venerdì'), findsOneWidget);
       await tap(tester, 'routine.save');
 
       final week = state.weekPlan;

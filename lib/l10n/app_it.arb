@@ -53,7 +53,7 @@
   "alertsIntroAllow": "Attiva",
   "alertsIntroExact": "Per avvisarti in orario, Android chiede anche il permesso «Sveglie e promemoria».",
   "tutorialIntroTitle": "Ti mostro i primi passi",
-  "tutorialIntroTurn": "Fai un giro del cerchio per cominciare.",
+  "tutorialIntroTurn": "Trascina il punto e fai tutto il giro.",
   "tutorialIntroStart": "Mostrami",
   "tutorialLeaveTitle": "Uscire dal tutorial?",
   "tutorialLeaveStay": "Continua",
@@ -62,29 +62,29 @@
   "alertsLateNote": "Gli avvisi dell'allenamento possono arrivare in ritardo. Consenti «Sveglie e promemoria».",
   "onboardingBody": "I dati servono a stimare le calorie e restano sul tuo telefono.",
   "yourGender": "Il tuo genere",
-  "yourUnits": "Come misuri?",
+  "yourUnits": "Chili o libbre?",
   "yourUnitsBody": "Potrai cambiare idea in Profilo.",
   "yourHeight": "La tua altezza",
-  "slideToChoose": "Passa il dito sul cerchio per vedere le scelte. Alzalo sulla tua e premi {button}.",
+  "slideToChoose": "Trascina il punto lungo il cerchio. Quando vedi la tua scelta, premi {button}.",
   "@slideToChoose": {
     "placeholders": {
       "button": {}
     }
   },
-  "turnToChoose": "Gira il cerchio e conferma con {button}.",
+  "turnToChoose": "Trascina il punto lungo il cerchio, poi premi {button}.",
   "@turnToChoose": {
     "placeholders": {
       "button": {}
     }
   },
   "yourWeight": "Il tuo peso",
-  "yourWeightBody": "Gira ancora. Con − e + aggiusti i decimali.",
+  "yourWeightBody": "Trascina il punto. Con − e + aggiusti i decimali.",
   "yourBirthYear": "Il tuo anno di nascita",
   "yourBirthYearBody": "Basta l'anno.",
   "turnTheRing": "Gira il cerchio",
-  "turnForDays": "Gira il cerchio per vedere gli altri giorni",
+  "turnForDays": "Trascina il punto per vedere gli altri giorni",
   "firstDaysTitle": "Quando la fai?",
-  "firstDaysBody": "Passa il dito sul cerchio e alzalo sui giorni che vuoi.",
+  "firstDaysBody": "Trascina il punto su un giorno e alza il dito. Ripeti per gli altri.",
   "firstDaysNote": "Per gli altri giorni potrai creare altre routine nella schermata {week}.",
   "@firstDaysNote": {
     "placeholders": {
@@ -221,10 +221,10 @@
     }
   },
   "thisWeekOnlyTag": "solo questa settimana",
-  "linkToNext": "Collega al successivo",
+  "linkToNext": "Superserie con il successivo",
   "thisWeekOnly": "Solo questa settimana",
   "allDays": "Tutti i giorni",
-  "daysKept": "Questa settimana resta",
+  "daysKept": "Questa settimana non cambia",
   "noRoutines": "Crea la prima routine e scegli i giorni in cui farla.",
   "warmUpTag": "riscaldamento",
   "startRoutine": "Inizia {name}",
@@ -298,15 +298,15 @@
   "readyBeforeEach": "Preparazione",
   "readyBeforeEachLong": "Preparazione prima di ogni esercizio",
   "off": "No",
-  "warmUpRoutine": "Usa questa routine come riscaldamento per tutti i giorni",
+  "warmUpRoutine": "Usala come riscaldamento di tutti i giorni",
   "prependWarmUpHint": "Parte da sola prima del primo allenamento del giorno",
   "continueAfterWarmUp": "Parti subito con l'allenamento",
   "continueAfterWarmUpHint": "Alla fine del riscaldamento, senza chiederti conferma",
   "lastWarmUpSet": "Ultima serie del riscaldamento",
   "warmUpDoneTitle": "Riscaldamento terminato",
-  "warmUpDoneQuestion": "Vuoi partire con la sessione di oggi?",
+  "warmUpDoneQuestion": "Vuoi iniziare l'allenamento di oggi?",
   "startWorkout": "Inizia l'allenamento",
-  "endAfterWarmUp": "Non ora, salva il riscaldamento",
+  "endAfterWarmUp": "Salva il riscaldamento ed esci",
   "alertWarmUpDoneBody": "Apri Stillset per iniziare l'allenamento",
   "exercisesHeader": "Esercizi · {count}",
   "@exercisesHeader": {
@@ -695,7 +695,7 @@
   },
   "saveAndEnd": "Salva e termina",
   "continueWorkout": "Continua",
-  "discardSession": "Scarta allenamento",
+  "discardSession": "Esci senza salvare",
   "exerciseOf": "Esercizio {index} di {total}",
   "@exerciseOf": {
     "placeholders": {
@@ -835,7 +835,7 @@
   "statTime": "tempo",
   "statExercises": "esercizi",
   "statSets": "serie",
-  "nothingSaved": "Nessuna serie completata: la sessione non è stata salvata.",
+  "nothingSaved": "Nessuna serie completata: l'allenamento non è stato salvato.",
   "exercisesDone": "Esercizi completati: {done} di {total}",
   "@exercisesDone": {
     "placeholders": {
@@ -848,7 +848,7 @@
     }
   },
   "restChannel": "Avvisi dell'allenamento",
-  "restChannelDescription": "Con l'app in background, avvisa quando inizia una serie o un recupero",
+  "restChannelDescription": "Avvisa quando inizia una serie o un recupero, anche in un'altra app",
   "restOverTitle": "Recupero finito",
   "restOverBody": "Ora: {next}",
   "@restOverBody": {
@@ -872,7 +872,7 @@
   "sectionApp": "App",
   "exerciseDrawings": "Disegni degli esercizi",
   "color": "Colore",
-  "colorHint": "Fuori il lavoro, al centro il recupero.",
+  "colorHint": "Il bordo è il colore dell'esercizio, il centro quello del recupero.",
   "colorPink": "Rosa",
   "colorOrange": "Arancio",
   "colorViolet": "Viola",
@@ -997,7 +997,7 @@
     }
   },
   "ongoingChannel": "Allenamento in corso",
-  "ongoingChannelDescription": "Mostra esercizio e timer mentre l'app è in background",
+  "ongoingChannelDescription": "Mostra esercizio e timer mentre usi un'altra app",
   "ongoingThen": "Poi: {next}",
   "@ongoingThen": {
     "placeholders": {
@@ -1021,8 +1021,8 @@
   "prefSound": "Suoni",
   "prefSoundHint": "Bip negli ultimi 3 secondi e a fine timer",
   "prefVibration": "Vibrazione",
-  "prefVibrationHint": "A ogni cambio di fase",
-  "prefStartDelay": "Tempo di avvio",
+  "prefVibrationHint": "Quando inizia una serie o un recupero",
+  "prefStartDelay": "Conto alla rovescia",
   "prefStartDelayHint": "Prima del primo esercizio",
   "prefStartDelayInfo": "Il conto alla rovescia dopo che premi «Inizia», prima del primo esercizio. Vale per tutte le routine.",
   "prefKeepScreenOn": "Schermo sempre acceso",
@@ -1108,14 +1108,14 @@
     }
   },
   "exportTitle": "Esporta i dati",
-  "exportHint": "Routine, piano e storico in un file JSON",
+  "exportHint": "Routine, settimana e storico in un file",
   "exportDone": "Dati esportati",
   "exportFailed": "Non sono riuscito a salvare il file",
   "restoreTitle": "Ripristina da un file",
   "restoreHint": "Da un file esportato da Stillset",
-  "restoreNotBackup": "Questo file non è un export di Stillset",
+  "restoreNotBackup": "Questo file non viene da Stillset",
   "restoreConfirmTitle": "Sostituire i dati?",
-  "restoreConfirmBody": "Routine, piano e storico di questo telefono verranno sostituiti da quelli del file: {routines, plural, =1{1 routine} other{{routines} routine}} e {sessions, plural, =1{1 allenamento} other{{sessions} allenamenti}}.",
+  "restoreConfirmBody": "Routine, settimana e storico di questo telefono verranno sostituiti da quelli del file: {routines, plural, =1{1 routine} other{{routines} routine}} e {sessions, plural, =1{1 allenamento} other{{sessions} allenamenti}}.",
   "@restoreConfirmBody": {
     "placeholders": {
       "routines": {
@@ -1317,7 +1317,7 @@
   "rounds": "Giri",
   "superset": "Superserie",
   "supersetHint": "senza recupero tra gli esercizi",
-  "linkToNextHint": "Superserie: si alternano serie per serie, senza recupero",
+  "linkToNextHint": "Si alternano una serie ciascuno, senza recupero",
   "updateRoutineTitle": "{count, plural, =1{Aggiornare la routine?} other{Aggiornare le routine?}}",
   "@updateRoutineTitle": {
     "placeholders": {
@@ -1365,7 +1365,7 @@
   "setTypeDrop": "Drop set",
   "setTypeNormalHint": "Conta nei record e nello storico",
   "setTypeWarmUpHint": "Non conta nei record né nelle serie",
-  "setTypeFailureHint": "Fino a non riuscire più a chiudere una ripetizione",
+  "setTypeFailureHint": "Finché non riesci a finire un'altra ripetizione",
   "setTypeDropHint": "Subito dopo la precedente, con meno peso, senza recupero",
   "setTypeWarmUpShort": "R",
   "setTypeFailureShort": "C",
@@ -1446,7 +1446,7 @@
   },
   "phoneVibrationOff": "La vibrazione è spenta nelle impostazioni del telefono: nessuna app può vibrare. Attiva \"Usa vibrazione e feedback aptico\".",
   "openPhoneSettings": "Apri impostazioni",
-  "minimizeWorkout": "Riduci allenamento",
+  "minimizeWorkout": "Torna all'app, l'allenamento continua",
   "nextUp": "Poi: {name}",
   "@nextUp": {
     "placeholders": {
@@ -1466,7 +1466,7 @@
     }
   },
   "insteadOf": "Al posto di",
-  "alternativesHint": "Serie e recupero restano, il peso no.",
+  "alternativesHint": "Serie e recupero restano uguali. Il peso va scelto di nuovo.",
   "noAlternatives": "Nessuna alternativa simile. Puoi cercare tra tutti gli esercizi.",
   "searchAllExercises": "Cerca tra tutti gli esercizi",
   "backToRoutineExercise": "Torna a quello della routine",
@@ -1544,7 +1544,7 @@
     }
   },
   "sideModeTogether": "Non dividere",
-  "sideModeTogetherHint": "Conti tu.",
+  "sideModeTogetherHint": "L'app non distingue i lati: li conti tu.",
   "sidesToDo": "Lati da fare",
   "asInProfile": "Come nel Profilo",
   "askSidesTitle": "{name} si fa un lato alla volta",
@@ -1591,7 +1591,7 @@
   "verbToss": "Lancia",
   "verbBreathe": "Respira",
   "verbGo": "Vai",
-  "pauseStart": "Metti in pausa",
+  "pauseStart": "Metti in pausa gli allenamenti",
   "pauseOtherWay": "Non riesci a tenere premuto?",
   "pauseConfirm": "Mettere in pausa?",
   "pausedNow": "In pausa",

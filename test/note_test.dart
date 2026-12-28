@@ -7,6 +7,7 @@ import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
+import 'package:stillset/models/sides.dart';
 import 'package:stillset/screens/player_screen.dart';
 import 'package:stillset/screens/routine_editor_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
@@ -55,6 +56,41 @@ void main() {
     await tester.tap(find.byKey(const Key('note.save')));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('beside the drawing there is what the set asks for', (tester) async {
+    RoutineExercise done(String id, PlannedSet set, {SideMode? sides}) =>
+        RoutineExercise(exerciseId: id, name: id, kind: set.kind, sets: [set, set], sideMode: sides);
+    Future<void> opens(RoutineExercise e, String goal, String set, {bool oneMore = false}) async {
+      await tester.pumpWidget(app(
+        AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+        PlayerScreen(
+          key: UniqueKey(),
+          routines: [Routine(id: 'r', name: 'Legs', readyCountdown: Duration.zero, exercises: [e])],
+          units: UnitSystem.metric,
+          alerts: const SilentRestAlerts(),
+          clock: () => DateTime(2026, 12, 26, 9),
+        ),
+      ));
+      await tester.pump();
+      if (oneMore) {
+        await tester.tap(find.byTooltip('More reps'));
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(const Key('player.detail')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Text>(find.byKey(const Key('detail.goal'))).data, goal);
+      expect(find.text(set), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+    }
+
+    await opens(done('Squat', const PlannedSet.reps(10, weightKg: 50)), '10 reps · 50 kg', 'SET 1 OF 2 · PAUSED');
+    // As changed during the set.
+    await opens(done('Squat', const PlannedSet.reps(10)), '11 reps', 'SET 1 OF 2 · PAUSED', oneMore: true);
+    await opens(done('Plank', const PlannedSet.timed(Duration(seconds: 45))), '45 s', 'SET 1 OF 2 · PAUSED');
+    await opens(done('Lunge', const PlannedSet.reps(10), sides: SideMode.oneAtATime), '10 reps', 'SET 1 OF 2 · RIGHT · PAUSED');
+    await opens(done('Lunge', const PlannedSet.reps(10), sides: SideMode.alternating), '5 per side', 'SET 1 OF 2 · PAUSED');
+  });
 
   testWidgets('a note written during the workout stays in it and in the routine', (tester) async {
     final store = MemoryStore();

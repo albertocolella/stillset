@@ -175,7 +175,7 @@ void main() {
       expect(bars(tester), 2);
       await wait(tester, 70);
       expect(find.text('Riscaldamento terminato'), findsOneWidget);
-      expect(find.text('Vuoi partire con la sessione di oggi?'), findsOneWidget);
+      expect(find.text('Vuoi iniziare l\'allenamento di oggi?'), findsOneWidget);
       expect(find.text('Gambe'), findsOneWidget);
       expect(bars(tester), 2);
       await wait(tester, 600);

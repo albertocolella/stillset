@@ -111,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tutorialIntroTitle => 'Let me show you the first steps';
 
   @override
-  String get tutorialIntroTurn => 'Go once around the ring to start.';
+  String get tutorialIntroTurn => 'Drag the dot all the way around.';
 
   @override
   String get tutorialIntroStart => 'Show me';
@@ -141,7 +141,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourGender => 'Your gender';
 
   @override
-  String get yourUnits => 'How do you measure?';
+  String get yourUnits => 'Kilos or pounds?';
 
   @override
   String get yourUnitsBody => 'You can change your mind in Profile.';
@@ -151,19 +151,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String slideToChoose(Object button) {
-    return 'Slide a finger along the ring to see the choices. Lift it on yours and tap $button.';
+    return 'Drag the dot along the ring. When you see your choice, tap $button.';
   }
 
   @override
   String turnToChoose(Object button) {
-    return 'Turn the ring and confirm with $button.';
+    return 'Drag the dot along the ring, then tap $button.';
   }
 
   @override
   String get yourWeight => 'Your weight';
 
   @override
-  String get yourWeightBody => 'Turn it again. − and + adjust the decimals.';
+  String get yourWeightBody => 'Drag the dot. − and + adjust the decimals.';
 
   @override
   String get yourBirthYear => 'Your year of birth';
@@ -175,14 +175,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get turnTheRing => 'Turn the ring';
 
   @override
-  String get turnForDays => 'Turn the ring to see the other days';
+  String get turnForDays => 'Drag the dot to see the other days';
 
   @override
   String get firstDaysTitle => 'When will you do it?';
 
   @override
   String get firstDaysBody =>
-      'Slide a finger along the ring and lift it on the days you want.';
+      'Drag the dot to a day and lift your finger. Repeat for the others.';
 
   @override
   String firstDaysNote(Object week) {
@@ -358,7 +358,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisWeekOnlyTag => 'this week only';
 
   @override
-  String get linkToNext => 'Link to the next one';
+  String get linkToNext => 'Superset with the next one';
 
   @override
   String get thisWeekOnly => 'This week only';
@@ -476,7 +476,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get off => 'Off';
 
   @override
-  String get warmUpRoutine => 'Use this routine as the warm-up for every day';
+  String get warmUpRoutine => 'Use it as the warm-up for every day';
 
   @override
   String get prependWarmUpHint =>
@@ -496,13 +496,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get warmUpDoneTitle => 'Warm-up done';
 
   @override
-  String get warmUpDoneQuestion => 'Ready to start today\'s session?';
+  String get warmUpDoneQuestion => 'Do you want to start today\'s workout?';
 
   @override
   String get startWorkout => 'Start the workout';
 
   @override
-  String get endAfterWarmUp => 'Not now, save the warm-up';
+  String get endAfterWarmUp => 'Save the warm-up and leave';
 
   @override
   String get alertWarmUpDoneBody => 'Open Stillset to start the workout';
@@ -1150,7 +1150,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWorkout => 'Continue';
 
   @override
-  String get discardSession => 'Discard workout';
+  String get discardSession => 'Leave without saving';
 
   @override
   String exerciseOf(int index, int total) {
@@ -1297,7 +1297,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restChannelDescription =>
-      'With the app in the background, tells you when a set or a rest starts';
+      'Tells you when a set or a rest starts, even in another app';
 
   @override
   String get restOverTitle => 'Rest over';
@@ -1322,7 +1322,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get color => 'Color';
 
   @override
-  String get colorHint => 'Work around, rest in the middle.';
+  String get colorHint =>
+      'The edge is the colour of the exercise, the middle that of the rest.';
 
   @override
   String get colorPink => 'Pink';
@@ -1497,7 +1498,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ongoingChannelDescription =>
-      'Shows the exercise and timer while the app is in the background';
+      'Shows the exercise and timer while you use another app';
 
   @override
   String ongoingThen(String next) {
@@ -1532,10 +1533,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prefVibration => 'Vibration';
 
   @override
-  String get prefVibrationHint => 'At every change of step';
+  String get prefVibrationHint => 'When a set or a rest starts';
 
   @override
-  String get prefStartDelay => 'Start delay';
+  String get prefStartDelay => 'Countdown';
 
   @override
   String get prefStartDelayHint => 'Before the first exercise';
@@ -1765,7 +1766,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportTitle => 'Export your data';
 
   @override
-  String get exportHint => 'Routines, plan and history in a JSON file';
+  String get exportHint => 'Routines, week and history in one file';
 
   @override
   String get exportDone => 'Data exported';
@@ -1780,7 +1781,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restoreHint => 'From a file exported by Stillset';
 
   @override
-  String get restoreNotBackup => 'This file isn\'t a Stillset export';
+  String get restoreNotBackup => 'This file isn\'t from Stillset';
 
   @override
   String get restoreConfirmTitle => 'Replace your data?';
@@ -1799,7 +1800,7 @@ class AppLocalizationsEn extends AppLocalizations {
       other: '$sessions workouts',
       one: '1 workout',
     );
-    return 'The routines, plan and history on this phone will be replaced by the file\'s: $_temp0 and $_temp1.';
+    return 'The routines, week and history on this phone will be replaced by the file\'s: $_temp0 and $_temp1.';
   }
 
   @override
@@ -2172,8 +2173,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supersetHint => 'no rest between the exercises';
 
   @override
-  String get linkToNextHint =>
-      'Superset: they alternate set by set, with no rest';
+  String get linkToNextHint => 'They alternate, one set each, with no rest';
 
   @override
   String updateRoutineTitle(int count) {
@@ -2337,7 +2337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openPhoneSettings => 'Open settings';
 
   @override
-  String get minimizeWorkout => 'Minimize workout';
+  String get minimizeWorkout => 'Back to the app, the workout goes on';
 
   @override
   String nextUp(String name) {
@@ -2359,7 +2359,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insteadOf => 'Instead of';
 
   @override
-  String get alternativesHint => 'Sets and rest stay, the weight doesn\'t.';
+  String get alternativesHint =>
+      'Sets and rest stay the same. The weight has to be set again.';
 
   @override
   String get noAlternatives =>
@@ -2501,7 +2502,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sideModeTogether => 'Don\'t split';
 
   @override
-  String get sideModeTogetherHint => 'You do the counting.';
+  String get sideModeTogetherHint =>
+      'The app doesn\'t tell the sides apart: you count them.';
 
   @override
   String get sidesToDo => 'Sides to do';
@@ -2585,7 +2587,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get verbGo => 'Go';
 
   @override
-  String get pauseStart => 'Take a break';
+  String get pauseStart => 'Pause your workouts';
 
   @override
   String get pauseOtherWay => 'Can\'t hold it down?';
