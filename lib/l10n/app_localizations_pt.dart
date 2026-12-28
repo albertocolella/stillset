@@ -111,7 +111,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tutorialIntroTitle => 'Vou mostrar os primeiros passos';
 
   @override
-  String get tutorialIntroTurn => 'Arraste o ponto e dê a volta completa.';
+  String get tutorialIntroTurn =>
+      'Arraste o ponto pelo círculo\ne dê a volta completa.';
 
   @override
   String get tutorialIntroStart => 'Mostrar';

@@ -111,7 +111,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tutorialIntroTitle => 'Je te montre les premiers pas';
 
   @override
-  String get tutorialIntroTurn => 'Fais glisser le point sur tout le tour.';
+  String get tutorialIntroTurn =>
+      'Fais glisser le point le long du cercle\net fais tout le tour.';
 
   @override
   String get tutorialIntroStart => 'Montre-moi';

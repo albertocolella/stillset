@@ -280,7 +280,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialIntroTurn.
   ///
   /// In it, this message translates to:
-  /// **'Trascina il punto e fai tutto il giro.'**
+  /// **'Trascina il punto lungo il cerchio\ne fai tutto il giro.'**
   String get tutorialIntroTurn;
 
   /// No description provided for @tutorialIntroStart.

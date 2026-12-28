@@ -29,7 +29,7 @@
   "alertsIntroAllow": "Activer",
   "alertsIntroExact": "Pour qu'elle arrive à l'heure, Android demande aussi l'autorisation « Alarmes et rappels ».",
   "tutorialIntroTitle": "Je te montre les premiers pas",
-  "tutorialIntroTurn": "Fais glisser le point sur tout le tour.",
+  "tutorialIntroTurn": "Fais glisser le point le long du cercle\net fais tout le tour.",
   "tutorialIntroStart": "Montre-moi",
   "tutorialLeaveTitle": "Quitter le tutoriel ?",
   "tutorialLeaveStay": "Continuer",
