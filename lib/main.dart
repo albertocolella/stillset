@@ -137,25 +137,23 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
   /// Whether the tutorial is on: from the first screen to the first routine.
   bool get _inTutorial => _firstLaunch && (_tutorial ?? true);
 
-  /// Android's back button or swipe, before any screen hears of it. During
-  /// the tutorial it asks whether to leave it; the arrow at the top still goes
-  /// back a step, and so does this one once the tutorial is left. Over a
-  /// dialog or another screen it closes that.
+  /// Android's back button or swipe, before any screen hears of it. While the
+  /// first routine is being made it asks whether to leave the tutorial; the
+  /// arrow at the top still goes back a step. The questions about the person
+  /// are needed: there both go back a step, and from the first screen back
+  /// closes the app. Over a dialog or another screen it closes that.
   @override
   Future<bool> didPopRoute() async {
-    if (!_inTutorial || (_navigator.currentState?.canPop() ?? true)) return false;
+    if (!_inTutorial || !_makingRoutine || (_navigator.currentState?.canPop() ?? true)) return false;
     unawaited(_askToLeave());
     return true;
   }
 
   Future<void> _askToLeave() async {
-    // From the first screen, or while making the routine, it goes on.
-    final staysHere = _tutorial != null && !_makingRoutine;
     final leave = await showDialog<bool>(
       context: _navigator.currentContext!,
       builder: (context) => AlertDialog(
         title: Text(context.l10n.tutorialLeaveTitle),
-        content: staysHere ? Text(context.l10n.tutorialLeaveBody) : null,
         actions: [
           TextButton(
             key: const Key('tutorial.stay'),
@@ -305,7 +303,7 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
           ),
           ),
           // Android closes the app by itself on a back that nothing waits for.
-          home: PopScope(canPop: !inTutorial, child: home),
+          home: PopScope(canPop: !inTutorial || _tutorial == null, child: home),
         );
       },
     );

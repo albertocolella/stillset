@@ -117,14 +117,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tutorialIntroStart => 'Zeig mir, wie';
 
   @override
-  String get tutorialIntroLeave => 'Mit der Zurück-Taste beendest du es.';
-
-  @override
   String get tutorialLeaveTitle => 'Tutorial beenden?';
-
-  @override
-  String get tutorialLeaveBody =>
-      'Du bleibst auf dieser Seite und verlierst nichts.';
 
   @override
   String get tutorialLeaveStay => 'Weitermachen';

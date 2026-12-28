@@ -289,23 +289,11 @@ abstract class AppLocalizations {
   /// **'Mostrami'**
   String get tutorialIntroStart;
 
-  /// No description provided for @tutorialIntroLeave.
-  ///
-  /// In it, this message translates to:
-  /// **'Per uscirne, premi il tasto indietro.'**
-  String get tutorialIntroLeave;
-
   /// No description provided for @tutorialLeaveTitle.
   ///
   /// In it, this message translates to:
   /// **'Uscire dal tutorial?'**
   String get tutorialLeaveTitle;
-
-  /// No description provided for @tutorialLeaveBody.
-  ///
-  /// In it, this message translates to:
-  /// **'Resti in questa pagina e non perdi nulla.'**
-  String get tutorialLeaveBody;
 
   /// No description provided for @tutorialLeaveStay.
   ///

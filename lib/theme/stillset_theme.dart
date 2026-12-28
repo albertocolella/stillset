@@ -128,7 +128,24 @@ ThemeData buildStillsetTheme({bool swipeBack = true}) {
     ),
   );
 
+  // What asks something stands off the page: an edge of its own, and all the
+  // rest in the dark.
+  final scrim = StillsetColors.background.withValues(alpha: .85);
+  RoundedRectangleBorder edged(double radius) => RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: BorderSide(color: StillsetColors.border),
+      );
+
   return base.copyWith(
+    dialogTheme: DialogThemeData(backgroundColor: StillsetColors.surface, barrierColor: scrim, shape: edged(28)),
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: StillsetColors.surface, modalBarrierColor: scrim),
+    timePickerTheme: TimePickerThemeData(backgroundColor: StillsetColors.surface, shape: edged(28)),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: StillsetColors.surface,
+      dividerColor: StillsetColors.border,
+      shape: edged(28),
+    ),
+    popupMenuTheme: PopupMenuThemeData(color: StillsetColors.surfaceRaised, shape: edged(12)),
     // Else the bar turns greenish as soon as something scrolls under it.
     appBarTheme: const AppBarTheme(scrolledUnderElevation: 0),
     inputDecorationTheme: InputDecorationTheme(

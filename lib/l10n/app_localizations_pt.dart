@@ -117,13 +117,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tutorialIntroStart => 'Mostrar';
 
   @override
-  String get tutorialIntroLeave => 'Para sair, toque em voltar.';
-
-  @override
   String get tutorialLeaveTitle => 'Sair do tutorial?';
-
-  @override
-  String get tutorialLeaveBody => 'Você fica nesta página e não perde nada.';
 
   @override
   String get tutorialLeaveStay => 'Continuar';

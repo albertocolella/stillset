@@ -91,7 +91,7 @@ void main() {
     days: <int>{},
   );
 
-  testWidgets('back asks, and leaving keeps the page; from then on back goes a step back', (tester) async {
+  testWidgets('in the questions about the person back goes a step back, and does not ask', (tester) async {
     await open(tester);
     await begin(tester);
     expect(closesApp(tester), isFalse);
@@ -101,20 +101,11 @@ void main() {
     expect(find.text('Come misuri?'), findsOneWidget);
 
     await back(tester);
-    expect(leave, findsOneWidget);
-    await back(tester);
-    expect(leave, findsNothing, reason: 'back closes the question, and stays');
-    await back(tester);
-    await tap(tester, stay);
-    expect(questions(tester).withRoutine, isTrue);
-    await back(tester);
-    await tap(tester, leave);
-    expect(questions(tester).withRoutine, isFalse);
-    expect(find.text('Come misuri?'), findsOneWidget);
-
-    await back(tester);
     expect(leave, findsNothing);
     expect(find.text('Il tuo genere'), findsOneWidget);
+    await back(tester);
+    expect(leave, findsNothing);
+    expect(start, findsOneWidget);
   });
 
   testWidgets('the arrow at the top goes back without asking', (tester) async {
@@ -125,16 +116,13 @@ void main() {
     expect(start, findsOneWidget);
   });
 
-  testWidgets('from the first screen back asks too, and the questions about the person stay', (tester) async {
+  testWidgets('from the first screen back closes the app, without asking', (tester) async {
     await open(tester);
-    expect(closesApp(tester), isFalse);
-    await back(tester);
-    await tap(tester, leave);
-    expect(questions(tester).withRoutine, isFalse);
     expect(closesApp(tester), isTrue);
-    await aboutMe(tester);
-    expect(newRoutine, findsOneWidget);
-    expect(state.routines, isEmpty);
+    await back(tester);
+    expect(leave, findsNothing);
+    await begin(tester);
+    expect(questions(tester).withRoutine, isTrue);
   });
 
   testWidgets('left while making the routine, it goes on to Settimana with what was said', (tester) async {
@@ -143,7 +131,13 @@ void main() {
     await aboutMe(tester);
     expect(find.text('Quando ti alleni?'), findsOneWidget);
     await back(tester);
-    expect(find.text('Resti in questa pagina e non perdi nulla.'), findsNothing);
+    expect(leave, findsOneWidget);
+    await back(tester);
+    expect(leave, findsNothing, reason: 'back closes the question, and stays');
+    await back(tester);
+    await tap(tester, stay);
+    expect(find.text('Quando ti alleni?'), findsOneWidget);
+    await back(tester);
     await tap(tester, leave);
     expect(newRoutine, findsOneWidget);
     expect(state.routines, isEmpty);

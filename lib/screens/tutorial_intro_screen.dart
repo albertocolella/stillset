@@ -5,8 +5,8 @@ import '../widgets/format.dart';
 import '../widgets/ring_page.dart';
 import '../widgets/wordmark.dart';
 
-/// The very first screen: what comes next, how to leave it, and a ring to go
-/// around, which starts it. The questions about the person are asked either way.
+/// The very first screen: what comes next, and a ring to go around, which
+/// starts it.
 class TutorialIntroScreen extends StatelessWidget {
   const TutorialIntroScreen({super.key, required this.onStart});
 
@@ -18,7 +18,7 @@ class TutorialIntroScreen extends StatelessWidget {
     return RingPage(
       head: const Align(alignment: Alignment.centerLeft, child: StillsetWordmark(size: 22)),
       title: l.tutorialIntroTitle,
-      body: '${l.tutorialIntroTurn}\n${l.tutorialIntroLeave}',
+      body: l.tutorialIntroTurn,
       ring: (context, width) => FirstTurn(key: const Key('tutorial.start'), label: l.tutorialIntroStart, onDone: onStart),
     );
   }
