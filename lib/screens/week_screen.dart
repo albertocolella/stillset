@@ -509,15 +509,15 @@ class _Middle extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final small = TextStyle(fontSize: 14, color: StillsetColors.textSecondary);
-    if (day.done) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.check_rounded, size: 56, color: StillsetColors.work),
-          Text('${day.minutesDone} min', style: small),
-        ],
-      );
-    }
+    Widget minutes(int count, {Color? color}) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('$count', style: StillsetFonts.heading(60, color: color)),
+            Text(l.minutesWord, style: small),
+          ],
+        );
+    // The minutes done are in colour, those to do are white.
+    if (day.done) return minutes(day.minutesDone, color: StillsetColors.work);
     if (paused || day.sessions.isEmpty) {
       return Text(
         paused ? l.pausedNow : l.restDay,
@@ -527,13 +527,7 @@ class _Middle extends StatelessWidget {
     final sides = AppScope.of(context).workoutPrefs.sides;
     final left = isToday ? day.sessions.skip(day.next) : day.sessions;
     final seconds = left.expand((s) => s).fold(0, (s, r) => s + r.estimatedDuration(sides).inSeconds);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text('${(seconds / 60).ceil()}', style: StillsetFonts.heading(60)),
-        Text(l.minutesWord, style: small),
-      ],
-    );
+    return minutes((seconds / 60).ceil());
   }
 }
 
@@ -575,13 +569,7 @@ class _DayCard extends StatelessWidget {
     final reminder = day.done || past || day.sessions.isEmpty ? null : day.plan.reminder;
     final details = TextStyle(fontSize: 14, color: StillsetColors.textSecondary);
     final button = switch ((isToday, day.done)) {
-      (_, true) when isToday => Column(
-          children: [
-            Icon(Icons.check_circle_rounded, size: 28, color: StillsetColors.work),
-            const SizedBox(height: 2),
-            Text(l.done, style: details.copyWith(fontSize: 12)),
-          ],
-        ),
+      (true, true) => null,
       (true, _) => day.sessions.isEmpty
           ? null
           : _Pill(key: const Key('week.start'), label: l.start, onPressed: onStart),
@@ -629,8 +617,12 @@ class _DayCard extends StatelessWidget {
           ),
         const SizedBox(height: 4),
         if (day.done)
-          _OneLine(Text(
-            '${fmt.exercises(day.logs.fold(0, (n, log) => n + log.completedExercises))} · ${day.minutesDone} min',
+          // The minutes are in the ring.
+          _OneLine(Text.rich(
+            TextSpan(children: [
+              TextSpan(text: l.done, style: TextStyle(color: StillsetColors.work)),
+              TextSpan(text: ' · ${fmt.exercises(day.logs.fold(0, (n, log) => n + log.completedExercises))}'),
+            ]),
             style: details,
           ))
         else if (names.isEmpty)

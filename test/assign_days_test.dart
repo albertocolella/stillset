@@ -126,7 +126,7 @@ void main() {
       await state.saveSession(session(DateTime(2026, 12, 28, 9)));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('week.start')), findsNothing);
-      expect(find.text('Fatto'), findsOneWidget);
+      expect(find.textContaining('Fatto'), findsOneWidget);
       expect(state.weekPlan.forDate(monday).routineIds, ['legs']);
     });
   });

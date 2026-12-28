@@ -37,7 +37,7 @@ class WeekRing extends StatefulWidget {
   final bool todayDone;
   final int selected;
 
-  /// The days with something to do; the ones to come have a dot.
+  /// The days with something to do: their letters are brighter.
   final Set<int> planned;
   final String label;
   final ValueChanged<int> onSelect;
@@ -251,9 +251,6 @@ class _DaysPainter extends CustomPainter {
 
     for (var i = 0; i < 7; i++) {
       final angle = (i + .5) * WeekRing.day;
-      if (i > today && planned.contains(i)) {
-        canvas.drawCircle(on(angle, r), 3.6 * u, Paint()..color = StillsetColors.textSecondary);
-      }
       // From 0 to 1 as the white dot comes near.
       final away = math.atan2(math.sin(at - angle), math.cos(at - angle)).abs();
       final lit = math.max(0.0, 1 - away / (WeekRing.day * .85));
@@ -271,7 +268,7 @@ class _DaysPainter extends CustomPainter {
               height: 1,
               color: isToday
                   ? StillsetColors.background
-                  : Color.lerp(planned.contains(i) ? StillsetColors.textSoft : StillsetColors.textSecondary, accent, lit),
+                  : Color.lerp(planned.contains(i) ? StillsetColors.textPrimary : StillsetColors.textTertiary, accent, lit),
             ),
             FontWeight.w600,
           ),
