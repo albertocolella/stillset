@@ -113,7 +113,7 @@ void main() {
     await tester.tap(find.byKey(const Key('config.type.2')));
     await tester.pumpAndSettle();
     expect(find.text('SERIE 3'), findsOneWidget);
-    expect(find.text('Fino a non riuscire più a chiudere una ripetizione'), findsOneWidget);
+    expect(find.text('Finché non riesci a finire un\'altra ripetizione'), findsOneWidget);
     await tester.tap(find.byKey(const Key('setType.normal')));
     await tester.pumpAndSettle();
     expect(badge(2), '2');

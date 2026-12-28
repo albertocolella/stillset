@@ -141,7 +141,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get yourGender => 'Il tuo genere';
 
   @override
-  String get yourUnits => 'Come misuri?';
+  String get yourUnits => 'Chili o libbre?';
 
   @override
   String get yourUnitsBody => 'Potrai cambiare idea in Profilo.';
@@ -183,7 +183,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get firstDaysBody =>
-      'Trascina il punto e lascialo su ogni giorno che vuoi.';
+      'Trascina il punto su un giorno e alza il dito. Ripeti per gli altri.';
 
   @override
   String firstDaysNote(Object week) {
@@ -359,7 +359,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get thisWeekOnlyTag => 'solo questa settimana';
 
   @override
-  String get linkToNext => 'Collega al successivo';
+  String get linkToNext => 'Superserie con il successivo';
 
   @override
   String get thisWeekOnly => 'Solo questa settimana';
@@ -368,7 +368,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get allDays => 'Tutti i giorni';
 
   @override
-  String get daysKept => 'Questa settimana resta';
+  String get daysKept => 'Questa settimana non cambia';
 
   @override
   String get noRoutines =>
@@ -478,8 +478,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get off => 'No';
 
   @override
-  String get warmUpRoutine =>
-      'Usa questa routine come riscaldamento per tutti i giorni';
+  String get warmUpRoutine => 'Usala come riscaldamento di tutti i giorni';
 
   @override
   String get prependWarmUpHint =>
@@ -499,13 +498,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get warmUpDoneTitle => 'Riscaldamento terminato';
 
   @override
-  String get warmUpDoneQuestion => 'Vuoi partire con la sessione di oggi?';
+  String get warmUpDoneQuestion => 'Vuoi iniziare l\'allenamento di oggi?';
 
   @override
   String get startWorkout => 'Inizia l\'allenamento';
 
   @override
-  String get endAfterWarmUp => 'Non ora, salva il riscaldamento';
+  String get endAfterWarmUp => 'Salva il riscaldamento ed esci';
 
   @override
   String get alertWarmUpDoneBody => 'Apri Stillset per iniziare l\'allenamento';
@@ -1155,7 +1154,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get continueWorkout => 'Continua';
 
   @override
-  String get discardSession => 'Scarta allenamento';
+  String get discardSession => 'Esci senza salvare';
 
   @override
   String exerciseOf(int index, int total) {
@@ -1291,7 +1290,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get nothingSaved =>
-      'Nessuna serie completata: la sessione non è stata salvata.';
+      'Nessuna serie completata: l\'allenamento non è stato salvato.';
 
   @override
   String exercisesDone(String done, int total) {
@@ -1303,7 +1302,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get restChannelDescription =>
-      'Con l\'app in background, avvisa quando inizia una serie o un recupero';
+      'Avvisa quando inizia una serie o un recupero, anche in un\'altra app';
 
   @override
   String get restOverTitle => 'Recupero finito';
@@ -1328,7 +1327,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get color => 'Colore';
 
   @override
-  String get colorHint => 'Fuori il lavoro, al centro il recupero.';
+  String get colorHint =>
+      'Il bordo è il colore dell\'esercizio, il centro quello del recupero.';
 
   @override
   String get colorPink => 'Rosa';
@@ -1504,7 +1504,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get ongoingChannelDescription =>
-      'Mostra esercizio e timer mentre l\'app è in background';
+      'Mostra esercizio e timer mentre usi un\'altra app';
 
   @override
   String ongoingThen(String next) {
@@ -1538,10 +1538,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get prefVibration => 'Vibrazione';
 
   @override
-  String get prefVibrationHint => 'A ogni cambio di fase';
+  String get prefVibrationHint => 'Quando inizia una serie o un recupero';
 
   @override
-  String get prefStartDelay => 'Tempo di avvio';
+  String get prefStartDelay => 'Conto alla rovescia';
 
   @override
   String get prefStartDelayHint => 'Prima del primo esercizio';
@@ -1772,7 +1772,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get exportTitle => 'Esporta i dati';
 
   @override
-  String get exportHint => 'Routine, piano e storico in un file JSON';
+  String get exportHint => 'Routine, settimana e storico in un file';
 
   @override
   String get exportDone => 'Dati esportati';
@@ -1787,7 +1787,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get restoreHint => 'Da un file esportato da Stillset';
 
   @override
-  String get restoreNotBackup => 'Questo file non è un export di Stillset';
+  String get restoreNotBackup => 'Questo file non viene da Stillset';
 
   @override
   String get restoreConfirmTitle => 'Sostituire i dati?';
@@ -1806,7 +1806,7 @@ class AppLocalizationsIt extends AppLocalizations {
       other: '$sessions allenamenti',
       one: '1 allenamento',
     );
-    return 'Routine, piano e storico di questo telefono verranno sostituiti da quelli del file: $_temp0 e $_temp1.';
+    return 'Routine, settimana e storico di questo telefono verranno sostituiti da quelli del file: $_temp0 e $_temp1.';
   }
 
   @override
@@ -2180,7 +2180,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get linkToNextHint =>
-      'Superserie: si alternano serie per serie, senza recupero';
+      'Si alternano una serie ciascuno, senza recupero';
 
   @override
   String updateRoutineTitle(int count) {
@@ -2258,7 +2258,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get setTypeFailureHint =>
-      'Fino a non riuscire più a chiudere una ripetizione';
+      'Finché non riesci a finire un\'altra ripetizione';
 
   @override
   String get setTypeDropHint =>
@@ -2344,7 +2344,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get openPhoneSettings => 'Apri impostazioni';
 
   @override
-  String get minimizeWorkout => 'Riduci allenamento';
+  String get minimizeWorkout => 'Torna all\'app, l\'allenamento continua';
 
   @override
   String nextUp(String name) {
@@ -2366,7 +2366,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get insteadOf => 'Al posto di';
 
   @override
-  String get alternativesHint => 'Serie e recupero restano, il peso no.';
+  String get alternativesHint =>
+      'Serie e recupero restano uguali. Il peso va scelto di nuovo.';
 
   @override
   String get noAlternatives =>
@@ -2508,7 +2509,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sideModeTogether => 'Non dividere';
 
   @override
-  String get sideModeTogetherHint => 'Conti tu.';
+  String get sideModeTogetherHint =>
+      'L\'app non distingue i lati: li conti tu.';
 
   @override
   String get sidesToDo => 'Lati da fare';
@@ -2592,7 +2594,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get verbGo => 'Vai';
 
   @override
-  String get pauseStart => 'Metti in pausa';
+  String get pauseStart => 'Metti in pausa gli allenamenti';
 
   @override
   String get pauseOtherWay => 'Non riesci a tenere premuto?';

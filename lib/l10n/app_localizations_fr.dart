@@ -141,7 +141,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get yourGender => 'Ton genre';
 
   @override
-  String get yourUnits => 'Quelles unités ?';
+  String get yourUnits => 'Kilos ou livres ?';
 
   @override
   String get yourUnitsBody => 'Tu pourras changer d\'avis dans Profil.';
@@ -183,7 +183,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get firstDaysBody =>
-      'Fais glisser le point et lâche-le sur chaque jour voulu.';
+      'Fais glisser le point sur un jour et lève le doigt. Recommence pour les autres.';
 
   @override
   String firstDaysNote(Object week) {
@@ -361,7 +361,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get thisWeekOnlyTag => 'cette semaine seulement';
 
   @override
-  String get linkToNext => 'Lier à la suivante';
+  String get linkToNext => 'Superset avec le suivant';
 
   @override
   String get thisWeekOnly => 'Cette semaine seulement';
@@ -482,7 +482,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get warmUpRoutine =>
-      'Utiliser cette routine comme échauffement tous les jours';
+      'L\'utiliser comme échauffement de tous les jours';
 
   @override
   String get prependWarmUpHint =>
@@ -503,13 +503,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get warmUpDoneTitle => 'Échauffement terminé';
 
   @override
-  String get warmUpDoneQuestion => 'On commence la séance du jour ?';
+  String get warmUpDoneQuestion =>
+      'Tu veux commencer l\'entraînement du jour ?';
 
   @override
   String get startWorkout => 'Commencer l\'entraînement';
 
   @override
-  String get endAfterWarmUp => 'Pas maintenant, enregistrer l\'échauffement';
+  String get endAfterWarmUp => 'Enregistrer l\'échauffement et quitter';
 
   @override
   String get alertWarmUpDoneBody =>
@@ -1160,7 +1161,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get continueWorkout => 'Continuer';
 
   @override
-  String get discardSession => 'Abandonner l\'entraînement';
+  String get discardSession => 'Quitter sans enregistrer';
 
   @override
   String exerciseOf(int index, int total) {
@@ -1308,7 +1309,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get restChannelDescription =>
-      'Quand l\'app est en arrière-plan, te prévient au début d\'une série ou d\'un repos';
+      'Te prévient au début d\'une série ou d\'un repos, même dans une autre app';
 
   @override
   String get restOverTitle => 'Repos terminé';
@@ -1333,7 +1334,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get color => 'Couleur';
 
   @override
-  String get colorHint => 'Autour l’effort, au centre le repos.';
+  String get colorHint =>
+      'Le bord est la couleur de l\'exercice, le centre celle du repos.';
 
   @override
   String get colorPink => 'Rose';
@@ -1511,7 +1513,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get ongoingChannelDescription =>
-      'Affiche l\'exercice et le minuteur quand l\'app est en arrière-plan';
+      'Affiche l\'exercice et le minuteur quand tu utilises une autre app';
 
   @override
   String ongoingThen(String next) {
@@ -1546,10 +1548,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prefVibration => 'Vibration';
 
   @override
-  String get prefVibrationHint => 'À chaque changement d\'étape';
+  String get prefVibrationHint => 'Au début d\'une série ou d\'un repos';
 
   @override
-  String get prefStartDelay => 'Délai de départ';
+  String get prefStartDelay => 'Compte à rebours';
 
   @override
   String get prefStartDelayHint => 'Avant le premier exercice';
@@ -1780,7 +1782,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get exportTitle => 'Exporter tes données';
 
   @override
-  String get exportHint => 'Routines, plan et historique dans un fichier JSON';
+  String get exportHint => 'Routines, semaine et historique dans un fichier';
 
   @override
   String get exportDone => 'Données exportées';
@@ -1795,7 +1797,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get restoreHint => 'Depuis un fichier exporté par Stillset';
 
   @override
-  String get restoreNotBackup => 'Ce fichier n\'est pas un export de Stillset';
+  String get restoreNotBackup => 'Ce fichier ne vient pas de Stillset';
 
   @override
   String get restoreConfirmTitle => 'Remplacer tes données ?';
@@ -1814,7 +1816,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$sessions entraînements',
       one: '1 entraînement',
     );
-    return 'Les routines, le plan et l\'historique de ce téléphone seront remplacés par ceux du fichier : $_temp0 et $_temp1.';
+    return 'Les routines, la semaine et l\'historique de ce téléphone seront remplacés par ceux du fichier : $_temp0 et $_temp1.';
   }
 
   @override
@@ -2190,8 +2192,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get supersetHint => 'sans repos entre les exercices';
 
   @override
-  String get linkToNextHint =>
-      'Superset : ils alternent série par série, sans repos';
+  String get linkToNextHint => 'Ils alternent, une série chacun, sans repos';
 
   @override
   String updateRoutineTitle(int count) {
@@ -2270,7 +2271,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get setTypeFailureHint =>
-      'Jusqu\'à ne plus pouvoir finir une répétition';
+      'Jusqu\'à ne plus pouvoir finir une autre répétition';
 
   @override
   String get setTypeDropHint =>
@@ -2359,7 +2360,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get openPhoneSettings => 'Ouvrir les réglages';
 
   @override
-  String get minimizeWorkout => 'Réduire l\'entraînement';
+  String get minimizeWorkout => 'Retour à l\'app, l\'entraînement continue';
 
   @override
   String nextUp(String name) {
@@ -2382,7 +2383,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get alternativesHint =>
-      'Les séries et le repos restent, pas le poids.';
+      'Les séries et le repos ne changent pas. Le poids est à choisir de nouveau.';
 
   @override
   String get noAlternatives =>
@@ -2524,7 +2525,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sideModeTogether => 'Ne pas diviser';
 
   @override
-  String get sideModeTogetherHint => 'Tu comptes toi-même.';
+  String get sideModeTogetherHint =>
+      'L\'app ne distingue pas les côtés : c\'est toi qui les comptes.';
 
   @override
   String get sidesToDo => 'Côtés à faire';
@@ -2608,7 +2610,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get verbGo => 'Vas-y';
 
   @override
-  String get pauseStart => 'Faire une pause';
+  String get pauseStart => 'Mettre les entraînements en pause';
 
   @override
   String get pauseOtherWay => 'Tu n\'arrives pas à maintenir ?';

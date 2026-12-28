@@ -340,7 +340,7 @@ void main() {
       await tap(tester, 'routine.day.1');
       await tap(tester, 'routine.day.2');
       await tap(tester, 'routine.day.5');
-      expect(find.text('Questa settimana resta: venerdì'), findsOneWidget);
+      expect(find.text('Questa settimana non cambia: venerdì'), findsOneWidget);
       await tap(tester, 'routine.save');
 
       final week = state.weekPlan;
