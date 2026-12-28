@@ -293,6 +293,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get addShort => 'Hinzufügen';
+
+  @override
   String addToDay(String day) {
     return 'Routine für $day hinzufügen';
   }

@@ -197,9 +197,17 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
           onToggle: () => setState(() => draft.toggle(r.id)),
         );
 
+    final change = state.routines.isEmpty
+        ? null
+        : _Change(
+            key: const Key('week.edit'),
+            add: inDay.isEmpty,
+            label: inDay.isEmpty ? l.addToDay(name) : l.changeDay(name),
+            onPressed: () => _edit(date, past: past),
+          );
     final Widget card;
     if (paused && date == today) {
-      card = const _PausedCard();
+      card = _PausedCard(change: change);
     } else {
       card = _DayCard(
         day: day,
@@ -209,6 +217,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
         // The card under the ring already says it of a workout taken up.
         oneOff: resumed == null && state.weekPlan.hasOverride(date),
         onStart: () => _startSession(context, day.sessions[day.next], day: today, units: widget.units),
+        change: change,
       );
     }
 
@@ -293,33 +302,8 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
           ),
         for (final r in state.routines)
           if (!draft.ids.contains(r.id)) row(r, draft),
-      ] else if (state.routines.isNotEmpty)
-        Center(
-          child: InkWell(
-            key: const Key('week.edit'),
-            borderRadius: BorderRadius.circular(24),
-            onTap: () => _edit(date, past: past),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.edit_outlined, size: 18, color: StillsetColors.textSecondary),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: Text(
-                      inDay.isEmpty ? l.addToDay(name) : l.changeDay(name),
-                      style: StillsetFonts.weight(
-                        TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
-                        FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+      ] else
+        const SizedBox(height: 6),
     ];
     final under = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body);
     final shown = CurvedAnimation(parent: _enter, curve: const Interval(WeekRing.filled, 1));
@@ -611,6 +595,7 @@ class _DayCard extends StatelessWidget {
     required this.paused,
     required this.oneOff,
     required this.onStart,
+    required this.change,
   });
 
   final _Day day;
@@ -619,6 +604,9 @@ class _DayCard extends StatelessWidget {
   final bool paused;
   final bool oneOff;
   final VoidCallback onStart;
+
+  /// The way to the day's routines; null when there are none to choose from.
+  final Widget? change;
 
   @override
   Widget build(BuildContext context) {
@@ -633,7 +621,6 @@ class _DayCard extends StatelessWidget {
         ? day.logs.map((log) => log.title).join(' · ')
         : now.map((s) => s.map((r) => r.name).join(' + ')).join(' · ');
     final reminder = day.done || past || day.sessions.isEmpty ? null : day.plan.reminder;
-    final details = TextStyle(fontSize: 14, color: StillsetColors.textSecondary);
     final button = switch ((isToday, day.done)) {
       (true, true) => null,
       (true, _) => day.sessions.isEmpty
@@ -641,6 +628,48 @@ class _DayCard extends StatelessWidget {
           : _Pill(key: const Key('week.start'), label: l.start, onPressed: onStart),
       _ => null,
     };
+    // Two buttons leave little room beside them: what is long goes over them.
+    // The minutes of a single workout are already in the ring.
+    final two = button != null && change != null;
+    final over = two && (many || names.length > 12);
+    // On two lines it breaks at a dot only.
+    String whole(String text) => text.replaceAll(' ', '\u00A0');
+    final details = TextSpan(
+      children: day.done
+          // The minutes are in the ring.
+          ? [
+              TextSpan(text: l.done, style: TextStyle(color: StillsetColors.work)),
+              TextSpan(text: ' · ${fmt.exercises(day.logs.fold(0, (n, log) => n + log.completedExercises))}'),
+            ]
+          : names.isEmpty
+              ? [TextSpan(text: l.nothingPlanned)]
+              : [
+                  TextSpan(text: fmt.exercises(routines.fold(0, (n, r) => n + r.exercises.length))),
+                  if (!two || many)
+                    TextSpan(text: ' · ${whole(fmt.minutes(routines.fold(Duration.zero, (d, r) => d + r.estimatedDuration(sides))))}'),
+                  if (reminder != null) ...[
+                    const TextSpan(text: ' · '),
+                    // In one piece, so that the bell never stays without its time.
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(
+                          Icons.notifications_rounded,
+                          size: 14,
+                          color: StillsetColors.textSecondary,
+                          semanticLabel: l.reminderRemindAt,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          TimeOfDay(hour: reminder ~/ 60, minute: reminder % 60).format(context),
+                          textScaler: TextScaler.noScaling,
+                          style: TextStyle(fontSize: 14, height: 1.3, color: StillsetColors.textSecondary),
+                        ),
+                      ]),
+                    ),
+                  ],
+                ],
+    );
     final then = many && day.next < day.sessions.length - 1 ? day.sessions[day.next + 1] : null;
     return _DayBox(
       trailing: paused
@@ -651,7 +680,11 @@ class _DayCard extends StatelessWidget {
                   ? l.sessionOf(day.next + 1, day.sessions.length)
                   : null,
       trailingColor: paused || oneOff ? StillsetColors.rest : StillsetColors.textTertiary,
-      button: button,
+      buttonBelow: over,
+      details: details,
+      button: button == null || change == null
+          ? button ?? change
+          : Row(mainAxisSize: MainAxisSize.min, children: [change!, const SizedBox(width: 8), button]),
       below: [
         if (then != null)
           Padding(
@@ -679,43 +712,6 @@ class _DayCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: StillsetFonts.heading(switch (names.length) { > 34 => 16, > 17 => 18, _ => 23 }),
           ),
-        const SizedBox(height: 4),
-        if (day.done)
-          // The minutes are in the ring.
-          _OneLine(Text.rich(
-            TextSpan(children: [
-              TextSpan(text: l.done, style: TextStyle(color: StillsetColors.work)),
-              TextSpan(text: ' · ${fmt.exercises(day.logs.fold(0, (n, log) => n + log.completedExercises))}'),
-            ]),
-            style: details,
-          ))
-        else if (names.isEmpty)
-          _OneLine(Text(l.nothingPlanned, style: details))
-        else
-          _OneLine(Text.rich(
-            TextSpan(children: [
-              TextSpan(
-                text: '${fmt.exercises(routines.fold(0, (n, r) => n + r.exercises.length))} · '
-                    '${fmt.minutes(routines.fold(Duration.zero, (d, r) => d + r.estimatedDuration(sides)))}',
-              ),
-              if (reminder != null) ...[
-                const TextSpan(text: ' · '),
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.middle,
-                  child: Icon(
-                    Icons.notifications_rounded,
-                    size: 14,
-                    color: StillsetColors.textSecondary,
-                    semanticLabel: l.reminderRemindAt,
-                  ),
-                ),
-                TextSpan(
-                  text: ' ${TimeOfDay(hour: reminder ~/ 60, minute: reminder % 60).format(context)}',
-                ),
-              ],
-            ]),
-            style: details,
-          )),
       ],
     );
   }
@@ -795,9 +791,11 @@ class _DayBox extends StatelessWidget {
   const _DayBox({
     super.key,
     required this.children,
+    this.details,
     this.trailing,
     this.trailingColor,
     this.button,
+    this.buttonBelow = false,
     this.below = const [],
   });
 
@@ -805,12 +803,24 @@ class _DayBox extends StatelessWidget {
   final String? trailing;
   final Color? trailingColor;
   final List<Widget> children;
+
+  /// Under the name, on one line.
+  final InlineSpan? details;
   final Widget? button;
+
+  /// The name takes the whole width, and the button is beside the details, on
+  /// two lines if they need them.
+  final bool buttonBelow;
   final List<Widget> below;
 
   @override
   Widget build(BuildContext context) {
     final large = MediaQuery.textScalerOf(context).scale(10) >= 14;
+    final under = buttonBelow && !large;
+    final details = switch (this.details) {
+      final d? => Text.rich(d, style: TextStyle(fontSize: 14, height: 1.3, color: StillsetColors.textSecondary)),
+      null => null,
+    };
     return SurfaceCard(
       padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
       child: Column(
@@ -828,12 +838,17 @@ class _DayBox extends StatelessWidget {
                       const SizedBox(height: 5),
                     ],
                     ...children,
+                    if (details != null && !under) ...[const SizedBox(height: 4), _OneLine(details)],
                   ],
                 ),
               ),
-              if (button != null && !large) ...[const SizedBox(width: 12), button!],
+              if (button != null && !large && !under) ...[const SizedBox(width: 12), button!],
             ],
           ),
+          if (under) ...[
+            const SizedBox(height: 6),
+            Row(children: [Expanded(child: details ?? const SizedBox()), const SizedBox(width: 12), ?button]),
+          ],
           // With large text the button would leave no room for the name.
           if (button != null && large) ...[const SizedBox(height: 10), Center(child: button)],
           ...below,
@@ -845,13 +860,16 @@ class _DayBox extends StatelessWidget {
 
 /// Today during a pause; the way out of it is under the ring.
 class _PausedCard extends StatelessWidget {
-  const _PausedCard();
+  const _PausedCard({required this.change});
+
+  final Widget? change;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     return _DayBox(
       key: const Key('week.paused'),
+      button: change,
       children: [
         Text(l.pausedNow, style: StillsetFonts.heading(23, color: StillsetColors.rest)),
         const SizedBox(height: 4),
@@ -1077,6 +1095,50 @@ class _BackupReminder extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Beside the day's routines, outlined: a pencil to change them, or
+/// "Aggiungi" when there are none.
+class _Change extends StatelessWidget {
+  const _Change({super.key, required this.add, required this.label, required this.onPressed});
+
+  final bool add;
+
+  /// In full, for a screen reader and a long press.
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final side = BorderSide(color: StillsetColors.textTertiary);
+    if (!add) {
+      return IconButton.outlined(
+        tooltip: label,
+        onPressed: onPressed,
+        style: IconButton.styleFrom(fixedSize: const Size(48, 48), foregroundColor: StillsetColors.textPrimary, side: side),
+        icon: const Icon(Icons.edit_outlined, size: 20),
+      );
+    }
+    return Semantics(
+      container: true,
+      label: label,
+      button: true,
+      onTap: onPressed,
+      excludeSemantics: true,
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.fromLTRB(14, 0, 18, 0),
+          foregroundColor: StillsetColors.textPrimary,
+          side: side,
+          shape: const StadiumBorder(),
+        ),
+        icon: const Icon(Icons.add_rounded, size: 20),
+        label: Text(context.l10n.addShort, style: StillsetFonts.weight(const TextStyle(fontSize: 16), FontWeight.w600)),
       ),
     );
   }

@@ -78,7 +78,10 @@ void main() {
   group('in Settimana', () {
     testWidgets('every Monday, in one workout or two', (tester) async {
       await open(tester, WeekPlan());
-      expect(find.text('Aggiungi una routine a lunedì'), findsOneWidget);
+      final semantics = tester.ensureSemantics();
+      expect(find.bySemanticsLabel('Aggiungi una routine a lunedì'), findsOneWidget);
+      semantics.dispose();
+      expect(find.text('Aggiungi'), findsOneWidget);
       await tap(tester, 'week.edit');
       expect(find.text('Cosa fai di lunedì?'), findsOneWidget);
       await tap(tester, 'week.toggle.legs');
@@ -90,7 +93,7 @@ void main() {
       await tap(tester, 'week.done');
       expect(state.weekPlan.forWeekday(1), const DayPlan(routineIds: ['legs', 'full'], linkedToNext: {0}));
       expect(find.text('Gambe + Total body'), findsOneWidget);
-      expect(find.text('Cambia le routine di lunedì'), findsOneWidget);
+      expect(find.byTooltip('Cambia le routine di lunedì'), findsOneWidget);
     });
 
     testWidgets('another day cancels the changes, and so does back', (tester) async {
@@ -244,8 +247,20 @@ void main() {
     testWidgets('leaves what there is to do at the bottom of a tall phone', (tester) async {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
       final page = tester.getRect(find.byType(WeekScreen));
-      expect(tester.getRect(find.byKey(const Key('week.edit'))).bottom, page.bottom);
-      expect(tester.getRect(find.byKey(const Key('week.start'))).bottom, greaterThan(page.bottom - 100));
+      for (final key in ['week.edit', 'week.start']) {
+        expect(tester.getRect(find.byKey(Key(key))).bottom, inInclusiveRange(page.bottom - 40, page.bottom));
+      }
+    });
+
+    testWidgets('has the names on the whole card when the day has more routines', (tester) async {
+      await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
+      final start = find.byKey(const Key('week.start'));
+      final edit = find.byKey(const Key('week.edit'));
+      expect(tester.getRect(find.text('Gambe')).bottom, greaterThan(tester.getRect(start).top));
+      await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs', 'full'], linkedToNext: {0})}));
+      expect(tester.getRect(find.text('Gambe + Total body')).bottom, lessThan(tester.getRect(start).top));
+      expect(tester.getRect(edit).center.dy, tester.getRect(start).center.dy);
+      expect(tester.getRect(edit).right, lessThan(tester.getRect(start).left));
     });
 
     testWidgets('goes up on a short phone, so that the button to start is in sight', (tester) async {

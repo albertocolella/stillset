@@ -291,6 +291,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get addShort => 'Add';
+
+  @override
   String addToDay(String day) {
     return 'Add a routine to $day';
   }
