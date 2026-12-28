@@ -1,4 +1,4 @@
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
@@ -96,20 +96,20 @@ void main() {
       expect(find.byTooltip('Cambia le routine di lunedì'), findsOneWidget);
     });
 
-    testWidgets('another day cancels the changes, and so does back', (tester) async {
+    testWidgets('a tap outside cancels the changes, and so does back', (tester) async {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
-      await tap(tester, 'week.edit');
-      await tap(tester, 'week.toggle.legs');
-      await pickDay(tester, 3);
-      expect(find.text('Modifiche annullate'), findsOneWidget);
-      expect(find.byKey(const Key('week.done')), findsNothing);
-      expect(state.weekPlan.forWeekday(1).routineIds, ['legs']);
-
-      await tap(tester, 'week.edit');
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('week.done')), findsNothing);
-      expect(find.text('Mercoledì 30'), findsOneWidget);
+      for (final close in [() => tester.tapAt(const Offset(180, 20)), tester.binding.handlePopRoute]) {
+        await tap(tester, 'week.edit');
+        await tap(tester, 'week.toggle.legs');
+        await close();
+        await tester.pumpAndSettle();
+        expect(find.text('Modifiche annullate'), findsOneWidget);
+        expect(find.byKey(const Key('week.done')), findsNothing);
+        expect(find.text('Lunedì 28'), findsOneWidget);
+        expect(state.weekPlan.forWeekday(1).routineIds, ['legs']);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+      }
     });
 
     testWidgets('a day gone by changes from the next week', (tester) async {
@@ -252,15 +252,15 @@ void main() {
       }
     });
 
-    testWidgets('has the names on the whole card when the day has more routines', (tester) async {
-      await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
-      final start = find.byKey(const Key('week.start'));
-      final edit = find.byKey(const Key('week.edit'));
-      expect(tester.getRect(find.text('Gambe')).bottom, greaterThan(tester.getRect(start).top));
+    testWidgets('has the names between the dots and the sign to start, whole also when they are long', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs', 'full'], linkedToNext: {0})}));
-      expect(tester.getRect(find.text('Gambe + Total body')).bottom, lessThan(tester.getRect(start).top));
-      expect(tester.getRect(edit).center.dy, tester.getRect(start).center.dy);
-      expect(tester.getRect(edit).right, lessThan(tester.getRect(start).left));
+      final names = tester.getRect(find.text('Gambe + Total body'));
+      expect(tester.getRect(find.byKey(const Key('week.edit'))).right, lessThanOrEqualTo(names.left));
+      expect(tester.getRect(find.byTooltip('Inizia')).left, greaterThanOrEqualTo(names.right));
+      expect(tester.renderObject<RenderParagraph>(find.text('Gambe + Total body')).didExceedMaxLines, isFalse);
     });
 
     testWidgets('goes up on a short phone, so that the button to start is in sight', (tester) async {
