@@ -44,6 +44,7 @@
     }
   },
   "tabWeek": "Settimana",
+  "tabExercises": "Esercizi",
   "tabHistory": "Storico",
   "tabProfile": "Profilo",
   "alertsIntroTitle": "Ti avviso quando tocca a te",
@@ -161,7 +162,6 @@
     }
   },
   "thisWeekOnlyTag": "solo questa settimana",
-  "sessions": "Sessioni",
   "linkToNext": "Collega al successivo",
   "thisWeekOnly": "Solo questa settimana",
   "allDays": "Tutti i giorni",
@@ -298,8 +298,12 @@
   "exerciseCountOf": "{count} di {total} esercizi",
   "@exerciseCountOf": {
     "placeholders": {
-      "count": {"type": "int"},
-      "total": {"type": "int"}
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "showNExercises": "{count, plural, =0{Nessun esercizio} =1{Mostra 1 esercizio} other{Mostra {count} esercizi}}",
@@ -806,7 +810,6 @@
       }
     }
   },
-  "profileTitle": "Profilo e impostazioni",
   "sectionApp": "App",
   "exerciseDrawings": "Disegni degli esercizi",
   "color": "Colore",
@@ -823,15 +826,6 @@
   "languagePortuguese": "Português (Brasil)",
   "languageGerman": "Deutsch",
   "languageFrench": "Français",
-  "historyTitle": "Storico",
-  "lastWeeks": "Ultime {count} settimane",
-  "@lastWeeks": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "streakWeeks": "{count, plural, =1{1 settimana di fila} other{{count} settimane di fila}}",
   "@streakWeeks": {
     "placeholders": {
@@ -848,7 +842,24 @@
       }
     }
   },
-  "statWorkouts": "allenamenti",
+  "ofPlanned": "{count, plural, =1{di 1 previsto} other{di {count} previsti}}",
+  "@ofPlanned": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workoutsWord": "{count, plural, =1{allenamento} other{allenamenti}}",
+  "@workoutsWord": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weekRecap": "Riepilogo della settimana",
+  "allWorkouts": "Tutti gli allenamenti",
   "statVolume": "volume",
   "sessionLine": "{duration} · {exercises}",
   "@sessionLine": {
@@ -926,7 +937,6 @@
       }
     }
   },
-  "openWeekRecap": "Apri il riepilogo della settimana",
   "ongoingChannel": "Allenamento in corso",
   "ongoingChannelDescription": "Mostra esercizio e timer mentre l'app è in background",
   "ongoingThen": "Poi: {next}",
@@ -1249,9 +1259,6 @@
   "superset": "Superserie",
   "supersetHint": "senza recupero tra gli esercizi",
   "linkToNextHint": "Superserie: si alternano serie per serie, senza recupero",
-  "anotherRoundTitle": "Un altro giro?",
-  "anotherRoundHint": "Ripeti la routine da capo: le serie si aggiungono a questo allenamento.",
-  "anotherRound": "Fai un altro giro",
   "updateRoutineTitle": "{count, plural, =1{Aggiornare la routine?} other{Aggiornare le routine?}}",
   "@updateRoutineTitle": {
     "placeholders": {
@@ -1421,11 +1428,29 @@
   "nowLeft": "Ora a sinistra",
   "nowRight": "Ora a destra",
   "thenSide": "Poi: {side}",
-  "@thenSide": {"placeholders": {"side": {"type": "String"}}},
+  "@thenSide": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
   "perSide": "{amount} per lato",
-  "@perSide": {"placeholders": {"amount": {"type": "String"}}},
+  "@perSide": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "inTotal": "{amount} in totale",
-  "@inTotal": {"placeholders": {"amount": {"type": "String"}}},
+  "@inTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "startFromLeft": "Inizia dalla sinistra",
   "startFromRight": "Inizia dalla destra",
   "repsPerSide": "Rip. per lato",
@@ -1443,24 +1468,54 @@
   "rightAndLeft": "Destra e sinistra",
   "sideModeOne": "Un lato alla volta",
   "sideModeOneHint": "{amount} da una parte, poi {amount} dall'altra.",
-  "@sideModeOneHint": {"placeholders": {"amount": {"type": "String"}}},
+  "@sideModeOneHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "sideModeAlternating": "Alternati",
   "sideModeAlternatingHint": "Cambi a ogni ripetizione, {amount} in totale.",
-  "@sideModeAlternatingHint": {"placeholders": {"amount": {"type": "String"}}},
+  "@sideModeAlternatingHint": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "sideModeTogether": "Non dividere",
   "sideModeTogetherHint": "Conti tu.",
   "sidesToDo": "Lati da fare",
   "asInProfile": "Come nel Profilo",
   "askSidesTitle": "{name} si fa un lato alla volta",
-  "@askSidesTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@askSidesTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "askSidesBody": "Vuoi che l'app ti guidi prima su un lato e poi sull'altro? Diventa {sets}.",
-  "@askSidesBody": {"placeholders": {"sets": {"type": "String"}}},
+  "@askSidesBody": {
+    "placeholders": {
+      "sets": {
+        "type": "String"
+      }
+    }
+  },
   "askSidesNo": "Lascia così",
   "askSidesYes": "Sì, dividi",
   "oneSideToday": "Fai un lato solo",
   "bothSidesToday": "Fai entrambi i lati",
   "onlySide": "solo {side}",
-  "@onlySide": {"placeholders": {"side": {"type": "String"}}},
+  "@onlySide": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      }
+    }
+  },
   "verbPush": "Spingi",
   "verbPull": "Tira",
   "verbLift": "Solleva",
@@ -1485,9 +1540,20 @@
   "resumeOr": "Oppure riprendi da {routine}",
   "@resumeOr": {
     "placeholders": {
-      "routine": { "type": "String" }
+      "routine": {
+        "type": "String"
+      }
     }
   },
+  "backToPlanned": "Oppure torna a {routine}",
+  "@backToPlanned": {
+    "placeholders": {
+      "routine": {
+        "type": "String"
+      }
+    }
+  },
+  "backToRest": "Oppure torna al riposo",
   "pauseEnd": "Togli la pausa",
   "pauseEndConfirm": "Togliere la pausa?",
   "pausedNote": "Nessun promemoria finché non togli la pausa.",

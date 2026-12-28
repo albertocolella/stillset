@@ -21,10 +21,18 @@ import '../widgets/whole_words.dart';
 /// add them in the order they were ticked. Pops with the chosen exercises.
 ///
 /// With [single] the first one tapped is the choice.
+///
+/// [ExercisePickerScreen.browsing] is the Esercizi tab: nothing to choose,
+/// a tap opens the exercise.
 class ExercisePickerScreen extends StatefulWidget {
-  const ExercisePickerScreen({super.key, this.single = false});
+  const ExercisePickerScreen({super.key, this.single = false}) : browsing = false;
+
+  const ExercisePickerScreen.browsing({super.key})
+      : single = false,
+        browsing = true;
 
   final bool single;
+  final bool browsing;
 
   @override
   State<ExercisePickerScreen> createState() => _ExercisePickerScreenState();
@@ -61,7 +69,9 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
 
   Future<void> _create() async {
     final result = await showExerciseSheet(context, name: _query.text.trim());
-    if (result != null && mounted) _toggle(result.exercise);
+    if (result == null || !mounted) return;
+    // In the tab it stays in sight, found by its name.
+    widget.browsing ? setState(() => _query.text = result.exercise.name) : _toggle(result.exercise);
   }
 
   Future<void> _edit(Exercise e) async {
@@ -154,9 +164,21 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => GuideVeil(active: GuideScope.running(context), child: _screen(context));
+  Widget build(BuildContext context) =>
+      widget.browsing ? _body(context) : GuideVeil(active: GuideScope.running(context), child: _screen(context));
 
   Widget _screen(BuildContext context) {
+    final l = context.l10n;
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: StillsetColors.background,
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.single ? l.chooseExercise : l.addExercises, style: StillsetFonts.heading(20))),
+      ),
+      body: _body(context),
+    );
+  }
+
+  Widget _body(BuildContext context) {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final state = AppScope.of(context);
@@ -171,15 +193,10 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
     // The guide leaves the search and the list in the light also once
     // something is picked: a routine has more than one exercise.
     final choosing = GuideScope.maybeOf(context)?.step == GuideStep.pickExercises;
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: StillsetColors.background,
-        title: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.single ? l.chooseExercise : l.addExercises, style: StillsetFonts.heading(20))),
-      ),
-      body: Column(
+    return Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+            padding: EdgeInsets.fromLTRB(20, widget.browsing ? 14 : 4, 20, 10),
             child: GuideSpot(on: choosing, child: TextField(
               key: const Key('picker.search'),
               controller: _query,
@@ -316,8 +333,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               ),
             ),
         ],
-      ),
-    );
+      );
   }
 
   /// The order of the list, and the menu to change it.
@@ -371,6 +387,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         borderColor: picked && !GuideScope.running(context) ? StillsetColors.work : null,
         onTap: () {
+          if (widget.browsing) return unawaited(_view(e));
           // Done searching: the guide goes on to the button at the bottom.
           if (GuideScope.running(context)) FocusManager.instance.primaryFocus?.unfocus();
           _toggle(e);
@@ -382,7 +399,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               key: Key('picker.view.${e.id}'),
               exercise: e,
               size: 64,
-              onTap: () => _view(e),
+              onTap: widget.browsing ? null : () => _view(e),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -391,8 +408,8 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                 [fmt.exerciseSubtitle(e), if (e.custom) l.yours].where((s) => s.isNotEmpty).join(' · '),
               ),
             ),
-            const SizedBox(width: 12),
-            CircleAvatar(
+            if (!widget.browsing) const SizedBox(width: 12),
+            if (!widget.browsing) CircleAvatar(
               radius: 14,
               backgroundColor: picked ? GuideScope.chosen(context) : StillsetColors.surfaceRaised,
               child: picked
@@ -448,7 +465,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
       MaterialPageRoute<bool>(
         builder: (_) => ExerciseDetailScreen.choosing(
           catalogEntry: e,
-          picked: _picked.any((p) => p.id == e.id),
+          picked: widget.browsing ? null : _picked.any((p) => p.id == e.id),
           single: widget.single,
         ),
       ),

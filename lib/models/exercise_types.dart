@@ -51,7 +51,7 @@ const extraTypes = <ExerciseType, Set<String>>{
   },
   ExerciseType.yoga: {
     'Butt_Lift_Bridge', 'Butterfly_Stretch', 'Cat_Cow', 'Cat_Stretch', 'Childs_Pose', 'Cobra_Stretch', //
-    'Dancers_Stretch', 'Deep_Squat_Stretch', 'Downward_Dog', 'Frog_Stretch', 'Half_Split_Stretch', //
+    'Dancers_Stretch', 'Deep_Squat_Stretch', 'Downward_Dog', 'Extended_Childs_Pose', 'Frog_Stretch', 'Half_Split_Stretch', //
     'Handstand', 'Happy_Baby', 'Hug_Knees_To_Chest', 'Kneeling_Hip_Flexor', 'One_Half_Locust', //
     'Pelvic_Tilt_Into_Bridge', 'Pigeon_Stretch', 'Plank', 'Seated_Floor_Hamstring_Stretch', 'Side_Bridge', //
     'Sphinx_Stretch', 'Standing_Lateral_Stretch', 'Standing_Toe_Touches', 'Superman', 'Supine_Spinal_Twist', //

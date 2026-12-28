@@ -82,6 +82,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tabWeek => 'Woche';
 
   @override
+  String get tabExercises => 'Übungen';
+
+  @override
   String get tabHistory => 'Verlauf';
 
   @override
@@ -270,9 +273,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get thisWeekOnlyTag => 'nur diese Woche';
-
-  @override
-  String get sessions => 'Trainings';
 
   @override
   String get linkToNext => 'Mit der nächsten verknüpfen';
@@ -1237,9 +1237,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get profileTitle => 'Profil und Einstellungen';
-
-  @override
   String get sectionApp => 'App';
 
   @override
@@ -1288,14 +1285,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get languageFrench => 'Français';
 
   @override
-  String get historyTitle => 'Verlauf';
-
-  @override
-  String lastWeeks(int count) {
-    return 'Letzte $count Wochen';
-  }
-
-  @override
   String streakWeeks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1312,7 +1301,32 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get statWorkouts => 'Trainings';
+  String ofPlanned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'von $count geplanten',
+      one: 'von 1 geplanten',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String workoutsWord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Trainings',
+      one: 'Training',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekRecap => 'Wochenrückblick';
+
+  @override
+  String get allWorkouts => 'Alle Trainings';
 
   @override
   String get statVolume => 'Volumen';
@@ -1402,9 +1416,6 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get openWeekRecap => 'Wochenrückblick öffnen';
 
   @override
   String get ongoingChannel => 'Laufendes Training';
@@ -2092,16 +2103,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Supersatz: Die Übungen wechseln sich Satz für Satz ab, ohne Pause';
 
   @override
-  String get anotherRoundTitle => 'Noch eine Runde?';
-
-  @override
-  String get anotherRoundHint =>
-      'Mach die Routine noch einmal: Die Sätze zählen zu diesem Training.';
-
-  @override
-  String get anotherRound => 'Noch eine Runde machen';
-
-  @override
   String updateRoutineTitle(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2532,6 +2533,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String resumeOr(String routine) {
     return 'Oder mit $routine weitermachen';
   }
+
+  @override
+  String backToPlanned(String routine) {
+    return 'Oder zurück zu $routine';
+  }
+
+  @override
+  String get backToRest => 'Oder zurück zum Ruhetag';
 
   @override
   String get pauseEnd => 'Pause beenden';

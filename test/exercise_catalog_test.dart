@@ -88,7 +88,7 @@ void main() {
   test('holds start timed, movements start with reps', () {
     ExerciseKind kind(String id) => catalog.byId(id)!.defaultKind;
     for (final id in [
-      'Plank', 'Side_Bridge', 'Plank_Shoulder_Tap', 'Childs_Pose', 'One_Handed_Hang', //
+      'Plank', 'Side_Bridge', 'Plank_Shoulder_Tap', 'Childs_Pose', 'Extended_Childs_Pose', 'One_Handed_Hang', //
       'Handstand', 'L-Sit', 'V-Sit', 'Front_Lever', 'Full_Planche', 'Human_Flag',
     ]) {
       expect(kind(id), ExerciseKind.time, reason: id);

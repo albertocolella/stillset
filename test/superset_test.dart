@@ -175,7 +175,7 @@ void main() {
     expect(find.text('SUPERSERIE · 2 DI 2'), findsOneWidget);
     await fatto();
     await tester.pumpAndSettle();
-    expect(find.text('Un altro giro?'), findsOneWidget);
+    expect(find.text('Un altro giro'), findsOneWidget);
     expect(state.sessions.single.sets.length, 2);
 
     await tester.tap(find.byKey(const Key('summary.anotherRound')));

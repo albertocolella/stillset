@@ -21,7 +21,8 @@ import 'alternatives_sheet.dart';
 /// [ExerciseDetailScreen.choosing] is the same screen for an exercise of the
 /// list: also the notes from the routines that have it, and a
 /// button that adds it, or takes it away again. It pops with true when that
-/// is tapped. With [single] the button chooses it, and nothing else.
+/// is tapped. With [single] the button chooses it, and nothing else; without
+/// [picked] there is no button.
 class ExerciseDetailScreen extends StatefulWidget {
   const ExerciseDetailScreen({
     super.key,
@@ -34,7 +35,7 @@ class ExerciseDetailScreen extends StatefulWidget {
   })  : picked = null,
         single = false;
 
-  const ExerciseDetailScreen.choosing({super.key, required Exercise this.catalogEntry, required bool this.picked, this.single = false})
+  const ExerciseDetailScreen.choosing({super.key, required Exercise this.catalogEntry, required this.picked, this.single = false})
       : exercise = null,
         onNote = null,
         onSwap = null,
@@ -45,7 +46,8 @@ class ExerciseDetailScreen extends StatefulWidget {
   final Exercise? catalogEntry;
   final String header;
 
-  /// Whether it is already chosen in the list; null in the workout.
+  /// Whether it is already chosen in the list; null when there is nothing to
+  /// choose it for, as in the workout.
   final bool? picked;
 
   /// Saves the note written here, null when it was taken away. Without it the

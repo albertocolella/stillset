@@ -16,13 +16,14 @@ import '../workout/notification_taps.dart' show goesOnFromNotification;
 import '../workout/reminders.dart';
 import '../workout/rest_alerts.dart';
 import '../workout/workout_engine.dart';
+import 'exercise_picker_screen.dart';
 import 'history_screen.dart';
 import 'player_screen.dart';
 import 'profile_screen.dart';
 import 'week_recap_screen.dart';
 import 'week_screen.dart';
 
-/// The tabs, at the top: Settimana, Storico, Profilo. On the first visit of
+/// The tabs, at the top: Settimana, Esercizi, Storico, Profilo. On the first visit of
 /// a new week it shows the recap of the week before.
 class HomeShell extends StatefulWidget {
   const HomeShell({
@@ -277,6 +278,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget _screen(BuildContext context) {
     final pages = [
       WeekScreen(units: widget.profile.units, today: widget.clock()),
+      const ExercisePickerScreen.browsing(),
       HistoryScreen(units: widget.profile.units, clock: widget.clock),
       ProfileScreen(
         profile: widget.profile,
@@ -297,7 +299,7 @@ class _HomeShellState extends State<HomeShell> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, HomeTabs.top, 20, 0),
               child: HomeTabs(
-                labels: [l.tabWeek, l.tabHistory, l.tabProfile],
+                labels: [l.tabWeek, l.tabExercises, l.tabHistory, l.tabProfile],
                 selected: _tab,
                 onSelected: (i) => setState(() => _tab = i),
               ),

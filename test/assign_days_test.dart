@@ -17,6 +17,7 @@ import 'package:stillset/screens/week_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/workout_visuals.dart';
 import 'package:stillset/widgets/week_ring.dart';
+import 'package:stillset/workout/session_log.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 
 import 'history_stats_test.dart' show session;
@@ -178,6 +179,18 @@ void main() {
         still: false,
       );
       expect(tester.getRect(find.byType(ProgressRing)), week);
+      final log = SessionLog(
+        id: 'x',
+        routineIds: const ['r'],
+        title: 'Gambe',
+        startedAt: monday,
+        endedAt: monday,
+        activeTime: const Duration(minutes: 20),
+        plannedExercises: 1,
+        sets: const [PerformedSet(exerciseId: 'x', name: 'x', setIndex: 0, reps: 10)],
+      );
+      await show(tester, WorkoutSummaryScreen(log: log));
+      expect(tester.getRect(find.byType(ProgressRing)), week, reason: 'and at the end of it');
     });
   });
 

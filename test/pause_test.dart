@@ -215,7 +215,11 @@ void main() {
       expect(find.byKey(const Key('week.start')), findsOneWidget);
 
       await tap(tester, 'week.resumeOther');
-      expect(find.byKey(const Key('week.resumeOther')), findsNothing);
+      expect(find.text('Oppure torna a Gambe'), findsOneWidget);
+      await tap(tester, 'week.resumeOther');
+      expect(state.weekPlan.forDate(jan(20)).routineIds, ['Gambe'], reason: 'today has its own back');
+      expect(find.text('solo questa settimana'), findsNothing);
+      await tap(tester, 'week.resumeOther');
       expect(find.text('solo questa settimana'), findsOneWidget);
       expect(state.weekPlan.forDate(jan(20)).routineIds, ['Schiena']);
       expect(state.weekPlan.forDate(jan(21)).routineIds, ['Spalle'], reason: 'the rest does not move');
@@ -239,6 +243,9 @@ void main() {
       expect(find.text('Oppure riprendi da Braccia'), findsOneWidget);
       await tap(tester, 'week.resumeOther');
       expect(find.byKey(const Key('week.start')), findsOneWidget);
+      await tap(tester, 'week.resumeOther');
+      expect(find.byKey(const Key('week.start')), findsNothing);
+      expect(find.text('Oppure riprendi da Braccia'), findsOneWidget);
     });
 
     testWidgets('a screen reader confirms instead of holding', (tester) async {

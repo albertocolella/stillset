@@ -223,6 +223,12 @@ abstract class AppLocalizations {
   /// **'Settimana'**
   String get tabWeek;
 
+  /// No description provided for @tabExercises.
+  ///
+  /// In it, this message translates to:
+  /// **'Esercizi'**
+  String get tabExercises;
+
   /// No description provided for @tabHistory.
   ///
   /// In it, this message translates to:
@@ -552,12 +558,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'solo questa settimana'**
   String get thisWeekOnlyTag;
-
-  /// No description provided for @sessions.
-  ///
-  /// In it, this message translates to:
-  /// **'Sessioni'**
-  String get sessions;
 
   /// No description provided for @linkToNext.
   ///
@@ -2119,12 +2119,6 @@ abstract class AppLocalizations {
   /// **'{name} · serie {n}'**
   String nextSetOf(String name, int n);
 
-  /// No description provided for @profileTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Profilo e impostazioni'**
-  String get profileTitle;
-
   /// No description provided for @sectionApp.
   ///
   /// In it, this message translates to:
@@ -2221,18 +2215,6 @@ abstract class AppLocalizations {
   /// **'Français'**
   String get languageFrench;
 
-  /// No description provided for @historyTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Storico'**
-  String get historyTitle;
-
-  /// No description provided for @lastWeeks.
-  ///
-  /// In it, this message translates to:
-  /// **'Ultime {count} settimane'**
-  String lastWeeks(int count);
-
   /// No description provided for @streakWeeks.
   ///
   /// In it, this message translates to:
@@ -2245,11 +2227,29 @@ abstract class AppLocalizations {
   /// **'Settimana {range}'**
   String weekOf(String range);
 
-  /// No description provided for @statWorkouts.
+  /// No description provided for @ofPlanned.
   ///
   /// In it, this message translates to:
-  /// **'allenamenti'**
-  String get statWorkouts;
+  /// **'{count, plural, =1{di 1 previsto} other{di {count} previsti}}'**
+  String ofPlanned(int count);
+
+  /// No description provided for @workoutsWord.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{allenamento} other{allenamenti}}'**
+  String workoutsWord(int count);
+
+  /// No description provided for @weekRecap.
+  ///
+  /// In it, this message translates to:
+  /// **'Riepilogo della settimana'**
+  String get weekRecap;
+
+  /// No description provided for @allWorkouts.
+  ///
+  /// In it, this message translates to:
+  /// **'Tutti gli allenamenti'**
+  String get allWorkouts;
 
   /// No description provided for @statVolume.
   ///
@@ -2364,12 +2364,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'{count, plural, =1{1 serie} other{{count} serie}}'**
   String setsCount(int count);
-
-  /// No description provided for @openWeekRecap.
-  ///
-  /// In it, this message translates to:
-  /// **'Apri il riepilogo della settimana'**
-  String get openWeekRecap;
 
   /// No description provided for @ongoingChannel.
   ///
@@ -3559,24 +3553,6 @@ abstract class AppLocalizations {
   /// **'Superserie: si alternano serie per serie, senza recupero'**
   String get linkToNextHint;
 
-  /// No description provided for @anotherRoundTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Un altro giro?'**
-  String get anotherRoundTitle;
-
-  /// No description provided for @anotherRoundHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Ripeti la routine da capo: le serie si aggiungono a questo allenamento.'**
-  String get anotherRoundHint;
-
-  /// No description provided for @anotherRound.
-  ///
-  /// In it, this message translates to:
-  /// **'Fai un altro giro'**
-  String get anotherRound;
-
   /// No description provided for @updateRoutineTitle.
   ///
   /// In it, this message translates to:
@@ -4296,6 +4272,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Oppure riprendi da {routine}'**
   String resumeOr(String routine);
+
+  /// No description provided for @backToPlanned.
+  ///
+  /// In it, this message translates to:
+  /// **'Oppure torna a {routine}'**
+  String backToPlanned(String routine);
+
+  /// No description provided for @backToRest.
+  ///
+  /// In it, this message translates to:
+  /// **'Oppure torna al riposo'**
+  String get backToRest;
 
   /// No description provided for @pauseEnd.
   ///

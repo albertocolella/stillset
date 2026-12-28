@@ -81,7 +81,7 @@ void main() {
     view.physicalSize = const Size(1080, 2340);
     view.devicePixelRatio = 3;
     await tester.pumpWidget(const _Host());
-    expect(find.text('Profilo e impostazioni'), findsOneWidget);
+    expect(find.text('ALLENAMENTO'), findsOneWidget);
     expect(find.textContaining('76,5 kg'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.byKey(const Key('profile.language')), 200);
@@ -93,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.drag(find.byType(ListView), const Offset(0, 2000));
     await tester.pumpAndSettle();
-    expect(find.text('Profile and settings'), findsOneWidget);
+    expect(find.text('WORKOUT'), findsOneWidget);
     expect(find.textContaining('76.5 kg'), findsOneWidget);
 
     await tester.scrollUntilVisible(find.byKey(const Key('profile.units')), 200);
