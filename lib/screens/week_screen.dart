@@ -12,6 +12,7 @@ import '../widgets/above_ring.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
 import '../widgets/hold_button.dart';
+import '../widgets/launch_ring.dart';
 import '../widgets/routine_row.dart';
 import '../widgets/week_ring.dart';
 import '../workout/reminders.dart';
@@ -46,6 +47,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
 
   /// The ring fills, then the rest comes in.
   late final _enter = AnimationController(vsync: this, duration: const Duration(milliseconds: 750));
+  bool _fromFull = false;
   final _scroll = ScrollController();
   final _ringKey = GlobalKey();
 
@@ -62,8 +64,18 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
     _undone = context.l10n.changesUndone;
     if (MediaQuery.disableAnimationsOf(context)) {
       _enter.value = 1;
-    } else if (_enter.isDismissed) {
-      _enter.forward();
+    } else if (_enter.isDismissed && !_fromFull) {
+      final launch = LaunchRing.end(context);
+      if (launch == null) {
+        _enter.forward();
+      } else {
+        // The launch ring ends full, in the same place: this one takes over.
+        _fromFull = true;
+        _enter.duration = const Duration(milliseconds: 1000);
+        launch.then((_) {
+          if (mounted) _enter.forward();
+        });
+      }
     }
   }
 
@@ -391,6 +403,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                       },
                       paused: pausedToday,
                       enter: _enter,
+                      fromFull: _fromFull,
                       onSelect: (i) => _pick(i + 1 == today.weekday ? null : i + 1),
                       invite: !state.ringTurned,
                       onRelease: () {

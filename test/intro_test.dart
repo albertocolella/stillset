@@ -7,8 +7,10 @@ import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/screens/player_screen.dart';
+import 'package:stillset/screens/week_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/launch_ring.dart';
+import 'package:stillset/widgets/week_ring.dart';
 import 'package:stillset/widgets/workout_visuals.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 import 'package:stillset/workout/workout_engine.dart';
@@ -130,6 +132,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('launch.ring')), findsNothing);
     expect(find.text('App'), findsOneWidget);
+  });
+
+  testWidgets('the launch ring closes, and the ring of Settimana goes down from there', (tester) async {
+    double arc() => tester.widget<ProgressRing>(find.descendant(of: find.byType(WeekRing), matching: find.byType(ProgressRing))).progress;
+    await tester.pumpWidget(AppScope(
+      state: AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+      child: MaterialApp(
+        locale: testLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        // A Monday.
+        home: LaunchRing(
+          ready: true,
+          child: Scaffold(body: SafeArea(child: WeekScreen(units: UnitSystem.metric, today: DateTime(2026, 12, 28)))),
+        ),
+      ),
+    ));
+    final ring = find.byKey(const Key('launch.ring'));
+    while (tester.any(ring)) {
+      expect(arc(), 1);
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    final seen = <double>[arc()];
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      seen.add(arc());
+    }
+    expect(seen.first, greaterThan(.9));
+    expect(seen.where((v) => v > .2 && v < .8), isNotEmpty);
+    expect(seen.last, closeTo(.5 / 7, .001));
   });
 
   Widget player(Duration startDelay, DateTime Function() clock) => AppScope(

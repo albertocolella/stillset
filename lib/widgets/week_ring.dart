@@ -27,6 +27,7 @@ class WeekRing extends StatefulWidget {
     this.paused = false,
     this.invite = false,
     this.enter = kAlwaysCompleteAnimation,
+    this.fromFull = false,
     this.child,
   });
 
@@ -53,6 +54,9 @@ class WeekRing extends StatefulWidget {
 
   /// The arc fills in the first part, then the rest comes in.
   final Animation<double> enter;
+
+  /// The arc comes down from a full ring, as the launch screen leaves it.
+  final bool fromFull;
   final Widget? child;
 
   /// The part of [enter] in which the arc fills.
@@ -187,12 +191,13 @@ class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
           builder: (context, _) {
             final enter = widget.enter.value;
             final arc = Curves.easeInOut.transform(math.min(1, enter / WeekRing.filled));
+            final share = (widget.today + (widget.todayDone ? 1 : .5)) / 7;
             final shown = math.max(0.0, (enter - WeekRing.filled) / (1 - WeekRing.filled));
             return Stack(
               fit: StackFit.passthrough,
               children: [
                 ProgressRing(
-                  progress: (widget.today + (widget.todayDone ? 1 : .5)) / 7 * arc,
+                  progress: widget.fromFull ? 1 - (1 - share) * arc : share * arc,
                   colors: colors,
                   child: const SizedBox.shrink(),
                 ),
