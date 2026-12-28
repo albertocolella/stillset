@@ -67,7 +67,7 @@ class _MuscleSectionState extends State<MuscleSection> {
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
               ),
             ],
           ),
@@ -130,7 +130,7 @@ class _Names extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+          Text(label, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
           const SizedBox(height: 6),
           Wrap(
             spacing: 16,

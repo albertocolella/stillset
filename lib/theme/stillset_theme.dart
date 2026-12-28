@@ -2,24 +2,28 @@ import 'package:material_ui/material_ui.dart';
 
 import 'color_set.dart';
 
-/// Colours and type from the Stillset mockups: near-black ground, one
-/// gradient for work and progress, another for rest, "Pronto" and pause, amber for warnings.
-/// Those come from the [ColorSet] in use, the rest never changes.
-/// Gradients are for rings, bars and the logo; buttons are always a solid colour.
+/// Colours and type from the Stillset mockups: a dark ground, one gradient
+/// for work and progress, another for rest, "Pronto" and pause, amber for
+/// warnings. They come from the [ColorSet] in use, so they are never `const`.
+/// The gradients are for rings, bars and the logo; full buttons have their
+/// own, barely there.
 abstract final class StillsetColors {
   /// The set in use. [useColorSet] changes it on the screens already open.
-  static ColorSet set = ColorSet.lime;
+  static ColorSet set = ColorSet.blue;
 
-  static const background = Color(0xFF0B0B0C);
-  static const surface = Color(0xFF141416);
-  static const surfaceRaised = Color(0xFF1F1F22);
-  static const border = Color(0xFF2A2A2E);
+  static Color get background => set.ground.background;
+  static Color get surface => set.ground.surface;
+  static Color get surfaceRaised => set.ground.raised;
+  static Color get border => set.ground.border;
+
+  /// The only one that is the same in every set.
   static const textPrimary = Color(0xFFF4F4F5);
-  static const textSecondary = Color(0xFFA1A1AA);
-  static const textTertiary = Color(0xFF8A8A93);
+  static Color get textSoft => set.ground.textSoft;
+  static Color get textSecondary => set.ground.textSecondary;
+  static Color get textTertiary => set.ground.textTertiary;
 
   static Color get workLight => set.work[0];
-  static Color get work => set.work[1];
+  static Color get work => set.accent;
   static Color get workDeep => set.work[2];
 
   static Color get restLight => set.rest[0];
@@ -48,6 +52,10 @@ void useColorSet(ColorSet set, BuildContext context) {
 abstract final class StillsetGradients {
   static LinearGradient get work => of(StillsetColors.set.work);
   static LinearGradient get rest => of(StillsetColors.set.rest);
+
+  /// Of the full buttons.
+  static LinearGradient get button =>
+      LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: StillsetColors.set.button);
 
   static LinearGradient of(List<Color> colors) =>
       LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors);
@@ -88,6 +96,13 @@ abstract final class StillsetFonts {
       );
 }
 
+/// The ground of a full button of Material's, as a pill or a circle, for its
+/// `backgroundBuilder`. An [Ink], so that the ripple stays above it.
+Widget fullButton(BuildContext context, Set<WidgetState> states, Widget? child) => Ink(
+      decoration: ShapeDecoration(shape: const StadiumBorder(), gradient: StillsetGradients.button),
+      child: child,
+    );
+
 /// [swipeBack] false leaves Android's back swipe to the app: otherwise the
 /// page starts to go away under the finger, before anyone can be asked.
 ThemeData buildStillsetTheme({bool swipeBack = true}) {
@@ -119,15 +134,15 @@ ThemeData buildStillsetTheme({bool swipeBack = true}) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: StillsetColors.surface,
-      hintStyle: const TextStyle(color: StillsetColors.textTertiary),
+      hintStyle: TextStyle(color: StillsetColors.textTertiary),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: StillsetColors.border),
+        borderSide: BorderSide(color: StillsetColors.border),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: StillsetColors.border),
+        borderSide: BorderSide(color: StillsetColors.border),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -135,7 +150,7 @@ ThemeData buildStillsetTheme({bool swipeBack = true}) {
       ),
     ),
     // Without its own colours a selected chip takes the scheme's secondary,
-    // which is the blue of the rests.
+    // which is the colour of the rests.
     chipTheme: ChipThemeData(
       backgroundColor: StillsetColors.surface,
       selectedColor: StillsetColors.work,
@@ -146,8 +161,15 @@ ThemeData buildStillsetTheme({bool swipeBack = true}) {
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
+    // The same look as [GradientButton], unless a button brings its colour.
+    filledButtonTheme: FilledButtonThemeData(
+      style: ButtonStyle(
+        backgroundBuilder: (context, states, child) =>
+            states.contains(WidgetState.disabled) ? child! : fullButton(context, states, child),
+      ),
+    ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: const Color(0xFF0E0E10),
+      backgroundColor: StillsetColors.background,
       indicatorColor: Colors.transparent,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => StillsetFonts.weight(

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12 and later draw their own launch screen: plain black, no
+    <!-- Android 12 and later draw their own launch screen: the ground alone, no
          icon; the app's launch animation then draws the ring. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Black.NoTitleBar">
         <item name="android:windowSplashScreenBackground">@color/stillset_background</item>

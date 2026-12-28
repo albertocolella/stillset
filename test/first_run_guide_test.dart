@@ -95,7 +95,7 @@ void main() {
   final newRoutine = find.byKey(const Key('assign.newRoutine'));
   final assignSave = find.byKey(const Key('assign.save'));
 
-  /// Whether a row of the day screen has the lime outline and the tick.
+  /// Whether a row of the day screen has the outline of a chosen one and the tick.
   bool marked(String key) {
     final card = find.descendant(of: find.byKey(Key(key)), matching: find.byType(SurfaceCard));
     final tick = find.descendant(of: card, matching: find.byIcon(Icons.check_rounded));
@@ -342,7 +342,8 @@ void main() {
       await tester.dragUntilVisible(today, find.byType(ListView), const Offset(0, -60));
       await tester.pumpAndSettle();
       final before = tester.getRect(today);
-      await tester.drag(find.byType(ListView), const Offset(0, -40));
+      // On a Monday the row is the first one: further up it would go under the edge.
+      await tester.drag(find.byType(ListView), Offset(0, DateTime.now().weekday == DateTime.monday ? 40 : -40));
       await tester.pump();
       expect(tester.getRect(today), isNot(before));
       expectLit(tester, [today]);
@@ -402,7 +403,7 @@ void main() {
     });
   });
 
-  testWidgets('without the guide a day of rest is marked in lime', (tester) async {
+  testWidgets('without the guide a day of rest is marked in colour', (tester) async {
     final state = AppState(catalog: catalog, store: MemoryStore());
     await tester.pumpWidget(app(state, FirstRunGuide()));
     await tester.pumpAndSettle();

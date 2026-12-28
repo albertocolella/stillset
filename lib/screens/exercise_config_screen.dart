@@ -196,7 +196,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                   key: const Key('config.editExercise'),
                   tooltip: l.editExercise,
                   onPressed: () => showExerciseSheet(context, exercise: own),
-                  icon: const Icon(Icons.edit_outlined, size: 20, color: StillsetColors.textSecondary),
+                  icon: Icon(Icons.edit_outlined, size: 20, color: StillsetColors.textSecondary),
                 ),
             ],
           ),
@@ -318,7 +318,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
             padding: const EdgeInsets.only(top: 4),
             child: Text(
               [l.tapSetNumberHint, if (_e.sets.length > 1) l.swipeToRemoveSet].join(' · '),
-              style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+              style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
             ),
           ),
           ])),
@@ -328,7 +328,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
             onPressed: () => setState(() => _e = _e.copyWith(sets: [..._e.sets, _e.sets.last])),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              side: const BorderSide(color: StillsetColors.border),
+              side: BorderSide(color: StillsetColors.border),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             ),
             icon: const Icon(Icons.add_rounded),
@@ -345,7 +345,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                     children: [
                       Text(l.restBetweenSets, style: const TextStyle(fontSize: 15)),
                       if (_e.restBetweenSets == null)
-                        Text(l.sameAsRoutine, style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary))
+                        Text(l.sameAsRoutine, style: TextStyle(fontSize: 12, color: StillsetColors.textSecondary))
                       else
                         GestureDetector(
                           key: const Key('config.useRoutineRest'),
@@ -514,7 +514,7 @@ class SetTypeSheet extends StatelessWidget {
                   ),
                 ),
                 title: Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                subtitle: Text(hint, style: const TextStyle(color: StillsetColors.textSecondary)),
+                subtitle: Text(hint, style: TextStyle(color: StillsetColors.textSecondary)),
                 trailing: type == selected ? Icon(Icons.check_rounded, color: StillsetColors.work) : null,
                 onTap: () => Navigator.of(context).pop(type),
               ),

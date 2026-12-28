@@ -1939,29 +1939,17 @@ abstract class AppLocalizations {
   /// **'Lavoro'**
   String get work;
 
+  /// No description provided for @timeLeft.
+  ///
+  /// In it, this message translates to:
+  /// **'tempo che manca'**
+  String get timeLeft;
+
   /// No description provided for @rest.
   ///
   /// In it, this message translates to:
   /// **'Recupero'**
   String get rest;
-
-  /// No description provided for @breathe.
-  ///
-  /// In it, this message translates to:
-  /// **'Respira'**
-  String get breathe;
-
-  /// No description provided for @exerciseCompleted.
-  ///
-  /// In it, this message translates to:
-  /// **'{name} completato'**
-  String exerciseCompleted(String name);
-
-  /// No description provided for @setDone.
-  ///
-  /// In it, this message translates to:
-  /// **'{name} · serie {n} fatta'**
-  String setDone(String name, int n);
 
   /// No description provided for @lastTime.
   ///
@@ -2065,12 +2053,6 @@ abstract class AppLocalizations {
   /// **'Termina allenamento'**
   String get endSession;
 
-  /// No description provided for @next.
-  ///
-  /// In it, this message translates to:
-  /// **'Poi'**
-  String get next;
-
   /// No description provided for @resume.
   ///
   /// In it, this message translates to:
@@ -2094,18 +2076,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Salta'**
   String get skip;
-
-  /// No description provided for @tapToAddNote.
-  ///
-  /// In it, this message translates to:
-  /// **'Tocca per aggiungere una nota'**
-  String get tapToAddNote;
-
-  /// No description provided for @musclesList.
-  ///
-  /// In it, this message translates to:
-  /// **'Muscoli: {list}'**
-  String musclesList(String list);
 
   /// No description provided for @summaryTitle.
   ///
@@ -2203,12 +2173,6 @@ abstract class AppLocalizations {
   /// **'Fuori il lavoro, al centro il recupero.'**
   String get colorHint;
 
-  /// No description provided for @colorLime.
-  ///
-  /// In it, this message translates to:
-  /// **'Lime'**
-  String get colorLime;
-
   /// No description provided for @colorPink.
   ///
   /// In it, this message translates to:
@@ -2232,12 +2196,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Azzurro'**
   String get colorBlue;
-
-  /// No description provided for @colorMint.
-  ///
-  /// In it, this message translates to:
-  /// **'Menta'**
-  String get colorMint;
 
   /// No description provided for @language.
   ///
@@ -2887,18 +2845,6 @@ abstract class AppLocalizations {
   /// **'Non ora'**
   String get notNow;
 
-  /// No description provided for @lessTime.
-  ///
-  /// In it, this message translates to:
-  /// **'{amount} in meno'**
-  String lessTime(String amount);
-
-  /// No description provided for @moreTime.
-  ///
-  /// In it, this message translates to:
-  /// **'{amount} in più'**
-  String moreTime(String amount);
-
   /// No description provided for @personalBest.
   ///
   /// In it, this message translates to:
@@ -3400,7 +3346,7 @@ abstract class AppLocalizations {
   /// No description provided for @proColorsHint.
   ///
   /// In it, this message translates to:
-  /// **'Altri quattro colori per l\'app, oltre a lime e rosa.'**
+  /// **'Altri due colori per l\'app, oltre ad azzurro e rosa.'**
   String get proColorsHint;
 
   /// No description provided for @proFreeNote.

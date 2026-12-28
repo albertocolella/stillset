@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -25,6 +27,7 @@ import '../widgets/exercise_photo.dart';
 import '../widgets/exercise_placeholder.dart';
 import '../widgets/format.dart';
 import '../widgets/routine_changes_card.dart';
+import '../widgets/turn_ring.dart';
 import '../widgets/workout_visuals.dart';
 import '../workout/beeper.dart';
 import '../workout/calories.dart';
@@ -366,6 +369,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
 
   void _onMain(bool paused, bool isRepWork) {
     if (_filling) return;
+    _endTurn();
     if (paused) {
       _act(_engine.resume);
     } else if (isRepWork) {
@@ -424,13 +428,38 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         ),
       ];
 
+  void _move(void Function(DateTime now) action) {
+    _endTurn();
+    _act(action);
+  }
+
   void _startAfterWarmUp() {
     if (_prefs.vibration) unawaited(widget.beeper.buzzShort());
     _act(_engine.startAfterWarmUp);
   }
 
-  /// What a tap adds to the running set or rest, or takes away.
-  Duration get _timeStep => runningTimeStep(_engine.remaining(_now)!);
+  /// A finger holds the ring of a running time: the workout stands still, but
+  /// it is not "paused".
+  bool _turning = false;
+
+  void _startTurn() {
+    if (_engine.isPaused) return;
+    _act(_engine.pause);
+    setState(() => _turning = true);
+  }
+
+  void _turnTo(Duration left) {
+    // Something else, like a button of a notification, ended the turn.
+    if (!_turning && !_engine.isPaused) return;
+    if (_prefs.vibration) unawaited(HapticFeedback.selectionClick());
+    _act((now) => _engine.setRemaining(left, now));
+  }
+
+  void _endTurn() {
+    if (!_turning) return;
+    _turning = false;
+    _act(_engine.resume);
+  }
 
   /// Whether the app was left while a timer ran, so that an alert was due.
   bool _leftDuringTimer = false;
@@ -475,6 +504,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
 
   void _onHide() {
     _endFill();
+    _endTurn();
     if (_closing) return;
     _hidden = true;
     _leftDuringTimer = !_engine.isPaused && _engine.remaining(_now) != null;
@@ -505,6 +535,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
   /// A button on one of the workout's notifications.
   void _onNotificationTap(WorkoutTap tap) {
     _endFill();
+    _endTurn();
     _notificationTaps++;
     // The timers may have slept: first what has ended by itself.
     _tick();
@@ -660,6 +691,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
       _intro.stop();
       return () => _intro.forward();
     }
+    _endTurn();
     if (_engine.isPaused) return () {};
     _act(_engine.pause);
     final taps = _notificationTaps;
@@ -688,7 +720,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
               const SizedBox(height: 6),
               Text(
                 l.endWorkoutBody('$done', _engine.exerciseCount, Fmt.clock(_engine.activeTime(now))),
-                style: const TextStyle(color: StillsetColors.textSecondary),
+                style: TextStyle(color: StillsetColors.textSecondary),
               ),
               const SizedBox(height: 20),
               FilledButton(
@@ -727,6 +759,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
   }
 
   Future<void> _openDetail() async {
+    _endTurn();
     final wasPaused = _engine.isPaused;
     _act(_engine.pause);
     final session = _engine.currentExercise;
@@ -918,9 +951,10 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     if (step == null) return const Scaffold();
     final now = _now;
     final intro = _introRunning;
-    // During the lead-in the workout waits, but it is not "paused".
+    // During the lead-in, or under the finger that turns the ring, the
+    // workout waits, but it is not "paused".
     // At the end of the warm-up it waits anyway.
-    final paused = _engine.isPaused && !intro && !_engine.isWarmUpDone;
+    final paused = _engine.isPaused && !intro && !_turning && !_engine.isWarmUpDone;
     final k = step.exerciseIndex;
     final se = _engine.exercises[k];
     final e = se.exercise;
@@ -1002,7 +1036,9 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         if (!didPop && !_locked && !_filling) _askStop();
       },
       child: Scaffold(
-        body: SafeArea(
+        body: Stack(children: [
+          if (!_engine.isWarmUpDone) Positioned.fill(child: fade(_light(step, now, paused))),
+          SafeArea(
           child: IgnorePointer(
             ignoring: intro || _filling,
             child: Stack(
@@ -1013,7 +1049,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 fade(_topBar(now, locked: false)),
-                const SizedBox(height: 14),
+                const SizedBox(height: 8),
                 fade(ExerciseBars(progress: _engine.routineProgress(now))),
                 if (_engine.isWarmUpDone) ...[
                   Expanded(
@@ -1024,75 +1060,54 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                   ),
                   _WarmUpDoneButtons(onStart: _startAfterWarmUp, onEnd: () => _finish(save: true)),
                 ] else ...[
-                const SizedBox(height: 10),
-                fade(_CounterRow(engine: _engine, step: step)),
-                const SizedBox(height: 14),
-                ..._heading(step, e).map(fade),
-                const SizedBox(height: 14),
-                fade(
-                  step.kind == StepKind.restExercise
-                  ? _NextCard(
-                    exercise: e,
-                    units: widget.units,
-                    step: _timeStep,
-                    onAdd: () => _act((_) => _engine.addRest(_timeStep)),
-                  )
-                : step.kind == StepKind.restSet
-                  ? _NextCard(
-                    exercise: e,
-                    units: widget.units,
-                    setLabel: [
-                      l.setOfLong(step.setIndex + 1, e.sets.length),
-                      if (step.side case final side?) l.sideName(side, e.limb),
-                    ].join(' · '),
-                    step: _timeStep,
-                    onAdd: () => _act((_) => _engine.addRest(_timeStep)),
-                  )
-                  : _ImageNoteCard(
-                    exercise: e,
-                    catalogEntry: AppScope.of(context).exerciseById(e.exerciseId),
-                    onTap: _openDetail,
-                    onMenu: _openMenu,
-                    side: step.side,
-                    insteadOf: switch (_engine.currentExercise) {
-                      final s when s.isSwapped => _name(s.planned),
-                      _ => null,
-                    },
-                  ),
+                // Together with the bar and the line of the exercises, always
+                // as high: the ring never moves.
+                SizedBox(
+                  height: _headHeight * MediaQuery.textScalerOf(context).scale(10) / 10,
+                  child: fade(Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 9),
+                      _CounterRow(engine: _engine, step: step),
+                      const SizedBox(height: 10),
+                      Expanded(child: _card(step, e)),
+                    ],
+                  )),
                 ),
-                const SizedBox(height: 8),
-                // Anchored to the controls, so a two-line exercise name does
-                // not push the ring down.
+                const SizedBox(height: 6),
                 Expanded(
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 300),
-                      // The side panel follows the ring's centre.
-                      child: CompositedTransformTarget(
-                        link: _ringSide,
-                        child: intro ? _introRing(t, fade(_ring(step, now, paused, e))) : _ring(step, now, paused, e),
-                      ),
+                  child: LayoutBuilder(
+                    builder: (context, box) => Column(
+                      children: [
+                        SizedBox.square(
+                          dimension: math.max(0, math.min(300, math.min(box.maxWidth, box.maxHeight - 58 - 46))),
+                          // The side panel follows the ring's centre.
+                          child: CompositedTransformTarget(
+                            link: _ringSide,
+                            child: intro ? _introRing(t, fade(_ring(step, now, paused, e))) : _ring(step, now, paused, e),
+                          ),
+                        ),
+                        // Always the same height, so the ring is as large in
+                        // every step.
+                        fade(SizedBox(
+                          height: 58,
+                          child: Center(child: step.kind == StepKind.work ? _weightControl(step) : null),
+                        )),
+                        // Until a first workout is saved, a set with reps says what to do:
+                        // the time doesn't start, the person sets the pace.
+                        fade(isRepWork && !paused && widget.earlier == null && AppScope.of(context).sessions.isEmpty
+                            ? _HintRow(l.firstRepSet(_engine.currentSet.reps!), guide: true)
+                            : _HintRow(_hint(step, paused))),
+                      ],
                     ),
                   ),
                 ),
-                // Always the same height, so the ring stays in the same place
-                // in every step.
-                fade(SizedBox(
-                  height: 58,
-                  child: Center(child: _setControls(step)),
-                )),
-                // Until a first workout is saved, a set with reps says what to do:
-                // the time doesn't start, the person sets the pace.
-                fade(isRepWork && !paused && widget.earlier == null && AppScope.of(context).sessions.isEmpty
-                    ? _HintRow(l.firstRepSet(_engine.currentSet.reps!), guide: true)
-                    : _HintRow(_hint(step, paused))),
                 fade(_Controls(
                   paused: paused,
                   repWork: isRepWork,
                   doneShown: _tickShown,
-                  onPrevious: () => _act(_engine.previous),
-                  onNext: () => _act(_engine.next),
+                  onPrevious: () => _move(_engine.previous),
+                  onNext: () => _move(_engine.next),
                   onMain: () => _onMain(paused, isRepWork),
                 )),
                 ],
@@ -1125,6 +1140,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
           ),
           ),
         ),
+        ]),
       ),
     );
   }
@@ -1166,53 +1182,42 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     );
   }
 
-  List<Widget> _heading(WorkoutStep step, RoutineExercise e) {
-    final String title;
-    final String subtitle;
-    String? record;
-    switch (step.kind) {
-      case StepKind.restExercise:
-        title = l.breathe;
-        subtitle = l.exerciseCompleted(_name(_engine.exercises[step.exerciseIndex - 1].exercise));
-      case StepKind.restSet:
-        title = l.rest;
-        subtitle = l.setDone(_name(e), step.setIndex);
-      case StepKind.ready:
-      case StepKind.work:
-      case StepKind.warmUpDone: // Has its own screen.
-        title = _name(e);
-        subtitle = _lastTime(e) ?? '${_muscle(e)}${fmt.sets(e, widget.units)}';
-        record = _record(e);
+  /// What the light at the bottom shows: the set or the rest under way.
+  Widget _light(WorkoutStep step, DateTime now, bool paused) {
+    final left = _engine.remaining(now);
+    if (step.kind == StepKind.work) {
+      final progress = left == null ? _filled.transform(_fill.value) : 1 - left.inMilliseconds / _engine.stepLength()!.inMilliseconds;
+      return WorkoutLight(progress: progress, rest: paused ? 1 : 0);
     }
-    const subtitleStyle = TextStyle(fontSize: 14, color: StillsetColors.textSecondary);
-    return [
-      _Title(title),
-      const SizedBox(height: 4),
-      Row(
-        children: [
-          Expanded(
-            child: Text(
-              subtitle,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: subtitleStyle,
-              // Beside the record there is no room to grow.
-              textScaler: record == null ? null : TextScaler.noScaling,
-            ),
-          ),
-          if (record != null) ...[
-            const SizedBox(width: 12),
-            Text(record, key: const Key('player.record'), style: subtitleStyle, textScaler: TextScaler.noScaling),
-          ],
-        ],
-      ),
-    ];
+    // In its last four seconds the rest gives way to the work.
+    final length = _engine.stepLength()!.inMilliseconds;
+    final leaving = left!.inMilliseconds / math.min(4000, length * .4);
+    return WorkoutLight(progress: 1 - left.inMilliseconds / length, rest: paused ? 1 : leaving);
   }
 
-  String _muscle(RoutineExercise e) {
+  /// From the bars at the top to the ring, with the phone's usual text size.
+  static const _headHeight = 122.0;
+
+  /// The exercise under way, or in a rest the one that comes next.
+  Widget _card(WorkoutStep step, RoutineExercise e) {
+    final session = _engine.currentExercise;
     final entry = AppScope.of(context).exerciseById(e.exerciseId);
-    final m = entry?.primaryMuscles.firstOrNull;
-    return m == null ? '' : '${fmt.muscle(m)} · ';
+    final muscle = entry?.primaryMuscles.firstOrNull;
+    // The person's own words come before the record and the muscle.
+    final note = session.isSwapped ? l.onlyTodayInsteadOf(_name(session.planned)) : e.note;
+    return _ExerciseCard(
+      exercise: e,
+      catalogEntry: entry,
+      side: step.side,
+      title: step.isRest ? l.nextUp(_name(e)) : _name(e),
+      subtitle: step.isRest && step.side != null
+          ? '${l.setOfLong(step.setIndex + 1, e.sets.length)} · ${l.sideName(step.side!, e.limb)}'
+          : _lastTime(e) ?? fmt.sets(e, widget.units),
+      detail: note ?? [?_record(e), if (muscle != null) fmt.muscle(muscle)].join(' · '),
+      // A rest runs on: nothing to open, nothing to choose.
+      onTap: step.isRest ? null : _openDetail,
+      onMenu: step.isRest ? null : _openMenu,
+    );
   }
 
   /// "Ultima volta: 4 × 10 a 17,5 kg" from the most recent workout.
@@ -1261,7 +1266,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     final labelStyle = large
         ? StillsetFonts.label(color: step.kind == StepKind.work ? StillsetColors.work : StillsetColors.rest)
             .copyWith(fontSize: 17)
-        : StillsetFonts.label(color: paused ? StillsetColors.rest : StillsetColors.textPrimary);
+        : StillsetFonts.label(color: StillsetColors.rest);
     // No wider than the number and its − and +: a long name in some language
     // gets smaller by itself, not the number with it.
     final labelText = ConstrainedBox(
@@ -1322,7 +1327,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
               e.isAlternating && step.side == null
                   ? fmt.eachSide(reps)
                   : l.target('${_engine.targetOf(step.exerciseIndex, step.setIndex).reps}'),
-              style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+              style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
             ),
           ],
         ),
@@ -1333,79 +1338,65 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     final left = _engine.remaining(now)!;
     final progress = 1 - left.inMilliseconds / length.inMilliseconds;
     final big = step.kind == StepKind.ready ? '${(left.inMilliseconds / 1000).ceil()}' : _countdown(left);
-    return ProgressRing(
+    Widget inside(Duration? change) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            labelText,
+            // In a small ring the round top leaves no room beside the name: a
+            // wider content gets a little smaller as a whole.
+            SizedBox(width: step.side != null && large ? 190 : null, height: 2),
+            FittedBox(
+              child: Text(
+                big,
+                key: const Key('player.time'),
+                style: StillsetFonts.heading(72, weight: FontWeight.w600),
+              ),
+            ),
+            if (step.kind != StepKind.ready)
+              SizedBox(
+                height: MediaQuery.textScalerOf(context).scale(26),
+                child: Center(
+                  child: change == null
+                      ? Text(l.ofTime(_countdown(length)), style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary))
+                      : Text(
+                          '${change.isNegative ? '−' : '+'}${change.abs().inSeconds < 60 ? '${change.abs().inSeconds} s' : _countdown(change.abs())}',
+                          key: const Key('player.turned'),
+                          style: StillsetFonts.heading(20, color: colors[1]),
+                        ),
+                ),
+              ),
+          ],
+        );
+    // The countdown to the first set is too short to be worth changing.
+    if (step.kind == StepKind.ready) {
+      return ProgressRing(progress: progress, colors: colors, paused: paused, child: inside(null));
+    }
+    return TurnRing(
+      key: ValueKey(_engine.stepIndex),
       progress: progress,
       colors: colors,
       paused: paused,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          labelText,
-          // In a small ring the round top leaves no room beside the name: a
-          // wider content gets a little smaller as a whole.
-          SizedBox(width: step.side != null && large ? 190 : null, height: 2),
-          FittedBox(
-            child: Text(
-              big,
-              key: const Key('player.time'),
-              style: StillsetFonts.heading(72, weight: FontWeight.w600),
-            ),
-          ),
-          if (step.kind != StepKind.ready)
-            Text(l.ofTime(_countdown(length)), style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
-        ],
-      ),
+      left: left,
+      onHold: _startTurn,
+      onLeft: _turnTo,
+      onRelease: _endTurn,
+      label: '$label, ${l.timeLeft}',
+      format: _countdown,
+      builder: (_, change) => inside(change),
     );
   }
 
-  /// Under the ring: the weight for rep sets; the time, and the weight if
-  /// there is one, for timed sets.
-  Widget? _setControls(WorkoutStep step) {
-    if (step.kind != StepKind.work) return null;
-    if (!step.isTimed) return _weightControl();
-    if (_engine.currentSet.weightKg == null) return _timeControl();
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _timeControl(compact: true),
-        const SizedBox(width: 8),
-        _weightControl(compact: true),
-      ],
-    );
-  }
-
-  /// Adds or takes away time from the running set, in steps that get smaller
-  /// with the time left.
-  Widget _timeControl({bool compact = false}) {
-    final change = _timeStep;
-    final (value, unit) = _stepLabel(change);
-    return _Pill(
-      compact: compact,
-      minus: _SmallRound(
-        icon: Icons.remove_rounded,
-        tooltip: l.lessTime('$value $unit'),
-        onTap: () => _act((now) => _engine.changeTime(-change, now)),
-      ),
-      plus: _SmallRound(
-        icon: Icons.add_rounded,
-        tooltip: l.moreTime('$value $unit'),
-        onTap: () => _act((now) => _engine.changeTime(change, now)),
-      ),
-      value: value,
-      unit: unit,
-    );
-  }
-
-  Widget _weightControl({bool compact = false}) {
+  /// Under the ring: the weight, always there in a set with reps.
+  Widget? _weightControl(WorkoutStep step) {
     final kg = _engine.currentSet.weightKg;
-    final step = widget.units == UnitSystem.metric ? 2.5 : Units.lbToKg(5);
+    if (step.isTimed && kg == null) return null;
+    final unit = widget.units == UnitSystem.metric ? 2.5 : Units.lbToKg(5);
     void change(int delta) {
-      final next = ((kg ?? 0) / step).round() + delta;
-      _act((_) => _engine.setWeight(next <= 0 ? null : next * step));
+      final next = ((kg ?? 0) / unit).round() + delta;
+      _act((_) => _engine.setWeight(next <= 0 ? null : next * unit));
     }
 
     return _Pill(
-      compact: compact,
       valueKey: const Key('player.weight'),
       minus: _SmallRound(icon: Icons.remove_rounded, tooltip: l.lessWeight, onTap: kg == null ? null : () => change(-1)),
       plus: _SmallRound(icon: Icons.add_rounded, tooltip: l.moreWeight, onTap: () => change(1)),
@@ -1487,7 +1478,7 @@ class _TopBar extends StatelessWidget {
                 onPressed: onMinimize,
                 style: IconButton.styleFrom(
                   backgroundColor: StillsetColors.surface,
-                  side: const BorderSide(color: StillsetColors.border),
+                  side: BorderSide(color: StillsetColors.border),
                   fixedSize: const Size(44, 44),
                 ),
                 icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 24),
@@ -1505,7 +1496,7 @@ class _TopBar extends StatelessWidget {
                     onPressed: onStop,
                     style: IconButton.styleFrom(
                       backgroundColor: StillsetColors.surface,
-                      side: const BorderSide(color: StillsetColors.border),
+                      side: BorderSide(color: StillsetColors.border),
                       fixedSize: const Size(44, 44),
                     ),
                     icon: const Icon(Icons.stop_rounded, size: 20),
@@ -1519,7 +1510,7 @@ class _TopBar extends StatelessWidget {
                   style: IconButton.styleFrom(
                     backgroundColor: StillsetColors.surface,
                     disabledBackgroundColor: StillsetColors.surface,
-                    side: const BorderSide(color: StillsetColors.border),
+                    side: BorderSide(color: StillsetColors.border),
                     fixedSize: const Size(44, 44),
                   ),
                   icon: Icon(
@@ -1552,7 +1543,7 @@ class _TopBar extends StatelessWidget {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                          style: TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
                         ),
                       ],
                     ),
@@ -1696,42 +1687,41 @@ class _CounterRow extends StatelessWidget {
   }
 }
 
-class _ImageNoteCard extends StatelessWidget {
-  const _ImageNoteCard({
+/// The exercise: its drawing, its name and what is good to know now.
+class _ExerciseCard extends StatelessWidget {
+  const _ExerciseCard({
     required this.exercise,
     required this.catalogEntry,
+    required this.title,
+    required this.subtitle,
     required this.onTap,
     required this.onMenu,
-    this.insteadOf,
+    required this.detail,
     this.side,
   });
 
-  /// The side at work, for a drawing that shows it.
-  final BodySide? side;
-
   final RoutineExercise exercise;
   final Exercise? catalogEntry;
-  final VoidCallback onTap;
+  final String title;
+  final String subtitle;
+  final String detail;
+
+  /// The side at work, for a drawing that shows it.
+  final BodySide? side;
+  final VoidCallback? onTap;
 
   /// Opens what can be done to the exercise, such as one more set.
-  final VoidCallback onMenu;
-
-  /// The name of the routine's exercise, when this one took its place.
-  final String? insteadOf;
+  final VoidCallback? onMenu;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final fmt = Fmt.of(context);
-    final muscles = catalogEntry?.primaryMuscles.map(fmt.muscle).join(', ');
-    final text = insteadOf != null
-        ? l.onlyTodayInsteadOf(insteadOf!)
-        : exercise.note ?? (muscles == null || muscles.isEmpty ? l.tapToAddNote : l.musclesList(muscles));
+    final small = TextStyle(fontSize: 13, height: 1.35, color: StillsetColors.textSecondary);
     return Material(
       color: StillsetColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: StillsetColors.border),
+        side: BorderSide(color: StillsetColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1741,52 +1731,54 @@ class _ImageNoteCard extends StatelessWidget {
           padding: const EdgeInsets.all(8),
           child: Row(
             children: [
-              Container(
-                width: 76,
-                height: 76,
-                decoration: BoxDecoration(color: StillsetColors.surfaceRaised, borderRadius: BorderRadius.circular(12)),
-                clipBehavior: Clip.antiAlias,
-                child: Stack(
-                  children: [
-                    ExercisePhoto(
-                      exercise: catalogEntry,
-                      placeholder: ExerciseDrawing(
-                        exerciseId: exercise.exerciseId,
-                        side: side,
-                        tempo: ExerciseTempo.of(catalogEntry),
-                        sex: AppScope.maybeOf(context)?.profile?.drawings,
-                        placeholder: ExercisePlaceholder(exercise: catalogEntry),
-                      ),
+              AspectRatio(
+                aspectRatio: 1,
+                child: Container(
+                  decoration: BoxDecoration(color: StillsetColors.surfaceRaised, borderRadius: BorderRadius.circular(12)),
+                  clipBehavior: Clip.antiAlias,
+                  child: ExercisePhoto(
+                    exercise: catalogEntry,
+                    placeholder: ExerciseDrawing(
+                      exerciseId: exercise.exerciseId,
+                      side: side,
+                      tempo: ExerciseTempo.of(catalogEntry),
+                      sex: AppScope.maybeOf(context)?.profile?.drawings,
+                      placeholder: ExercisePlaceholder(exercise: catalogEntry),
                     ),
-                    const Positioned(
-                      right: 4,
-                      bottom: 4,
-                      child: Icon(Icons.open_in_full_rounded, size: 14, color: StillsetColors.textSecondary),
-                    ),
-                  ],
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(
-                  text,
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13.5, height: 1.45, color: Color(0xFFD4D4D8)),
+                child: LayoutBuilder(
+                  builder: (context, box) => FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: SizedBox(
+                      width: box.maxWidth,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _Title(title),
+                          const SizedBox(height: 3),
+                          // Whole, a little smaller if it must: the weight is at its end.
+                          FittedBox(fit: BoxFit.scaleDown, child: Text(subtitle, maxLines: 1, style: small)),
+                          Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: small),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(width: 8),
-              IconButton(
-                key: const Key('player.menu'),
-                tooltip: l.exerciseMenu,
-                onPressed: onMenu,
-                style: IconButton.styleFrom(
-                  backgroundColor: StillsetColors.surfaceRaised,
-                  foregroundColor: StillsetColors.textPrimary,
-                  fixedSize: const Size(44, 44),
+              if (onMenu != null)
+                IconButton(
+                  key: const Key('player.menu'),
+                  tooltip: l.exerciseMenu,
+                  onPressed: onMenu,
+                  style: IconButton.styleFrom(foregroundColor: StillsetColors.textPrimary, fixedSize: const Size(40, 48), padding: EdgeInsets.zero),
+                  icon: const Icon(Icons.more_vert_rounded, size: 22),
                 ),
-                icon: const Icon(Icons.more_horiz_rounded, size: 22),
-              ),
             ],
           ),
         ),
@@ -1795,115 +1787,49 @@ class _ImageNoteCard extends StatelessWidget {
   }
 }
 
-/// A step of time as a number and its unit.
-(String, String) _stepLabel(Duration d) => d.inSeconds < 60 ? ('${d.inSeconds}', 's') : ('${d.inMinutes}', 'min');
-
-class _NextCard extends StatelessWidget {
-  const _NextCard({required this.exercise, required this.units, required this.step, required this.onAdd, this.setLabel});
-
-  final RoutineExercise exercise;
-  final UnitSystem units;
-  /// How much rest the button adds.
-  final Duration step;
-  final VoidCallback onAdd;
-  final String? setLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final fmt = Fmt.of(context);
-    final (value, unit) = _stepLabel(step);
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: StillsetColors.surface,
-        border: Border.all(color: StillsetColors.border),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(l.next.toUpperCase(), style: StillsetFonts.label()),
-                const SizedBox(height: 4),
-                Text(
-                  context.exerciseName(exercise.exerciseId, exercise.name),
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  setLabel ?? fmt.sets(exercise, units),
-                  style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
-                ),
-              ],
-            ),
-          ),
-          OutlinedButton(
-            key: const Key('player.addRest'),
-            onPressed: onAdd,
-            style: OutlinedButton.styleFrom(
-              shape: const StadiumBorder(),
-              side: const BorderSide(color: StillsetColors.border),
-              foregroundColor: StillsetColors.textPrimary,
-            ),
-            child: Text('+$value $unit'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The exercise name, always two lines high so what follows never moves.
-/// Long names get a smaller font, down to [_minSize], to fit in two lines;
-/// short ones sit on the lower line.
+/// The exercise's name, on one line or two: a long one gets smaller, down to
+/// [_minSize].
 class _Title extends StatelessWidget {
   const _Title(this.text);
 
   final String text;
 
-  static const _maxSize = 30.0;
-  static const _minSize = 20.0;
-  static const _lines = 2;
+  static const _maxSize = 23.0;
+  static const _minSize = 16.0;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
+        builder: (context, box) {
           final scaler = MediaQuery.textScalerOf(context);
           var size = _maxSize;
-          while (size > _minSize && _overflows(StillsetFonts.heading(size), constraints.maxWidth, scaler)) {
+          // One line if a slightly smaller name fits in it, else two.
+          while (size > 18 && !_fits(size, 1, box.maxWidth, scaler)) {
             size -= 1;
           }
-          final box = StillsetFonts.heading(_maxSize);
-          final height = scaler.scale(_maxSize) * (box.height ?? 1.2) * _lines;
-          return SizedBox(
-            height: height,
-            child: Align(
-              alignment: Alignment.bottomLeft,
-              child: Text(
-                text,
-                key: const Key('player.title'),
-                maxLines: _lines,
-                overflow: TextOverflow.ellipsis,
-                style: StillsetFonts.heading(size),
-              ),
-            ),
+          final lines = _fits(size, 1, box.maxWidth, scaler) ? 1 : 2;
+          while (size > _minSize && !_fits(size, lines, box.maxWidth, scaler)) {
+            size -= 1;
+          }
+          return Text(
+            text,
+            key: const Key('player.title'),
+            maxLines: lines,
+            overflow: TextOverflow.ellipsis,
+            style: StillsetFonts.heading(size),
           );
         },
       );
 
-  bool _overflows(TextStyle style, double width, TextScaler scaler) {
+  bool _fits(double size, int lines, double width, TextScaler scaler) {
     final painter = TextPainter(
-      text: TextSpan(text: text, style: style),
-      maxLines: _lines,
+      text: TextSpan(text: text, style: StillsetFonts.heading(size)),
+      maxLines: lines,
       textDirection: TextDirection.ltr,
       textScaler: scaler,
     )..layout(maxWidth: width);
-    final over = painter.didExceedMaxLines;
+    final fits = !painter.didExceedMaxLines;
     painter.dispose();
-    return over;
+    return fits;
   }
 }
 
@@ -1914,7 +1840,6 @@ class _Pill extends StatelessWidget {
     required this.plus,
     required this.value,
     required this.unit,
-    this.compact = false,
     this.valueKey,
   });
 
@@ -1923,8 +1848,6 @@ class _Pill extends StatelessWidget {
   final String value;
   final String unit;
 
-  /// Narrower, for two pills side by side.
-  final bool compact;
   final Key? valueKey;
 
   @override
@@ -1940,7 +1863,7 @@ class _Pill extends StatelessWidget {
           children: [
             minus,
             SizedBox(
-              width: compact ? 50 : 110,
+              width: 110,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text.rich(
@@ -1949,7 +1872,7 @@ class _Pill extends StatelessWidget {
                       TextSpan(text: value, style: StillsetFonts.heading(26)),
                       TextSpan(
                         text: ' $unit',
-                        style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                        style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                       ),
                     ],
                   ),
@@ -2040,7 +1963,7 @@ class _WarmUpDone extends StatelessWidget {
             Text(
               l.warmUpDoneQuestion,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary),
+              style: TextStyle(fontSize: 16, color: StillsetColors.textSecondary),
             ),
             const SizedBox(height: 28),
             SizedBox(
@@ -2052,7 +1975,7 @@ class _WarmUpDone extends StatelessWidget {
                   children: [
                     Text(name, style: StillsetFonts.heading(22)),
                     const SizedBox(height: 4),
-                    Text(info, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+                    Text(info, style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
                   ],
                 ),
               ),
@@ -2125,12 +2048,12 @@ class _Controls extends StatelessWidget {
     final l = context.l10n;
     final side = IconButton.styleFrom(
       backgroundColor: StillsetColors.surface,
-      side: const BorderSide(color: StillsetColors.border),
+      side: BorderSide(color: StillsetColors.border),
       fixedSize: const Size(56, 56),
     );
     final Widget main;
     if (repWork && !paused) {
-      // Lime, like "Inizia": the workout waits for this tap.
+      // Like "Inizia": the workout waits for this tap.
       main = AnimatedBuilder(
         animation: doneShown,
         // Not there at all while it waits, for touches and screen readers too.
@@ -2142,10 +2065,9 @@ class _Controls extends StatelessWidget {
           tooltip: l.done,
           onPressed: onMain,
           style: IconButton.styleFrom(
-            backgroundColor: StillsetColors.work,
             foregroundColor: StillsetColors.background,
             fixedSize: const Size(84, 84),
-          ),
+          ).copyWith(backgroundBuilder: fullButton),
           icon: const Icon(Icons.check_rounded, size: 40),
         ),
       );
@@ -2249,7 +2171,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
                         children: [
                           WholeWords(l.summaryTitle, style: StillsetFonts.heading(44)),
                           const SizedBox(height: 6),
-                          Text(log.title, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
+                          Text(log.title, style: TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
                           const SizedBox(height: 32),
                           Row(
                             children: [
@@ -2262,7 +2184,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
                             const SizedBox(height: 24),
                             Text(
                               l.nothingSaved,
-                              style: const TextStyle(color: StillsetColors.textSecondary),
+                              style: TextStyle(color: StillsetColors.textSecondary),
                             ),
                           ],
                           if (records.isNotEmpty) ...[
@@ -2312,7 +2234,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
         minimumSize: size,
         padding: padding,
         foregroundColor: StillsetColors.textPrimary,
-        side: const BorderSide(color: StillsetColors.textTertiary),
+        side: BorderSide(color: StillsetColors.textTertiary),
       ),
       label: Text(small ? l.anotherRoundShort : l.anotherRound),
     );
@@ -2325,7 +2247,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
       if (!small) ...[
         Text(l.anotherRoundTitle, style: StillsetFonts.heading(24)),
         const SizedBox(height: 4),
-        Text(l.anotherRoundHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+        Text(l.anotherRoundHint, style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
         const SizedBox(height: 16),
       ],
       round,
@@ -2379,12 +2301,12 @@ class _RecordsCard extends StatelessWidget {
                     '${s.name} · ${value(s)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                    style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                   ),
                 if (records.length > 3)
                   Text(
                     l.andMore(records.length - 3),
-                    style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                    style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                   ),
               ],
             ),
@@ -2452,7 +2374,7 @@ class _MiniBar extends StatelessWidget {
 
   /// Behind the bar the screen fades into the ground, or its cards would look
   /// like more of the same.
-  static final _fade = LinearGradient(
+  static LinearGradient get _fade => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     stops: const [0, 0.45, 1],
@@ -2610,7 +2532,7 @@ class _StatsPanel extends StatelessWidget {
     final open = this.open && kcal != null;
     return Material(
       color: open ? StillsetColors.surface : StillsetColors.surfaceRaised,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: BorderSide(color: StillsetColors.border),
       ),
@@ -2635,7 +2557,7 @@ class _StatsPanel extends StatelessWidget {
                         Icon(Icons.local_fire_department_rounded, size: 18, color: StillsetColors.amber),
                         const SizedBox(height: 2),
                         Text('$kcal', style: StillsetFonts.heading(20)),
-                        const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
+                        Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
                       ],
                     ),
                   ),
@@ -2643,7 +2565,7 @@ class _StatsPanel extends StatelessWidget {
               : Semantics(
                   label: l.caloriesEstimated,
                   button: true,
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 20,
                     height: tabHeight,
                     child: Icon(Icons.chevron_left_rounded, size: 18, color: StillsetColors.textSecondary),

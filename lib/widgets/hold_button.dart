@@ -151,7 +151,7 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
             child: Stack(
               fit: StackFit.expand,
               children: [
-                const ColoredBox(color: StillsetColors.surfaceRaised),
+                ColoredBox(color: StillsetColors.surfaceRaised),
                 AnimatedBuilder(
                   animation: _hold,
                   builder: (context, _) => FractionallySizedBox(
@@ -172,7 +172,7 @@ class _HoldButtonState extends State<HoldButton> with SingleTickerProviderStateM
                         ),
                         Text(
                           widget.hint,
-                          style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                          style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                         ),
                       ],
                     ),

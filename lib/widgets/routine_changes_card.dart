@@ -160,7 +160,7 @@ class _RoutineChangesCardState extends State<RoutineChangesCard> {
         padding: const EdgeInsets.only(top: 2),
         child: Text.rich(
           TextSpan(
-            style: const TextStyle(fontSize: 13.5, color: StillsetColors.textSecondary),
+            style: TextStyle(fontSize: 13.5, color: StillsetColors.textSecondary),
             children: [
               TextSpan(text: '$before → '),
               TextSpan(

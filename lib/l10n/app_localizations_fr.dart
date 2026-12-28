@@ -1120,20 +1120,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get work => 'Travail';
 
   @override
+  String get timeLeft => 'temps restant';
+
+  @override
   String get rest => 'Repos';
-
-  @override
-  String get breathe => 'Respire';
-
-  @override
-  String exerciseCompleted(String name) {
-    return '$name : fait';
-  }
-
-  @override
-  String setDone(String name, int n) {
-    return '$name · série $n faite';
-  }
 
   @override
   String lastTime(String sets, String amount) {
@@ -1209,9 +1199,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get endSession => 'Terminer l\'entraînement';
 
   @override
-  String get next => 'Suivant';
-
-  @override
   String get resume => 'Reprendre';
 
   @override
@@ -1222,14 +1209,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get skip => 'Passer';
-
-  @override
-  String get tapToAddNote => 'Touche pour ajouter une note';
-
-  @override
-  String musclesList(String list) {
-    return 'Muscles : $list';
-  }
 
   @override
   String get summaryTitle => 'C\'est fait !';
@@ -1288,9 +1267,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get colorHint => 'Autour l’effort, au centre le repos.';
 
   @override
-  String get colorLime => 'Citron vert';
-
-  @override
   String get colorPink => 'Rose';
 
   @override
@@ -1301,9 +1277,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get colorBlue => 'Bleu';
-
-  @override
-  String get colorMint => 'Menthe';
 
   @override
   String get language => 'Langue';
@@ -1716,16 +1689,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get notNow => 'Pas maintenant';
 
   @override
-  String lessTime(String amount) {
-    return '$amount de moins';
-  }
-
-  @override
-  String moreTime(String amount) {
-    return '$amount de plus';
-  }
-
-  @override
   String personalBest(String value) {
     return 'Record : $value';
   }
@@ -2003,7 +1966,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get proColorsHint =>
-      'Quatre autres couleurs pour l\'app, en plus du citron vert et du rose.';
+      'Deux autres couleurs pour l\'app, en plus du bleu et du rose.';
 
   @override
   String get proFreeNote =>

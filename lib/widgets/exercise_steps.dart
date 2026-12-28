@@ -53,7 +53,7 @@ class _ExerciseStepsState extends State<ExerciseSteps> {
   @override
   Widget build(BuildContext context) {
     if (_steps.isEmpty) return const SizedBox.shrink();
-    const style = TextStyle(fontSize: 16, height: 1.5, color: Color(0xFFD4D4D8));
+    final style = TextStyle(fontSize: 16, height: 1.5, color: StillsetColors.textSoft);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -74,7 +74,7 @@ class _ExerciseStepsState extends State<ExerciseSteps> {
         const SizedBox(height: 16),
         Text(
           context.l10n.noticesLine,
-          style: const TextStyle(fontSize: 13, height: 1.45, color: StillsetColors.textTertiary),
+          style: TextStyle(fontSize: 13, height: 1.45, color: StillsetColors.textTertiary),
         ),
       ],
     );

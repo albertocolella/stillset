@@ -43,7 +43,7 @@ class WeekRecapScreen extends StatelessWidget {
                   onPressed: () => Navigator.of(context).pop(),
                   style: IconButton.styleFrom(
                     backgroundColor: StillsetColors.surface,
-                    side: const BorderSide(color: StillsetColors.border),
+                    side: BorderSide(color: StillsetColors.border),
                   ),
                   icon: const Icon(Icons.close_rounded),
                 ),
@@ -66,7 +66,7 @@ class WeekRecapScreen extends StatelessWidget {
                             children: [
                               Text(planned == 0 ? '$done' : '$done/$planned', style: StillsetFonts.heading(52)),
                               Text(l.workoutsDone,
-                                  style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                                  style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
                             ],
                           ),
                         ),
@@ -134,7 +134,7 @@ class _Stat extends StatelessWidget {
             const SizedBox(height: 2),
             WholeWords(label,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary)),
+                style: TextStyle(fontSize: 12, color: StillsetColors.textSecondary)),
           ],
         ),
         ),

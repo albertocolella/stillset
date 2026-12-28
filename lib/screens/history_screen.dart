@@ -17,12 +17,12 @@ import '../widgets/whole_words.dart';
 /// The Storico tab: a heatmap of the last weeks, the week's numbers and the
 /// list of workouts.
 class HistoryScreen extends StatelessWidget {
-  const HistoryScreen({super.key, required this.units, this.today});
+  const HistoryScreen({super.key, required this.units, this.clock = DateTime.now});
 
   final UnitSystem units;
 
-  /// Fixed in tests; the real date otherwise.
-  final DateTime? today;
+  /// Fixed in tests.
+  final DateTime Function() clock;
 
   static const weeks = 17;
 
@@ -31,7 +31,7 @@ class HistoryScreen extends StatelessWidget {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final state = AppScope.of(context);
-    final now = today ?? DateTime.now();
+    final now = clock();
     final stats = HistoryStats(state.sessions, plan: state.weekPlan);
     final summary = stats.week(stats.lastTrainedWeek(now));
     final streak = stats.currentStreak(now);
@@ -80,7 +80,7 @@ class HistoryScreen extends StatelessWidget {
         if (list.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text(l.noSessions, style: const TextStyle(color: StillsetColors.textSecondary)),
+            child: Text(l.noSessions, style: TextStyle(color: StillsetColors.textSecondary)),
           ),
         for (final s in list.take(60))
           _SessionRow(
@@ -135,11 +135,11 @@ class _ProgressRow extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 2),
-                  Text(l.progressHint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                  Text(l.progressHint, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+            Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
           ],
         ),
       ),
@@ -197,7 +197,7 @@ class _Heatmap extends StatelessWidget {
                         left: w * (cell + gap),
                         child: Text(
                           fmt.monthShort(addDays(first, w * 7 + 6)),
-                          style: const TextStyle(fontSize: 11, color: StillsetColors.textTertiary),
+                          style: TextStyle(fontSize: 11, color: StillsetColors.textTertiary),
                         ),
                       ),
                 ],
@@ -265,7 +265,7 @@ class _WeekCard extends StatelessWidget {
                       Expanded(
                         child: Text(l.weekOf(fmt.weekRange(summary.start)).toUpperCase(), style: StillsetFonts.label()),
                       ),
-                      const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+                      Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -314,7 +314,7 @@ class _Figure extends StatelessWidget {
             child: Text(value, style: StillsetFonts.heading(26, color: color)),
           ),
           const SizedBox(height: 2),
-          WholeWords(label, style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary)),
+          WholeWords(label, style: TextStyle(fontSize: 12, color: StillsetColors.textSecondary)),
         ],
       ),
     ),
@@ -335,14 +335,14 @@ class _SessionRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: StillsetColors.border)),
         ),
         child: Row(
           children: [
             SizedBox(
               width: 64,
-              child: Text(label, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+              child: Text(label, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
             ),
             Expanded(
               child: Column(
@@ -355,12 +355,12 @@ class _SessionRow extends StatelessWidget {
                       Fmt.hoursMinutes(session.activeTime),
                       fmt.exercises(session.completedExercises),
                     ),
-                    style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                    style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+            Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
           ],
         ),
       ),

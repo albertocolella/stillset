@@ -1112,20 +1112,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get work => 'Work';
 
   @override
+  String get timeLeft => 'time left';
+
+  @override
   String get rest => 'Rest';
-
-  @override
-  String get breathe => 'Breathe';
-
-  @override
-  String exerciseCompleted(String name) {
-    return '$name done';
-  }
-
-  @override
-  String setDone(String name, int n) {
-    return '$name · set $n done';
-  }
 
   @override
   String lastTime(String sets, String amount) {
@@ -1201,9 +1191,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get endSession => 'End workout';
 
   @override
-  String get next => 'Next';
-
-  @override
   String get resume => 'Resume';
 
   @override
@@ -1214,14 +1201,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get skip => 'Skip';
-
-  @override
-  String get tapToAddNote => 'Tap to add a note';
-
-  @override
-  String musclesList(String list) {
-    return 'Muscles: $list';
-  }
 
   @override
   String get summaryTitle => 'Done!';
@@ -1279,9 +1258,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get colorHint => 'Work around, rest in the middle.';
 
   @override
-  String get colorLime => 'Lime';
-
-  @override
   String get colorPink => 'Pink';
 
   @override
@@ -1292,9 +1268,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get colorBlue => 'Blue';
-
-  @override
-  String get colorMint => 'Mint';
 
   @override
   String get language => 'Language';
@@ -1704,16 +1677,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notNow => 'Not now';
 
   @override
-  String lessTime(String amount) {
-    return '$amount less';
-  }
-
-  @override
-  String moreTime(String amount) {
-    return '$amount more';
-  }
-
-  @override
   String personalBest(String value) {
     return 'Best: $value';
   }
@@ -1989,7 +1952,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get proColorsHint =>
-      'Four more colors for the app, besides lime and pink.';
+      'Two more colors for the app, besides blue and pink.';
 
   @override
   String get proFreeNote =>

@@ -83,7 +83,7 @@ class Profile {
     this.weightKg,
     this.birthDate,
     this.drawingsChoice,
-    this.colors = ColorSet.lime,
+    this.colors = ColorSet.blue,
   });
 
   final String name;
@@ -138,7 +138,7 @@ class Profile {
         'weight_kg': ?weightKg,
         'birth_date': ?birthDate?.toJson(),
         'drawings': ?drawingsChoice?.name,
-        if (colors != ColorSet.lime) 'colors': colors.name,
+        if (colors != ColorSet.blue) 'colors': colors.name,
       };
 
   factory Profile.fromJson(Map<String, Object?> json) => Profile(
@@ -149,7 +149,7 @@ class Profile {
         weightKg: (json['weight_kg'] as num?)?.toDouble(),
         birthDate: BirthDate.fromJson(json['birth_date']),
         drawingsChoice: Sex.values.asNameMap()[json['drawings']],
-        colors: ColorSet.values.asNameMap()[json['colors']] ?? ColorSet.lime,
+        colors: ColorSet.values.asNameMap()[json['colors']] ?? ColorSet.blue,
       );
 
   @override

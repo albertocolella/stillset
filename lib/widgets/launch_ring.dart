@@ -5,11 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/color_set.dart';
 import '../theme/stillset_theme.dart';
 
-/// The launch screen: on black, the icon's ring draws itself until it is the
-/// icon, then the app shows through. It stays until [ready], so the app
-/// never appears half loaded. Android's own launch screen before it is plain
-/// black (android/app/src/main/res/values-v31/styles.xml), so the two join
-/// up.
+/// The launch screen: on the app's blue ground, the icon's ring draws itself
+/// until it is whole, then the app shows through. It stays until [ready], so the app
+/// never appears half loaded. Android's own launch screen before it is
+/// plain and of the same colour (stillset_background in
+/// android/app/src/main/res/values/colors.xml), so the two join up. Both stay
+/// as they are, whatever colours were chosen for the app.
 class LaunchRing extends StatefulWidget {
   const LaunchRing({super.key, required this.ready, required this.child});
 
@@ -82,7 +83,7 @@ class _LaunchRingState extends State<LaunchRing> with TickerProviderStateMixin {
             opacity: ReverseAnimation(CurvedAnimation(parent: _out, curve: const Interval(0.4, 1))),
             child: ColoredBox(
               key: const Key('launch.ring'),
-              color: StillsetColors.background,
+              color: ColorSet.blue.ground.background,
               child: Center(
                 child: AnimatedBuilder(
                   animation: _fill,
@@ -103,11 +104,11 @@ class _LaunchRingState extends State<LaunchRing> with TickerProviderStateMixin {
 /// The ring of the app icon: an arc that, whole, leaves a gap just left of
 /// the top. [progress] draws part of the arc; nothing shows under it.
 class IconRingPainter extends CustomPainter {
-  IconRingPainter({required this.progress, Gradient? gradient}) : gradient = gradient ?? StillsetGradients.of(ColorSet.lime.work);
+  IconRingPainter({required this.progress, Gradient? gradient}) : gradient = gradient ?? StillsetGradients.of(ColorSet.blue.work);
 
   final double progress;
 
-  /// Lime when not given, like the app icon it grows from.
+  /// From mint to blue when not given, like the app icon it grows from.
   final Gradient gradient;
 
   @override
@@ -116,30 +117,18 @@ class IconRingPainter extends CustomPainter {
     final stroke = size.width * 44 / 344;
     final rect = (Offset.zero & size).deflate(stroke / 2);
     if (progress <= 0) return;
-    final sweep = 300 * math.pi / 180 * progress.clamp(0.0, 1.0);
-    final arc = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..shader = gradient.createShader(rect);
-    const start = -70 * math.pi / 180;
-    // A faint, wide glow under the arc, as on the workout ring: a strong
-    // one as wide as the arc blurs its edge.
-    canvas.saveLayer(null, Paint()..color = const Color(0x40000000));
     canvas.drawArc(
       rect,
-      start,
-      sweep,
+      -70 * math.pi / 180,
+      300 * math.pi / 180 * progress.clamp(0.0, 1.0),
       false,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke * 1.6
+        ..strokeWidth = stroke
         ..strokeCap = StrokeCap.round
-        ..shader = arc.shader
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
+        // The colours reach their ends a little inside the ring, as in the icon.
+        ..shader = gradient.createShader(rect.deflate(size.width * 24 / 344)),
     );
-    canvas.restore();
-    canvas.drawArc(rect, start, sweep, false, arc);
   }
 
   @override

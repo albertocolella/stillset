@@ -176,7 +176,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                           Expanded(child: ExercisePlaceholder(exercise: catalogEntry)),
                           // Own exercises get a picture only if the person adds one.
                           if (catalogEntry?.custom != true)
-                            Text(l.imageComing, style: const TextStyle(color: StillsetColors.textTertiary)),
+                            Text(l.imageComing, style: TextStyle(color: StillsetColors.textTertiary)),
                         ],
                       ),
                     ),
@@ -189,7 +189,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
             if (facts.isNotEmpty) ...[
               const SizedBox(height: 4),
               // The dot stays with the word before it when the line breaks.
-              Text(facts.join('\u00a0· '), style: const TextStyle(color: StillsetColors.textSecondary)),
+              Text(facts.join('\u00a0· '), style: TextStyle(color: StillsetColors.textSecondary)),
             ],
             if (widget.onSwap != null) ...[
               const SizedBox(height: 16),
@@ -211,7 +211,7 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
                           const SizedBox(height: 8),
                           Text(
                             note.text,
-                            style: const TextStyle(fontSize: 16, height: 1.5, color: Color(0xFFD4D4D8)),
+                            style: TextStyle(fontSize: 16, height: 1.5, color: StillsetColors.textSoft),
                           ),
                         ],
                       ),

@@ -104,7 +104,7 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
           .then((loaded) async {
     // Health Connect's permission belongs to the old phone.
     if (widget.profileStore.arrivedByTransfer) await loaded.$2.setHealthConnect(false);
-    _chosen = loaded.$1?.colors ?? ColorSet.lime;
+    _chosen = loaded.$1?.colors ?? ColorSet.blue;
     StillsetColors.set = _colors;
     return (loaded.$1, loaded.$2, loaded.$3);
   });
@@ -207,7 +207,7 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
 
   /// The set in the profile. One that needs Pro stays there, unused, while
   /// there is none.
-  ColorSet _chosen = ColorSet.lime;
+  ColorSet _chosen = ColorSet.blue;
 
   ColorSet get _colors => _chosen.allowed(pro: _pro.unlocked);
 

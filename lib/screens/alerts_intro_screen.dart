@@ -46,7 +46,7 @@ class _AlertsIntroScreenState extends State<AlertsIntroScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    const bodyStyle = TextStyle(fontSize: 16, height: 1.5, color: StillsetColors.textSecondary);
+    final bodyStyle = TextStyle(fontSize: 16, height: 1.5, color: StillsetColors.textSecondary);
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -86,7 +86,7 @@ class _AlertsIntroScreenState extends State<AlertsIntroScreen> {
                 onPressed: _busy ? null : widget.onDone,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(widget.skipLabel?.call(l) ?? l.notNow, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
+                  child: Text(widget.skipLabel?.call(l) ?? l.notNow, style: TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
                 ),
               ),
             ],
@@ -117,7 +117,7 @@ class _Example extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: StillsetColors.background),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: StillsetColors.background),
               child: const Icon(Icons.notifications_none_rounded, size: 22, color: StillsetColors.textPrimary),
             ),
             const SizedBox(width: 14),
@@ -129,7 +129,7 @@ class _Example extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '${l.setOfLong(2, 4)} · ${l.alertWorkBody.toLowerCase()}',
-                    style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+                    style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
                   ),
                 ],
               ),

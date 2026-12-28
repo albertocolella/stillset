@@ -6,9 +6,8 @@ import '../theme/stillset_theme.dart';
 import 'format.dart';
 import 'whole_words.dart';
 
-/// The pill-shaped primary action ("Inizia", "Fatto"), in solid lime. Buttons
-/// never carry a gradient, despite this class's name: gradients are for
-/// progress (ring, bars) and the logo.
+/// The pill-shaped primary action ("Inizia", "Fatto"). Its gradient is
+/// barely there: the bright ones are for progress (ring, bars) and the logo.
 class GradientButton extends StatelessWidget {
   const GradientButton({
     super.key,
@@ -31,7 +30,7 @@ class GradientButton extends StatelessWidget {
         opacity: enabled ? 1 : 0.4,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: StillsetColors.work,
+            gradient: StillsetGradients.button,
             borderRadius: BorderRadius.circular(height / 2),
           ),
           child: Material(
@@ -50,7 +49,7 @@ class GradientButton extends StatelessWidget {
                       child: Text(
                         label,
                         style: StillsetFonts.weight(
-                          const TextStyle(fontSize: 18, color: StillsetColors.background),
+                          TextStyle(fontSize: 18, color: StillsetColors.background),
                           FontWeight.w600,
                         ),
                       ),
@@ -120,7 +119,7 @@ class SegmentedChoice<T> extends StatelessWidget {
                           fontSize: 15,
                           color: entry.key == selected
                               ? StillsetColors.background
-                              : const Color(0xFFD4D4D8),
+                              : StillsetColors.textSoft,
                         ),
                         FontWeight.w600,
                       ),
@@ -263,7 +262,7 @@ class BottomAction extends StatelessWidget {
   }
 }
 
-/// The tinted strip behind a swiped card: lime to duplicate, red to delete.
+/// The tinted strip behind a swiped card: the work colour to duplicate, red to delete.
 class SwipeBackground extends StatelessWidget {
   const SwipeBackground({super.key, required this.alignment, required this.color, required this.icon, required this.label});
 

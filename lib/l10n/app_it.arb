@@ -686,27 +686,8 @@
   "paused": "In pausa",
   "ready": "Pronto",
   "work": "Lavoro",
+  "timeLeft": "tempo che manca",
   "rest": "Recupero",
-  "breathe": "Respira",
-  "exerciseCompleted": "{name} completato",
-  "@exerciseCompleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "setDone": "{name} · serie {n} fatta",
-  "@setDone": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "lastTime": "Ultima volta: {sets} × {amount}",
   "@lastTime": {
     "placeholders": {
@@ -789,20 +770,10 @@
     }
   },
   "endSession": "Termina allenamento",
-  "next": "Poi",
   "resume": "Riprendi",
   "pause": "Pausa",
   "back": "Indietro",
   "skip": "Salta",
-  "tapToAddNote": "Tocca per aggiungere una nota",
-  "musclesList": "Muscoli: {list}",
-  "@musclesList": {
-    "placeholders": {
-      "list": {
-        "type": "String"
-      }
-    }
-  },
   "summaryTitle": "Fatto!",
   "statTime": "tempo",
   "statExercises": "esercizi",
@@ -846,12 +817,10 @@
   "exerciseDrawings": "Disegni degli esercizi",
   "color": "Colore",
   "colorHint": "Fuori il lavoro, al centro il recupero.",
-  "colorLime": "Lime",
   "colorPink": "Rosa",
   "colorOrange": "Arancio",
   "colorViolet": "Viola",
   "colorBlue": "Azzurro",
-  "colorMint": "Menta",
   "language": "Lingua",
   "languageSystem": "Come il telefono",
   "languageItalian": "Italiano",
@@ -1067,10 +1036,6 @@
   "alertFinishedTitle": "Allenamento finito",
   "alertFinishedBody": "Apri Stillset per salvarlo",
   "notNow": "Non ora",
-  "lessTime": "{amount} in meno",
-  "@lessTime": {"placeholders": {"amount": {"type": "String"}}},
-  "moreTime": "{amount} in più",
-  "@moreTime": {"placeholders": {"amount": {"type": "String"}}},
   "personalBest": "Record: {value}",
   "@personalBest": {
     "placeholders": {
@@ -1185,7 +1150,7 @@
   "proWeightTitle": "Andamento del peso",
   "proWeightHint": "Registri il peso e vedi come cambia nel tempo.",
   "proColorsTitle": "Più colori",
-  "proColorsHint": "Altri quattro colori per l'app, oltre a lime e rosa.",
+  "proColorsHint": "Altri due colori per l'app, oltre ad azzurro e rosa.",
   "proFreeNote": "Routine, allenamenti, storico, importazione ed esportazione manuale restano gratis.",
   "proBuy": "Sblocca Pro · {price}",
   "@proBuy": {

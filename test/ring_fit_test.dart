@@ -12,6 +12,7 @@ import 'package:stillset/widgets/workout_visuals.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
+import 'turn_ring_test.dart' show turnRing;
 
 void main() {
   for (final (size, scale) in [(const Size(384, 800), 1.0), (const Size(360, 640), 1.0), (const Size(360, 780), 1.5)]) {
@@ -52,8 +53,6 @@ void main() {
         now = now.add(const Duration(milliseconds: 500));
         await tester.pump(const Duration(milliseconds: 500));
       }
-      // An hour changes by five minutes, not by seconds.
-      expect(find.byTooltip('5 min more'), findsOneWidget);
       final ring = tester.getRect(find.byType(ProgressRing).first);
       final time = tester.getRect(find.byKey(const Key('player.time')));
       expect(find.textContaining('59:5'), findsOneWidget);
@@ -62,6 +61,9 @@ void main() {
       for (final corner in [time.topLeft, time.topRight, time.bottomLeft, time.bottomRight]) {
         expect((corner - ring.center).distance, lessThan(inner));
       }
+      // An hour changes by five minutes, not by seconds.
+      await turnRing(tester, 1);
+      expect(find.text('55:00'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
   }

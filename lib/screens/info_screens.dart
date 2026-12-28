@@ -128,13 +128,13 @@ class _TextPage extends StatelessWidget {
             Text(title, style: StillsetFonts.heading(28)),
             if (subtitle != null) ...[
               const SizedBox(height: 4),
-              Text(subtitle!, style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary)),
+              Text(subtitle!, style: TextStyle(fontSize: 13, color: StillsetColors.textTertiary)),
             ],
             for (final (heading, body) in sections) ...[
               const SizedBox(height: 22),
               Text(heading, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
-              Text(body, style: const TextStyle(fontSize: 15, height: 1.45, color: StillsetColors.textSecondary)),
+              Text(body, style: TextStyle(fontSize: 15, height: 1.45, color: StillsetColors.textSecondary)),
             ],
             if (footer != null) ...[const SizedBox(height: 28), footer!],
           ],

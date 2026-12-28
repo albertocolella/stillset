@@ -281,7 +281,7 @@ class _HomeShellState extends State<HomeShell> {
     final pages = [
       WeekScreen(units: widget.profile.units),
       RoutinesScreen(units: widget.profile.units),
-      HistoryScreen(units: widget.profile.units),
+      HistoryScreen(units: widget.profile.units, clock: widget.clock),
       ProfileScreen(
         profile: widget.profile,
         onProfileChanged: widget.onProfileChanged,
