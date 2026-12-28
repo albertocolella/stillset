@@ -170,6 +170,39 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('shows the letter of the day chosen, and all of them for a while after a tap in the middle', (tester) async {
+      await open(tester, WeekPlan(weekdays: {4: const DayPlan(routineIds: ['legs'])}));
+      final ring = find.byType(WeekRing);
+      double all() => tester
+          .widgetList<CustomPaint>(find.descendant(of: ring, matching: find.byType(CustomPaint)))
+          .map((p) => p.painter)
+          .whereType<DaysPainter>()
+          .single
+          .all;
+      expect(all(), 0);
+      await tester.tapAt(tester.getCenter(ring));
+      await tester.pumpAndSettle();
+      expect(all(), 1);
+      expect(find.text('Oggi, lunedì 28'), findsOneWidget);
+      // By themselves.
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(all(), 0);
+      // With another tap.
+      for (final v in [1, 0]) {
+        await tester.tapAt(tester.getCenter(ring));
+        await tester.pumpAndSettle();
+        expect(all(), v);
+      }
+      // Once a day is chosen.
+      await tester.tapAt(tester.getCenter(ring));
+      await tester.pumpAndSettle();
+      await tester.tapAt(dayOnRing(tester, 4));
+      await tester.pumpAndSettle();
+      expect(all(), 0);
+      expect(find.text('Giovedì 31'), findsOneWidget);
+    });
+
     testWidgets('has the day over it and what there is to do under it', (tester) async {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
       final ring = tester.getRect(find.byType(WeekRing));

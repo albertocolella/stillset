@@ -9,9 +9,9 @@ import '../theme/stillset_theme.dart';
 import 'workout_visuals.dart';
 
 /// The week as the workout's ring: the arc goes from Monday to today, the
-/// letters of the days are inside. A finger on it chooses the day: the letters
-/// light up as it passes. Today keeps its disc, the white dot is on the day
-/// chosen.
+/// letter of the chosen day is inside, by the white dot. A finger on the ring
+/// chooses the day: each letter shows as it passes. A tap in the middle shows
+/// them all for a while, today on its disc.
 class WeekRing extends StatefulWidget {
   const WeekRing({
     super.key,
@@ -72,8 +72,13 @@ class WeekRing extends StatefulWidget {
 class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
   late final _slide = AnimationController(vsync: this, duration: const Duration(milliseconds: 180), value: 1);
   late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+  late final _all = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
   Timer? _rest;
+  Timer? _hide;
   int? _pointer;
+
+  /// How long all the letters stay after a tap in the middle.
+  static const _stay = Duration(seconds: 4);
 
   /// Where the white dot is under the finger, or comes from while it slides
   /// to its day; clockwise from the top.
@@ -127,7 +132,9 @@ class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
   void dispose() {
     _rest?.cancel();
     _slide.dispose();
+    _hide?.cancel();
     _pulse.dispose();
+    _all.dispose();
     super.dispose();
   }
 
@@ -151,9 +158,26 @@ class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
     setState(() {});
   }
 
+  /// All the letters, or back to one.
+  void _showAll(bool on) {
+    _hide?.cancel();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _all.value = on ? 1 : 0;
+    } else {
+      on ? _all.forward() : _all.reverse();
+    }
+    if (on) _hide = Timer(_stay, () => _showAll(false));
+  }
+
+  void _tapMiddle(TapUpDetails tap) {
+    if (_onRing(tap.localPosition) || _fromCentre(tap.localPosition).distance > ProgressRing.radius(context.size!)) return;
+    _showAll(_all.value == 0 || _all.status == AnimationStatus.reverse);
+  }
+
   void _up(PointerEvent e) {
     if (e.pointer != _pointer || !mounted) return;
     setState(() => _pointer = null);
+    _showAll(false);
     _settle();
     widget.onRelease?.call();
   }
@@ -173,12 +197,17 @@ class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
       gestures: {
         // The page does not scroll with a finger that turns the ring.
         RingTouch: GestureRecognizerFactoryWithHandlers<RingTouch>(() => RingTouch(_onRing), (_) {}),
+        TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+          TapGestureRecognizer.new,
+          (tap) => tap.onTapUp = _tapMiddle,
+        ),
       },
       child: Listener(
         behavior: HitTestBehavior.opaque,
         onPointerDown: (e) {
           if (_pointer != null || !_onRing(e.localPosition)) return;
           _pointer = e.pointer;
+          _hide?.cancel();
           _follow(e.localPosition);
         },
         onPointerMove: (e) {
@@ -187,7 +216,7 @@ class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
         onPointerUp: _up,
         onPointerCancel: _up,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_slide, _pulse, widget.enter]),
+          animation: Listenable.merge([_slide, _pulse, _all, widget.enter]),
           builder: (context, _) {
             final enter = widget.enter.value;
             final arc = Curves.easeInOut.transform(math.min(1, enter / WeekRing.filled));
@@ -213,12 +242,13 @@ class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
                       onIncrease: () => choose(next),
                       onDecrease: () => choose(before),
                       child: CustomPaint(
-                        painter: _DaysPainter(
+                        painter: DaysPainter(
                           letters: widget.letters,
                           today: widget.today,
                           planned: widget.planned,
                           at: _at,
                           held: _pointer != null,
+                          all: _all.value,
                           pulse: widget.invite && _pointer == null ? _pulse.value : 0,
                           accent: widget.paused ? StillsetColors.rest : StillsetColors.work,
                           text: DefaultTextStyle.of(context).style,
@@ -260,13 +290,15 @@ class RingTouch extends EagerGestureRecognizer {
   bool isPointerAllowed(PointerDownEvent event) => onRing(event.localPosition) && super.isPointerAllowed(event);
 }
 
-class _DaysPainter extends CustomPainter {
-  _DaysPainter({
+/// The letters inside the ring and the white dot.
+class DaysPainter extends CustomPainter {
+  DaysPainter({
     required this.letters,
     required this.today,
     required this.planned,
     required this.at,
     required this.held,
+    required this.all,
     required this.pulse,
     required this.accent,
     required this.text,
@@ -280,6 +312,9 @@ class _DaysPainter extends CustomPainter {
   /// The angle of the white dot.
   final double at;
   final bool held;
+
+  /// From 0, only the letter by the dot, to 1, all of them.
+  final double all;
 
   /// From 0 to 1 while a halo leaves the dot; 0 for none.
   final double pulse;
@@ -300,9 +335,11 @@ class _DaysPainter extends CustomPainter {
       // From 0 to 1 as the white dot comes near.
       final away = math.atan2(math.sin(at - angle), math.cos(at - angle)).abs();
       final lit = math.max(0.0, 1 - away / (WeekRing.day * .85));
+      final seen = math.max(all, Curves.easeOut.transform(math.min(1, lit * 1.6)));
+      if (seen == 0) continue;
       final centre = on(angle, 105 * u);
       final isToday = i == today;
-      if (isToday) canvas.drawCircle(centre, (15 + 3 * lit) * u * scaler.scale(10) / 10, Paint()..color = accent);
+      if (isToday) canvas.drawCircle(centre, (15 + 3 * lit) * u * scaler.scale(10) / 10, Paint()..color = accent.withValues(alpha: seen));
       final painter = TextPainter(
         textDirection: TextDirection.ltr,
         textScaler: scaler,
@@ -312,9 +349,10 @@ class _DaysPainter extends CustomPainter {
             text.copyWith(
               fontSize: (15 + lit * (isToday ? 3 : 8)) * u,
               height: 1,
-              color: isToday
-                  ? StillsetColors.background
-                  : Color.lerp(planned.contains(i) ? StillsetColors.textPrimary : StillsetColors.textTertiary, accent, lit),
+              color: (isToday
+                      ? StillsetColors.background
+                      : Color.lerp(planned.contains(i) ? StillsetColors.textPrimary : StillsetColors.textTertiary, accent, lit)!)
+                  .withValues(alpha: seen),
             ),
             FontWeight.w600,
           ),
@@ -343,5 +381,5 @@ class _DaysPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DaysPainter old) => true;
+  bool shouldRepaint(DaysPainter old) => true;
 }
