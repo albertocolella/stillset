@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
 import 'format.dart';
+import 'ring_glow.dart';
 import 'week_ring.dart';
 import 'workout_visuals.dart';
 
@@ -40,7 +41,7 @@ class _ChoiceRingState<T> extends State<ChoiceRing<T>> with SingleTickerProvider
   /// Where the light goes, clockwise from the top. It goes on past a whole
   /// turn, so that it always moves the short way round.
   double _to = 0;
-  late final _glow = ValueNotifier(_Glow.still(_to, _half));
+  late final _glow = ValueNotifier(RingGlow.still(_to, _half));
   late final Ticker _ticker = createTicker(_tick);
   Duration _last = Duration.zero;
 
@@ -71,7 +72,7 @@ class _ChoiceRingState<T> extends State<ChoiceRing<T>> with SingleTickerProvider
     _last = now;
     _glow.value = _glow.value.towards(_to, _half, seconds);
     if (_glow.value.isAt(_to, _half)) {
-      _glow.value = _Glow.still(_to, _half);
+      _glow.value = RingGlow.still(_to, _half);
       _ticker.stop();
     }
   }
@@ -80,7 +81,7 @@ class _ChoiceRingState<T> extends State<ChoiceRing<T>> with SingleTickerProvider
     final by = angle - _to;
     _to += math.atan2(math.sin(by), math.cos(by));
     if (MediaQuery.disableAnimationsOf(context)) {
-      _glow.value = _Glow.still(_to, _half);
+      _glow.value = RingGlow.still(_to, _half);
     } else if (!_ticker.isActive) {
       _last = Duration.zero;
       _ticker.start();
@@ -99,7 +100,7 @@ class _ChoiceRingState<T> extends State<ChoiceRing<T>> with SingleTickerProvider
     // The first time the light opens from under the finger.
     if (widget.chosen == null) {
       _to = angle;
-      _glow.value = _Glow(angle, angle, angle);
+      _glow.value = RingGlow(angle, angle, angle);
     }
     _goTo(angle);
     _choose(_values[(angle / 2 / _half).round() % _values.length]);
@@ -201,49 +202,10 @@ class _ChoiceRingState<T> extends State<ChoiceRing<T>> with SingleTickerProvider
   }
 }
 
-/// The light on the ring: the white dot and the two ends around it. The end
-/// ahead goes with the finger, the one behind comes after.
-@immutable
-class _Glow {
-  const _Glow(this.from, this.at, this.to);
-  const _Glow.still(this.at, double half)
-      : from = at - half,
-        to = at + half;
-
-  final double from;
-  final double at;
-  final double to;
-
-  /// How long it takes to go most of the way, in seconds.
-  static const _ahead = .05;
-  static const _behind = .28;
-
-  _Glow towards(double target, double half, double seconds) {
-    double move(double x, double goal, double time) => goal + (x - goal) * math.exp(-seconds / time);
-    final first = target - half;
-    final last = target + half;
-    var a = move(from, first, first < from ? _ahead : _behind);
-    var b = move(to, last, last > to ? _ahead : _behind);
-    // However fast the finger is, the light does not reach its own tail.
-    const most = 2 * math.pi * .94;
-    if (b - a > most) {
-      if (last - b < a - first) {
-        b = a + most;
-      } else {
-        a = b - most;
-      }
-    }
-    return _Glow(a, move(at, target, .03), b);
-  }
-
-  bool isAt(double target, double half) =>
-      (at - target).abs() < .003 && (from - target + half).abs() < .003 && (to - target - half).abs() < .003;
-}
-
 class _ChoicePainter extends CustomPainter {
   _ChoicePainter({required this.glow, required this.on, required this.held, required this.colors}) : super(repaint: glow);
 
-  final ValueNotifier<_Glow> glow;
+  final ValueNotifier<RingGlow> glow;
   final bool on;
   final bool held;
   final List<Color> colors;
@@ -254,46 +216,17 @@ class _ChoicePainter extends CustomPainter {
     final r = ProgressRing.radius(size);
     if (r <= 0) return;
     final u = r / 140;
-    Paint stroke() => Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 13 * u;
-    canvas.drawCircle(c, r, stroke()..color = StillsetColors.surfaceRaised);
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 13 * u
+        ..color = StillsetColors.surfaceRaised,
+    );
     if (!on) return;
-    const whole = 2 * math.pi;
-    final _Glow(:from, :at, :to) = glow.value;
-    final rect = Rect.fromCircle(center: c, radius: r);
-    final all = rect.inflate(20 * u);
-
-    if (to - from > .01) {
-      canvas.saveLayer(all, Paint());
-      canvas.drawCircle(c, r, stroke()..shader = StillsetGradients.of(colors).createShader(rect.deflate(25 * u)));
-      // Full around the dot, fading out to both ends: the farther an end is,
-      // the longer it fades.
-      final before = (at - from) * .8;
-      final after = (to - at) * .8;
-      canvas.translate(c.dx, c.dy);
-      canvas.rotate(from - math.pi / 2);
-      final round = Rect.fromCircle(center: Offset.zero, radius: r + 20 * u);
-      canvas.drawRect(
-        round.inflate(r),
-        Paint()
-          ..blendMode = BlendMode.dstIn
-          ..shader = SweepGradient(
-            colors: const [Color(0x00FFFFFF), Color(0x59FFFFFF), Colors.white, Colors.white, Color(0x59FFFFFF), Color(0x00FFFFFF), Color(0x00FFFFFF)],
-            stops: [
-              0,
-              before * .5 / whole,
-              before / whole,
-              (to - from - after) / whole,
-              (to - from - after * .5) / whole,
-              (to - from) / whole,
-              1,
-            ],
-          ).createShader(round),
-      );
-      canvas.restore();
-    }
-
+    glow.value.paint(canvas, size, colors);
+    final at = glow.value.at;
     final dot = c + Offset(math.sin(at), -math.cos(at)) * r;
     canvas.drawCircle(
       dot + Offset(0, u),

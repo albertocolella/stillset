@@ -5,11 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
+import 'ring_glow.dart';
 import 'week_ring.dart';
 import 'workout_visuals.dart';
 
 /// The days to train on, tapped on the workout's ring: each lights up its
-/// part of it. Until the first one, the days pulse in turn.
+/// part of it, that fades into the next ones. Until the first one, the days pulse in turn.
 class DaysRing extends StatefulWidget {
   const DaysRing({super.key, required this.letters, required this.names, required this.chosen, required this.onChanged, required this.child});
 
@@ -26,9 +27,34 @@ class DaysRing extends StatefulWidget {
   State<DaysRing> createState() => _DaysRingState();
 }
 
-class _DaysRingState extends State<DaysRing> with SingleTickerProviderStateMixin {
+class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
   late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 3500));
   late bool _touched = widget.chosen.isNotEmpty;
+
+  /// How lit each day is, from 0 to 1. They light up fast and go out slowly.
+  late final _lit = [
+    for (var i = 0; i < 7; i++)
+      AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 220),
+        reverseDuration: const Duration(milliseconds: 550),
+        value: widget.chosen.contains(i) ? 1 : 0,
+      ),
+  ];
+
+  @override
+  void didUpdateWidget(DaysRing old) {
+    super.didUpdateWidget(old);
+    final still = MediaQuery.disableAnimationsOf(context);
+    for (final (i, day) in _lit.indexed) {
+      final on = widget.chosen.contains(i);
+      if (still) {
+        day.value = on ? 1 : 0;
+      } else {
+        on ? day.forward() : day.reverse();
+      }
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -39,6 +65,9 @@ class _DaysRingState extends State<DaysRing> with SingleTickerProviderStateMixin
   @override
   void dispose() {
     _pulse.dispose();
+    for (final day in _lit) {
+      day.dispose();
+    }
     super.dispose();
   }
 
@@ -71,6 +100,7 @@ class _DaysRingState extends State<DaysRing> with SingleTickerProviderStateMixin
             chosen: widget.chosen,
             onTap: _toggle,
             pulse: _pulse,
+            lit: _lit,
             colors: StillsetColors.set.work,
             accent: StillsetColors.work,
             text: DefaultTextStyle.of(context).style,
@@ -97,17 +127,19 @@ class _DaysPainter extends CustomPainter {
     required this.chosen,
     required this.onTap,
     required this.pulse,
+    required this.lit,
     required this.colors,
     required this.accent,
     required this.text,
     required this.scaler,
-  }) : super(repaint: pulse);
+  }) : super(repaint: Listenable.merge([pulse, ...lit]));
 
   final List<String> letters;
   final List<String> names;
   final Set<int> chosen;
   final ValueChanged<int> onTap;
   final Animation<double> pulse;
+  final List<Animation<double>> lit;
   final List<Color> colors;
   final Color accent;
   final TextStyle text;
@@ -118,30 +150,49 @@ class _DaysPainter extends CustomPainter {
     return size.center(Offset.zero) + Offset(math.sin(angle), -math.cos(angle)) * ProgressRing.radius(size) * 105 / 140;
   }
 
+  /// How far the light of a day goes into the ones beside it, in days. Two in
+  /// a row add up to a full light.
+  static const _fade = .28;
+
+  /// The light at [at], in days from the start of Monday.
+  double _light(double at) {
+    var sum = 0.0;
+    for (var i = 0; i < 7; i++) {
+      final away = ((at - i - .5 + 3.5) % 7 - 3.5).abs();
+      sum += Curves.easeOut.transform(lit[i].value) * ((.5 + _fade - away) / (2 * _fade)).clamp(0, 1);
+    }
+    return math.min(1, sum);
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = ProgressRing.radius(size);
     if (r <= 0) return;
     final u = r / 140;
-    final rect = Rect.fromCircle(center: c, radius: r);
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 13 * u
-      ..strokeCap = StrokeCap.round;
-    canvas.drawCircle(c, r, line..color = StillsetColors.surfaceRaised);
-    line
-      ..color = Colors.white
-      ..shader = StillsetGradients.of(colors).createShader(rect.deflate(25 * u));
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 13 * u
+        ..color = StillsetColors.surfaceRaised,
+    );
+    if (lit.any((day) => day.value > 0)) {
+      const points = 7 * 16;
+      paintRingLight(
+        canvas,
+        size,
+        colors,
+        alphas: [for (var i = 0; i <= points; i++) _light(i / 16)],
+        stops: [for (var i = 0; i <= points; i++) i / points],
+      );
+    }
     for (var i = 0; i < 7; i++) {
-      final on = chosen.contains(i);
       final centre = _centre(size, i);
-      if (on) {
-        // Two days in a row join up.
-        final from = chosen.contains((i + 6) % 7) ? 0 : .09;
-        final to = chosen.contains((i + 1) % 7) ? 0 : .09;
-        canvas.drawArc(rect, i * WeekRing.day - math.pi / 2 + from, WeekRing.day - from - to, false, line);
-        canvas.drawCircle(centre, 21 * u, Paint()..color = accent);
+      final light = Curves.easeOut.transform(lit[i].value);
+      if (light > 0) {
+        canvas.drawCircle(centre, 21 * u, Paint()..color = accent.withValues(alpha: light));
       } else if (pulse.value > 0) {
         final t = (pulse.value * 7 - i) / 1.4;
         if (t > 0 && t < 1) {
@@ -154,7 +205,7 @@ class _DaysPainter extends CustomPainter {
         text: TextSpan(
           text: letters[i],
           style: StillsetFonts.weight(
-            text.copyWith(fontSize: 19 * u, height: 1, color: on ? StillsetColors.background : StillsetColors.textSoft),
+            text.copyWith(fontSize: 19 * u, height: 1, color: Color.lerp(StillsetColors.textSoft, StillsetColors.background, light)),
             FontWeight.w600,
           ),
         ),
