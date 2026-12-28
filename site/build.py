@@ -11,19 +11,19 @@ out = pathlib.Path(__file__).resolve().parent
 app = out.parent
 
 # the same ring as in home.py
-RING = '<svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><path d="M321 77.5 A190 190 0 1 1 134 110" fill="none" stroke="#B5F23D" stroke-width="62" stroke-linecap="round"></path></svg>'
+RING = '<svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="logo" gradientUnits="userSpaceOnUse" x1="96" y1="96" x2="416" y2="416"><stop stop-color="#B5FFE0"></stop><stop offset=".5" stop-color="#45DEC6"></stop><stop offset="1" stop-color="#1F8FD0"></stop></linearGradient></defs><path d="M321 77.5 A190 190 0 1 1 134 110" fill="none" stroke="url(#logo)" stroke-width="62" stroke-linecap="round"></path></svg>'
 CSS = """
 @font-face{font-family:"Space Grotesk";src:url(../fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
 :root{color-scheme:dark}
-body{margin:0;background:#0B0B0C;color:#EDEDED;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;background:#02070C;color:#EDEDED;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:680px;margin:0 auto;padding:40px 22px 64px}
 h1{font-size:30px;line-height:1.2;margin:0 0 6px}
 h2{font-size:19px;margin:32px 0 6px}
-p{margin:8px 0;color:#C9C9CC}
-em{color:#8E8E93;font-style:normal}
-a{color:#B5F23D}
+p{margin:8px 0;color:#C9D3DB}
+em{color:#A2B1BD;font-style:normal}
+a{color:#58CBFF}
 .brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-bottom:20px;font:600 23px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:-.03em;color:#F4F4F5;text-decoration:none}
-.brand b{font-weight:inherit;color:#B5F23D}
+.brand b{font-weight:inherit;color:#58CBFF}
 """
 
 def inline(t):
@@ -51,7 +51,7 @@ def page(md, lang, home, links):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title>
-<meta name="theme-color" content="#0B0B0C">
+<meta name="theme-color" content="#02070C">
 <link rel="icon" href="../img/icona.svg" type="image/svg+xml">
 <style>{CSS}</style>
 </head>

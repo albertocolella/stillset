@@ -32,8 +32,8 @@ No account, no ads, no tracking. It works in airplane mode.
 - **Plans your week.** A routine for each day, for every week or just this one,
   from 900+ exercises in English, Italian, Spanish, Portuguese, German and
   French, or your own.
-- **Shows how it's going.** Last time and personal best while you train, a
-  calendar of your workouts and a recap every Monday.
+- **Shows how it's going.** Last time and personal best while you train, each
+  week at a glance and a recap every Monday.
 - **Lets you in and out.** Import from GymMane, Strong, Hevy, FitNotes or CSV.
   Export everything to a file, whenever you like.
 

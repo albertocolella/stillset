@@ -44,7 +44,7 @@ Here you set the pace. Adjust <strong>reps and weight</strong>, then tap the che
 Plan your week just once|Prepara tu semana una sola vez|Planeje sua semana uma vez só|Plane deine Woche nur einmal|Prépare ta semaine une seule fois
 The week in the app, with a routine for each day|La semana en la app, con una rutina para cada día|A semana no app, com uma rotina para cada dia|Die Woche in der App, mit einer Routine für jeden Tag|La semaine dans l'app, avec une routine pour chaque jour
 Editing a routine with three exercises|La edición de una rutina con tres ejercicios|A edição de uma rotina com três exercícios|Eine Routine mit drei Übungen beim Bearbeiten|La modification d'une routine avec trois exercices
-The history, with the last 17 weeks|El historial, con las últimas 17 semanas|O histórico, com as últimas 17 semanas|Der Verlauf mit den letzten 17 Wochen|L'historique, avec les 17 dernières semaines
+The history, with the last 16 weeks|El historial, con las últimas 16 semanas|O histórico, com as últimas 16 semanas|Der Verlauf mit den letzten 16 Wochen|L'historique, avec les 16 dernières semaines
 >Your week<|>Tu semana<|>Sua semana<|>Deine Woche<|>Ta semaine<
 Pick <strong>your routine for each day</strong>, for every week or just this one.|Elige <strong>tu rutina para cada día</strong>, para todas las semanas o solo para esta.|Escolha <strong>a sua rotina para cada dia</strong>, para todas as semanas ou só para esta.|Wähle <strong>deine Routine für jeden Tag</strong>, für alle Wochen oder nur für diese.|Choisis <strong>ta routine pour chaque jour</strong>, pour toutes les semaines ou seulement celle-ci.
 >Your routines<|>Tus rutinas<|>Suas rotinas<|>Deine Routinen<|>Tes routines<
@@ -124,3 +124,4 @@ Safety notice|Advertencias|Avisos|Sicherheitshinweise|Avertissements
 Privacy policy|Política de privacidad|Política de privacidade|Datenschutzerklärung|Politique de confidentialité
 The code on GitHub|El código en GitHub|O código no GitHub|Der Code auf GitHub|Le code sur GitHub
 Exercise drawings © 2026 Alberto Colella, all rights reserved.|Dibujos de los ejercicios © 2026 Alberto Colella, todos los derechos reservados.|Desenhos dos exercícios © 2026 Alberto Colella, todos os direitos reservados.|Übungszeichnungen © 2026 Alberto Colella, alle Rechte vorbehalten.|Dessins des exercices © 2026 Alberto Colella, tous droits réservés.
+"Time left"|"Tiempo restante"|"Tempo restante"|"Verbleibende Zeit"|"Temps restant"

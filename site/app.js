@@ -30,7 +30,7 @@ class Page {
     this.sets = all('[data-dyn]').flatMap((el) =>
       [...el.attributes].filter((a) => a.name.startsWith('data-set-')).map((a) => [el, a.name.slice(9), a.value]),
     );
-    for (const type of ['click', 'keydown'])
+    for (const type of ['click', 'keydown', 'pointerdown'])
       all('[data-' + type + ']').forEach((el) => el.addEventListener(type, (e) => this.now[el.dataset[type]](e)));
   }
 
@@ -47,6 +47,8 @@ class Page {
     });
   }
 }
+
+const MOST = 240; // secondi, il tempo più lungo che la demo lascia scegliere
 
 class Demo extends Page {
   constructor() {
@@ -237,6 +239,7 @@ class Demo extends Page {
     this.origin = this.moving ? null : this.stops().findLastIndex((s) => s.from <= y + 2);
   }
   drag(e) {
+    if (this.turn) return e.cancelable && e.preventDefault(); // gira il cerchio, non la pagina
     const inside = this.inside(e.target);
     if (this.state.full && !inside && e.cancelable) e.preventDefault();
     if (this.native() || inside) return;
@@ -290,7 +293,7 @@ class Demo extends Page {
     const down = /^(ArrowDown|PageDown)$/.test(e.key) || (e.key === ' ' && !e.shiftKey),
       up = /^(ArrowUp|PageUp)$/.test(e.key) || (e.key === ' ' && e.shiftKey);
     if ((!down && !up) || this.native() || this.state.detail) return;
-    if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || (e.key === ' ' && /^(BUTTON|A)$/.test(e.target.tagName))) return;
+    if (e.target.closest('[role=slider]') || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || (e.key === ' ' && /^(BUTTON|A)$/.test(e.target.tagName))) return;
     const to = this.target(down);
     if (to === null && !this.moving) return;
     e.preventDefault();
@@ -488,7 +491,7 @@ class Demo extends Page {
       g = cv.getContext('2d');
     cv.width = w * d;
     cv.height = h * d;
-    const colors = ['#B5F23D', '#F0FF7A', '#22C98A', '#6EA8FF', '#8FE3FF', '#F4F4F5'],
+    const colors = ['#58CBFF', '#B5FFE0', '#1F8FD0', '#B69FFF', '#DCCBFF', '#F4F4F5'],
       R = Math.random;
     const all = Array.from({ length: count }, () => ({
       a: 0.15 + R() * 0.75,
@@ -585,7 +588,7 @@ class Demo extends Page {
   }
   tick() {
     const s = this.steps[this.state.i];
-    if (!this.state.run || !s.len || this.hold || document.hidden) return;
+    if (!this.state.run || !s.len || this.hold || this.turn || document.hidden) return;
     const left = this.state.left - 1;
     if (left > 0) {
       this.setState({ left });
@@ -621,6 +624,50 @@ class Demo extends Page {
     s.buffer = sound;
     s.connect(this.audio.destination);
     s.start();
+  }
+  // Il cerchio si gira come nell'app: indietro per avere più tempo, avanti per averne meno, 5 secondi
+  // ogni trenta gradi. Finché lo si tiene il tempo sta fermo; un tocco e basta non cambia niente.
+  grab(e) {
+    if (e.button || this.turn || this.state.fill) return;
+    const ring = e.currentTarget,
+      i = this.state.i,
+      from = this.state.left,
+      angle = (p) => {
+        const b = ring.getBoundingClientRect();
+        return Math.atan2(p.clientY - b.top - b.height / 2, p.clientX - b.left - b.width / 2);
+      };
+    let last = angle(e),
+      sum = 0;
+    const move = (p) => {
+      if (p.pointerId !== e.pointerId || this.state.i !== i) return;
+      const a = angle(p);
+      sum += Math.atan2(Math.sin(a - last), Math.cos(a - last));
+      last = a;
+      const least = Math.round(from / 5) - 1; // oltre i 5 secondi non si va
+      sum = Math.max((-(MOST - from) / 5) * (Math.PI / 6), Math.min(least * (Math.PI / 6), sum));
+      const n = Math.round(sum / (Math.PI / 6));
+      this.time(n ? Math.round(from / 5) * 5 - n * 5 : from);
+    };
+    const end = (p) => {
+      if (p.pointerId !== e.pointerId) return;
+      this.turn = null;
+      for (const [t, f] of on) window.removeEventListener(t, f);
+      this.setState({ held: false });
+    };
+    const on = [
+      ['pointermove', move],
+      ['pointerup', end],
+      ['pointercancel', end],
+    ];
+    for (const [t, f] of on) window.addEventListener(t, f);
+    this.turn = on;
+    this.setState({ held: true });
+  }
+  // Quanto manca adesso; il tempo già passato resta quello.
+  time(left) {
+    const st = this.state;
+    left = Math.max(5, Math.min(MOST, left));
+    if (left !== st.left) this.setState({ left, lens: { ...st.lens, [st.i]: this.len(st.i) + left - st.left } });
   }
   go(i) {
     const n = Math.max(0, Math.min(this.steps.length - 1, i));
@@ -752,10 +799,10 @@ class Demo extends Page {
       title: s.title[L],
       sub: s.sub[L],
       then: s.then[L],
-      thenInk: reps ? '#F4F4F5' : '#B4B4BC',
+      thenInk: reps ? '#F4F4F5' : '#B8C5D0',
       // in pausa cerchio, scritta e pulsante sono azzurri, come nel recupero
       rest: paused ? 'respira' : '',
-      phaseInk: paused ? '#6EA8FF' : reps || s.k === 'work' ? '#B5F23D' : '#F4F4F5',
+      phaseInk: paused ? '#B69FFF' : reps || s.k === 'work' ? '#58CBFF' : '#F4F4F5',
       phase: (paused
         ? ['In pausa', 'Paused', 'En pausa', 'Em pausa', 'Pausiert', 'En pause']
         : {
@@ -770,6 +817,23 @@ class Demo extends Page {
       stroke: s.k === 'rest' || paused ? 'url(#gr)' : 'url(#gw)',
       dash: (part * C).toFixed(1) + ' ' + (C + 20).toFixed(1),
       arcOn: part > 0 ? '1' : '0',
+      // il punto bianco dice dove si è e che il cerchio si gira
+      timed: !!len,
+      knob: !len ? 0 : st.held ? 13 : 5,
+      turned: (part * 360).toFixed(1),
+      most: MOST,
+      now: st.left,
+      grab: (e) => {
+        e.preventDefault();
+        e.currentTarget.focus({ preventScroll: true });
+        this.grab(e);
+      },
+      turnKey: (e) => {
+        const n = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[e.key];
+        if (!n) return;
+        e.preventDefault();
+        this.time(st.left + n);
+      },
       bar1: Math.min(100, done(0) * 100) + '%',
       bar2: Math.min(100, done(1) * 50) + '%',
       end,
