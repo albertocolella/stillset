@@ -197,12 +197,14 @@ void main() {
       final before2 = state.profile;
       await pump(OnboardingScreen(onDone: (_) {}, stepsAfter: 1));
       await look('first1');
+      final next = find.byKey(const Key('onboarding.next'));
       await tester.tap(find.text(l.nonBinary));
-      await tester.pump(const Duration(seconds: 1));
+      await look('first1-chosen');
+      await tester.tap(next);
       await look('first2');
       await tester.tap(find.text(l.unitsImperial));
-      await tester.pump(const Duration(seconds: 1));
-      final next = find.byKey(const Key('onboarding.next'));
+      await look('first2-chosen');
+      await tester.tap(next);
       for (final n in [3, 4, 5]) {
         await look('first$n');
         await tester.ensureVisible(find.byKey(const Key('ring.number')));

@@ -1,6 +1,3 @@
-import 'dart:async';
-
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
@@ -9,6 +6,7 @@ import '../models/profile.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/above_ring.dart';
+import '../widgets/choice_ring.dart';
 import '../widgets/common.dart';
 import '../widgets/days_ring.dart';
 import '../widgets/format.dart';
@@ -23,7 +21,7 @@ enum _Step { gender, units, height, weight, birthYear, days, exercises, name }
 typedef FirstAnswers = ({Profile profile, Routine? routine, Set<int> days});
 
 /// The first launch, one question at a time, told by the ring: two choices
-/// inside it, three numbers to turn, the days to tap. Then the exercises and
+/// and three numbers to turn, the days to tap. Then the exercises and
 /// the name of the first routine. What is asked about the person is needed,
 /// and can be changed later from the profile.
 class OnboardingScreen extends StatefulWidget {
@@ -60,8 +58,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _exercises = <Exercise>[];
   TextEditingController? _name;
 
-  /// Goes on by itself after a choice in the ring, once it has filled.
-  Timer? _next;
   bool _done = false;
 
   List<_Step> get _steps =>
@@ -77,13 +73,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void dispose() {
-    _next?.cancel();
     _name?.dispose();
     super.dispose();
   }
 
   void _go(int by) {
-    _next?.cancel();
     FocusManager.instance.primaryFocus?.unfocus();
     final i = _steps.indexOf(_step) + by;
     if (i < 0) return widget.onFirstBack?.call();
@@ -93,16 +87,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (_steps[i] == _Step.exercises) AppScope.of(context).profile = _profile;
     widget.onRoutine?.call(_steps[i].index > _Step.birthYear.index);
     setState(() => _step = _steps[i]);
-  }
-
-  void _choose(VoidCallback change) {
-    HapticFeedback.selectionClick();
-    setState(change);
-    _next?.cancel();
-    _next = Timer(
-      MediaQuery.disableAnimationsOf(context) ? const Duration(milliseconds: 200) : const Duration(milliseconds: 750),
-      () => _go(1),
-    );
   }
 
   /// In metric, once the questions about the person are answered.
@@ -199,9 +183,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _Step.exercises || _Step.name => (l.firstRoutineTitle, l.firstRoutineBody),
     };
     final number = switch (_step) { _Step.height || _Step.weight || _Step.birthYear => true, _ => false };
-
-    // Only once there is something to go on with.
-    final asksForIt = _step != _Step.gender && _step != _Step.units;
     return RingPage(
       // A new page for each step: the ring fills from the start.
       key: ValueKey(_step),
@@ -210,15 +191,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: body,
       ringExtra: number ? NumberRing.buttons : 0,
       ring: (context, width) => switch (_step) {
-        _Step.gender => _Choices<Sex>(
+        _Step.gender => ChoiceRing<Sex>(
+            width: width,
             options: {Sex.female: l.female, Sex.male: l.male, Sex.nonBinary: l.nonBinary},
             chosen: _sex,
-            onChosen: (v) => _choose(() => _sex = v),
+            onChanged: (v) => setState(() => _sex = v),
           ),
-        _Step.units => _Choices<UnitSystem>(
+        _Step.units => ChoiceRing<UnitSystem>(
+            width: width,
             options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
             chosen: _units,
-            onChosen: (v) => _choose(() {
+            onChanged: (v) => setState(() {
               // The numbers given were in the other ones.
               if (v != _units) _height = _weight = null;
               _units = v;
@@ -294,7 +277,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ],
             ),
-      bottom: asksForIt && _answered
+      // Only once there is something to go on with.
+      bottom: _answered
           ? GradientButton(
               key: const Key('onboarding.next'),
               label: _step == _Step.name ? l.save : l.goOn,
@@ -309,62 +293,4 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final start = (DateTime.now().year - 5) ~/ 10 * 10.0;
     return RingScale(start: start, turn: 100, end: start - 99, mark: 20);
   }();
-}
-
-/// One of a few answers, inside the ring that fills when it is given.
-class _Choices<T> extends StatelessWidget {
-  const _Choices({required this.options, required this.chosen, required this.onChosen});
-
-  final Map<T, String> options;
-  final T? chosen;
-  final ValueChanged<T> onChosen;
-
-  @override
-  Widget build(BuildContext context) => FillingRing(
-        progress: chosen == null ? 0 : 1,
-        colors: StillsetColors.set.work,
-        child: MediaQuery.withClampedTextScaling(
-          maxScaleFactor: 1.2,
-          child: SizedBox(
-            width: 180,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final MapEntry(:key, :value) in options.entries)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: _choice(value, key == chosen, () => onChosen(key)),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      );
-
-  Widget _choice(String text, bool on, VoidCallback onTap) => Semantics(
-        inMutuallyExclusiveGroup: true,
-        checked: on,
-        button: true,
-        child: Material(
-          color: on ? Color.alphaBlend(StillsetColors.work.withValues(alpha: .2), StillsetColors.surface) : StillsetColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(26),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 50, minWidth: double.infinity),
-              alignment: Alignment.center,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              child: Text(
-                text,
-                textAlign: TextAlign.center,
-                style: StillsetFonts.weight(
-                  TextStyle(fontSize: text.length > 16 ? 14 : 17, height: 1.25, color: on ? StillsetColors.work : StillsetColors.textPrimary),
-                  FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
 }

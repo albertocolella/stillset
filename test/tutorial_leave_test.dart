@@ -73,9 +73,8 @@ void main() {
   /// The questions about the person, up to the first routine.
   Future<void> aboutMe(WidgetTester tester) async {
     for (final text in ['Uomo', 'kg · cm']) {
-      await tester.tap(find.text(text));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pumpAndSettle();
+      await tap(tester, find.text(text));
+      await tap(tester, find.byKey(const Key('onboarding.next')));
     }
     for (var i = 0; i < 3; i++) {
       final ring = tester.getRect(find.byKey(const Key('ring.number')));
@@ -95,9 +94,8 @@ void main() {
     await open(tester);
     await begin(tester);
     expect(closesApp(tester), isFalse);
-    await tester.tap(find.text('Uomo'));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pumpAndSettle();
+    await tap(tester, find.text('Uomo'));
+    await tap(tester, find.byKey(const Key('onboarding.next')));
     expect(find.text('Come misuri?'), findsOneWidget);
 
     await back(tester);
@@ -149,9 +147,8 @@ void main() {
     await open(tester);
     await begin(tester);
     for (final text in ['Uomo', 'kg · cm']) {
-      await tester.tap(find.text(text));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pumpAndSettle();
+      await tap(tester, find.text(text));
+      await tap(tester, find.byKey(const Key('onboarding.next')));
     }
     final ring = tester.getRect(find.byKey(const Key('ring.number')));
     await tester.tapAt(ring.centerRight - Offset(ring.width * .08, 0));
