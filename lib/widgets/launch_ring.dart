@@ -109,7 +109,8 @@ class _LaunchRingState extends State<LaunchRing> with TickerProviderStateMixin {
                     // Without animations it does not move.
                     grown: MediaQuery.disableAnimationsOf(context) ? 0 : _grow.value,
                     top: MediaQuery.paddingOf(context).top +
-                        PlayerScreen.ringTop(MediaQuery.textScalerOf(context).scale(10) / 10),
+                        PlayerScreen.ringTop(MediaQuery.textScalerOf(context).scale(10) / 10) -
+                        AboveRing.raisedOn(context),
                   ),
                 ),
               ),

@@ -178,6 +178,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get turnTheRing => 'Turn the ring';
 
   @override
+  String get turnForDays => 'Turn the ring to see the other days';
+
+  @override
   String get firstDaysTitle => 'When do you train?';
 
   @override

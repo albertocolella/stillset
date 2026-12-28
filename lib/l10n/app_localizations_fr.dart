@@ -179,6 +179,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get turnTheRing => 'Tourne le cercle';
 
   @override
+  String get turnForDays => 'Tourne le cercle pour voir les autres jours';
+
+  @override
   String get firstDaysTitle => 'Quand t\'entraînes-tu ?';
 
   @override

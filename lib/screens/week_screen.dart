@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
@@ -197,10 +199,9 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
 
     final Widget card;
     if (paused && date == today) {
-      card = _PausedCard(date: today);
+      card = const _PausedCard();
     } else {
       card = _DayCard(
-        date: date,
         day: day,
         isToday: date == today,
         paused: paused,
@@ -208,10 +209,6 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
         // The card under the ring already says it of a workout taken up.
         oneOff: resumed == null && state.weekPlan.hasOverride(date),
         onStart: () => _startSession(context, day.sessions[day.next], day: today, units: widget.units),
-        onToday: () {
-          _pick(null);
-          _rise();
-        },
       );
     }
 
@@ -219,6 +216,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
     final person = state.profile?.name.trim() ?? '';
     final corners = badge || person.isNotEmpty;
     final body = [
+      if (draft == null) Padding(padding: const EdgeInsets.only(top: 10), child: card),
       if (behindNames.isNotEmpty)
         _LeftBehind(
           title: (resumed == null ? l.pickUp : l.pickedUp)(behindNames, fmt.weekday(behind!.date.weekday)),
@@ -323,6 +321,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
           ),
         ),
     ];
+    final under = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body);
     final shown = CurvedAnimation(parent: _enter, curve: const Interval(WeekRing.filled, 1));
 
     return PopScope(
@@ -341,46 +340,48 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
               children: [
                 FadeTransition(
                   opacity: shown,
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 200),
-                    opacity: draft == null ? 1 : .3,
-                    child: Stack(
-                      children: [
-                        AboveRing(
-                          alignment: Alignment.center,
-                          // Leaves the corners to the name and the badge.
-                          child: corners ? Padding(padding: const EdgeInsets.symmetric(vertical: 22), child: card) : card,
+                  child: Stack(
+                    children: [
+                      AboveRing(
+                        raised: AboveRing.raisedOn(context),
+                        child: _Above(
+                          date: date,
+                          isToday: date == today,
+                          onToday: () {
+                            _pick(null);
+                            _rise();
+                          },
                         ),
-                        if (corners)
-                          Positioned(
-                            top: 12,
-                            left: 0,
-                            right: 0,
-                            height: 18,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Align(
-                                    alignment: AlignmentDirectional.centerStart,
-                                    child: _OneLine(Text(
-                                      person,
-                                      key: const Key('week.person'),
-                                      style: StillsetFonts.weight(
-                                        TextStyle(fontSize: 15, height: 1.2, color: StillsetColors.textSecondary),
-                                        FontWeight.w600,
-                                      ),
-                                    )),
-                                  ),
+                      ),
+                      if (corners)
+                        Positioned(
+                          top: 12,
+                          left: 0,
+                          right: 0,
+                          height: 18,
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: _OneLine(Text(
+                                    person,
+                                    key: const Key('week.person'),
+                                    style: StillsetFonts.weight(
+                                      TextStyle(fontSize: 15, height: 1.2, color: StillsetColors.textSecondary),
+                                      FontWeight.w600,
+                                    ),
+                                  )),
                                 ),
-                                if (badge) ...[
-                                  const SizedBox(width: 12),
-                                  const FittedBox(child: ProBadge(key: Key('week.proBadge'))),
-                                ],
+                              ),
+                              if (badge) ...[
+                                const SizedBox(width: 12),
+                                const FittedBox(child: ProBadge(key: Key('week.proBadge'))),
                               ],
-                            ),
+                            ],
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
                 Center(
@@ -414,24 +415,37 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                     ),
                   ),
                 ),
-                FadeTransition(
-                  opacity: shown,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
-                ),
+                if (draft != null) FadeTransition(opacity: shown, child: under),
               ],
             ),
           ),
-          // For the very first one, and after the others while a day is being
-          // changed; at the bottom of the screen when there is room.
-          if (draft != null || state.routines.isEmpty) SliverFillRemaining(
-            hasScrollBody: false,
-            child: FadeTransition(
-              opacity: shown,
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-                  child: NewRoutineButton(key: const Key('week.newRoutine'), onPressed: () => _new(weekday)),
+          // At the bottom of the screen when there is room, near the thumb.
+          SliverLayoutBuilder(
+            builder: (context, room) => SliverToBoxAdapter(
+              child: Container(
+                constraints: BoxConstraints(
+                  minHeight: math.max(0, room.viewportMainAxisExtent - room.precedingScrollExtent),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: FadeTransition(
+                  opacity: shown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (draft == null) under,
+                      // For the very first one, and after the others while a day
+                      // is being changed.
+                      if (draft != null || state.routines.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 18, bottom: 16),
+                          child: Center(
+                            child: NewRoutineButton(key: const Key('week.newRoutine'), onPressed: () => _new(weekday)),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -587,28 +601,24 @@ class _Middle extends StatelessWidget {
   }
 }
 
-/// The day being looked at, over the ring: what there is to do, and "Inizia"
+/// The day being looked at, under the ring: what there is to do, and "Inizia"
 /// when it is today.
 class _DayCard extends StatelessWidget {
   const _DayCard({
-    required this.date,
     required this.day,
     required this.isToday,
     required this.past,
     required this.paused,
     required this.oneOff,
     required this.onStart,
-    required this.onToday,
   });
 
-  final DateTime date;
   final _Day day;
   final bool isToday;
   final bool past;
   final bool paused;
   final bool oneOff;
   final VoidCallback onStart;
-  final VoidCallback onToday;
 
   @override
   Widget build(BuildContext context) {
@@ -629,12 +639,10 @@ class _DayCard extends StatelessWidget {
       (true, _) => day.sessions.isEmpty
           ? null
           : _Pill(key: const Key('week.start'), label: l.start, onPressed: onStart),
-      _ => TextButton(key: const Key('week.today'), onPressed: onToday, child: Text(l.backToToday)),
+      _ => null,
     };
     final then = many && day.next < day.sessions.length - 1 ? day.sessions[day.next + 1] : null;
-    return _TopCard(
-      date: date,
-      isToday: isToday,
+    return _DayBox(
       trailing: paused
           ? l.pausedTag
           : oneOff && !day.done
@@ -713,6 +721,41 @@ class _DayCard extends StatelessWidget {
   }
 }
 
+/// Over the ring: the day chosen and what the ring is for, or the way back to
+/// today.
+class _Above extends StatelessWidget {
+  const _Above({required this.date, required this.isToday, required this.onToday});
+
+  final DateTime date;
+  final bool isToday;
+  final VoidCallback onToday;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final name = '${Fmt.of(context).weekday(date.weekday)} ${date.day}';
+    return Column(
+      children: [
+        _OneLine(Text(
+          isToday ? '${l.today}, $name' : '${name[0].toUpperCase()}${name.substring(1)}',
+          style: StillsetFonts.heading(26).copyWith(height: 1.15),
+        )),
+        SizedBox(
+          height: 48,
+          child: Center(
+            child: isToday
+                ? _OneLine(Text(
+                    l.turnForDays,
+                    style: TextStyle(fontSize: 15, color: StillsetColors.textSecondary),
+                  ))
+                : TextButton(key: const Key('week.today'), onPressed: onToday, child: Text(l.backToToday)),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// A text that gets smaller to stay on one line.
 class _OneLine extends StatelessWidget {
   const _OneLine(this.child);
@@ -723,12 +766,10 @@ class _OneLine extends StatelessWidget {
   Widget build(BuildContext context) => FittedBox(fit: BoxFit.scaleDown, child: child);
 }
 
-/// The card over the ring, with the day and the date on top.
-class _TopCard extends StatelessWidget {
-  const _TopCard({
+/// The card under the ring.
+class _DayBox extends StatelessWidget {
+  const _DayBox({
     super.key,
-    required this.date,
-    required this.isToday,
     required this.children,
     this.trailing,
     this.trailingColor,
@@ -736,10 +777,7 @@ class _TopCard extends StatelessWidget {
     this.below = const [],
   });
 
-  final DateTime date;
-  final bool isToday;
-
-  /// Beside the date.
+  /// Over the name.
   final String? trailing;
   final Color? trailingColor;
   final List<Widget> children;
@@ -748,8 +786,6 @@ class _TopCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fmt = Fmt.of(context);
-    final label = '${isToday ? '${context.l10n.today} · ' : ''}${fmt.weekday(date.weekday)} ${date.day}';
     final large = MediaQuery.textScalerOf(context).scale(10) >= 14;
     return SurfaceCard(
       padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
@@ -763,19 +799,10 @@ class _TopCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _OneLine(
-                      Row(children: [
-                        Text(
-                          label.toUpperCase(),
-                          style: StillsetFonts.label(color: isToday ? StillsetColors.work : null),
-                        ),
-                        if (trailing case final t?) ...[
-                          const SizedBox(width: 10),
-                          Text(t, style: TextStyle(fontSize: 13, color: trailingColor)),
-                        ],
-                      ]),
-                    ),
-                    const SizedBox(height: 5),
+                    if (trailing case final t?) ...[
+                      _OneLine(Text(t, style: TextStyle(fontSize: 13, color: trailingColor))),
+                      const SizedBox(height: 5),
+                    ],
                     ...children,
                   ],
                 ),
@@ -794,17 +821,13 @@ class _TopCard extends StatelessWidget {
 
 /// Today during a pause; the way out of it is under the ring.
 class _PausedCard extends StatelessWidget {
-  const _PausedCard({required this.date});
-
-  final DateTime date;
+  const _PausedCard();
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return _TopCard(
+    return _DayBox(
       key: const Key('week.paused'),
-      date: date,
-      isToday: true,
       children: [
         Text(l.pausedNow, style: StillsetFonts.heading(23, color: StillsetColors.rest)),
         const SizedBox(height: 4),

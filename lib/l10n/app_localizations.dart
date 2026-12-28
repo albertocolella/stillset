@@ -403,6 +403,12 @@ abstract class AppLocalizations {
   /// **'Gira il cerchio'**
   String get turnTheRing;
 
+  /// No description provided for @turnForDays.
+  ///
+  /// In it, this message translates to:
+  /// **'Gira il cerchio per vedere gli altri giorni'**
+  String get turnForDays;
+
   /// No description provided for @firstDaysTitle.
   ///
   /// In it, this message translates to:

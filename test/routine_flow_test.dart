@@ -278,7 +278,7 @@ void main() {
 
     await tester.pumpAndSettle();
     await pickDay(tester, 5);
-    expect(find.text('VENERDÌ 25'), findsOneWidget);
+    expect(find.text('Venerdì 25'), findsOneWidget);
     await tester.tap(find.byKey(const Key('week.edit')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Full body'));

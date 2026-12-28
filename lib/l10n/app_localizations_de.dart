@@ -180,6 +180,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get turnTheRing => 'Dreh den Kreis';
 
   @override
+  String get turnForDays => 'Dreh den Kreis, um die anderen Tage zu sehen';
+
+  @override
   String get firstDaysTitle => 'Wann trainierst du?';
 
   @override

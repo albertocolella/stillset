@@ -106,7 +106,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('week.done')), findsNothing);
-      expect(find.text('MERCOLEDÌ 30'), findsOneWidget);
+      expect(find.text('Mercoledì 30'), findsOneWidget);
     });
 
     testWidgets('a day gone by changes from the next week', (tester) async {
@@ -152,11 +152,11 @@ void main() {
         await tester.pump();
       }
       expect(tester.getRect(find.byType(WeekRing)), before);
-      expect(find.text('GIOVEDÌ 31'), findsOneWidget);
+      expect(find.text('Giovedì 31'), findsOneWidget);
       await finger.up();
       await tester.pumpAndSettle();
       await tap(tester, 'week.today');
-      expect(find.text('OGGI · LUNEDÌ 28'), findsOneWidget);
+      expect(find.text('Oggi, lunedì 28'), findsOneWidget);
     });
 
     testWidgets('is a slider for screen readers', (tester) async {
@@ -166,8 +166,86 @@ void main() {
       expect(ring, findsOne);
       tester.semantics.performAction(ring, SemanticsAction.increase);
       await tester.pumpAndSettle();
-      expect(find.text('MARTEDÌ 29'), findsOneWidget);
+      expect(find.text('Martedì 29'), findsOneWidget);
       semantics.dispose();
+    });
+
+    testWidgets('shows the letter of the day chosen, and all of them for a while after a tap in the middle', (tester) async {
+      await open(tester, WeekPlan(weekdays: {4: const DayPlan(routineIds: ['legs'])}));
+      final ring = find.byType(WeekRing);
+      double all() => tester
+          .widgetList<CustomPaint>(find.descendant(of: ring, matching: find.byType(CustomPaint)))
+          .map((p) => p.painter)
+          .whereType<DaysPainter>()
+          .single
+          .all;
+      expect(all(), 0);
+      await tester.tapAt(tester.getCenter(ring));
+      await tester.pumpAndSettle();
+      expect(all(), 1);
+      expect(find.text('Oggi, lunedì 28'), findsOneWidget);
+      // By themselves.
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(all(), 0);
+      // With another tap.
+      for (final v in [1, 0]) {
+        await tester.tapAt(tester.getCenter(ring));
+        await tester.pumpAndSettle();
+        expect(all(), v);
+      }
+      // Once a day is chosen.
+      await tester.tapAt(tester.getCenter(ring));
+      await tester.pumpAndSettle();
+      await tester.tapAt(dayOnRing(tester, 4));
+      await tester.pumpAndSettle();
+      expect(all(), 0);
+      expect(find.text('Giovedì 31'), findsOneWidget);
+    });
+
+    testWidgets('has the day over it and what there is to do under it', (tester) async {
+      await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
+      final ring = tester.getRect(find.byType(WeekRing));
+      const hint = 'Gira il cerchio per vedere gli altri giorni';
+      expect(tester.getRect(find.text('Oggi, lunedì 28')).bottom, lessThan(ring.top));
+      expect(tester.getRect(find.text(hint)).bottom, lessThan(ring.top));
+      expect(tester.getRect(find.byKey(const Key('week.start'))).top, greaterThan(ring.bottom));
+      await tester.tapAt(dayOnRing(tester, 4));
+      await tester.pumpAndSettle();
+      expect(find.text(hint), findsNothing);
+      expect(tester.getRect(find.byKey(const Key('week.today'))).bottom, lessThan(ring.top));
+      expect(tester.getRect(find.byType(WeekRing)), ring);
+    });
+
+    testWidgets('leaves what there is to do at the bottom of a tall phone', (tester) async {
+      await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
+      final page = tester.getRect(find.byType(WeekScreen));
+      expect(tester.getRect(find.byKey(const Key('week.edit'))).bottom, page.bottom);
+      expect(tester.getRect(find.byKey(const Key('week.start'))).bottom, greaterThan(page.bottom - 100));
+    });
+
+    testWidgets('goes up on a short phone, so that the button to start is in sight', (tester) async {
+      state = AppState(
+        catalog: ExerciseCatalog(const [plank]),
+        store: MemoryStore(),
+        data: StoredData(routines: [legs], weekPlan: WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])})),
+      );
+      // As high as the tabs are.
+      const tabs = SizedBox(height: 61);
+      await show(
+        tester,
+        Scaffold(
+          body: WeekScreen(units: UnitSystem.metric, today: monday),
+          bottomNavigationBar: tabs,
+        ),
+      );
+      final before = tester.getRect(find.byType(WeekRing));
+      tester.view.physicalSize = const Size(1080, 1776);
+      await tester.pumpAndSettle();
+      final after = tester.getRect(find.byType(WeekRing));
+      expect(after.size, before.size);
+      expect(after.top, lessThan(before.top));
+      expect(tester.getRect(find.byKey(const Key('week.start'))).bottom, lessThan(592 - 61));
     });
 
     testWidgets('is as large and in the same place as in the workout', (tester) async {
