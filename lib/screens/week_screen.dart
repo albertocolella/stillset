@@ -128,11 +128,9 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
 
     final change = state.routines.isEmpty
         ? null
-        : _Change(
-            key: const Key('week.edit'),
-            add: empty,
+        : (
             label: empty ? l.addToDay(name) : l.changeDay(name),
-            onPressed: () => _edit(date, past: past),
+            onTap: () => _edit(date, past: past),
           );
     final Widget card;
     if (paused && date == today) {
@@ -428,7 +426,7 @@ class _DayCard extends StatelessWidget {
   final VoidCallback onStart;
 
   /// The way to the day's routines; null when there are none to choose from.
-  final Widget? change;
+  final _Change? change;
 
   @override
   Widget build(BuildContext context) {
@@ -515,8 +513,8 @@ class _DayCard extends StatelessWidget {
                   : null,
       trailingColor: paused || oneOff ? StillsetColors.rest : StillsetColors.textTertiary,
       details: details,
-      leading: empty ? null : change,
-      button: empty ? change : button,
+      change: change,
+      button: change != null && empty ? _Add(change!) : button,
       below: [
         if (then != null)
           Padding(
@@ -627,7 +625,7 @@ class _DayBox extends StatelessWidget {
     this.trailing,
     this.trailingColor,
     this.button,
-    this.leading,
+    this.change,
     this.below = const [],
   });
 
@@ -640,8 +638,8 @@ class _DayBox extends StatelessWidget {
   final InlineSpan? details;
   final Widget? button;
 
-  /// On the left of the name: the way to change what the day holds.
-  final Widget? leading;
+  /// A tap anywhere but on the button; null when there is nothing to change.
+  final _Change? change;
   final List<Widget> below;
 
   @override
@@ -651,15 +649,16 @@ class _DayBox extends StatelessWidget {
       final d? => Text.rich(d, style: TextStyle(fontSize: 14, height: 1.3, color: StillsetColors.textSecondary)),
       null => null,
     };
-    return SurfaceCard(
-      padding: EdgeInsets.fromLTRB(leading == null ? 16 : 0, 12, 14, 12),
+    final card = SurfaceCard(
+      key: const Key('week.edit'),
+      onTap: change?.onTap,
+      padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              ?leading,
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -678,10 +677,14 @@ class _DayBox extends StatelessWidget {
           ),
           // With large text the button would leave no room for the name.
           if (button != null && large) ...[const SizedBox(height: 10), Center(child: button)],
-          for (final b in below) Padding(padding: EdgeInsets.only(left: leading == null ? 0 : 48), child: b),
+          ...below,
         ],
       ),
     );
+    return switch (change) {
+      final c? => Semantics(container: true, button: true, onTapHint: c.label, child: card),
+      null => card,
+    };
   }
 }
 
@@ -689,14 +692,14 @@ class _DayBox extends StatelessWidget {
 class _PausedCard extends StatelessWidget {
   const _PausedCard({required this.change});
 
-  final Widget? change;
+  final _Change? change;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     return _DayBox(
       key: const Key('week.paused'),
-      button: change,
+      change: change,
       children: [
         Text(l.pausedNow, style: StillsetFonts.heading(23, color: StillsetColors.rest)),
         const SizedBox(height: 4),
@@ -801,46 +804,34 @@ class _BackupReminder extends StatelessWidget {
   }
 }
 
-/// Beside the day's routines, outlined: a pencil to change them, or
-/// "Aggiungi" when there are none.
-class _Change extends StatelessWidget {
-  const _Change({super.key, required this.add, required this.label, required this.onPressed});
+/// The way to change what a day holds, with what a screen reader says of it.
+typedef _Change = ({String label, VoidCallback onTap});
 
-  final bool add;
+/// On a day with nothing to do: the card alone would not say that it can have
+/// something.
+class _Add extends StatelessWidget {
+  const _Add(this.change);
 
-  /// In full, for a screen reader and a long press.
-  final String label;
-  final VoidCallback onPressed;
+  final _Change change;
 
   @override
-  Widget build(BuildContext context) {
-    final side = BorderSide(color: StillsetColors.textTertiary);
-    if (!add) {
-      return IconButton(
-        tooltip: label,
-        onPressed: onPressed,
-        style: IconButton.styleFrom(foregroundColor: StillsetColors.textPrimary),
-        icon: const Icon(Icons.more_vert_rounded, size: 24),
-      );
-    }
-    return Semantics(
-      container: true,
-      label: label,
-      button: true,
-      onTap: onPressed,
-      excludeSemantics: true,
-      child: OutlinedButton.icon(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 48),
-          padding: const EdgeInsets.fromLTRB(14, 0, 18, 0),
-          foregroundColor: StillsetColors.textPrimary,
-          side: side,
-          shape: const StadiumBorder(),
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        label: change.label,
+        button: true,
+        onTap: change.onTap,
+        excludeSemantics: true,
+        child: OutlinedButton.icon(
+          onPressed: change.onTap,
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 48),
+            padding: const EdgeInsets.fromLTRB(14, 0, 18, 0),
+            foregroundColor: StillsetColors.textPrimary,
+            side: BorderSide(color: StillsetColors.textTertiary),
+            shape: const StadiumBorder(),
+          ),
+          icon: const Icon(Icons.add_rounded, size: 20),
+          label: Text(context.l10n.addShort, style: StillsetFonts.weight(const TextStyle(fontSize: 16), FontWeight.w600)),
         ),
-        icon: const Icon(Icons.add_rounded, size: 20),
-        label: Text(context.l10n.addShort, style: StillsetFonts.weight(const TextStyle(fontSize: 16), FontWeight.w600)),
-      ),
-    );
-  }
+      );
 }
