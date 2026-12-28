@@ -442,7 +442,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstRoutineBody.
   ///
   /// In it, this message translates to:
-  /// **'Una routine raccoglie gli esercizi di un allenamento. Tocca il nome per cambiarlo.'**
+  /// **'Una routine raccoglie gli esercizi di un allenamento. Dalle un nome, o lascia questo.'**
   String get firstRoutineBody;
 
   /// No description provided for @firstRoutineNote.

@@ -49,6 +49,14 @@ class RingPage extends StatefulWidget {
 
   static const padding = EdgeInsets.fromLTRB(20, HomeTabs.top, 20, 0);
 
+  /// From the middle of the ring to the one of the button inside it.
+  static const buttonInRing = 90.0;
+
+  /// Whether the ring, [width] wide, takes in the button that the keyboard
+  /// covers.
+  static bool hasButtonInRing(BuildContext context, double width) =>
+      width >= 260 && MediaQuery.viewInsetsOf(context).bottom > 0;
+
   @override
   State<RingPage> createState() => _RingPageState();
 }
@@ -56,9 +64,6 @@ class RingPage extends StatefulWidget {
 class _RingPageState extends State<RingPage> {
   final _content = GlobalKey();
   final _ring = GlobalKey();
-
-  /// From the middle of the ring to the end of its field, with some air.
-  static const _field = 84.0;
 
   /// How much the page goes up for the keyboard.
   double _raised(BuildContext context) {
@@ -68,7 +73,9 @@ class _RingPageState extends State<RingPage> {
     if (!widget.writing || keyboard == 0 || content == null || ring == null) return 0;
     final middle = ring.localToGlobal(ring.size.center(Offset.zero), ancestor: content).dy;
     final top = MediaQuery.viewPaddingOf(context).top;
-    return math.max(0, top + middle + _field - (MediaQuery.sizeOf(context).height - keyboard));
+    // To the end of the field, or of the button below it, with some air.
+    final needed = RingPage.hasButtonInRing(context, ring.size.width) ? RingPage.buttonInRing + 30 : 84;
+    return math.max(0, top + middle + needed - (MediaQuery.sizeOf(context).height - keyboard));
   }
 
   @override

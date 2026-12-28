@@ -56,7 +56,7 @@
   "firstExercisesTitle": "Choose the exercises",
   "firstExercisesBody": "Tap the ones to put in “{name}”.",
   "firstRoutineTitle": "Create your first routine",
-  "firstRoutineBody": "A routine holds the exercises of one workout. Tap the name to change it.",
+  "firstRoutineBody": "A routine holds the exercises of one workout. Give it a name, or keep this one.",
   "firstRoutineNote": "Then you choose its days and its exercises.",
   "myRoutine": "My routine",
   "goOn": "Next",

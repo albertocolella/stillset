@@ -104,9 +104,9 @@ void main() {
       final name = find.byKey(const Key('onboarding.name'));
       final before = (tester.getSize(ring), tester.getSize(name));
 
-      // The first touch takes the whole name given by the app.
-      await tester.tap(name);
-      await tester.pumpAndSettle();
+      // The keyboard is open at once, and what is written takes the place of
+      // the name given by the app.
+      expect(tester.testTextInput.isVisible, isTrue);
       expect(tester.widget<TextField>(name).controller!.selection, const TextSelection(baseOffset: 0, extentOffset: 14));
 
       tester.view.viewInsets = FakeViewPadding(bottom: keyboard * 3);
@@ -115,7 +115,23 @@ void main() {
       expect(tester.getRect(name).bottom, lessThan(size.height - keyboard));
       expect(tester.getRect(name).top, greaterThan(24));
 
-      // The button is behind the keyboard, whose own key goes on.
+      // The button is behind the keyboard: there is one in the ring, if it is
+      // large enough, and the keyboard's own key goes on.
+      final inRing = find.byKey(const Key('onboarding.nextInRing'));
+      expect(inRing, size.width > 320 ? findsOneWidget : findsNothing);
+      if (size.width > 320) {
+        final button = tester.getRect(inRing);
+        expect(button.top, greaterThan(tester.getRect(name).bottom));
+        expect(button.bottom, lessThan(size.height - keyboard));
+        await tester.tap(inRing);
+        await tester.pumpAndSettle();
+        expect(find.text('Quando la fai?'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        // Not again on the way back.
+        expect(tester.testTextInput.isVisible, isFalse);
+        await tester.showKeyboard(name);
+      }
       await tester.enterText(name, ' ');
       await tester.testTextInput.receiveAction(TextInputAction.next);
       await tester.pumpAndSettle();

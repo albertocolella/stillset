@@ -57,6 +57,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Set<int> _days = {};
   final _exercises = <Exercise>[];
   TextEditingController? _name;
+  bool _writeAtOnce = false;
 
   bool _done = false;
 
@@ -82,7 +83,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final i = _steps.indexOf(_step) + by;
     if (i < 0) return widget.onFirstBack?.call();
     if (i >= _steps.length) return _finish();
-    if (_steps[i] == _Step.name) _name ??= TextEditingController(text: context.l10n.myRoutine);
+    if (_steps[i] == _Step.name) {
+      // The first time the keyboard is open at once, and what is written takes
+      // the place of the name given by the app.
+      _writeAtOnce = _name == null;
+      final name = context.l10n.myRoutine;
+      _name ??= TextEditingController.fromValue(TextEditingValue(
+        text: name,
+        selection: TextSelection(baseOffset: 0, extentOffset: name.length),
+      ));
+    }
     // The list of the exercises already draws the figure of the profile.
     if (_steps[i] == _Step.exercises) AppScope.of(context).profile = _profile;
     widget.onRoutine?.call(_steps[i].index > _Step.birthYear.index);
@@ -121,16 +131,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       days: widget.withRoutine ? {for (final d in _days) d + 1} : const {},
     ));
   }
-
-  /// The first touch takes the whole name given by the app: what is written
-  /// goes in its place.
-  void _nameTouched() {
-    if (_ownName) return;
-    _ownName = true;
-    _name!.selection = TextSelection(baseOffset: 0, extentOffset: _name!.text.length);
-  }
-
-  bool _ownName = false;
 
   bool get _answered => switch (_step) {
         _Step.gender => _sex != null,
@@ -274,65 +274,68 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ],
             ),
           ),
-        _Step.exercises || _Step.name => FillingRing(
-            progress: 1,
-            colors: StillsetColors.set.work,
-            // The name is what the ring holds, in a box that says it can be
-            // written.
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.2,
-              child: SizedBox(
-                width: width * .78,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    ExcludeSemantics(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.edit_rounded, size: 16, color: StillsetColors.work),
-                          const SizedBox(width: 6),
-                          Flexible(child: Text(l.routineName, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: StillsetColors.work))),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Semantics(
-                      label: l.routineName,
-                      child: TextField(
-                        key: const Key('onboarding.name'),
-                        controller: _name,
-                        maxLength: 40,
-                        minLines: 1,
-                        maxLines: 3,
-                        textAlign: TextAlign.center,
-                        textCapitalization: TextCapitalization.sentences,
-                        keyboardType: TextInputType.text,
-                        textInputAction: TextInputAction.next,
-                        // A long one stays whole.
-                        style: StillsetFonts.heading(_name!.text.length > 16 ? 18 : 26).copyWith(height: 1.2),
-                        decoration: InputDecoration(
-                          counterText: '',
-                          filled: true,
-                          fillColor: StillsetColors.surfaceRaised,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                          border: box(StillsetColors.textTertiary, 1.5),
-                          enabledBorder: box(StillsetColors.textTertiary, 1.5),
-                          focusedBorder: box(StillsetColors.work, 2),
+        _Step.exercises || _Step.name => _WithNext(
+          onNext: _answered && RingPage.hasButtonInRing(context, width) ? () => _go(1) : null,
+          child: FillingRing(
+              progress: 1,
+              colors: StillsetColors.set.work,
+              // The name is what the ring holds, in a box that says it can be
+              // written.
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: 1.2,
+                child: SizedBox(
+                  width: width * .78,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ExcludeSemantics(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.edit_rounded, size: 16, color: StillsetColors.work),
+                            const SizedBox(width: 6),
+                            Flexible(child: Text(l.routineName, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: StillsetColors.work))),
+                          ],
                         ),
-                        onTap: _nameTouched,
-                        onChanged: (_) => setState(() {}),
-                        // The keyboard is over the button: its own key goes on.
-                        onEditingComplete: () {
-                          if (_answered) _go(1);
-                        },
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      Semantics(
+                        label: l.routineName,
+                        child: TextField(
+                          key: const Key('onboarding.name'),
+                          controller: _name,
+                          autofocus: _writeAtOnce,
+                          maxLength: 40,
+                          minLines: 1,
+                          maxLines: 3,
+                          textAlign: TextAlign.center,
+                          textCapitalization: TextCapitalization.sentences,
+                          keyboardType: TextInputType.text,
+                          textInputAction: TextInputAction.next,
+                          // A long one stays whole.
+                          style: StillsetFonts.heading(_name!.text.length > 16 ? 18 : 26).copyWith(height: 1.2),
+                          decoration: InputDecoration(
+                            counterText: '',
+                            filled: true,
+                            fillColor: StillsetColors.surfaceRaised,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                            border: box(StillsetColors.textTertiary, 1.5),
+                            enabledBorder: box(StillsetColors.textTertiary, 1.5),
+                            focusedBorder: box(StillsetColors.work, 2),
+                          ),
+                          onChanged: (_) => setState(() {}),
+                          // The keyboard's own key goes on too.
+                          onEditingComplete: () {
+                            if (_answered) _go(1);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
+        ),
       },
       // Only once there is something to go on with.
       bottom: _answered
@@ -350,4 +353,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final start = (DateTime.now().year - 5) ~/ 10 * 10.0;
     return RingScale(start: start, turn: 100, end: start - 99, mark: 20);
   }();
+}
+
+/// While the keyboard is over the button at the bottom, there is one inside
+/// the ring, below the field.
+class _WithNext extends StatelessWidget {
+  const _WithNext({required this.onNext, required this.child});
+
+  final VoidCallback? onNext;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+        alignment: Alignment.center,
+        children: [
+          child,
+          if (onNext != null)
+            Transform.translate(
+              offset: const Offset(0, RingPage.buttonInRing),
+              child: FilledButton(
+                key: const Key('onboarding.nextInRing'),
+                onPressed: onNext,
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 44), padding: const EdgeInsets.symmetric(horizontal: 24)),
+                child: Text(context.l10n.goOn, style: StillsetFonts.weight(const TextStyle(fontSize: 16), FontWeight.w600)),
+              ),
+            ),
+        ],
+      );
 }
