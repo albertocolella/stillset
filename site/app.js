@@ -48,6 +48,13 @@ class Page {
   }
 }
 
+// Un arco del cerchio della demo: da dove parte, in senso orario dall'alto, e quanto è lungo.
+function arc(from, by) {
+  by = Math.max(-6.28, Math.min(6.28, by)); // un giro intero comincerebbe dove finisce
+  const at = (a) => (150 + 138 * Math.sin(a)).toFixed(2) + ' ' + (150 - 138 * Math.cos(a)).toFixed(2);
+  return 'M' + at(from) + 'A138 138 0 ' + (Math.abs(by) > Math.PI ? 1 : 0) + ' ' + (by < 0 ? 0 : 1) + ' ' + at(from + by);
+}
+
 const MOST = 240; // secondi, il tempo più lungo che la demo lascia scegliere
 
 class Demo extends Page {
@@ -643,8 +650,9 @@ class Demo extends Page {
     s.connect(this.audio.destination);
     s.start();
   }
-  // Il cerchio si gira come nell'app: indietro per avere più tempo, avanti per averne meno, 5 secondi
-  // ogni trenta gradi. Finché lo si tiene il tempo sta fermo; un tocco e basta non cambia niente.
+  // Il cerchio si gira come nell'app: il punto segue il dito, indietro per avere più tempo, 5 secondi
+  // ogni trenta gradi, avanti per averne meno. Con così pochi secondi in avanti ogni tacca ne vale uno.
+  // Finché lo si tiene il tempo sta fermo; un tocco e basta non cambia niente.
   grab(e) {
     if (e.button || this.turn || this.state.fill) return;
     const ring = e.currentTarget,
@@ -654,23 +662,30 @@ class Demo extends Page {
         const b = ring.getBoundingClientRect();
         return Math.atan2(p.clientY - b.top - b.height / 2, p.clientX - b.left - b.width / 2);
       };
+    const notch = Math.PI / 6,
+      short = from <= 20,
+      start = angle(e) + Math.PI / 2; // da quando il cerchio è in alto, in senso orario
     let last = angle(e),
-      sum = 0;
+      sum = 0,
+      turning = false;
     const move = (p) => {
       if (p.pointerId !== e.pointerId || this.state.i !== i) return;
       const a = angle(p);
       sum += Math.atan2(Math.sin(a - last), Math.cos(a - last));
       last = a;
-      const least = Math.round(from / 5) - 1; // oltre i 5 secondi non si va
-      sum = Math.max((-(MOST - from) / 5) * (Math.PI / 6), Math.min(least * (Math.PI / 6), sum));
-      const n = Math.round(sum / (Math.PI / 6));
-      this.time(n ? Math.round(from / 5) * 5 - n * 5 : from);
+      if (!turning && Math.abs(sum) < 0.14) return; // un dito fermo trema un po'
+      turning = true;
+      const most = short ? from - 1 : Math.round(from / 5) - 1;
+      sum = Math.max((-(MOST - from) / 5) * notch, Math.min(most * notch, sum));
+      const n = Math.round(sum / notch);
+      this.time(!n ? from : n > 0 && short ? from - n : Math.round(from / 5) * 5 - n * 5, 1);
+      this.setState({ turned: { start, sum, change: this.state.left - from } });
     };
     const end = (p) => {
       if (p.pointerId !== e.pointerId) return;
       this.turn = null;
       for (const [t, f] of on) window.removeEventListener(t, f);
-      this.setState({ held: false });
+      this.setState({ turned: null });
     };
     const on = [
       ['pointermove', move],
@@ -679,12 +694,11 @@ class Demo extends Page {
     ];
     for (const [t, f] of on) window.addEventListener(t, f);
     this.turn = on;
-    this.setState({ held: true });
   }
   // Quanto manca adesso; il tempo già passato resta quello.
-  time(left) {
+  time(left, least = 5) {
     const st = this.state;
-    left = Math.max(5, Math.min(MOST, left));
+    left = Math.max(least, Math.min(MOST, left));
     if (left !== st.left) this.setState({ left, past: 0, lens: { ...st.lens, [st.i]: this.len(st.i) + left - st.left } });
   }
   go(i) {
@@ -696,7 +710,6 @@ class Demo extends Page {
       s = this.steps[st.i],
       reps = s.k === 'reps',
       end = s.k === 'end';
-    const C = 2 * Math.PI * 138;
     const len = this.len(st.i),
       clock = this.clock,
       rec = end ? this.records(st.sets) : [];
@@ -705,6 +718,7 @@ class Demo extends Page {
     // Mentre il cerchio si riempie i pulsanti non fanno niente.
     const free = (f) => (e) => st.fill || f(e);
     const part = end ? 1 : reps ? st.fill * st.fill * (3 - 2 * st.fill) : len ? (len - st.left + (this.still ? 0 : st.past)) / len : 0;
+    const turn = st.turned;
     const shift = (n, e) => {
       const left = Math.max(0, st.left + n);
       this.setState({ left, lens: { ...st.lens, [st.i]: len + left - st.left } });
@@ -831,14 +845,16 @@ class Demo extends Page {
             end: BLANK,
           }[s.k])[L],
       big: end ? '3/3' : reps ? String(st.reps) : clock(st.left),
-      under: end ? '' : reps ? ['obiettivo 10', 'target 10', 'objetivo 10', 'meta 10', 'Ziel 10', 'objectif 10'][L] : ['di ', 'of ', 'de ', 'de ', 'von ', 'sur '][L] + clock(len || 0),
-      stroke: s.k === 'rest' || paused ? 'url(#gr)' : 'url(#gw)',
-      dash: (part * C).toFixed(2) + ' ' + (C + 20).toFixed(1),
-      arcOn: part > 0 ? '1' : '0',
+      under: end ? '' : turn ? (turn.change < 0 ? '−' : '+') + (Math.abs(turn.change) < 60 ? Math.abs(turn.change) + ' s' : clock(Math.abs(turn.change))) : reps ? ['obiettivo 10', 'target 10', 'objetivo 10', 'meta 10', 'Ziel 10', 'objectif 10'][L] : ['di ', 'of ', 'de ', 'de ', 'von ', 'sur '][L] + clock(len || 0),
+      stroke: turn && turn.sum > 0 ? '#5C6E7C' : s.k === 'rest' || paused ? 'url(#gr)' : 'url(#gw)',
+      arc: turn ? arc(turn.start, turn.sum % (2 * Math.PI)) : arc(0, part * 2 * Math.PI),
+      arcOn: turn || part > 0 ? '1' : '0',
+      whole: turn && Math.abs(turn.sum) >= 2 * Math.PI ? '.45' : '0', // il giro già fatto resta sotto
+      dial: turn ? '1' : '0',
       // il punto bianco dice dove si è e che il cerchio si gira
       timed: !!len,
-      knob: !len ? 0 : st.held ? 13 : 5,
-      turned: (part * 360).toFixed(2),
+      knob: !len ? 0 : turn ? 17 : 5,
+      turned: (((turn ? turn.start + turn.sum : part * 2 * Math.PI) * 180) / Math.PI).toFixed(2),
       most: MOST,
       now: st.left,
       grab: (e) => {
