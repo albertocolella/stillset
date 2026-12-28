@@ -217,15 +217,34 @@ void main() {
       expect(tester.getRect(find.byType(WeekRing)), ring);
     });
 
-    testWidgets('goes up on a short phone, so that the button to start is in sight', (tester) async {
+    testWidgets('leaves what there is to do at the bottom of a tall phone', (tester) async {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
+      final page = tester.getRect(find.byType(WeekScreen));
+      expect(tester.getRect(find.byKey(const Key('week.edit'))).bottom, page.bottom);
+      expect(tester.getRect(find.byKey(const Key('week.start'))).bottom, greaterThan(page.bottom - 100));
+    });
+
+    testWidgets('goes up on a short phone, so that the button to start is in sight', (tester) async {
+      state = AppState(
+        catalog: ExerciseCatalog(const [plank]),
+        store: MemoryStore(),
+        data: StoredData(routines: [legs], weekPlan: WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])})),
+      );
+      // As high as the tabs are.
+      const tabs = SizedBox(height: 61);
+      await show(
+        tester,
+        Scaffold(
+          body: WeekScreen(units: UnitSystem.metric, today: monday),
+          bottomNavigationBar: tabs,
+        ),
+      );
       final before = tester.getRect(find.byType(WeekRing));
       tester.view.physicalSize = const Size(1080, 1776);
       await tester.pumpAndSettle();
       final after = tester.getRect(find.byType(WeekRing));
       expect(after.size, before.size);
       expect(after.top, lessThan(before.top));
-      // The tabs take 61 at the bottom.
       expect(tester.getRect(find.byKey(const Key('week.start'))).bottom, lessThan(592 - 61));
     });
 

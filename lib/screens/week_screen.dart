@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
@@ -319,6 +321,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
           ),
         ),
     ];
+    final under = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body);
     final shown = CurvedAnimation(parent: _enter, curve: const Interval(WeekRing.filled, 1));
 
     return PopScope(
@@ -412,24 +415,37 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                     ),
                   ),
                 ),
-                FadeTransition(
-                  opacity: shown,
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: body),
-                ),
+                if (draft != null) FadeTransition(opacity: shown, child: under),
               ],
             ),
           ),
-          // For the very first one, and after the others while a day is being
-          // changed; at the bottom of the screen when there is room.
-          if (draft != null || state.routines.isEmpty) SliverFillRemaining(
-            hasScrollBody: false,
-            child: FadeTransition(
-              opacity: shown,
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-                  child: NewRoutineButton(key: const Key('week.newRoutine'), onPressed: () => _new(weekday)),
+          // At the bottom of the screen when there is room, near the thumb.
+          SliverLayoutBuilder(
+            builder: (context, room) => SliverToBoxAdapter(
+              child: Container(
+                constraints: BoxConstraints(
+                  minHeight: math.max(0, room.viewportMainAxisExtent - room.precedingScrollExtent),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: FadeTransition(
+                  opacity: shown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (draft == null) under,
+                      // For the very first one, and after the others while a day
+                      // is being changed.
+                      if (draft != null || state.routines.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 18, bottom: 16),
+                          child: Center(
+                            child: NewRoutineButton(key: const Key('week.newRoutine'), onPressed: () => _new(weekday)),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),

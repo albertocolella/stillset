@@ -478,7 +478,7 @@ def pagina(corpo, lingua):
 
 
 # le schermate dell'app: nome.jpg in italiano, nome-en.jpg in inglese e cosi' via
-FOTO = {'settimana.jpg': (720, 1268), 'routine.jpg': (720, 830), 'storico.jpg': (720, 1568)}
+FOTO = {'settimana.jpg': (720, 1028), 'routine.jpg': (720, 830), 'storico.jpg': (720, 1568)}
 RIMANDO = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
