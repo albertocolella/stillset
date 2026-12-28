@@ -85,7 +85,7 @@
   "turnForDays": "Gira il cerchio per vedere gli altri giorni",
   "firstDaysTitle": "Quando la fai?",
   "firstDaysBody": "Passa il dito sul cerchio e alzalo sui giorni che vuoi.",
-  "firstDaysNote": "Per gli altri giorni potrai creare routine diverse, in {week}.",
+  "firstDaysNote": "Per gli altri giorni potrai creare altre routine nella schermata {week}.",
   "@firstDaysNote": {
     "placeholders": {
       "week": {}
@@ -100,8 +100,15 @@
     }
   },
   "firstExercisesTitle": "Scegli gli esercizi",
-  "firstRoutineTitle": "La tua prima routine",
-  "firstRoutineBody": "Dalle un nome, o lascia questo.",
+  "firstExercisesBody": "Tocca quelli da mettere in “{name}”.",
+  "@firstExercisesBody": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "firstRoutineTitle": "Crea la tua prima routine",
+  "firstRoutineBody": "Una routine raccoglie gli esercizi di un allenamento. Dalle un nome, o lascia questo.",
+  "firstRoutineNote": "Poi scegli i suoi giorni e i suoi esercizi.",
   "myRoutine": "La mia routine",
   "goOn": "Avanti",
   "stepOf": "Passo {step} di {total}",

@@ -347,7 +347,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                         child: _Above(
                           date: date,
                           isToday: date == today,
-                          roomy: AboveRing.hasRoomFor(context, _Above.back),
+                          roomy: AboveRing.hasRoomFor(context, _Above.more),
                           onToday: () {
                             _pick(null);
                             _rise();
@@ -729,12 +729,15 @@ class _Above extends StatelessWidget {
   final DateTime date;
   final bool isToday;
 
-  /// With room for the way back over the day. On short phones it takes the
-  /// place of the line below.
+  /// With room for the day in large, and over it "Oggi" or the way back to it.
+  /// On short phones the way back takes the place of the line below.
   final bool roomy;
   final VoidCallback onToday;
 
-  static const back = 40.0;
+  static const _back = 40.0;
+
+  /// The height it takes beyond the one of short phones.
+  static const more = _back + 20;
 
   @override
   Widget build(BuildContext context) {
@@ -746,10 +749,20 @@ class _Above extends StatelessWidget {
     return Column(
       children: [
         // Always there, so that the day below stays still.
-        if (roomy) SizedBox(height: back, child: toToday),
+        if (roomy)
+          SizedBox(
+            height: _back,
+            child: toToday ??
+                Center(
+                  child: _OneLine(Text(
+                    l.today,
+                    style: StillsetFonts.weight(TextStyle(fontSize: 17, color: StillsetColors.work), FontWeight.w600),
+                  )),
+                ),
+          ),
         _OneLine(Text(
-          isToday ? '${l.today}, $name' : '${name[0].toUpperCase()}${name.substring(1)}',
-          style: StillsetFonts.heading(26).copyWith(height: 1.15),
+          isToday && !roomy ? '${l.today}, $name' : '${name[0].toUpperCase()}${name.substring(1)}',
+          style: StillsetFonts.heading(roomy ? 42 : 26).copyWith(height: 1.15),
         )),
         SizedBox(
           height: 48,

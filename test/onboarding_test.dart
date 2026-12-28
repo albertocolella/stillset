@@ -97,13 +97,10 @@ void main() {
   testWidgets('the answers and the first routine, on the days chosen', (tester) async {
     final results = await open(tester);
     await aboutMe(tester);
-    // The routine first: with the days asked before, they looked like all the
-    // days one trains on, with the same exercises.
-    await tester.enterText(find.byKey(const Key('picker.search')), 'goblet squat');
-    await tester.pumpAndSettle();
-    await tap(tester, find.byKey(const Key('picker.row.Goblet_Squat')));
-    await tap(tester, find.text('Aggiungi 1 esercizio'));
-    expect(find.text('1 esercizio'), findsOneWidget);
+    // First what a routine is and its name, then what goes in it: otherwise the
+    // list of exercises comes out of nowhere.
+    expect(find.text('Crea la tua prima routine'), findsOneWidget);
+    expect(find.textContaining('Una routine raccoglie gli esercizi di un allenamento.'), findsOneWidget);
     final name = find.byKey(const Key('onboarding.name'));
     expect(tester.widget<TextField>(name).controller!.text, 'La mia routine');
     await tester.enterText(name, ' ');
@@ -113,8 +110,10 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, next);
 
+    // The days are asked once there is a routine: before it, they looked like
+    // all the days one trains on, with the same exercises.
     expect(find.text('Quando la fai?'), findsOneWidget);
-    expect(find.text('Per gli altri giorni potrai creare routine diverse, in Settimana.'), findsOneWidget);
+    expect(find.text('Per gli altri giorni potrai creare altre routine nella schermata Settimana.'), findsOneWidget);
     expect(next, findsNothing);
     final days = find.byType(DaysRing);
     expect(find.descendant(of: days, matching: find.byType(RingStart)), findsOneWidget);
@@ -131,8 +130,14 @@ void main() {
     expect(find.text('Gambe'), findsOneWidget);
     await tap(tester, next);
     expect(find.text('2'), findsOneWidget);
-    expect(results, isEmpty);
     await tap(tester, next);
+
+    expect(find.text('Tocca quelli da mettere in “Gambe”.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('picker.search')), 'goblet squat');
+    await tester.pumpAndSettle();
+    await tap(tester, find.byKey(const Key('picker.row.Goblet_Squat')));
+    expect(results, isEmpty);
+    await tap(tester, find.text('Aggiungi 1 esercizio'));
 
     final (:profile, :routine, days: on) = results.single;
     expect(

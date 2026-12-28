@@ -187,7 +187,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String firstDaysNote(Object week) {
-    return 'Para los demás días podrás crear otras rutinas, en $week.';
+    return 'Para los demás días podrás crear otras rutinas en la pantalla $week.';
   }
 
   @override
@@ -205,10 +205,19 @@ class AppLocalizationsEs extends AppLocalizations {
   String get firstExercisesTitle => 'Elige los ejercicios';
 
   @override
-  String get firstRoutineTitle => 'Tu primera rutina';
+  String firstExercisesBody(Object name) {
+    return 'Toca los que quieras poner en “$name”.';
+  }
 
   @override
-  String get firstRoutineBody => 'Ponle un nombre, o deja este.';
+  String get firstRoutineTitle => 'Crea tu primera rutina';
+
+  @override
+  String get firstRoutineBody =>
+      'Una rutina reúne los ejercicios de un entrenamiento. Ponle un nombre, o deja este.';
+
+  @override
+  String get firstRoutineNote => 'Después eliges sus días y sus ejercicios.';
 
   @override
   String get myRoutine => 'Mi rutina';

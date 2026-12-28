@@ -412,7 +412,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstDaysNote.
   ///
   /// In it, this message translates to:
-  /// **'Per gli altri giorni potrai creare routine diverse, in {week}.'**
+  /// **'Per gli altri giorni potrai creare altre routine nella schermata {week}.'**
   String firstDaysNote(Object week);
 
   /// No description provided for @daysWord.
@@ -427,17 +427,29 @@ abstract class AppLocalizations {
   /// **'Scegli gli esercizi'**
   String get firstExercisesTitle;
 
+  /// No description provided for @firstExercisesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca quelli da mettere in “{name}”.'**
+  String firstExercisesBody(Object name);
+
   /// No description provided for @firstRoutineTitle.
   ///
   /// In it, this message translates to:
-  /// **'La tua prima routine'**
+  /// **'Crea la tua prima routine'**
   String get firstRoutineTitle;
 
   /// No description provided for @firstRoutineBody.
   ///
   /// In it, this message translates to:
-  /// **'Dalle un nome, o lascia questo.'**
+  /// **'Una routine raccoglie gli esercizi di un allenamento. Dalle un nome, o lascia questo.'**
   String get firstRoutineBody;
+
+  /// No description provided for @firstRoutineNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Poi scegli i suoi giorni e i suoi esercizi.'**
+  String get firstRoutineNote;
 
   /// No description provided for @myRoutine.
   ///

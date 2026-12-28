@@ -14,15 +14,15 @@ import '../widgets/number_ring.dart';
 import '../widgets/ring_page.dart';
 import 'exercise_picker_screen.dart';
 
-enum _Step { gender, units, height, weight, birthYear, exercises, name, days }
+enum _Step { gender, units, height, weight, birthYear, name, days, exercises }
 
 /// What the first launch gives: the person, and the first routine with its
 /// weekdays, 1 to 7. No routine for someone who left before it was ready.
 typedef FirstAnswers = ({Profile profile, Routine? routine, Set<int> days});
 
 /// The first launch, one question at a time, told by the ring: two choices
-/// and three numbers to turn. Then the first routine: its exercises, its name
-/// and the days it is for. What is asked about the person is needed,
+/// and three numbers to turn. Then the first routine: its name, the days it is for
+/// and its exercises. What is asked about the person is needed,
 /// and can be changed later from the profile.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, this.withRoutine = true, this.stepsAfter = 0, this.onFirstBack, this.onRoutine, required this.onDone});
@@ -160,9 +160,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Padding(padding: RingPage.padding, child: SizedBox(height: 48, child: head)),
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                child: Semantics(
-                  header: true,
-                  child: Text(l.firstExercisesTitle, textAlign: TextAlign.center, style: StillsetFonts.heading(26)),
+                child: Column(
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(l.firstExercisesTitle, textAlign: TextAlign.center, style: StillsetFonts.heading(26)),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l.firstExercisesBody(_name!.text.trim()),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 15, height: 1.35, color: StillsetColors.textSecondary),
+                    ),
+                  ],
                 ),
               ),
               Expanded(child: ExercisePickerScreen.embedded(picked: _exercises, onDone: () => _go(1))),
@@ -182,8 +194,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _Step.weight => (l.yourWeight, l.yourWeightBody, null),
       _Step.birthYear => (l.yourBirthYear, turn, l.yourBirthYearBody),
       _Step.days => (l.firstDaysTitle, l.firstDaysBody, l.firstDaysNote(l.tabWeek)),
-      _Step.exercises || _Step.name => (l.firstRoutineTitle, l.firstRoutineBody, null),
+      _Step.exercises || _Step.name => (l.firstRoutineTitle, l.firstRoutineBody, l.firstRoutineNote),
     };
+    final line = UnderlineInputBorder(borderSide: BorderSide(color: StillsetColors.textTertiary));
     final number = switch (_step) { _Step.height || _Step.weight || _Step.birthYear => true, _ => false };
     return RingPage(
       // A new page for each step: the ring fills from the start.
@@ -252,41 +265,43 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _Step.exercises || _Step.name => FillingRing(
             progress: 1,
             colors: StillsetColors.set.work,
-            child: RingText(
-              '${(_routine(context).estimatedDuration().inSeconds / 60).ceil()}',
-              unit: l.minutesWord,
-            ),
-          ),
-      },
-      below: _step != _Step.name
-          ? null
-          : Column(
-              children: [
-                const SizedBox(height: 14),
-                TextField(
+            // The name is what the ring holds.
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.2,
+              child: SizedBox(
+                width: width * .74,
+                child: TextField(
                   key: const Key('onboarding.name'),
                   controller: _name,
                   maxLength: 40,
+                  minLines: 1,
+                  maxLines: 3,
                   textAlign: TextAlign.center,
                   textCapitalization: TextCapitalization.sentences,
+                  keyboardType: TextInputType.text,
                   textInputAction: TextInputAction.done,
-                  style: StillsetFonts.weight(const TextStyle(fontSize: 17), FontWeight.w600),
-                  decoration: InputDecoration(labelText: l.routineName, counterText: ''),
+                  // A long one stays whole.
+                  style: StillsetFonts.heading(_name!.text.length > 16 ? 18 : 26).copyWith(height: 1.2),
+                  decoration: InputDecoration(
+                    counterText: '',
+                    filled: false,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                    helper: Center(child: Text(l.routineName, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary))),
+                    border: line,
+                    enabledBorder: line,
+                    focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: StillsetColors.work, width: 2)),
+                  ),
                   onChanged: (_) => setState(() {}),
                 ),
-                const SizedBox(height: 10),
-                Text(
-                  l.exerciseCount(_exercises.length),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
-                ),
-              ],
+              ),
             ),
+          ),
+      },
       // Only once there is something to go on with.
       bottom: _answered
           ? GradientButton(
               key: const Key('onboarding.next'),
-              label: _step == _steps.last && widget.withRoutine ? l.save : l.goOn,
+              label: l.goOn,
               onPressed: () => _go(1),
             )
           : const SizedBox.shrink(),

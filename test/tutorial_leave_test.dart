@@ -136,14 +136,14 @@ void main() {
     final store = await open(tester);
     await begin(tester);
     await aboutMe(tester);
-    expect(find.text('Scegli gli esercizi'), findsOneWidget);
+    expect(find.text('Crea la tua prima routine'), findsOneWidget);
     await back(tester);
     expect(leave, findsOneWidget);
     await back(tester);
     expect(leave, findsNothing, reason: 'back closes the question, and stays');
     await back(tester);
     await tap(tester, stay);
-    expect(find.text('Scegli gli esercizi'), findsOneWidget);
+    expect(find.text('Crea la tua prima routine'), findsOneWidget);
     await back(tester);
     await tap(tester, leave);
     expect(newRoutine, findsOneWidget);

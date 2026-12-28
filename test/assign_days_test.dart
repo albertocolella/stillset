@@ -156,7 +156,8 @@ void main() {
       await finger.up();
       await tester.pumpAndSettle();
       await tap(tester, 'week.today');
-      expect(find.text('Oggi, lunedì 28'), findsOneWidget);
+      expect(find.text('Oggi'), findsOneWidget);
+      expect(find.text('Lunedì 28'), findsOneWidget);
     });
 
     testWidgets('is a slider for screen readers', (tester) async {
@@ -183,7 +184,8 @@ void main() {
       await tester.tapAt(tester.getCenter(ring));
       await tester.pumpAndSettle();
       expect(all(), 1);
-      expect(find.text('Oggi, lunedì 28'), findsOneWidget);
+      expect(find.text('Oggi'), findsOneWidget);
+      expect(find.text('Lunedì 28'), findsOneWidget);
       // By themselves.
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
@@ -228,7 +230,7 @@ void main() {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
       final ring = tester.getRect(find.byType(WeekRing));
       const hint = 'Gira il cerchio per vedere gli altri giorni';
-      expect(tester.getRect(find.text('Oggi, lunedì 28')).bottom, lessThan(ring.top));
+      expect(tester.getRect(find.text('Lunedì 28')).bottom, lessThan(ring.top));
       expect(tester.getRect(find.text(hint)).bottom, lessThan(ring.top));
       expect(tester.getRect(find.byKey(const Key('week.start'))).top, greaterThan(ring.bottom));
       await tester.tapAt(dayOnRing(tester, 4));
@@ -268,6 +270,8 @@ void main() {
       expect(after.size, before.size);
       expect(after.top, lessThan(before.top));
       expect(tester.getRect(find.byKey(const Key('week.start'))).bottom, lessThan(592 - 61));
+      // No room for the day in large.
+      expect(find.text('Oggi, lunedì 28'), findsOneWidget);
     });
 
     testWidgets('is as large and in the same place as in the workout', (tester) async {

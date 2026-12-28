@@ -176,20 +176,3 @@ class StepsHead extends StatelessWidget {
         ],
       );
 }
-
-/// A word or a number in the ring, with what it is under it.
-class RingText extends StatelessWidget {
-  const RingText(this.text, {super.key, this.unit});
-
-  final String text;
-  final String? unit;
-
-  @override
-  Widget build(BuildContext context) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(text, style: StillsetFonts.heading(48).copyWith(height: 1.1)),
-          if (unit case final unit?) Text(unit, style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
-        ],
-      );
-}
