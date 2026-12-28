@@ -16,7 +16,13 @@ class HomeTabs extends StatelessWidget {
   static const top = 12.0;
 
   @override
-  Widget build(BuildContext context) => Container(
+  // Past a point larger words would not fit, and each would shrink by itself.
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.2,
+        child: _capsule(),
+      );
+
+  Widget _capsule() => Container(
         height: height,
         padding: const EdgeInsets.all(4),
         decoration: BoxDecoration(
