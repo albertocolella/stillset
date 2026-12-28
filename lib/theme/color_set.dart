@@ -69,7 +69,10 @@ enum ColorSet {
     ground: Ground.aqua,
     work: [Color(0xFFB5FFE0), Color(0xFF45DEC6), Color(0xFF1F8FD0)],
     rest: [Color(0xFFDCCBFF), Color(0xFFB69FFF), Color(0xFF7B5CFF)],
+    accent: Color(0xFF45DEC6),
     button: [Color(0xFF17C5AD), Color(0xFF09AB96)],
+    workLight: [Color(0xFF00322F), Color(0xFF002825), Color(0xFF081D1B)],
+    restLight: [Color(0xFF2C2443), Color(0xFF221D34), Color(0xFF191624)],
     history: [Color(0xFF1F5F56), Color(0xFF329D8D)],
     danger: Color(0xFFFF7A7A),
   ),
@@ -77,13 +80,19 @@ enum ColorSet {
     free: true,
     ground: Ground.rose,
     work: [Color(0xFFFFC4B8), Color(0xFFFF7AB8), Color(0xFFB84FE0)],
+    accent: Color(0xFFFF7AB8),
     button: [Color(0xFFE663A2), Color(0xFFCC508D)],
+    workLight: [Color(0xFF3D1E30), Color(0xFF301826), Color(0xFF22141C)],
+    restLight: [Color(0xFF182A46), Color(0xFF142136), Color(0xFF111925)],
     history: [Color(0xFF6E3F57), Color(0xFFB35C86)],
     danger: Color(0xFFFF7A5C),
   ),
   orange(
     work: [Color(0xFFFFE07A), Color(0xFFFF9F45), Color(0xFFF0564A)],
+    accent: Color(0xFFFF9F45),
     button: [Color(0xFFFF9F45), Color(0xFFEE8C32)],
+    workLight: [Color(0xFF3C2917), Color(0xFF2D2014), Color(0xFF17120F)],
+    restLight: [Color(0xFF1F2A3D), Color(0xFF19212E), Color(0xFF101318)],
     history: [Color(0xFF62452C), Color(0xFFAA6E38)],
     amber: Color(0xFFFFE45C),
     danger: Color(0xFFFF6B8F),
@@ -91,13 +100,19 @@ enum ColorSet {
   violet(
     work: [Color(0xFFF0BBFF), Color(0xFFB794FF), Color(0xFF6C63FF)],
     rest: [Color(0xFFC2F7B4), Color(0xFF5FE0B0), Color(0xFF22A7B8)],
+    accent: Color(0xFFB794FF),
     button: [Color(0xFFB794FF), Color(0xFFA581F0)],
+    workLight: [Color(0xFF2D263D), Color(0xFF231E2E), Color(0xFF141218)],
+    restLight: [Color(0xFF1C362D), Color(0xFF172923), Color(0xFF0F1614)],
     history: [Color(0xFF4D4264), Color(0xFF7D68AB)],
   ),
   blue(
     work: [Color(0xFFBFECFF), Color(0xFF5CC8FF), Color(0xFF4A7DFF)],
     rest: [Color(0xFFE4F7A0), Color(0xFF8BE38B), Color(0xFF2FB98A)],
+    accent: Color(0xFF5CC8FF),
     button: [Color(0xFF5CC8FF), Color(0xFF45B2EA)],
+    workLight: [Color(0xFF1B313D), Color(0xFF16252E), Color(0xFF0F1418)],
+    restLight: [Color(0xFF253625), Color(0xFF1D291E), Color(0xFF111612)],
     history: [Color(0xFF315264), Color(0xFF4588AB)],
   );
 
@@ -106,7 +121,10 @@ enum ColorSet {
     this.ground = Ground.grey,
     required this.work,
     this.rest = const [Color(0xFF8FE3FF), Color(0xFF6EA8FF), Color(0xFF7B5CFF)],
+    required this.accent,
     required this.button,
+    required this.workLight,
+    required this.restLight,
     required this.history,
     this.amber = const Color(0xFFFFB547),
     this.danger = const Color(0xFFFF7A7A),
@@ -120,14 +138,22 @@ enum ColorSet {
 
   final Ground ground;
 
-  /// Light, main and deep: the gradient of rings and bars. The main one is
-  /// also the colour of icons, muscles and chosen things.
+  /// Light, main and deep: the gradient of rings and bars.
   final List<Color> work;
   final List<Color> rest;
+
+  /// The colour of work where there is no gradient: icons, muscles and chosen
+  /// things.
+  final Color accent;
 
   /// Top and bottom of the full buttons, close enough to be felt more than
   /// seen, and calmer than [work] because they are large.
   final List<Color> button;
+
+  /// The light at the bottom of the workout, from the edge of the screen up.
+  /// Low, so that the texts on it stay easy to read.
+  final List<Color> workLight;
+  final List<Color> restLight;
 
   /// The two middle steps of the squares in Storico.
   final List<Color> history;

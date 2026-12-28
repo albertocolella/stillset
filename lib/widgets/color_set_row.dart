@@ -120,7 +120,7 @@ class _ColorSetTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = set.work[1];
+    final color = set.accent;
     return Semantics(
       button: true,
       selected: selected,

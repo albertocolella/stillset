@@ -705,7 +705,7 @@ class WorkoutEngine {
     _pausedAt = null;
   }
 
-  /// "+30 s" on a rest.
+  /// Makes the running rest longer, or shorter.
   void addRest(Duration extra) {
     if (step?.isRest ?? false) _extra += extra;
   }
@@ -725,6 +725,19 @@ class WorkoutEngine {
     _extra += next - length;
     final set = currentSet;
     _setValue(s.exerciseIndex, s.setIndex, s.part, PlannedSet.timed(next, weightKg: set.weightKg, type: set.type));
+  }
+
+  /// Makes [left] the time to go in the running set (see [changeTime]) or
+  /// rest.
+  void setRemaining(Duration left, DateTime now) {
+    final s = step;
+    final before = remaining(now);
+    if (s == null || before == null) return;
+    if (s.isRest) {
+      addRest(left - before);
+    } else {
+      changeTime(left - before, now);
+    }
   }
 
   static const minTimed = Duration(seconds: 5);
@@ -1186,11 +1199,6 @@ Duration timeStepFor(Duration time) => switch (time.inSeconds) {
       < 15 * 60 => const Duration(minutes: 1),
       _ => const Duration(minutes: 5),
     };
-
-/// The step for a set or a rest that is running, with [left] to go. The first moments
-/// after a round time still count as that time, or a set of one minute would
-/// change its step as soon as it starts.
-Duration runningTimeStep(Duration left) => timeStepFor(left + const Duration(seconds: 10));
 
 /// [time] one step longer or shorter ([direction] 1 or -1), where it is
 /// chosen: the same steps, always landing on a round time. Under a minute it

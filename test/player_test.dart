@@ -10,6 +10,7 @@ import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 
 import 'test_locale.dart';
+import 'turn_ring_test.dart' show turnRing;
 import 'package:stillset/widgets/workout_visuals.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 import 'package:stillset/workout/session_log.dart';
@@ -163,10 +164,9 @@ void main() {
     expect(find.text('RECUPERO'), findsOneWidget);
     expect(find.text('1:00'), findsOneWidget);
 
-    expect(find.text('+30 s'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('player.addRest')));
+    // The rest's ring pulled back by six notches: 30 s more.
+    await turnRing(tester, -6);
     await wait(tester, 85);
-    expect(find.text('+15 s'), findsOneWidget, reason: 'less time left, a smaller step');
     expect(find.text('0:05'), findsOneWidget, reason: '+30 s made the rest 1:30');
     await wait(tester, 5);
     expect(find.text('obiettivo 10'), findsOneWidget);
@@ -179,12 +179,9 @@ void main() {
     await wait(tester, 65);
     expect(find.text('VAI'), findsOneWidget);
     expect(find.text('0:45'), findsWidgets);
-    await tester.tap(find.byTooltip('15 s in più'));
-    await tester.pump();
+    await turnRing(tester, -3);
     expect(find.text('1:00'), findsOneWidget);
-    // At a minute the step is bigger.
-    await tester.tap(find.byTooltip('30 s in meno'));
-    await tester.pump();
+    await turnRing(tester, 6);
     expect(find.byKey(const Key('player.time')), findsOneWidget);
     expect(find.text('0:30'), findsWidgets);
     await wait(tester, 30);

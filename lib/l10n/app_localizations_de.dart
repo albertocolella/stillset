@@ -1119,20 +1119,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get work => 'Training';
 
   @override
+  String get timeLeft => 'verbleibende Zeit';
+
+  @override
   String get rest => 'Pause';
-
-  @override
-  String get breathe => 'Durchatmen';
-
-  @override
-  String exerciseCompleted(String name) {
-    return '$name erledigt';
-  }
-
-  @override
-  String setDone(String name, int n) {
-    return '$name · Satz $n erledigt';
-  }
 
   @override
   String lastTime(String sets, String amount) {
@@ -1209,9 +1199,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get endSession => 'Training beenden';
 
   @override
-  String get next => 'Als Nächstes';
-
-  @override
   String get resume => 'Fortsetzen';
 
   @override
@@ -1222,14 +1209,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get skip => 'Überspringen';
-
-  @override
-  String get tapToAddNote => 'Tippe, um eine Notiz hinzuzufügen';
-
-  @override
-  String musclesList(String list) {
-    return 'Muskeln: $list';
-  }
 
   @override
   String get summaryTitle => 'Geschafft!';
@@ -1709,16 +1688,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get notNow => 'Nicht jetzt';
-
-  @override
-  String lessTime(String amount) {
-    return '$amount weniger';
-  }
-
-  @override
-  String moreTime(String amount) {
-    return '$amount mehr';
-  }
 
   @override
   String personalBest(String value) {

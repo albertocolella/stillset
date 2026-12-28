@@ -686,27 +686,8 @@
   "paused": "In pausa",
   "ready": "Pronto",
   "work": "Lavoro",
+  "timeLeft": "tempo che manca",
   "rest": "Recupero",
-  "breathe": "Respira",
-  "exerciseCompleted": "{name} completato",
-  "@exerciseCompleted": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "setDone": "{name} · serie {n} fatta",
-  "@setDone": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "n": {
-        "type": "int"
-      }
-    }
-  },
   "lastTime": "Ultima volta: {sets} × {amount}",
   "@lastTime": {
     "placeholders": {
@@ -789,20 +770,10 @@
     }
   },
   "endSession": "Termina allenamento",
-  "next": "Poi",
   "resume": "Riprendi",
   "pause": "Pausa",
   "back": "Indietro",
   "skip": "Salta",
-  "tapToAddNote": "Tocca per aggiungere una nota",
-  "musclesList": "Muscoli: {list}",
-  "@musclesList": {
-    "placeholders": {
-      "list": {
-        "type": "String"
-      }
-    }
-  },
   "summaryTitle": "Fatto!",
   "statTime": "tempo",
   "statExercises": "esercizi",
@@ -1066,10 +1037,6 @@
   "alertFinishedTitle": "Allenamento finito",
   "alertFinishedBody": "Apri Stillset per salvarlo",
   "notNow": "Non ora",
-  "lessTime": "{amount} in meno",
-  "@lessTime": {"placeholders": {"amount": {"type": "String"}}},
-  "moreTime": "{amount} in più",
-  "@moreTime": {"placeholders": {"amount": {"type": "String"}}},
   "personalBest": "Record: {value}",
   "@personalBest": {
     "placeholders": {

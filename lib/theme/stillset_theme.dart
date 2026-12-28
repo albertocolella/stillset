@@ -23,7 +23,7 @@ abstract final class StillsetColors {
   static Color get textTertiary => set.ground.textTertiary;
 
   static Color get workLight => set.work[0];
-  static Color get work => set.work[1];
+  static Color get work => set.accent;
   static Color get workDeep => set.work[2];
 
   static Color get restLight => set.rest[0];

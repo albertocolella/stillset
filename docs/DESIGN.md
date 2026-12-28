@@ -18,6 +18,8 @@ before you make new ones.
 - Take every colour from `StillsetColors`, never a new one written in a widget.
   The person can change the colour set, so a fixed aqua would stay aqua. For the
   same reason these colours are not `const`.
+- `ColorSet.work` is the blend of the rings; `StillsetColors.work`, the set's
+  `accent`, is the flat colour for everything else.
 - Each colour has one meaning: `work` for work, progress and the main action,
   `rest` for rests and pauses, `amber` for warnings, `danger` for errors.
 - **The bright gradients are for rings, progress bars and the logo.** Full
