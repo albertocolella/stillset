@@ -49,3 +49,7 @@ app.*.map.json
 .pro/
 lib/main_pro.dart
 .img/
+
+# The drawings of the site's demo, only added while it is published
+/site/img/disegno-*
+/.img/

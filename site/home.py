@@ -30,9 +30,12 @@ nxt='<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hi
 minus='<svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h10"></path></svg>'
 plus='<svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h10M9 4v10"></path></svg>'
 W="linear-gradient(90deg,#B5FFE0,#58CBFF)"
-# Le tre pose di ogni disegno, dall'inizio alla fine del movimento.
+# le dodici tacche del cerchio mentre lo si gira, come nell'app
+TACCHE=''.join(f'<path d="M150 30v{9 if i%3==0 else 5}" transform="rotate({i*30} 150 150)"></path>' for i in range(12))
+# Una posa ferma di ogni disegno; app.js ci mette poi tutto il movimento. I due disegni non sono qui:
+# li aggiunge site.yml quando pubblica il sito, vedi disegni.dart. Senza, il riquadro resta vuoto.
 def anim():
-    one=lambda e:''.join(f'<img class="fr posa{i}" src="/_blob/{e}{i}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">' for i in (1,2,3))
+    one=lambda e:f'<span data-disegno="{e}">'+f'<img src="/_blob/{e}" alt="" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain"></span>'
     return f'<sc-if value="{{{{ isCorsa }}}}" hint-placeholder-val="{{{{ true }}}}">{one("corsa")}</sc-if><sc-if value="{{{{ isSquat }}}}" hint-placeholder-val="{{{{ false }}}}">{one("squat")}</sc-if>'
 card=f'''<button type="button" class="apri" aria-label="{{{{ openLabel }}}}" onClick="{{{{ openDetail }}}}"><span class="figura"><span class="disegno">{anim()}</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#F4F4F5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;right:5px;bottom:5px"><path d="M8.5 1.5h4v4M12.5 1.5l-4 4M5.5 12.5h-4v-4M1.5 12.5l4-4"></path></svg></span><span class="nota">{{{{ note }}}}</span></button>'''
 detail=f'''<div class="dettaglio" role="dialog" aria-label="{{{{ exName }}}}" onKeyDown="{{{{ detailKey }}}}" style="position:absolute;inset:0;z-index:4;box-sizing:border-box;background:#050E17;padding:calc(18px + var(--su)) max(24px,calc(50% - 230px)) 24px;overflow-y:auto;overscroll-behavior:contain;clip-path:{{{{ clip }}}};visibility:{{{{ detailVis }}}};transition:clip-path .34s cubic-bezier(.2,.8,.2,1),visibility 0s linear {{{{ visDelay }}}}">
@@ -72,7 +75,7 @@ player=f'''<div class="palco {{{{ stage }}}}"><div role="group" aria-label="Prov
 <div style="{MUTED};font-size:16px;margin-top:4px">{{{{ sub }}}}</div>
 {card}</div>
 <div class="lato tempo"><div class="anello"><div class="cerchio">
-<svg viewBox="0 0 300 300" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><defs><linearGradient id="gw" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="260" y2="260" gradientTransform="rotate(90 150 150)"><stop stop-color="#B5FFE0"></stop><stop offset=".5" stop-color="#45DEC6"></stop><stop offset="1" stop-color="#1F8FD0"></stop></linearGradient><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="260" y2="260" gradientTransform="rotate(90 150 150)"><stop stop-color="#DCCBFF"></stop><stop offset=".5" stop-color="#B69FFF"></stop><stop offset="1" stop-color="#7B5CFF"></stop></linearGradient><filter id="sfuma" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="10"></feGaussianBlur></filter></defs><circle class="alone-pausa {{{{ rest }}}}" cx="150" cy="150" r="138" fill="none" stroke="#B69FFF" stroke-width="23" filter="url(#sfuma)"></circle> <circle cx="150" cy="150" r="138" fill="#06111B" stroke="#102433" stroke-width="13"></circle><circle cx="150" cy="150" r="138" fill="none" stroke="{{{{ stroke }}}}" stroke-width="13" stroke-linecap="round" stroke-dasharray="{{{{ dash }}}}" opacity="{{{{ arcOn }}}}" transform="rotate(-90 150 150)"></circle><circle cx="150" cy="12" r="{{{{ knob }}}}" fill="#FFFFFF" transform="rotate({{{{ turned }}}} 150 150)"></circle></svg>
+<svg viewBox="0 0 300 300" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;overflow:visible"><defs><linearGradient id="gw" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="260" y2="260"><stop stop-color="#B5FFE0"></stop><stop offset=".5" stop-color="#45DEC6"></stop><stop offset="1" stop-color="#1F8FD0"></stop></linearGradient><linearGradient id="gr" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="260" y2="260"><stop stop-color="#DCCBFF"></stop><stop offset=".5" stop-color="#B69FFF"></stop><stop offset="1" stop-color="#7B5CFF"></stop></linearGradient><filter id="sfuma" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="10"></feGaussianBlur></filter></defs><circle class="alone-pausa {{{{ rest }}}}" cx="150" cy="150" r="138" fill="none" stroke="#B69FFF" stroke-width="23" filter="url(#sfuma)"></circle> <circle cx="150" cy="150" r="138" fill="#06111B" stroke="#102433" stroke-width="13"></circle><circle cx="150" cy="150" r="138" fill="none" stroke="{{{{ stroke }}}}" stroke-width="13" opacity="{{{{ whole }}}}"></circle><path d="{{{{ arc }}}}" fill="none" stroke="{{{{ stroke }}}}" stroke-width="13" stroke-linecap="round" opacity="{{{{ arcOn }}}}"></path><g opacity="{{{{ dial }}}}" stroke="#8496A4" stroke-width="2" stroke-linecap="round">{TACCHE}</g><circle cx="150" cy="12" r="{{{{ knob }}}}" fill="#FFFFFF" transform="rotate({{{{ turned }}}} 150 150)"></circle></svg>
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px">
 <div style="font-weight:600;font-size:max(16px,calc(var(--d) * .08));color:{{{{ phaseInk }}}}">{{{{ phase }}}}</div>
 <div style="display:flex;align-items:center;justify-content:center;gap:10px"><sc-if value="{{{{ reps }}}}" hint-placeholder-val="{{{{ false }}}}">{btn("Una ripetizione in meno","less",minus,rip).replace("<button ",'<button class="meno" ')}</sc-if><div class="numero">{{{{ big }}}}</div><sc-if value="{{{{ reps }}}}" hint-placeholder-val="{{{{ false }}}}">{btn("Una ripetizione in più","more",plus,rip).replace("<button ",'<button class="piu" ')}</sc-if></div>
@@ -353,17 +356,9 @@ strong{font-weight:600;color:#F4F4F5}
 .aperta :is(.marchio-cerchio path,.marchio-nome,.frase,.alone){animation:none}
 ::selection{background:#58CBFF;color:#02070C}
 input::placeholder{color:#A2B1BD}
-.fr{opacity:0}
-.posa1{opacity:1}
-@keyframes posa1{0%{opacity:1}25%,100%{opacity:0}}
-@keyframes posa2{0%{opacity:0}25%{opacity:1}50%{opacity:0}75%,100%{opacity:1}}
-@keyframes posa3{0%{opacity:0}50%{opacity:1}75%,100%{opacity:0}}
-@media (prefers-reduced-motion:no-preference){
-.fr{animation:2.4s step-end infinite}
-.posa1{animation-name:posa1}
-.posa2{animation-name:posa2}
-.posa3{animation-name:posa3}
-}
+[data-disegno] svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#F4F4F5;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.disegno{container-type:size}
+@container (max-width:100px){[data-disegno] svg{stroke-width:5}}
 @media (prefers-reduced-motion:reduce){.dettaglio{transition:none!important}}
 .apri:hover{border-color:#5C707F!important}
 a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #B69FFF;outline-offset:3px}
@@ -371,7 +366,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{o
 
 IMG = {
     "976f0cf35714272cba3fd4d0bcacd6c8": "settimana.jpg", "a28957860336ac11356616f26713328e": "routine.jpg", "62370327f82beb2ac1bd3565afd7f3fe": "storico.jpg",
-    **{f"{e}{i}": f"disegno-{e}-{i}.svg" for e in ("corsa", "squat") for i in (1, 2, 3)},
+    "corsa": "disegno-corsa.svg", "squat": "disegno-squat.svg",
 }
 QUI = pathlib.Path(__file__).parent
 # cambia quando cambia app.js, cosi' il browser non tiene quello vecchio

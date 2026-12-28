@@ -1,7 +1,7 @@
 name: Site
 
-# Publishes the site/ folder on GitHub Pages. It has no access to the app's
-# secrets. Settings > Pages > Source has to be "GitHub Actions".
+# Publishes the site/ folder on GitHub Pages. The only secret it reads is the
+# one for the drawings. Settings > Pages > Source has to be "GitHub Actions".
 on:
   push:
     branches: [main]
@@ -35,8 +35,37 @@ jobs:
           persist-credentials: false
       - name: Privacy pages from docs/
         run: python3 site/build.py
+      # The two exercises of the demo, and no others: they are not open source
+      # and stay in the private stillset-img repository. The token has
+      # contents read-only there. Without them nothing is published, so the
+      # site online keeps its drawings.
+      - name: Check that the drawings can be read
+        env:
+          IMG_TOKEN: ${{ secrets.STILLSET_IMG_TOKEN }}
+        run: |
+          if [ -z "$IMG_TOKEN" ]; then
+            echo "::error::The site's demo needs the secret STILLSET_IMG_TOKEN"
+            exit 1
+          fi
+      - name: Check out the drawings of the demo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: albertocolella/stillset-img
+          token: ${{ secrets.STILLSET_IMG_TOKEN }}
+          path: .img
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /drawings/Running_Treadmill.json
+            /drawings/Barbell_Squat.json
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          cache: true
+      - name: Add them to the site
+        run: dart site/disegni.dart .img/drawings site/img
       - name: Leave out what only builds the pages
-        run: rm site/*.py site/lingue.txt site/README.md
+        run: rm site/*.py site/*.dart site/lingue.txt site/README.md
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site
