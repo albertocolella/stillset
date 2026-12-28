@@ -29,6 +29,7 @@ class ExerciseDetailScreen extends StatefulWidget {
     required this.exercise,
     required this.catalogEntry,
     required this.header,
+    this.goal,
     this.onNote,
     this.onSwap,
     this.original,
@@ -40,11 +41,16 @@ class ExerciseDetailScreen extends StatefulWidget {
         onNote = null,
         onSwap = null,
         original = null,
+        goal = null,
         header = '';
 
   final RoutineExercise? exercise;
   final Exercise? catalogEntry;
   final String header;
+
+  /// In the workout, what the set asks for. It stays in the bar, in sight also
+  /// further down the page.
+  final String? goal;
 
   /// Whether it is already chosen in the list; null when there is nothing to
   /// choose it for, as in the workout.
@@ -138,7 +144,19 @@ class _ExerciseDetailScreenState extends State<ExerciseDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
-        title: Text(widget.header, style: StillsetFonts.label()),
+        title: widget.goal == null
+            ? Text(widget.header, style: StillsetFonts.label())
+            : FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(widget.goal!, key: const Key('detail.goal'), style: StillsetFonts.heading(22)),
+                    const SizedBox(height: 2),
+                    Text(widget.header, style: StillsetFonts.label()),
+                  ],
+                ),
+              ),
         centerTitle: true,
         leading: IconButton(
           tooltip: l.close,

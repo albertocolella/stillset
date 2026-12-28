@@ -766,6 +766,25 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     }
   }
 
+  /// The set to do, "Serie 2 di 4", with its side if it has one.
+  String _setNow() {
+    final step = _engine.step!;
+    final e = _engine.currentExercise.exercise;
+    final set = l.setOfLong(step.setIndex + 1, e.sets.length);
+    return step.side == null ? set : '$set · ${l.sideShort(step.side!, e.limb)}';
+  }
+
+  /// What the set asks for, "10 ripetizioni · 50 kg", to read beside the
+  /// drawing.
+  String _goal() {
+    final set = _engine.currentSet;
+    final alternating = _engine.currentExercise.exercise.isAlternating && _engine.step?.side == null;
+    return [
+      if (set.reps case final reps?) alternating ? fmt.eachSide(reps) : l.repCount(reps) else Fmt.duration(set.duration!),
+      if (set.weightKg case final kg?) fmt.weight(kg, widget.units),
+    ].join(' · ');
+  }
+
   Future<void> _openDetail() async {
     _endTurn();
     final wasPaused = _engine.isPaused;
@@ -777,7 +796,8 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         builder: (_) => ExerciseDetailScreen(
           exercise: current,
           catalogEntry: AppScope.of(context).exerciseById(current.exerciseId),
-          header: '${_exerciseCounter()} · ${l.paused}'.toUpperCase(),
+          header: '${_setNow()} · ${l.paused}'.toUpperCase(),
+          goal: _goal(),
           original: session.isSwapped ? session.planned : null,
           onSwap: _engine.canSwap ? _swap : null,
           // The note is the routine's: not for an exercise of today only.
