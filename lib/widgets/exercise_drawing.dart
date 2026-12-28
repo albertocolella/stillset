@@ -22,7 +22,7 @@ import 'drawing_motion.dart';
 /// stillset_drawings package, which the Play Store build adds; a build from
 /// this repository alone finds none and shows the placeholders.
 class ExerciseDrawingData {
-  ExerciseDrawingData({required this.female, required this.male, this.mapCorner = Alignment.topRight, this.mapSize = 1});
+  ExerciseDrawingData({required this.female, required this.male, this.mapCorner = Alignment.topRight, this.mapSize = 1, this.loops = false});
 
   /// The canvas the paths are drawn on.
   static const canvas = 512.0;
@@ -37,6 +37,10 @@ class ExerciseDrawingData {
   /// it can be there: 1 is the usual size.
   final Alignment mapCorner;
   final double mapSize;
+
+  /// Whether the first pose follows the last, as in running: going back would
+  /// show it in reverse.
+  final bool loops;
 
   List<DrawingPose> framesFor(Sex? sex) => sex == Sex.female ? female : male;
 
@@ -71,6 +75,7 @@ class ExerciseDrawingData {
         _ => Alignment.topRight,
       },
       mapSize: (size as num).toDouble(),
+      loops: json['loop'] == true,
     );
   }
 
@@ -135,8 +140,9 @@ class DrawingPose {
 }
 
 /// The drawing of an exercise, moving back and forth between its poses, or
-/// [placeholder] without one. Still when the phone's animations are off, or
-/// with [still], which shows the end of the movement.
+/// round and round when they are a whole turn, or [placeholder] without one.
+/// Still when the phone's animations are off, or with [still], which shows the
+/// end of the movement.
 class ExerciseDrawing extends StatefulWidget {
   const ExerciseDrawing({
     super.key,
@@ -158,7 +164,8 @@ class ExerciseDrawing extends StatefulWidget {
   final ExerciseTempo tempo;
 
   /// Fills in the movement between the poses, for large pictures: small ones
-  /// don't show the difference. Quick exercises do without.
+  /// don't show the difference. Quick exercises do without, and
+  /// so do whole turns, which have poses enough.
   final bool smooth;
 
   /// The exercise whose muscles a small figure in a corner sums up; null for
@@ -173,7 +180,9 @@ class ExerciseDrawing extends StatefulWidget {
   /// Where the movement is at [t], from 0 to 1 along the cycle of [tempo]: 0 is
   /// the first of the [poses], 1 the second and so on. It slows down where it
   /// turns, like a real one, and half way too when there are two movements.
-  static double placeAt(double t, int poses, ExerciseTempo tempo) {
+  /// With [loops] it goes on from the last to the first, always at one speed.
+  static double placeAt(double t, int poses, ExerciseTempo tempo, {bool loops = false}) {
+    if (loops) return t % 1 * poses;
     final way = 1 - (1 - 2 * t).abs();
     double ease(double x) => (1 - math.cos(x * math.pi)) / 2;
     final done = switch (tempo) {
@@ -214,11 +223,6 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
       _looked = false;
       _load();
     }
-    if (old.tempo != widget.tempo) {
-      _controller
-        ..stop()
-        ..duration = widget.tempo.cycle;
-    }
     _animate();
   }
 
@@ -240,8 +244,15 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
       _controller.value = 0;
       return;
     }
+    final loops = _data!.loops;
+    final cycle = loops ? ExerciseTempo.turn : widget.tempo.cycle;
+    if (_controller.duration != cycle) {
+      _controller
+        ..stop()
+        ..duration = cycle;
+    }
     if (!_controller.isAnimating) _controller.repeat();
-    if (widget.smooth && widget.tempo != ExerciseTempo.quick) unawaited(_fillIn(_data!.framesFor(widget.sex)));
+    if (widget.smooth && !loops && widget.tempo != ExerciseTempo.quick) unawaited(_fillIn(_data!.framesFor(widget.sex)));
   }
 
   /// Works out the movement between [frames], aside: it takes about a second,
@@ -259,10 +270,10 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
   static Future<List<Steps?>> _stepsAside(List<List<String>> poses) => Isolate.run(() => stepsBetween(poses));
 
   DrawingPose _poseNow(List<DrawingPose> frames) {
-    final place = ExerciseDrawing.placeAt(_controller.value, frames.length, widget.tempo);
+    final place = ExerciseDrawing.placeAt(_controller.value, frames.length, widget.tempo, loops: _data!.loops);
     final i = place.floor(), part = place - i;
     final steps = identical(frames, _stepsOf) ? _steps : null;
-    if (steps == null || i >= steps.length || steps[i] == null) return frames[place.round()];
+    if (steps == null || i >= steps.length || steps[i] == null) return frames[place.round() % frames.length];
     final (:there, :back) = steps[i]!;
     return part < .5 ? frames[i].towards(there, part) : frames[i + 1].towards(back, 1 - part);
   }

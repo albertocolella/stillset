@@ -20,6 +20,10 @@ enum ExerciseTempo {
 
   final Duration cycle;
 
+  /// A whole turn of the drawings that go round, like a stride with both legs:
+  /// a little slower than a real one, to see how it is done.
+  static const turn = Duration(milliseconds: 1600);
+
   static ExerciseTempo of(Exercise? exercise) {
     if (exercise == null) return steady;
     final id = exercise.id;
