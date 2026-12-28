@@ -109,9 +109,4 @@ void main() {
     final more = HistoryStats([...stats.sessions, session(DateTime(2026, 12, 21, 18))], plan: plan);
     expect(more.currentStreak(DateTime(2026, 12, 21, 20)), 3);
   });
-
-  test('heatmap levels grow with the sets of the day', () {
-    expect(stats.setsPerDay()[DateTime(2026, 12, 17)], 4);
-    expect([0, 4, 12, 25].map(HistoryStats.level), [0, 1, 2, 3]);
-  });
 }

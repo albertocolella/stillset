@@ -8,6 +8,7 @@ import '../pro/pro.dart';
 import '../pro/pro_screen.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/backup_actions.dart';
+import '../widgets/above_ring.dart';
 import '../widgets/common.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
@@ -171,7 +172,6 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
     final here = draft == null ? day.plan.routineIds : draft.ids;
     final inDay = [for (final id in here) ?state.routineById(id)];
     final others = [for (final r in state.routines) if (!here.contains(r.id)) r];
-    final textScale = MediaQuery.textScalerOf(context).scale(10) / 10;
 
     Widget row(Routine r) => RoutineRow(
           key: ValueKey('row-${r.id}'),
@@ -319,23 +319,13 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                   child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 200),
                     opacity: draft == null ? 1 : .3,
-                    child: ConstrainedBox(
-                      // The ring is where the workout has it.
-                      constraints: BoxConstraints(
-                        minHeight: PlayerScreen.ringTop(textScale) - HomeTabs.height - HomeTabs.top,
-                      ),
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        heightFactor: 1,
-                        child: Padding(padding: const EdgeInsets.fromLTRB(0, 8, 0, 6), child: card),
-                      ),
-                    ),
+                    child: AboveRing(taken: HomeTabs.height + HomeTabs.top, child: card),
                   ),
                 ),
                 Center(
                   key: _ringKey,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 300),
+                    constraints: const BoxConstraints(maxWidth: FillingRing.maxWidth),
                     child: WeekRing(
                       key: const Key('week.ring'),
                       letters: [for (var d = 1; d <= 7; d++) fmt.weekdayLetter(d)],

@@ -115,7 +115,7 @@ void main() {
     }
 
     Future<void> everyTab(ColorSet shown, ColorSet gone) async {
-      for (final tab in [2, 1, 0]) {
+      for (final tab in [3, 2, 1, 0]) {
         await tester.tap(homeTab(tab));
         await tester.pumpAndSettle();
         expect(await pixels(tester, shown.accent), greaterThan(0), reason: 'tab $tab');
@@ -127,7 +127,7 @@ void main() {
     }
 
     Future<void> openProfile() async {
-      await tester.tap(homeTab(2));
+      await tester.tap(homeTab(3));
       await tester.pumpAndSettle();
     }
 

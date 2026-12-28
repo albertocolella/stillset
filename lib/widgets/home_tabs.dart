@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
@@ -11,6 +13,7 @@ class HomeTabs extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   static const height = 48.0;
+  static const _size = 14.0;
 
   /// Over them.
   static const top = 12.0;
@@ -19,12 +22,36 @@ class HomeTabs extends StatelessWidget {
   // Past a point larger words would not fit, and each would shrink by itself.
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
         maxScaleFactor: 1.2,
-        child: _capsule(),
+        child: LayoutBuilder(builder: _capsule),
       );
 
-  Widget _capsule() => Container(
+  static const _padding = 8.0;
+
+  TextStyle _style(BuildContext context, double size, Color color) => StillsetFonts.weight(
+        DefaultTextStyle.of(context).style.copyWith(fontSize: size, color: color),
+        FontWeight.w600,
+      );
+
+  /// Each tab is as wide as its word asks, and all the words shrink alike
+  /// when they are too many for the screen.
+  Widget _capsule(BuildContext context, BoxConstraints box) {
+    const inset = 4.0;
+    final widths = [
+      for (final label in labels)
+        TextPainter.computeWidth(
+          text: TextSpan(text: label, style: _style(context, _size, StillsetColors.work)),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+        ),
+    ];
+    final words = widths.fold(0.0, (a, b) => a + b);
+    final room = box.maxWidth - 2 * (inset + 1) - labels.length * 2 * _padding;
+    // A little less than what fits, for the rounding of the letters.
+    final size = _size * math.min(1, room * .98 / words);
+    final spare = math.max(0.0, room - words) / labels.length;
+    return Container(
         height: height,
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(inset),
         decoration: BoxDecoration(
           border: Border.all(color: StillsetColors.border),
           borderRadius: BorderRadius.circular(height / 2),
@@ -33,6 +60,7 @@ class HomeTabs extends StatelessWidget {
           children: [
             for (final (i, label) in labels.indexed)
               Expanded(
+                flex: ((widths[i] * size / _size + 2 * _padding + spare) * 100).round(),
                 child: Semantics(
                   button: true,
                   selected: i == selected,
@@ -42,7 +70,7 @@ class HomeTabs extends StatelessWidget {
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 160),
                       alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: _padding),
                       decoration: BoxDecoration(
                         color: i == selected ? StillsetColors.work.withValues(alpha: .17) : Colors.transparent,
                         borderRadius: BorderRadius.circular(height / 2),
@@ -51,13 +79,7 @@ class HomeTabs extends StatelessWidget {
                         fit: BoxFit.scaleDown,
                         child: Text(
                           label,
-                          style: StillsetFonts.weight(
-                            TextStyle(
-                              fontSize: 14,
-                              color: i == selected ? StillsetColors.work : StillsetColors.textSecondary,
-                            ),
-                            FontWeight.w600,
-                          ),
+                          style: _style(context, size, i == selected ? StillsetColors.work : StillsetColors.textSecondary),
                         ),
                       ),
                     ),
@@ -67,4 +89,5 @@ class HomeTabs extends StatelessWidget {
           ],
         ),
       );
+  }
 }

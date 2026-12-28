@@ -146,7 +146,7 @@ enum ColorSet {
   final List<Color> workLight;
   final List<Color> restLight;
 
-  /// The two middle steps of the squares in Storico.
+  /// The bars of the other weeks in Storico, and a brighter step.
   final List<Color> history;
   final Color amber;
   final Color danger;

@@ -197,7 +197,7 @@ void main() {
       );
       await open('tutorial', TutorialIntroScreen(onStart: () {}));
       await open('week', home(), scroll: true);
-      for (final (name, tab) in [('history', l.tabHistory), ('profile', l.tabProfile)]) {
+      for (final (name, tab) in [('exercises', l.tabExercises), ('history', l.tabHistory), ('profile', l.tabProfile)]) {
         place = name;
         await pump(home());
         await tester.pump(const Duration(milliseconds: 400));

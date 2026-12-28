@@ -82,6 +82,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tabWeek => 'Settimana';
 
   @override
+  String get tabExercises => 'Esercizi';
+
+  @override
   String get tabHistory => 'Storico';
 
   @override
@@ -268,9 +271,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get thisWeekOnlyTag => 'solo questa settimana';
-
-  @override
-  String get sessions => 'Sessioni';
 
   @override
   String get linkToNext => 'Collega al successivo';
@@ -1233,9 +1233,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get profileTitle => 'Profilo e impostazioni';
-
-  @override
   String get sectionApp => 'App';
 
   @override
@@ -1284,14 +1281,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get languageFrench => 'Français';
 
   @override
-  String get historyTitle => 'Storico';
-
-  @override
-  String lastWeeks(int count) {
-    return 'Ultime $count settimane';
-  }
-
-  @override
   String streakWeeks(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1308,7 +1297,32 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get statWorkouts => 'allenamenti';
+  String ofPlanned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'di $count previsti',
+      one: 'di 1 previsto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String workoutsWord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'allenamenti',
+      one: 'allenamento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get weekRecap => 'Riepilogo della settimana';
+
+  @override
+  String get allWorkouts => 'Tutti gli allenamenti';
 
   @override
   String get statVolume => 'volume';
@@ -1398,9 +1412,6 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get openWeekRecap => 'Apri il riepilogo della settimana';
 
   @override
   String get ongoingChannel => 'Allenamento in corso';
@@ -2084,16 +2095,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get linkToNextHint =>
       'Superserie: si alternano serie per serie, senza recupero';
-
-  @override
-  String get anotherRoundTitle => 'Un altro giro?';
-
-  @override
-  String get anotherRoundHint =>
-      'Ripeti la routine da capo: le serie si aggiungono a questo allenamento.';
-
-  @override
-  String get anotherRound => 'Fai un altro giro';
 
   @override
   String updateRoutineTitle(int count) {

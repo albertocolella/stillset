@@ -84,19 +84,6 @@ class HistoryStats {
     ];
   }
 
-  /// Sets done per day, for the heatmap.
-  Map<DateTime, int> setsPerDay() {
-    final map = <DateTime, int>{};
-    for (final s in sessions) {
-      final d = _day(s.startedAt);
-      map[d] = (map[d] ?? 0) + s.workSetCount;
-    }
-    return map;
-  }
-
-  /// 0 for nothing, then 1 to 3 as more sets were done that day.
-  static int level(int sets) => sets == 0 ? 0 : (sets < 10 ? 1 : (sets < 20 ? 2 : 3));
-
   /// Weeks in a row with at least one workout, counting back from the week
   /// of [monday]. The current week counts only once it has a workout. A week
   /// without any that a pause falls in suspends the count: it adds nothing

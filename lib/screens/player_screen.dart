@@ -19,6 +19,7 @@ import '../models/routine.dart';
 import '../models/workout_prefs.dart';
 import '../theme/stillset_theme.dart';
 import '../l10n/app_localizations.dart';
+import '../widgets/above_ring.dart';
 import '../widgets/common.dart';
 import '../widgets/confetti.dart';
 import '../widgets/exercise_drawing.dart';
@@ -2146,6 +2147,8 @@ class WorkoutSummaryScreen extends StatelessWidget {
   /// Starts one more round of the same routines; null hides the offer.
   final VoidCallback? onAnotherRound;
 
+  static const _top = 12.0;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -2155,6 +2158,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
     // asks for fewer animations. A new record makes a bigger burst.
     final complete = log.sets.isNotEmpty && log.completedExercises >= log.plannedExercises;
     final confetti = complete && !MediaQuery.disableAnimationsOf(context);
+    final small = MediaQuery.sizeOf(context).height < 700;
     return Scaffold(
       body: Stack(
         children: [
@@ -2164,7 +2168,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
             ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 48, 20, 16),
+              padding: const EdgeInsets.fromLTRB(20, _top, 20, 16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -2173,16 +2177,42 @@ class WorkoutSummaryScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          WholeWords(l.summaryTitle, style: StillsetFonts.heading(44)),
-                          const SizedBox(height: 6),
-                          Text(log.title, style: TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
-                          const SizedBox(height: 32),
-                          Row(
-                            children: [
-                              _Stat(value: minutes, label: l.statTime),
-                              _Stat(value: '${log.completedExercises}/${log.plannedExercises}', label: l.statExercises),
-                              _Stat(value: '${log.workSetCount}', label: l.statSets),
-                            ],
+                          AboveRing(
+                            taken: _top,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  WholeWords(l.summaryTitle, style: StillsetFonts.heading(40)),
+                                  const SizedBox(height: 8),
+                                  Text(log.title, style: StillsetFonts.heading(20)),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${log.completedExercises}/${log.plannedExercises} ${l.statExercises} · '
+                                    '${log.workSetCount} ${l.statSets}',
+                                    style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          // It closes whatever was done: a workout ended early
+                          // is done too.
+                          FillingRing(
+                            key: const Key('summary.ring'),
+                            progress: log.sets.isEmpty ? 0 : 1,
+                            // On a short phone a question under it would go
+                            // unseen.
+                            width: small && (changes.isNotEmpty || records.isNotEmpty) ? 170 : FillingRing.maxWidth,
+                            colors: RingColors.work,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(minutes, style: StillsetFonts.heading(60)),
+                                Text(l.statTime, style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+                              ],
+                            ),
                           ),
                           if (log.sets.isEmpty) ...[
                             const SizedBox(height: 24),
@@ -2204,6 +2234,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                  const SizedBox(height: 10),
                   ..._buttons(context),
                 ],
               ),
@@ -2215,8 +2246,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
   }
 
   /// "Chiudi" is the full one, as the workout is over; one more round is
-  /// outlined. When there are changes to save they leave room for them: side
-  /// by side, or one above the other with large text.
+  /// outlined. Side by side, or one above the other with large text.
   List<Widget> _buttons(BuildContext context) {
     final l = context.l10n;
     const size = Size.fromHeight(56);
@@ -2229,7 +2259,6 @@ class WorkoutSummaryScreen extends StatelessWidget {
     );
     final again = onAnotherRound;
     if (again == null) return [close];
-    final small = changes.isNotEmpty;
     final round = OutlinedButton.icon(
       key: const Key('summary.anotherRound'),
       onPressed: again,
@@ -2240,20 +2269,14 @@ class WorkoutSummaryScreen extends StatelessWidget {
         foregroundColor: StillsetColors.textPrimary,
         side: BorderSide(color: StillsetColors.textTertiary),
       ),
-      label: Text(small ? l.anotherRoundShort : l.anotherRound),
+      label: Text(l.anotherRoundShort),
     );
-    if (small && MediaQuery.textScalerOf(context).scale(14) <= 14 * 1.3) {
+    if (MediaQuery.textScalerOf(context).scale(14) <= 14 * 1.3) {
       return [
         Row(children: [Expanded(child: round), const SizedBox(width: 10), Expanded(child: close)]),
       ];
     }
     return [
-      if (!small) ...[
-        Text(l.anotherRoundTitle, style: StillsetFonts.heading(24)),
-        const SizedBox(height: 4),
-        Text(l.anotherRoundHint, style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
-        const SizedBox(height: 16),
-      ],
       round,
       const SizedBox(height: 10),
       close,
@@ -2319,27 +2342,6 @@ class _RecordsCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
-
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Padding(
-      padding: const EdgeInsets.only(right: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: StillsetFonts.heading(32))),
-          WholeWords(label.toUpperCase(), style: StillsetFonts.label()),
-        ],
-      ),
-    ),
-  );
 }
 
 enum _MiniState { ready, work, reps, rest, paused, warmUpDone }

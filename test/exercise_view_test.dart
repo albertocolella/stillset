@@ -281,4 +281,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ExerciseConfigScreen), findsOneWidget);
   });
+
+  testWidgets('the Esercizi tab only looks: a tap opens the exercise, with nothing to add', (tester) async {
+    final state = AppState(
+      catalog: ExerciseCatalog(const []),
+      store: MemoryStore(),
+      data: StoredData(customExercises: const [
+        Exercise(id: 'custom_1', name: 'Sandbag squat', primaryMuscles: [Muscle.quadriceps], custom: true),
+      ]),
+    );
+    await tester.pumpWidget(AppScope(
+      state: state,
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: const Scaffold(body: ExercisePickerScreen.browsing()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.add_rounded), findsNothing);
+
+    await tester.tap(find.text('Sandbag squat'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ExerciseDetailScreen), findsOneWidget);
+    expect(find.text('Add exercise'), findsNothing);
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('Sandbag squat'), findsOneWidget);
+    expect(find.textContaining('Add 1'), findsNothing);
+  });
 }

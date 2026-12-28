@@ -334,6 +334,8 @@ void main() {
 
     List<PlannedSet> sets(int i) => state.routineById('r')!.exercises[i].sets;
     Future<void> toggle(int i) async {
+      await tester.ensureVisible(find.byKey(Key('summary.change.r.$i')));
+      await tester.pump();
       await tester.tap(find.byKey(Key('summary.change.r.$i')));
       await tester.pumpAndSettle();
     }
@@ -428,7 +430,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 650));
       await tester.pump(const Duration(milliseconds: 650));
     });
-    expect(find.text('Un altro giro?'), findsOneWidget);
+    expect(find.text('Un altro giro'), findsOneWidget);
     expect(find.byKey(const Key('summary.routineChanges')), findsNothing);
   });
 }

@@ -370,7 +370,10 @@ class Fmt {
     return '${w[0].toUpperCase()}${w.substring(1)} ${d.day}';
   }
 
-  /// Short month name for the heatmap ("dic", "Dec").
+  /// "dicembre 2026", over the workouts of a month.
+  String monthOf(DateTime d) => DateFormat.yMMMM(locale).format(d);
+
+  /// Short month name for the weeks of Storico ("dic", "Dec").
   String monthShort(DateTime d) => DateFormat.MMM(locale).format(d).replaceAll('.', '');
 
   /// Elapsed workout time: "12:48" or "1:02:05".

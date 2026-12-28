@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
@@ -7,16 +11,20 @@ import '../pro/pro.dart';
 import '../pro/pro_features.dart';
 import '../pro/pro_screen.dart';
 import '../theme/stillset_theme.dart';
+import '../widgets/above_ring.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
+import '../widgets/home_tabs.dart';
+import '../widgets/workout_visuals.dart';
 import '../workout/session_log.dart';
 import 'session_detail_screen.dart';
 import 'week_recap_screen.dart';
 import '../widgets/whole_words.dart';
 
-/// The Storico tab: a heatmap of the last weeks, the week's numbers and the
-/// list of workouts.
-class HistoryScreen extends StatelessWidget {
+/// The Storico tab: a week in the ring, done out of planned, its numbers and
+/// its workouts. The bars below are the last weeks, and a finger on them
+/// chooses which one to look at.
+class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key, required this.units, this.clock = DateTime.now});
 
   final UnitSystem units;
@@ -24,75 +32,302 @@ class HistoryScreen extends StatelessWidget {
   /// Fixed in tests.
   final DateTime Function() clock;
 
-  static const weeks = 17;
+  static const weeks = 16;
+
+  @override
+  State<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProviderStateMixin {
+  /// The Monday of the week chosen; null for the last one worth showing.
+  DateTime? _picked;
+
+  /// The ring fills, then the rest comes in.
+  late final _enter = AnimationController(vsync: this, duration: const Duration(milliseconds: 250));
+  Timer? _wait;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _enter.value = 1;
+    } else {
+      _wait ??= Timer(FillingRing.time * .7, _enter.forward);
+    }
+  }
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    _enter.dispose();
+    super.dispose();
+  }
+
+  void _open(WidgetBuilder page, {bool dialog = false}) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: dialog, builder: page));
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final state = AppScope.of(context);
-    final now = clock();
+    final units = widget.units;
+    final thisWeek = weekStart(widget.clock());
+    final first = addDays(thisWeek, -7 * (HistoryScreen.weeks - 1));
     final stats = HistoryStats(state.sessions, plan: state.weekPlan);
-    final summary = stats.week(stats.lastTrainedWeek(now));
-    final streak = stats.currentStreak(now);
-    final list = stats.sessions.reversed.toList();
+    final last = stats.lastTrainedWeek(widget.clock());
+    // Someone back after months starts from now.
+    final monday = _picked ?? (stats.sessions.isEmpty || last.isBefore(first) ? thisWeek : last);
+    final summary = stats.week(monday);
+    final done = summary.sessions.length;
+    final planned = summary.planned;
+    // Half a week is not less than a whole one.
+    final change = monday == thisWeek ? null : summary.volumeChange;
+    final ofWeek = monday == thisWeek ? l.thisWeek : l.weekOf(fmt.weekRange(monday));
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       children: [
-        Text(l.historyTitle, style: StillsetFonts.heading(32)),
-        const SizedBox(height: 18),
-        SurfaceCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 12,
-                runSpacing: 4,
-                children: [
-                  Text(l.lastWeeks(weeks).toUpperCase(), style: StillsetFonts.label()),
-                  if (streak > 0)
-                    Text(l.streakWeeks(streak), style: TextStyle(fontSize: 12, color: StillsetColors.work)),
-                ],
-              ),
-              const SizedBox(width: double.infinity, height: 14),
-              _Heatmap(stats: stats, today: now, weeks: weeks),
-            ],
+        FadeTransition(
+          opacity: _enter,
+          child: AboveRing(
+            taken: HomeTabs.height + HomeTabs.top,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ofWeek.toUpperCase(),
+                  style: StillsetFonts.label(color: monday == thisWeek ? StillsetColors.work : null),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _Figure(value: Fmt.hoursMinutes(summary.activeTime), label: l.statTime),
+                    _Figure(
+                      value: fmt.volume(summary.volumeKg, units),
+                      label: change == null ? l.statVolume : l.volumeChange(fmt.percentChange(change)),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        FillingRing(
+          key: const Key('history.ring'),
+          progress: done == 0
+              ? 0
+              : planned == 0
+                  ? 1
+                  : done / planned,
+          colors: RingColors.work,
+          child: FadeTransition(
+            opacity: _enter,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text('$done', style: StillsetFonts.heading(68)),
+                Text(
+                  planned == 0 ? l.workoutsWord(done) : l.ofPlanned(planned),
+                  style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 14),
-        _WeekCard(
-          summary: summary,
-          units: units,
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              fullscreenDialog: true,
-              builder: (_) => WeekRecapScreen(summary: summary, units: units),
-            ),
+        FadeTransition(
+          opacity: _enter,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (stats.sessions.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(l.noSessions, style: TextStyle(color: StillsetColors.textSecondary)),
+                )
+              else ...[
+                _Weeks(
+                  counts: [
+                    for (var w = 0; w < HistoryScreen.weeks; w++) stats.inWeek(addDays(first, 7 * w)).length,
+                  ],
+                  first: first,
+                  selected: (HistoryScreen.weeks - 1 - (thisWeek.difference(monday).inHours / (24 * 7)).round())
+                      .clamp(0, HistoryScreen.weeks - 1),
+                  onSelect: (w) => setState(() => _picked = addDays(first, 7 * w)),
+                ),
+                const SizedBox(height: 10),
+                for (final s in summary.sessions)
+                  _SessionRow(
+                    session: s,
+                    label: fmt.dayShort(s.startedAt),
+                    onTap: () => _open((_) => SessionDetailScreen(session: s, units: units)),
+                  ),
+                if (done > 0)
+                  _LinkRow(
+                    key: const Key('history.week'),
+                    title: l.weekRecap,
+                    detail: l.streakWeeks(summary.streak),
+                    onTap: () => _open((_) => WeekRecapScreen(summary: summary, units: units), dialog: true),
+                  ),
+                _LinkRow(
+                  key: const Key('history.all'),
+                  title: l.allWorkouts,
+                  onTap: () => _open((_) => _AllWorkoutsScreen(units: units)),
+                ),
+                const _ProgressRow(),
+              ],
+            ],
           ),
         ),
-        if (list.isNotEmpty) const _ProgressRow(),
-        const SizedBox(height: 24),
-        SectionLabel(l.sessions),
-        const SizedBox(height: 6),
-        if (list.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text(l.noSessions, style: TextStyle(color: StillsetColors.textSecondary)),
-          ),
-        for (final s in list.take(60))
-          _SessionRow(
-            session: s,
-            label: fmt.dayShort(s.startedAt),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => SessionDetailScreen(session: s, units: units),
-              ),
+      ],
+    );
+  }
+}
+
+/// One bar a week, as high as its workouts are many. A finger slides along
+/// them; for screen readers it is a slider.
+class _Weeks extends StatelessWidget {
+  const _Weeks({required this.counts, required this.first, required this.selected, required this.onSelect});
+
+  /// Workouts of each week, the oldest first.
+  final List<int> counts;
+
+  /// The Monday of the first one.
+  final DateTime first;
+  final int selected;
+  final ValueChanged<int> onSelect;
+
+  static const _height = 56.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final fmt = Fmt.of(context);
+    final top = math.max(3, counts.reduce(math.max));
+    String say(int w) => '${l.weekOf(fmt.weekRange(addDays(first, 7 * w)))}, ${counts[w]} ${l.workoutsWord(counts[w])}';
+
+    void choose(int w) {
+      if (w == selected || w < 0 || w >= counts.length) return;
+      HapticFeedback.selectionClick();
+      onSelect(w);
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final step = box.maxWidth / counts.length;
+        void at(Offset local) => choose((local.dx / step).floor().clamp(0, counts.length - 1));
+        return Semantics(
+          slider: true,
+          label: l.tabHistory,
+          value: say(selected),
+          increasedValue: selected + 1 < counts.length ? say(selected + 1) : null,
+          decreasedValue: selected > 0 ? say(selected - 1) : null,
+          onIncrease: selected + 1 < counts.length ? () => choose(selected + 1) : null,
+          onDecrease: selected > 0 ? () => choose(selected - 1) : null,
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: const Key('history.weeks'),
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (d) => at(d.localPosition),
+            onHorizontalDragStart: (d) => at(d.localPosition),
+            onHorizontalDragUpdate: (d) => at(d.localPosition),
+            child: Column(
+              children: [
+                SizedBox(
+                  height: _height,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      for (final (w, n) in counts.indexed)
+                        Expanded(
+                          child: Container(
+                            height: n == 0 ? 4 : _height * n / top,
+                            margin: const EdgeInsets.symmetric(horizontal: 3),
+                            decoration: BoxDecoration(
+                              color: w == selected
+                                  ? StillsetColors.work
+                                  : n == 0
+                                      ? StillsetColors.surfaceRaised
+                                      : StillsetColors.set.history.first,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 6),
+                SizedBox(
+                  height: MediaQuery.textScalerOf(context).scale(16),
+                  child: Stack(
+                    children: [
+                      for (var w = 0; w < counts.length; w++)
+                        if (_startsMonth(addDays(first, w * 7)))
+                          Positioned(
+                            left: w * step + 3,
+                            child: Text(
+                              fmt.monthShort(addDays(first, w * 7 + 6)),
+                              style: TextStyle(fontSize: 11, color: StillsetColors.textTertiary),
+                            ),
+                          ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
-      ],
+        );
+      },
+    );
+  }
+
+  /// Whether the week starting [monday] holds the 1st of a month.
+  static bool _startsMonth(DateTime monday) => addDays(monday, 6).month != monday.month || monday.day == 1;
+}
+
+/// Every workout saved, the latest first, month by month.
+class _AllWorkoutsScreen extends StatelessWidget {
+  const _AllWorkoutsScreen({required this.units});
+
+  final UnitSystem units;
+
+  @override
+  Widget build(BuildContext context) {
+    final fmt = Fmt.of(context);
+    final state = AppScope.of(context);
+    final list = HistoryStats(state.sessions, plan: state.weekPlan).sessions.reversed.toList();
+    bool opensMonth(int i) => i == 0 || !DateUtils.isSameMonth(list[i].startedAt, list[i - 1].startedAt);
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: StillsetColors.background,
+        title: FittedBox(fit: BoxFit.scaleDown, child: Text(context.l10n.allWorkouts, style: StillsetFonts.heading(20))),
+      ),
+      body: SafeArea(
+        child: ListView.builder(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          itemCount: list.length,
+          itemBuilder: (context, i) {
+            final row = _SessionRow(
+              session: list[i],
+              label: fmt.dayShort(list[i].startedAt),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => SessionDetailScreen(session: list[i], units: units)),
+              ),
+            );
+            if (!opensMonth(i)) return row;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 18),
+                SectionLabel(fmt.monthOf(list[i].startedAt)),
+                row,
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }
@@ -147,160 +382,11 @@ class _ProgressRow extends StatelessWidget {
   }
 }
 
-class _Heatmap extends StatelessWidget {
-  const _Heatmap({required this.stats, required this.today, required this.weeks});
-
-  final HistoryStats stats;
-  final DateTime today;
-  final int weeks;
-
-  static List<Color> get _levels => [StillsetColors.surfaceRaised, ...StillsetColors.set.history, StillsetColors.work];
-
-  @override
-  Widget build(BuildContext context) {
-    final fmt = Fmt.of(context);
-    final perDay = stats.setsPerDay();
-    final first = addDays(weekStart(today), -7 * (weeks - 1));
-    final day = DateTime(today.year, today.month, today.day);
-
-    return LayoutBuilder(
-      builder: (context, c) {
-        const gap = 4.0;
-        final cell = ((c.maxWidth - gap * (weeks - 1)) / weeks).clamp(6.0, 18.0);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (var w = 0; w < weeks; w++) ...[
-                  if (w > 0) const SizedBox(width: gap),
-                  Column(
-                    children: [
-                      for (var d = 0; d < 7; d++) ...[
-                        if (d > 0) const SizedBox(height: gap),
-                        _cell(addDays(first, w * 7 + d), day, perDay, cell),
-                      ],
-                    ],
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: MediaQuery.textScalerOf(context).scale(14),
-              child: Stack(
-                children: [
-                  for (var w = 0; w < weeks; w++)
-                    if (_startsMonth(addDays(first, w * 7)))
-                      Positioned(
-                        left: w * (cell + gap),
-                        child: Text(
-                          fmt.monthShort(addDays(first, w * 7 + 6)),
-                          style: TextStyle(fontSize: 11, color: StillsetColors.textTertiary),
-                        ),
-                      ),
-                ],
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  /// Whether the week starting [monday] holds the 1st of a month.
-  static bool _startsMonth(DateTime monday) {
-    final sunday = addDays(monday, 6);
-    return sunday.month != monday.month || monday.day == 1;
-  }
-
-  Widget _cell(DateTime date, DateTime today, Map<DateTime, int> perDay, double size) {
-    final future = date.isAfter(today);
-    final level = HistoryStats.level(perDay[date] ?? 0);
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: future ? Colors.transparent : _levels[level],
-        borderRadius: BorderRadius.circular(size * 0.22),
-        border: future ? Border.all(color: StillsetColors.border) : null,
-      ),
-    );
-  }
-}
-
-class _WeekCard extends StatelessWidget {
-  const _WeekCard({required this.summary, required this.units, required this.onTap});
-
-  final WeekSummary summary;
-  final UnitSystem units;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final fmt = Fmt.of(context);
-    final change = summary.volumeChange;
-    return Semantics(
-      button: true,
-      label: l.openWeekRecap,
-      child: Container(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), gradient: StillsetGradients.work),
-        padding: const EdgeInsets.all(1.5),
-        child: Material(
-          color: StillsetColors.surface,
-          borderRadius: BorderRadius.circular(18.5),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: const Key('history.week'),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(l.weekOf(fmt.weekRange(summary.start)).toUpperCase(), style: StillsetFonts.label()),
-                      ),
-                      Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      _Figure(
-                        value: summary.planned > 0
-                            ? '${summary.sessions.length}/${summary.planned}'
-                            : '${summary.sessions.length}',
-                        label: l.statWorkouts,
-                        color: StillsetColors.work,
-                      ),
-                      _Figure(value: Fmt.hoursMinutes(summary.activeTime), label: l.statTime),
-                      _Figure(
-                        value: change == null ? fmt.volume(summary.volumeKg, units) : fmt.percentChange(change),
-                        label: l.statVolume,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Figure extends StatelessWidget {
-  const _Figure({required this.value, required this.label, this.color});
+  const _Figure({required this.value, required this.label});
 
   final String value;
   final String label;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) => Expanded(
@@ -311,7 +397,7 @@ class _Figure extends StatelessWidget {
         children: [
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(value, style: StillsetFonts.heading(26, color: color)),
+            child: Text(value, style: StillsetFonts.heading(26)),
           ),
           const SizedBox(height: 2),
           WholeWords(label, style: TextStyle(fontSize: 12, color: StillsetColors.textSecondary)),
@@ -319,6 +405,45 @@ class _Figure extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _LinkRow extends StatelessWidget {
+  const _LinkRow({super.key, required this.title, this.detail, required this.onTap});
+
+  final String title;
+  final String? detail;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: StillsetColors.border))),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: StillsetFonts.weight(
+                        TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+                        FontWeight.w600,
+                      ),
+                    ),
+                    if (detail case final detail?)
+                      Text(detail, style: TextStyle(fontSize: 13, color: StillsetColors.work)),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+            ],
+          ),
+        ),
+      );
 }
 
 class _SessionRow extends StatelessWidget {
