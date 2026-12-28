@@ -159,7 +159,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             children: [
               Padding(padding: RingPage.padding, child: SizedBox(height: 48, child: head)),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
                 child: Semantics(
                   header: true,
                   child: Text(l.firstExercisesTitle, textAlign: TextAlign.center, style: StillsetFonts.heading(26)),
@@ -173,10 +173,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
     final fmt = Fmt.of(context);
     final metric = _units != UnitSystem.imperial;
+    final slide = l.slideToChoose(l.goOn);
     final turn = l.turnToChoose(l.goOn);
     final (title, body, note) = switch (_step) {
-      _Step.gender => (l.yourGender, turn, l.onboardingBody),
-      _Step.units => (l.yourUnits, turn, l.yourUnitsBody),
+      _Step.gender => (l.yourGender, slide, l.onboardingBody),
+      _Step.units => (l.yourUnits, slide, l.yourUnitsBody),
       _Step.height => (l.yourHeight, turn, null),
       _Step.weight => (l.yourWeight, l.yourWeightBody, null),
       _Step.birthYear => (l.yourBirthYear, turn, l.yourBirthYearBody),

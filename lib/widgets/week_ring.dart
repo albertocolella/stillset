@@ -393,14 +393,7 @@ class DaysPainter extends CustomPainter {
       painter.dispose();
     }
 
-    final dot = on(at, r);
-    if (pulse > 0) {
-      canvas.drawCircle(
-        dot,
-        (11 + 17 * Curves.easeOut.transform(pulse)) * u,
-        Paint()..color = Colors.white.withValues(alpha: .5 * (1 - pulse)),
-      );
-    }
+    paintRingHalo(canvas, size, at, pulse);
     paintRingDot(canvas, size, at, held: held);
   }
 

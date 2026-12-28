@@ -15,8 +15,8 @@ import 'workout_visuals.dart';
 /// The days to train on, chosen on the workout's ring: the one where the
 /// finger lifts lights up its part of it, that fades into the next ones, or
 /// goes out if it was on. Only the chosen days have their letter, and the one
-/// under the finger; a tap in the middle shows them all for a while. Until the
-/// first touch they show in turn.
+/// under the finger; a tap in the middle shows them all for a while. With none
+/// chosen, a white dot shows where to begin.
 class DaysRing extends StatefulWidget {
   const DaysRing({super.key, required this.letters, required this.names, required this.chosen, required this.onChanged, required this.child});
 
@@ -34,9 +34,6 @@ class DaysRing extends StatefulWidget {
 }
 
 class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
-  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 3500));
-  late bool _touched = widget.chosen.isNotEmpty;
-
   /// The finger, and where it is: clockwise from the top.
   int? _pointer;
   double _at = 0;
@@ -60,30 +57,15 @@ class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _touched || MediaQuery.disableAnimationsOf(context) ? _pulse.stop() : _pulse.repeat();
-  }
-
-  @override
   void dispose() {
     _hide?.cancel();
     _all.dispose();
-    _pulse.dispose();
     _lights.dispose();
     super.dispose();
   }
 
-  void _touch() {
-    _touched = true;
-    _pulse
-      ..stop()
-      ..value = 0;
-  }
-
   void _toggle(int day) {
     HapticFeedback.selectionClick();
-    _touch();
     widget.onChanged(widget.chosen.contains(day) ? ({...widget.chosen}..remove(day)) : {...widget.chosen, day});
   }
 
@@ -107,7 +89,6 @@ class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
 
   void _down(PointerDownEvent e) {
     if (_pointer != null || !_onRing(e.localPosition)) return;
-    _touch();
     _showAll(false);
     _pointer = e.pointer;
     _follow(e.localPosition);
@@ -133,7 +114,6 @@ class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
 
   void _tapMiddle(TapUpDetails tap) {
     if (_onRing(tap.localPosition) || _fromCentre(tap.localPosition).distance > ProgressRing.radius(context.size!)) return;
-    _touch();
     _showAll(_all.value == 0 || _all.status == AnimationStatus.reverse);
   }
 
@@ -162,7 +142,6 @@ class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
               names: widget.names,
               chosen: widget.chosen,
               onTap: _toggle,
-              pulse: _pulse,
               lights: _lights,
               all: _all,
               at: _pointer == null ? null : _at,
@@ -173,7 +152,9 @@ class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
             ),
             child: AspectRatio(
               aspectRatio: 1,
-              child: Center(
+              child: Stack(fit: StackFit.expand, children: [
+                if (widget.chosen.isEmpty && _pointer == null) const RingStart(),
+                Center(
                 child: FractionallySizedBox(
                   widthFactor: .46,
                   heightFactor: .36,
@@ -187,6 +168,7 @@ class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
                   ),
                 ),
               ),
+              ]),
             ),
           ),
         ),
@@ -199,7 +181,6 @@ class _DaysPainter extends CustomPainter {
     required this.names,
     required this.chosen,
     required this.onTap,
-    required this.pulse,
     required this.lights,
     required this.all,
     required this.at,
@@ -207,13 +188,12 @@ class _DaysPainter extends CustomPainter {
     required this.accent,
     required this.text,
     required this.scaler,
-  }) : super(repaint: Listenable.merge([pulse, all, lights.listenable]));
+  }) : super(repaint: Listenable.merge([all, lights.listenable]));
 
   final List<String> letters;
   final List<String> names;
   final Set<int> chosen;
   final ValueChanged<int> onTap;
-  final Animation<double> pulse;
   final DayLights lights;
   final Animation<double> all;
 
@@ -248,14 +228,10 @@ class _DaysPainter extends CustomPainter {
       final centre = _centre(size, i);
       // The disc comes only with the choice.
       final light = lights.full(i);
-      final t = (pulse.value * 7 - i) / 1.4;
-      final turn = t > 0 && t < 1 ? math.sin(math.pi * t) : 0.0;
-      final seen = [math.min(1.0, lights[i] / DayLights.passing), all.value, turn].reduce(math.max);
+      final seen = [math.min(1.0, lights[i] / DayLights.passing), all.value].reduce(math.max);
       if (seen == 0) continue;
       if (light > 0) {
         canvas.drawCircle(centre, 21 * u, Paint()..color = accent.withValues(alpha: light));
-      } else if (turn > 0) {
-        canvas.drawCircle(centre, (15 + 13 * t) * u, Paint()..color = accent.withValues(alpha: .6 * turn));
       }
       final painter = TextPainter(
         textDirection: TextDirection.ltr,

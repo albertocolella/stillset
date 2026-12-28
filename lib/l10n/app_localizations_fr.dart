@@ -150,6 +150,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get yourHeight => 'Ta taille';
 
   @override
+  String slideToChoose(Object button) {
+    return 'Fais glisser ton doigt sur le cercle pour voir les choix. Lève-le sur le tien et touche $button.';
+  }
+
+  @override
   String turnToChoose(Object button) {
     return 'Tourne le cercle et confirme avec $button.';
   }

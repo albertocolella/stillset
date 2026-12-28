@@ -5,12 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
 import 'launch_ring.dart';
+import 'ring_glow.dart';
 import 'week_ring.dart';
 import 'workout_visuals.dart';
 
 /// The first gesture of the app: a dim ring that breathes, and lights up where
 /// a finger goes along it. From any point, either way, in one go
-/// or more: once all of it is lit, [onDone].
+/// or more: once all of it is lit, [onDone]. A white dot shows where to begin,
+/// and then where the finger left.
 class FirstTurn extends StatefulWidget {
   const FirstTurn({super.key, required this.label, required this.onDone});
 
@@ -161,6 +163,9 @@ class _FirstTurnState extends State<FirstTurn> with TickerProviderStateMixin {
                     hint: _hint.value,
                     end: _end.value,
                   ),
+                  child: _pointer != null || _hint.isAnimating || _end.value > 0
+                      ? null
+                      : Opacity(opacity: _dim.value, child: RingStart(at: _at)),
                 ),
               ),
             ),

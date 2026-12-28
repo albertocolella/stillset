@@ -100,6 +100,8 @@ class RingPage extends StatelessWidget {
                                 textAlign: TextAlign.center,
                                 style: TextStyle(fontSize: 15, height: 1.35, color: StillsetColors.textSecondary),
                               ),
+                              // The white dot stands out of the ring.
+                              const SizedBox(height: 8),
                             ],
                           ),
                         ),

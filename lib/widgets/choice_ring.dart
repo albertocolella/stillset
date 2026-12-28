@@ -171,7 +171,7 @@ class _ChoiceRingState<T> extends State<ChoiceRing<T>> with SingleTickerProvider
                 held: _pointer != null,
                 colors: StillsetColors.set.work,
               ),
-              child: Center(
+              child: chosen == null ? const RingStart() : Center(
                 child: SizedBox(
                   width: 200 * u,
                   height: 120 * u,
@@ -184,9 +184,8 @@ class _ChoiceRingState<T> extends State<ChoiceRing<T>> with SingleTickerProvider
                       key: ValueKey(chosen),
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        // The page says what to do. What is after the slash goes
-                        // on its own line.
-                        chosen == null ? '' : text.replaceFirst(' / ', ' /\n'),
+                        // What is after the slash goes on its own line.
+                        text.replaceFirst(' / ', ' /\n'),
                         textAlign: TextAlign.center,
                         textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
                         style: StillsetFonts.heading(text.length > 16 ? 20 : 34).copyWith(height: 1.25),

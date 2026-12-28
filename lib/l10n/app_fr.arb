@@ -41,6 +41,7 @@
   "yourUnits": "Quelles unités ?",
   "yourUnitsBody": "Tu pourras changer d'avis dans Profil.",
   "yourHeight": "Ta taille",
+  "slideToChoose": "Fais glisser ton doigt sur le cercle pour voir les choix. Lève-le sur le tien et touche {button}.",
   "turnToChoose": "Tourne le cercle et confirme avec {button}.",
   "yourWeight": "Ton poids",
   "yourWeightBody": "Tourne encore. Avec − et + tu ajustes les décimales.",

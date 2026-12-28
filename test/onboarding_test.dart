@@ -11,6 +11,7 @@ import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/days_ring.dart';
 import 'package:stillset/widgets/number_ring.dart';
 import 'package:stillset/widgets/workout_visuals.dart';
+import 'package:stillset/widgets/ring_glow.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
 import 'test_locale.dart';
@@ -116,6 +117,7 @@ void main() {
     expect(find.text('Per gli altri giorni potrai creare routine diverse, in Settimana.'), findsOneWidget);
     expect(next, findsNothing);
     final days = find.byType(DaysRing);
+    expect(find.descendant(of: days, matching: find.byType(RingStart)), findsOneWidget);
     // Monday, Wednesday, Friday; then Wednesday off again.
     for (final d in [0, 2, 4, 2]) {
       await tester.tapAt(onRing(tester, days, (d + .5) / 7, at: .75));
@@ -173,7 +175,7 @@ void main() {
     await open(tester);
     final choice = find.byKey(const Key('ring.choice'));
     const nonBinary = 'Non binario /\npreferisco non dirlo';
-    const what = 'Gira il cerchio e conferma con Avanti.';
+    const what = 'Passa il dito sul cerchio per vedere le scelte. Alzalo sulla tua e premi Avanti.';
     void shows(String? text) {
       for (final t in ['Donna', 'Uomo', nonBinary, 'kg · cm', 'lb · in']) {
         expect(find.text(t), t == text ? findsOneWidget : findsNothing, reason: '$text: $t');
@@ -190,10 +192,14 @@ void main() {
     await tester.tapAt(tester.getCenter(choice));
     await tester.pumpAndSettle();
     expect(next, findsNothing);
+    // A white dot at the top says where to begin, until the ring is touched.
+    expect(find.byType(RingStart), findsOneWidget);
+    expect(tester.getRect(find.byType(RingStart)), around);
 
     final finger = await tester.startGesture(onRing(tester, choice, .02));
     await tester.pumpAndSettle();
     shows('Donna');
+    expect(find.byType(RingStart), findsNothing);
     for (final (turn, chosen) in [(.2, 'Uomo'), (.45, 'Uomo'), (.55, nonBinary), (.8, nonBinary), (.9, 'Donna')]) {
       await finger.moveTo(onRing(tester, choice, turn));
       await tester.pumpAndSettle();
@@ -208,6 +214,12 @@ void main() {
     shows(null);
     await choose(tester, .6);
     shows('lb · in');
+    // The numbers have it too.
+    await tap(tester, next);
+    expect(find.byType(RingStart), findsOneWidget);
+    await tester.tapAt(onRing(tester, find.byKey(const Key('ring.number')), .3));
+    await tester.pumpAndSettle();
+    expect(find.byType(RingStart), findsNothing);
   });
 
   testWidgets('a screen reader goes through the answers', (tester) async {

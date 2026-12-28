@@ -65,6 +65,12 @@
   "yourUnits": "Come misuri?",
   "yourUnitsBody": "Potrai cambiare idea in Profilo.",
   "yourHeight": "La tua altezza",
+  "slideToChoose": "Passa il dito sul cerchio per vedere le scelte. Alzalo sulla tua e premi {button}.",
+  "@slideToChoose": {
+    "placeholders": {
+      "button": {}
+    }
+  },
   "turnToChoose": "Gira il cerchio e conferma con {button}.",
   "@turnToChoose": {
     "placeholders": {

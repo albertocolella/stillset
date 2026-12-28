@@ -349,6 +349,12 @@ abstract class AppLocalizations {
   /// **'La tua altezza'**
   String get yourHeight;
 
+  /// No description provided for @slideToChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Passa il dito sul cerchio per vedere le scelte. Alzalo sulla tua e premi {button}.'**
+  String slideToChoose(Object button);
+
   /// No description provided for @turnToChoose.
   ///
   /// In it, this message translates to:

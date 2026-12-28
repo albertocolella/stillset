@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -56,6 +57,81 @@ void paintRingDot(Canvas canvas, Size size, double at, {required bool held}) {
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
   );
   canvas.drawCircle(dot, (held ? 17 : 11) * u, Paint()..color = Colors.white);
+}
+
+/// The halo that leaves the dot at [at] as [pulse] goes from 0 to 1.
+void paintRingHalo(Canvas canvas, Size size, double at, double pulse) {
+  if (pulse <= 0) return;
+  final r = ProgressRing.radius(size);
+  canvas.drawCircle(
+    size.center(Offset.zero) + Offset(math.sin(at), -math.cos(at)) * r,
+    (11 + 17 * Curves.easeOut.transform(pulse)) * r / 140,
+    Paint()..color = Colors.white.withValues(alpha: .5 * (1 - pulse)),
+  );
+}
+
+/// The white dot that pulses on a ring not turned yet, to show where to begin.
+/// It goes over the ring, as large; a finger can start anywhere all the same.
+class RingStart extends StatefulWidget {
+  const RingStart({super.key, this.at = 0});
+
+  /// Clockwise from the top.
+  final double at;
+
+  @override
+  State<RingStart> createState() => _RingStartState();
+}
+
+class _RingStartState extends State<RingStart> with SingleTickerProviderStateMixin {
+  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+  Timer? _rest;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulse.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        _rest = Timer(const Duration(milliseconds: 700), () => _pulse.forward(from: 0));
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _rest?.cancel();
+    // A still halo for who asked the phone for fewer animations.
+    MediaQuery.disableAnimationsOf(context) ? _pulse.value = .3 : _pulse.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _rest?.cancel();
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+        child: CustomPaint(size: Size.infinite, painter: _StartPainter(_pulse, widget.at)),
+      );
+}
+
+class _StartPainter extends CustomPainter {
+  _StartPainter(this.pulse, this.at) : super(repaint: pulse);
+
+  final Animation<double> pulse;
+  final double at;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (ProgressRing.radius(size) <= 0) return;
+    paintRingHalo(canvas, size, at, pulse.value);
+    paintRingDot(canvas, size, at, held: false);
+  }
+
+  @override
+  bool shouldRepaint(_StartPainter old) => old.at != at || old.pulse != pulse;
 }
 
 /// The light on the ring: the white dot and the two ends around it. The end
