@@ -277,11 +277,11 @@ abstract class AppLocalizations {
   /// **'Ti mostro i primi passi'**
   String get tutorialIntroTitle;
 
-  /// No description provided for @tutorialIntroBody.
+  /// No description provided for @tutorialIntroTurn.
   ///
   /// In it, this message translates to:
-  /// **'Prepari la tua prima routine, un passo alla volta.'**
-  String get tutorialIntroBody;
+  /// **'Fai un giro del cerchio per cominciare.'**
+  String get tutorialIntroTurn;
 
   /// No description provided for @tutorialIntroStart.
   ///
@@ -289,23 +289,11 @@ abstract class AppLocalizations {
   /// **'Mostrami'**
   String get tutorialIntroStart;
 
-  /// No description provided for @tutorialIntroLeave.
-  ///
-  /// In it, this message translates to:
-  /// **'Per uscirne, premi il tasto indietro.'**
-  String get tutorialIntroLeave;
-
   /// No description provided for @tutorialLeaveTitle.
   ///
   /// In it, this message translates to:
   /// **'Uscire dal tutorial?'**
   String get tutorialLeaveTitle;
-
-  /// No description provided for @tutorialLeaveBody.
-  ///
-  /// In it, this message translates to:
-  /// **'Resti in questa pagina e non perdi nulla.'**
-  String get tutorialLeaveBody;
 
   /// No description provided for @tutorialLeaveStay.
   ///
@@ -330,12 +318,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Gli avvisi dell\'allenamento possono arrivare in ritardo. Consenti «Sveglie e promemoria».'**
   String get alertsLateNote;
-
-  /// No description provided for @onboardingTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Ciao!'**
-  String get onboardingTitle;
 
   /// No description provided for @onboardingBody.
   ///

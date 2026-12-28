@@ -181,4 +181,26 @@ void main() {
     await tester.pumpAndSettle();
     await everyTab(ColorSet.violet, ColorSet.blue);
   });
+
+  testWidgets('an alert has a ground of its own and the page behind it goes dark', (tester) async {
+    addTearDown(() => StillsetColors.set = ColorSet.blue);
+    for (final set in ColorSet.values) {
+      StillsetColors.set = set;
+      await tester.pumpWidget(MaterialApp(theme: buildStillsetTheme(), home: const Scaffold()));
+      await tester.pumpAndSettle();
+      showDialog<void>(
+        context: tester.element(find.byType(Scaffold)),
+        builder: (_) => const AlertDialog(title: Text('?')),
+      );
+      await tester.pumpAndSettle();
+      final box = tester.widget<Material>(
+        find.descendant(of: find.byType(AlertDialog), matching: find.byType(Material)).first,
+      );
+      expect(box.color, set.ground.surface);
+      expect((box.shape! as RoundedRectangleBorder).side.color, set.ground.border);
+      expect(tester.widget<ModalBarrier>(find.byType(ModalBarrier).last).color!.a, greaterThan(.8));
+      Navigator.of(tester.element(find.byType(AlertDialog))).pop();
+      await tester.pumpAndSettle();
+    }
+  });
 }

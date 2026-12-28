@@ -111,20 +111,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tutorialIntroTitle => 'Ti mostro i primi passi';
 
   @override
-  String get tutorialIntroBody =>
-      'Prepari la tua prima routine, un passo alla volta.';
+  String get tutorialIntroTurn => 'Fai un giro del cerchio per cominciare.';
 
   @override
   String get tutorialIntroStart => 'Mostrami';
 
   @override
-  String get tutorialIntroLeave => 'Per uscirne, premi il tasto indietro.';
-
-  @override
   String get tutorialLeaveTitle => 'Uscire dal tutorial?';
-
-  @override
-  String get tutorialLeaveBody => 'Resti in questa pagina e non perdi nulla.';
 
   @override
   String get tutorialLeaveStay => 'Continua';
@@ -139,9 +132,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get alertsLateNote =>
       'Gli avvisi dell\'allenamento possono arrivare in ritardo. Consenti «Sveglie e promemoria».';
-
-  @override
-  String get onboardingTitle => 'Ciao!';
 
   @override
   String get onboardingBody =>
