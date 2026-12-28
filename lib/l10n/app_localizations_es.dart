@@ -111,7 +111,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tutorialIntroTitle => 'Te muestro los primeros pasos';
 
   @override
-  String get tutorialIntroTurn => 'Da una vuelta al círculo para empezar.';
+  String get tutorialIntroTurn => 'Arrastra el punto y da toda la vuelta.';
 
   @override
   String get tutorialIntroStart => 'Muéstrame';
@@ -151,12 +151,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String slideToChoose(Object button) {
-    return 'Desliza el dedo por el círculo para ver las opciones. Levántalo en la tuya y pulsa $button.';
+    return 'Arrastra el punto por el círculo. Cuando veas tu opción, pulsa $button.';
   }
 
   @override
   String turnToChoose(Object button) {
-    return 'Gira el círculo y confirma con $button.';
+    return 'Arrastra el punto por el círculo y pulsa $button.';
   }
 
   @override
@@ -164,7 +164,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get yourWeightBody =>
-      'Gira otra vez. Con − y + ajustas los decimales.';
+      'Arrastra el punto. Con − y + ajustas los decimales.';
 
   @override
   String get yourBirthYear => 'Tu año de nacimiento';
@@ -176,14 +176,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get turnTheRing => 'Gira el círculo';
 
   @override
-  String get turnForDays => 'Gira el círculo para ver los demás días';
+  String get turnForDays => 'Arrastra el punto para ver los demás días';
 
   @override
   String get firstDaysTitle => '¿Cuándo la haces?';
 
   @override
   String get firstDaysBody =>
-      'Desliza el dedo por el círculo y levántalo en los días que quieras.';
+      'Arrastra el punto y suéltalo en cada día que quieras.';
 
   @override
   String firstDaysNote(Object week) {

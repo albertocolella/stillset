@@ -280,7 +280,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialIntroTurn.
   ///
   /// In it, this message translates to:
-  /// **'Fai un giro del cerchio per cominciare.'**
+  /// **'Trascina il punto e fai tutto il giro.'**
   String get tutorialIntroTurn;
 
   /// No description provided for @tutorialIntroStart.
@@ -352,13 +352,13 @@ abstract class AppLocalizations {
   /// No description provided for @slideToChoose.
   ///
   /// In it, this message translates to:
-  /// **'Passa il dito sul cerchio per vedere le scelte. Alzalo sulla tua e premi {button}.'**
+  /// **'Trascina il punto lungo il cerchio. Quando vedi la tua scelta, premi {button}.'**
   String slideToChoose(Object button);
 
   /// No description provided for @turnToChoose.
   ///
   /// In it, this message translates to:
-  /// **'Gira il cerchio e conferma con {button}.'**
+  /// **'Trascina il punto lungo il cerchio, poi premi {button}.'**
   String turnToChoose(Object button);
 
   /// No description provided for @yourWeight.
@@ -370,7 +370,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourWeightBody.
   ///
   /// In it, this message translates to:
-  /// **'Gira ancora. Con − e + aggiusti i decimali.'**
+  /// **'Trascina il punto. Con − e + aggiusti i decimali.'**
   String get yourWeightBody;
 
   /// No description provided for @yourBirthYear.
@@ -394,7 +394,7 @@ abstract class AppLocalizations {
   /// No description provided for @turnForDays.
   ///
   /// In it, this message translates to:
-  /// **'Gira il cerchio per vedere gli altri giorni'**
+  /// **'Trascina il punto per vedere gli altri giorni'**
   String get turnForDays;
 
   /// No description provided for @firstDaysTitle.
@@ -406,7 +406,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstDaysBody.
   ///
   /// In it, this message translates to:
-  /// **'Passa il dito sul cerchio e alzalo sui giorni che vuoi.'**
+  /// **'Trascina il punto e lascialo su ogni giorno che vuoi.'**
   String get firstDaysBody;
 
   /// No description provided for @firstDaysNote.

@@ -111,7 +111,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tutorialIntroTitle => 'Let me show you the first steps';
 
   @override
-  String get tutorialIntroTurn => 'Go once around the ring to start.';
+  String get tutorialIntroTurn => 'Drag the dot all the way around.';
 
   @override
   String get tutorialIntroStart => 'Show me';
@@ -151,19 +151,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String slideToChoose(Object button) {
-    return 'Slide a finger along the ring to see the choices. Lift it on yours and tap $button.';
+    return 'Drag the dot along the ring. When you see your choice, tap $button.';
   }
 
   @override
   String turnToChoose(Object button) {
-    return 'Turn the ring and confirm with $button.';
+    return 'Drag the dot along the ring, then tap $button.';
   }
 
   @override
   String get yourWeight => 'Your weight';
 
   @override
-  String get yourWeightBody => 'Turn it again. − and + adjust the decimals.';
+  String get yourWeightBody => 'Drag the dot. − and + adjust the decimals.';
 
   @override
   String get yourBirthYear => 'Your year of birth';
@@ -175,14 +175,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get turnTheRing => 'Turn the ring';
 
   @override
-  String get turnForDays => 'Turn the ring to see the other days';
+  String get turnForDays => 'Drag the dot to see the other days';
 
   @override
   String get firstDaysTitle => 'When will you do it?';
 
   @override
-  String get firstDaysBody =>
-      'Slide a finger along the ring and lift it on the days you want.';
+  String get firstDaysBody => 'Drag the dot and drop it on each day you want.';
 
   @override
   String firstDaysNote(Object week) {

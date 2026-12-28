@@ -15,8 +15,8 @@ import 'workout_visuals.dart';
 /// The days to train on, chosen on the workout's ring: the one where the
 /// finger lifts lights up its part of it, that fades into the next ones, or
 /// goes out if it was on. Only the chosen days have their letter, and the one
-/// under the finger; a tap in the middle shows them all for a while. With none
-/// chosen, a white dot shows where to begin.
+/// under the finger; a tap in the middle shows them all for a while. A white
+/// dot stays where the finger left it, and pulses while there is none.
 class DaysRing extends StatefulWidget {
   const DaysRing({super.key, required this.letters, required this.names, required this.chosen, required this.onChanged, required this.child});
 
@@ -34,9 +34,10 @@ class DaysRing extends StatefulWidget {
 }
 
 class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
-  /// The finger, and where it is: clockwise from the top.
+  /// The finger, and where it is or was: clockwise from the top. With days
+  /// chosen before, on the last one.
   int? _pointer;
-  double _at = 0;
+  late double _at = widget.chosen.isEmpty ? 0 : (widget.chosen.reduce(math.max) + .5) * WeekRing.day;
 
   int? get _held => _pointer == null ? null : math.min(6, _at ~/ WeekRing.day);
 
@@ -144,7 +145,8 @@ class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
               onTap: _toggle,
               lights: _lights,
               all: _all,
-              at: _pointer == null ? null : _at,
+              at: _pointer == null && widget.chosen.isEmpty ? null : _at,
+              held: _pointer != null,
               colors: StillsetColors.set.work,
               accent: StillsetColors.work,
               text: DefaultTextStyle.of(context).style,
@@ -153,7 +155,7 @@ class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
             child: AspectRatio(
               aspectRatio: 1,
               child: Stack(fit: StackFit.expand, children: [
-                if (widget.chosen.isEmpty && _pointer == null) const RingStart(),
+                if (widget.chosen.isEmpty && _pointer == null) RingStart(at: _at),
                 Center(
                 child: FractionallySizedBox(
                   widthFactor: .46,
@@ -184,6 +186,7 @@ class _DaysPainter extends CustomPainter {
     required this.lights,
     required this.all,
     required this.at,
+    required this.held,
     required this.colors,
     required this.accent,
     required this.text,
@@ -197,8 +200,9 @@ class _DaysPainter extends CustomPainter {
   final DayLights lights;
   final Animation<double> all;
 
-  /// The angle of the white dot under the finger.
+  /// The angle of the white dot, unless it pulses.
   final double? at;
+  final bool held;
   final List<Color> colors;
   final Color accent;
   final TextStyle text;
@@ -247,7 +251,7 @@ class _DaysPainter extends CustomPainter {
       painter.paint(canvas, centre - painter.size.center(Offset.zero));
       painter.dispose();
     }
-    if (at case final at?) paintRingDot(canvas, size, at, held: true);
+    if (at case final at?) paintRingDot(canvas, size, at, held: held);
   }
 
   @override

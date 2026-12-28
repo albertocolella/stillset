@@ -180,7 +180,7 @@ void main() {
     await open(tester);
     final choice = find.byKey(const Key('ring.choice'));
     const nonBinary = 'Non binario /\npreferisco non dirlo';
-    const what = 'Passa il dito sul cerchio per vedere le scelte. Alzalo sulla tua e premi Avanti.';
+    const what = 'Trascina il punto lungo il cerchio. Quando vedi la tua scelta, premi Avanti.';
     void shows(String? text) {
       for (final t in ['Donna', 'Uomo', nonBinary, 'kg · cm', 'lb · in']) {
         expect(find.text(t), t == text ? findsOneWidget : findsNothing, reason: '$text: $t');
@@ -397,6 +397,32 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     expect(chosen, isEmpty);
+  });
+
+  testWidgets('the dot stays where a day was chosen, to be dragged again', (tester) async {
+    Future<void> show(Set<int> chosen) => tester.pumpWidget(MaterialApp(
+          home: Center(
+            child: SizedBox.square(
+              dimension: 300,
+              child: DaysRing(
+                key: UniqueKey(),
+                letters: const ['L', 'M', 'M', 'G', 'V', 'S', 'D'],
+                names: const ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'],
+                chosen: chosen,
+                onChanged: (_) {},
+                child: const Text('0'),
+              ),
+            ),
+          ),
+        ));
+    final ring = find.descendant(of: find.byType(DaysRing), matching: find.byType(CustomPaint)).first;
+    final dot = paints..something((method, args) => method == #drawCircle && (args[2] as Paint).color == Colors.white);
+    // With nothing chosen there is the pulsing one.
+    await show({});
+    expect(find.byType(RingStart), findsOneWidget);
+    await show({3});
+    expect(find.byType(RingStart), findsNothing);
+    expect(ring, dot);
   });
 
   testWidgets('a screen reader ticks the days', (tester) async {
