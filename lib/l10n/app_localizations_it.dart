@@ -82,6 +82,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get tabWeek => 'Settimana';
 
   @override
+  String get tabRoutines => 'Routine';
+
+  @override
   String get tabExercises => 'Esercizi';
 
   @override
@@ -109,7 +112,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tutorialIntroBody =>
-      'Un breve tutorial: tocca ciò che si illumina e prepari la tua prima routine.';
+      'Prepari la tua prima routine, un passo alla volta.';
 
   @override
   String get tutorialIntroStart => 'Mostrami';
@@ -143,6 +146,74 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get onboardingBody =>
       'I dati servono a stimare le calorie e restano sul tuo telefono.';
+
+  @override
+  String get yourGender => 'Il tuo genere';
+
+  @override
+  String get yourUnits => 'Come misuri?';
+
+  @override
+  String get yourUnitsBody => 'Potrai cambiare idea in Profilo.';
+
+  @override
+  String get yourHeight => 'La tua altezza';
+
+  @override
+  String get yourHeightBody => 'Gira il cerchio con il dito.';
+
+  @override
+  String get yourWeight => 'Il tuo peso';
+
+  @override
+  String get yourWeightBody => 'Gira ancora. Con − e + aggiusti i decimali.';
+
+  @override
+  String get yourBirthYear => 'Il tuo anno di nascita';
+
+  @override
+  String get yourBirthYearBody => 'Basta l\'anno.';
+
+  @override
+  String get turnTheRing => 'Gira il cerchio';
+
+  @override
+  String get firstDaysTitle => 'Quando ti alleni?';
+
+  @override
+  String get firstDaysBody =>
+      'Tocca i giorni sul cerchio. Puoi cambiarli quando vuoi.';
+
+  @override
+  String daysWord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'giorni',
+      one: 'giorno',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get firstExercisesTitle => 'Scegli gli esercizi';
+
+  @override
+  String get firstRoutineTitle => 'La tua prima routine';
+
+  @override
+  String get firstRoutineBody => 'Dalle un nome, o lascia questo.';
+
+  @override
+  String get myRoutine => 'La mia routine';
+
+  @override
+  String get goOn => 'Avanti';
+
+  @override
+  String stepOf(int step, int total) {
+    return 'Passo $step di $total';
+  }
 
   @override
   String get name => 'Nome';
@@ -2521,17 +2592,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pausedTag => 'in pausa';
 
   @override
-  String resumeOr(String routine) {
-    return 'Oppure riprendi da $routine';
+  String pickUp(String routine, String day) {
+    return 'Riprendi $routine di $day?';
   }
 
   @override
-  String backToPlanned(String routine) {
-    return 'Oppure torna a $routine';
+  String pickedUp(String routine, String day) {
+    return 'Oggi fai $routine di $day';
   }
 
   @override
-  String get backToRest => 'Oppure torna al riposo';
+  String todayInsteadOf(String name) {
+    return 'Oggi, al posto di $name';
+  }
 
   @override
   String get pauseEnd => 'Togli la pausa';

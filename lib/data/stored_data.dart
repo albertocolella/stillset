@@ -24,6 +24,7 @@ class StoredData {
     this.lastBackupReminder,
     this.weights = const [],
     this.swipesLearned = const {},
+    this.ringTurned = false,
     this.exerciseOrder = ExerciseOrder.common,
   }) : weekPlan = weekPlan ?? WeekPlan();
 
@@ -54,6 +55,9 @@ class StoredData {
   /// that they can be swiped.
   final Set<SwipeRow> swipesLearned;
 
+  /// The ring in Settimana was touched once: its white dot no longer pulses.
+  final bool ringTurned;
+
   /// The order last chosen for the exercise list.
   final ExerciseOrder exerciseOrder;
 
@@ -69,6 +73,7 @@ class StoredData {
     DateTime? lastBackupReminder,
     List<WeightEntry>? weights,
     Set<SwipeRow>? swipesLearned,
+    bool? ringTurned,
     ExerciseOrder? exerciseOrder,
   }) =>
       StoredData(
@@ -83,6 +88,7 @@ class StoredData {
         lastBackupReminder: lastBackupReminder ?? this.lastBackupReminder,
         weights: weights ?? this.weights,
         swipesLearned: swipesLearned ?? this.swipesLearned,
+        ringTurned: ringTurned ?? this.ringTurned,
         exerciseOrder: exerciseOrder ?? this.exerciseOrder,
       );
 
@@ -102,6 +108,7 @@ class StoredData {
         'week_plan': weekPlan.toJson(),
         'custom_exercises': [for (final e in customExercises) e.toJson()],
         'workout_prefs': workoutPrefs.toJson(),
+        if (ringTurned) 'ring_turned': true,
         if (swipesLearned.isNotEmpty) 'swipes_learned': [for (final r in swipesLearned) r.name],
         if (exerciseOrder != ExerciseOrder.common) 'exercise_order': exerciseOrder.name,
         if (healthConnect) 'health_connect': true,
@@ -132,6 +139,7 @@ class StoredData {
         workoutPrefs: json['workout_prefs'] == null
             ? const WorkoutPrefs()
             : WorkoutPrefs.fromJson((json['workout_prefs'] as Map).cast<String, Object?>()),
+        ringTurned: json['ring_turned'] == true,
         swipesLearned: {for (final r in json['swipes_learned'] as List? ?? const []) ?SwipeRow.values.asNameMap()[r]},
         exerciseOrder: ExerciseOrder.values.asNameMap()[json['exercise_order']] ?? ExerciseOrder.common,
         healthConnect: json['health_connect'] == true,

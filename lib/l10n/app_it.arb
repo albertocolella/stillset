@@ -44,6 +44,7 @@
     }
   },
   "tabWeek": "Settimana",
+  "tabRoutines": "Routine",
   "tabExercises": "Esercizi",
   "tabHistory": "Storico",
   "tabProfile": "Profilo",
@@ -52,7 +53,7 @@
   "alertsIntroAllow": "Attiva",
   "alertsIntroExact": "Per avvisarti in orario, Android chiede anche il permesso «Sveglie e promemoria».",
   "tutorialIntroTitle": "Ti mostro i primi passi",
-  "tutorialIntroBody": "Un breve tutorial: tocca ciò che si illumina e prepari la tua prima routine.",
+  "tutorialIntroBody": "Prepari la tua prima routine, un passo alla volta.",
   "tutorialIntroStart": "Mostrami",
   "tutorialIntroLeave": "Per uscirne, premi il tasto indietro.",
   "tutorialLeaveTitle": "Uscire dal tutorial?",
@@ -63,6 +64,42 @@
   "alertsLateNote": "Gli avvisi dell'allenamento possono arrivare in ritardo. Consenti «Sveglie e promemoria».",
   "onboardingTitle": "Ciao!",
   "onboardingBody": "I dati servono a stimare le calorie e restano sul tuo telefono.",
+  "yourGender": "Il tuo genere",
+  "yourUnits": "Come misuri?",
+  "yourUnitsBody": "Potrai cambiare idea in Profilo.",
+  "yourHeight": "La tua altezza",
+  "yourHeightBody": "Gira il cerchio con il dito.",
+  "yourWeight": "Il tuo peso",
+  "yourWeightBody": "Gira ancora. Con − e + aggiusti i decimali.",
+  "yourBirthYear": "Il tuo anno di nascita",
+  "yourBirthYearBody": "Basta l'anno.",
+  "turnTheRing": "Gira il cerchio",
+  "firstDaysTitle": "Quando ti alleni?",
+  "firstDaysBody": "Tocca i giorni sul cerchio. Puoi cambiarli quando vuoi.",
+  "daysWord": "{count, plural, =1{giorno} other{giorni}}",
+  "@daysWord": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "firstExercisesTitle": "Scegli gli esercizi",
+  "firstRoutineTitle": "La tua prima routine",
+  "firstRoutineBody": "Dalle un nome, o lascia questo.",
+  "myRoutine": "La mia routine",
+  "goOn": "Avanti",
+  "stepOf": "Passo {step} di {total}",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "name": "Nome",
   "gender": "Genere",
   "birthYear": "Anno di nascita",
@@ -1537,23 +1574,36 @@
   "pauseConfirm": "Mettere in pausa?",
   "pausedNow": "In pausa",
   "pausedTag": "in pausa",
-  "resumeOr": "Oppure riprendi da {routine}",
-  "@resumeOr": {
+  "pickUp": "Riprendi {routine} di {day}?",
+  "@pickUp": {
     "placeholders": {
       "routine": {
+        "type": "String"
+      },
+      "day": {
         "type": "String"
       }
     }
   },
-  "backToPlanned": "Oppure torna a {routine}",
-  "@backToPlanned": {
+  "pickedUp": "Oggi fai {routine} di {day}",
+  "@pickedUp": {
     "placeholders": {
       "routine": {
+        "type": "String"
+      },
+      "day": {
         "type": "String"
       }
     }
   },
-  "backToRest": "Oppure torna al riposo",
+  "todayInsteadOf": "Oggi, al posto di {name}",
+  "@todayInsteadOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pauseEnd": "Togli la pausa",
   "pauseEndConfirm": "Togliere la pausa?",
   "pausedNote": "Nessun promemoria finché non togli la pausa.",

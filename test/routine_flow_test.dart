@@ -10,6 +10,7 @@ import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/screens/exercise_picker_screen.dart';
 import 'package:stillset/screens/routine_editor_screen.dart';
+import 'package:stillset/screens/routines_screen.dart';
 import 'package:stillset/screens/week_screen.dart';
 import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/theme/stillset_theme.dart';
@@ -163,7 +164,7 @@ void main() {
     expect(saved.exercises.first.sets, hasLength(4));
     expect(saved.exercises.first.sets.first.weightKg, 2.5);
     expect(saved.exercises.last.kind, ExerciseKind.time);
-    expect(find.text('Gambe e core'), findsNWidgets(2), reason: 'for today, in the card and in the list');
+    expect(find.text('Gambe e core'), findsOneWidget, reason: 'for today, in the card');
     expect(state.weekPlan.forWeekday(DateTime.now().weekday).routineIds, [saved.id], reason: 'the first one is for today');
   });
 
@@ -174,7 +175,7 @@ void main() {
       name: 'Full body',
       exercises: [RoutineExercise.fromExercise(catalog.all.first)],
     ));
-    await tester.pumpWidget(app(state, const WeekScreen(units: UnitSystem.metric)));
+    await tester.pumpWidget(app(state, RoutinesScreen(units: UnitSystem.metric, today: DateTime(2026, 12, 21))));
 
     await tester.pumpAndSettle();
     await tester.drag(find.text('Full body'), const Offset(500, 0));
@@ -287,7 +288,7 @@ void main() {
     await tester.tap(find.byKey(const Key('week.done')));
     await tester.pumpAndSettle();
 
-    expect(find.text('Full body'), findsNWidgets(2));
+    expect(find.text('Full body'), findsOneWidget);
     expect(find.text('solo questa settimana'), findsOneWidget);
     expect(state.weekPlan.forDate(DateTime(2026, 12, 25)).routineIds, hasLength(1));
     expect(state.weekPlan.forDate(DateTime(2027, 1, 1)).isRest, isTrue);

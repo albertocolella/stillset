@@ -214,13 +214,16 @@ void main() {
       expect(state.weekPlan.pauses, [Pause(from: jan(12), back: jan(20))]);
       expect(find.byKey(const Key('week.start')), findsOneWidget);
 
+      expect(find.text('Oggi, al posto di Gambe'), findsOneWidget);
       await tap(tester, 'week.resumeOther');
-      expect(find.text('Oppure torna a Gambe'), findsOneWidget);
+      expect(find.text('Oggi fai Schiena di martedì'), findsOneWidget);
+      expect(find.text('Oggi, al posto di Gambe'), findsOneWidget);
       await tap(tester, 'week.resumeOther');
       expect(state.weekPlan.forDate(jan(20)).routineIds, ['Gambe'], reason: 'today has its own back');
-      expect(find.text('solo questa settimana'), findsNothing);
+      expect(find.text('Riprendi Schiena di martedì?'), findsOneWidget);
       await tap(tester, 'week.resumeOther');
-      expect(find.text('solo questa settimana'), findsOneWidget);
+      expect(find.text('Oggi fai Schiena di martedì'), findsOneWidget);
+      expect(find.text('solo questa settimana'), findsNothing, reason: 'the card already says it');
       expect(state.weekPlan.forDate(jan(20)).routineIds, ['Schiena']);
       expect(state.weekPlan.forDate(jan(21)).routineIds, ['Spalle'], reason: 'the rest does not move');
       expect(state.weekPlan.forDate(jan(27)).routineIds, ['Gambe']);
@@ -237,15 +240,15 @@ void main() {
       expect(find.byKey(const Key('hold.otherWay')), findsNothing);
     });
 
-    testWidgets('on a rest day too the workout left behind is a line', (tester) async {
+    testWidgets('on a rest day too the workout left behind is offered', (tester) async {
       await state.saveSession(session(jan(14, 18)));
       await open(tester, jan(16, 9));
-      expect(find.text('Oppure riprendi da Braccia'), findsOneWidget);
+      expect(find.text('Riprendi Braccia di venerdì?'), findsOneWidget);
       await tap(tester, 'week.resumeOther');
       expect(find.byKey(const Key('week.start')), findsOneWidget);
       await tap(tester, 'week.resumeOther');
       expect(find.byKey(const Key('week.start')), findsNothing);
-      expect(find.text('Oppure riprendi da Braccia'), findsOneWidget);
+      expect(find.text('Riprendi Braccia di venerdì?'), findsOneWidget);
     });
 
     testWidgets('a screen reader confirms instead of holding', (tester) async {

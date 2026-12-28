@@ -34,6 +34,8 @@ import 'package:stillset/screens/session_detail_screen.dart';
 import 'package:stillset/screens/week_recap_screen.dart';
 import 'package:stillset/screens/week_screen.dart';
 import 'package:stillset/screens/tutorial_intro_screen.dart';
+import 'package:stillset/widgets/common.dart';
+import 'package:stillset/widgets/days_ring.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/format.dart';
 import 'package:stillset/widgets/hold_button.dart';
@@ -190,19 +192,54 @@ void main() {
           );
       final l = await AppLocalizations.delegate.load(locale);
 
-      await open('onboarding', OnboardingScreen(onDone: (_) {}), scroll: true);
+      // The first launch, step by step to the first routine.
+      place = 'first';
+      final before2 = state.profile;
+      await pump(OnboardingScreen(onDone: (_) {}, stepsAfter: 1));
+      await look('first1');
+      await tester.tap(find.text(l.nonBinary));
+      await tester.pump(const Duration(seconds: 1));
+      await look('first2');
+      await tester.tap(find.text(l.unitsImperial));
+      await tester.pump(const Duration(seconds: 1));
+      final next = find.byKey(const Key('onboarding.next'));
+      for (final n in [3, 4, 5]) {
+        await look('first$n');
+        await tester.ensureVisible(find.byKey(const Key('ring.number')));
+        final ring = tester.getRect(find.byKey(const Key('ring.number')));
+        await tester.tapAt(ring.centerRight - Offset(ring.width * .08, 0));
+        await look('first$n-chosen');
+        await tester.tap(next);
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await look('first6');
+      final days = tester.getRect(find.byType(DaysRing));
+      await tester.tapAt(days.centerRight - Offset(days.width * .16, 0));
+      await tester.tapAt(days.centerLeft + Offset(days.width * .16, 0));
+      await look('first6-chosen');
+      await tester.tap(next);
+      await look('first7');
+      await tester.tap(find.byType(SurfaceCard).first);
+      await look('first7-chosen');
+      await tester.tap(find.text(l.addNExercises(1)));
+      await look('first8');
+      state.profile = before2;
       await open(
         'alerts',
         AlertsIntroScreen(missing: AlertPermission.values, permissions: const LocalAlertPermissions(), onDone: () {}),
       );
       await open('tutorial', TutorialIntroScreen(onStart: () {}));
       await open('week', home(), scroll: true);
-      for (final (name, tab) in [('exercises', l.tabExercises), ('history', l.tabHistory), ('profile', l.tabProfile)]) {
+      for (final (name, tab) in [('routines', l.tabRoutines), ('history', l.tabHistory), ('profile', l.tabProfile)]) {
         place = name;
         await pump(home());
         await tester.pump(const Duration(milliseconds: 400));
         await tester.tap(find.text(tab).last);
         await look(name);
+        if (name == 'routines') {
+          await tester.tap(find.byKey(const Key('routines.exercises')));
+          await look('exercises');
+        }
         for (var i = 2; i < 5; i++) {
           await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, -520));
           await look('$name$i');

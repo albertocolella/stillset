@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -24,6 +25,7 @@ class WeekRing extends StatefulWidget {
     required this.onSelect,
     this.onRelease,
     this.paused = false,
+    this.invite = false,
     this.enter = kAlwaysCompleteAnimation,
     this.child,
   });
@@ -37,7 +39,7 @@ class WeekRing extends StatefulWidget {
   final bool todayDone;
   final int selected;
 
-  /// The days with something to do; the ones to come have a dot.
+  /// The days with something to do: their letters are brighter.
   final Set<int> planned;
   final String label;
   final ValueChanged<int> onSelect;
@@ -45,6 +47,9 @@ class WeekRing extends StatefulWidget {
   /// The finger that chose is off.
   final VoidCallback? onRelease;
   final bool paused;
+
+  /// The white dot pulses, for who never took hold of it.
+  final bool invite;
 
   /// The arc fills in the first part, then the rest comes in.
   final Animation<double> enter;
@@ -60,8 +65,10 @@ class WeekRing extends StatefulWidget {
   State<WeekRing> createState() => _WeekRingState();
 }
 
-class _WeekRingState extends State<WeekRing> with SingleTickerProviderStateMixin {
+class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
   late final _slide = AnimationController(vsync: this, duration: const Duration(milliseconds: 180), value: 1);
+  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
+  Timer? _rest;
   int? _pointer;
 
   /// Where the white dot is under the finger, or comes from while it slides
@@ -75,8 +82,35 @@ class _WeekRingState extends State<WeekRing> with SingleTickerProviderStateMixin
       : _from + (_middle(widget.selected) - _from) * Curves.easeOutCubic.transform(_slide.value);
 
   @override
+  void initState() {
+    super.initState();
+    _pulse.addStatusListener((status) {
+      if (status == AnimationStatus.completed) _rest = Timer(const Duration(milliseconds: 700), _invite);
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _invite();
+  }
+
+  /// A still halo for who asked the phone for fewer animations.
+  void _invite() {
+    _rest?.cancel();
+    if (!widget.invite) {
+      _pulse.value = 0;
+    } else if (MediaQuery.disableAnimationsOf(context)) {
+      _pulse.value = .3;
+    } else {
+      _pulse.forward(from: 0);
+    }
+  }
+
+  @override
   void didUpdateWidget(WeekRing old) {
     super.didUpdateWidget(old);
+    if (old.invite != widget.invite) _invite();
     if (_pointer == null && old.selected != widget.selected) {
       _from = _middle(old.selected);
       _settle();
@@ -87,7 +121,9 @@ class _WeekRingState extends State<WeekRing> with SingleTickerProviderStateMixin
 
   @override
   void dispose() {
+    _rest?.cancel();
     _slide.dispose();
+    _pulse.dispose();
     super.dispose();
   }
 
@@ -132,7 +168,7 @@ class _WeekRingState extends State<WeekRing> with SingleTickerProviderStateMixin
       excludeFromSemantics: true,
       gestures: {
         // The page does not scroll with a finger that turns the ring.
-        _RingTouch: GestureRecognizerFactoryWithHandlers<_RingTouch>(() => _RingTouch(_onRing), (_) {}),
+        RingTouch: GestureRecognizerFactoryWithHandlers<RingTouch>(() => RingTouch(_onRing), (_) {}),
       },
       child: Listener(
         behavior: HitTestBehavior.opaque,
@@ -147,7 +183,7 @@ class _WeekRingState extends State<WeekRing> with SingleTickerProviderStateMixin
         onPointerUp: _up,
         onPointerCancel: _up,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_slide, widget.enter]),
+          animation: Listenable.merge([_slide, _pulse, widget.enter]),
           builder: (context, _) {
             final enter = widget.enter.value;
             final arc = Curves.easeInOut.transform(math.min(1, enter / WeekRing.filled));
@@ -178,6 +214,7 @@ class _WeekRingState extends State<WeekRing> with SingleTickerProviderStateMixin
                           planned: widget.planned,
                           at: _at,
                           held: _pointer != null,
+                          pulse: widget.invite && _pointer == null ? _pulse.value : 0,
                           accent: widget.paused ? StillsetColors.rest : StillsetColors.work,
                           text: DefaultTextStyle.of(context).style,
                           scaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3),
@@ -209,8 +246,8 @@ class _WeekRingState extends State<WeekRing> with SingleTickerProviderStateMixin
 }
 
 /// Keeps for itself the fingers that go down on the ring.
-class _RingTouch extends EagerGestureRecognizer {
-  _RingTouch(this.onRing);
+class RingTouch extends EagerGestureRecognizer {
+  RingTouch(this.onRing);
 
   final bool Function(Offset local) onRing;
 
@@ -225,6 +262,7 @@ class _DaysPainter extends CustomPainter {
     required this.planned,
     required this.at,
     required this.held,
+    required this.pulse,
     required this.accent,
     required this.text,
     required this.scaler,
@@ -237,6 +275,9 @@ class _DaysPainter extends CustomPainter {
   /// The angle of the white dot.
   final double at;
   final bool held;
+
+  /// From 0 to 1 while a halo leaves the dot; 0 for none.
+  final double pulse;
   final Color accent;
   final TextStyle text;
   final TextScaler scaler;
@@ -251,9 +292,6 @@ class _DaysPainter extends CustomPainter {
 
     for (var i = 0; i < 7; i++) {
       final angle = (i + .5) * WeekRing.day;
-      if (i > today && planned.contains(i)) {
-        canvas.drawCircle(on(angle, r), 3.6 * u, Paint()..color = StillsetColors.textSecondary);
-      }
       // From 0 to 1 as the white dot comes near.
       final away = math.atan2(math.sin(at - angle), math.cos(at - angle)).abs();
       final lit = math.max(0.0, 1 - away / (WeekRing.day * .85));
@@ -271,7 +309,7 @@ class _DaysPainter extends CustomPainter {
               height: 1,
               color: isToday
                   ? StillsetColors.background
-                  : Color.lerp(planned.contains(i) ? StillsetColors.textSoft : StillsetColors.textSecondary, accent, lit),
+                  : Color.lerp(planned.contains(i) ? StillsetColors.textPrimary : StillsetColors.textTertiary, accent, lit),
             ),
             FontWeight.w600,
           ),
@@ -282,6 +320,13 @@ class _DaysPainter extends CustomPainter {
     }
 
     final dot = on(at, r);
+    if (pulse > 0) {
+      canvas.drawCircle(
+        dot,
+        (11 + 17 * Curves.easeOut.transform(pulse)) * u,
+        Paint()..color = Colors.white.withValues(alpha: .5 * (1 - pulse)),
+      );
+    }
     canvas.drawCircle(
       dot + Offset(0, u),
       (held ? 17 : 11) * u,

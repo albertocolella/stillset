@@ -13,8 +13,8 @@ before you make new ones.
 
 - The ring is the same on every screen that has it: as large, and in the same
   place (`PlayerScreen.ringTop`). It fills first, then the rest comes in.
-- The tabs are at the top (`HomeTabs`). A list is made of rows over a thin line,
-  cards are for what stands alone.
+- The tabs are at the bottom, near the thumb (`HomeTabs`). A list is
+  made of rows over a thin line, cards are for what stands alone.
 
 ## Colours
 

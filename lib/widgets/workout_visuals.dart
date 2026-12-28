@@ -118,7 +118,7 @@ class ProgressRing extends StatefulWidget {
 }
 
 class _ProgressRingState extends State<ProgressRing> with SingleTickerProviderStateMixin {
-  /// Half a breath, as long as the first-run guide's halo.
+  /// Half a breath.
   late final _breath = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
   late final _halo = CurvedAnimation(parent: _breath, curve: Curves.easeInOut);
 

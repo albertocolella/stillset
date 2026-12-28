@@ -163,4 +163,28 @@ void main() {
     await tester.pump();
     expect(badge, findsOneWidget);
   });
+
+  testWidgets('Settimana shows the name of the person, if there is one', (tester) async {
+    final state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore());
+    Future<void> open(String name) async {
+      state.profile = Profile(name: name, units: UnitSystem.metric);
+      await tester.pumpWidget(AppScope(
+        key: UniqueKey(),
+        state: state,
+        child: MaterialApp(
+          locale: testLocale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildStillsetTheme(),
+          home: Scaffold(body: WeekScreen(units: UnitSystem.metric, today: DateTime(2026, 12, 21))),
+        ),
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    await open('Ada');
+    expect(find.text('Ada'), findsOneWidget);
+    await open('');
+    expect(find.byKey(const Key('week.person')), findsNothing);
+  });
 }

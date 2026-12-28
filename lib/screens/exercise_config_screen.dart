@@ -10,8 +10,6 @@ import '../models/profile.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
-import '../widgets/first_run_guide.dart';
-import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
 import '../widgets/swipe_peek.dart';
 import 'alternatives_sheet.dart';
@@ -145,18 +143,10 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => GuideVeil(active: GuideScope.running(context), child: _screen(context));
-
-  Widget _screen(BuildContext context) {
+  Widget build(BuildContext context) {
     final l = context.l10n;
     final fmt = Fmt.of(context);
     final reps = _e.kind == ExerciseKind.reps;
-    // The guide leaves the sets in the light also while "Fatto" is lit: the
-    // first tap on a set is seldom the last.
-    final setting = switch (GuideScope.maybeOf(context)?.step) {
-      GuideStep.setRow || GuideStep.configDone => true,
-      _ => false,
-    };
     final removeBackground = SwipeBackground(
       alignment: Alignment.centerRight,
       color: StillsetColors.danger,
@@ -170,17 +160,11 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: GuideHalo(
-              step: GuideStep.configDone,
-              radius: 24,
-              // Inside the button: around it the bar would cut the halo.
-              gap: -4,
-              child: TextButton(
+            child: TextButton(
                 key: const Key('config.done'),
                 onPressed: _done,
                 child: Text(l.done, style: const TextStyle(fontSize: 16)),
               ),
-            ),
           ),
         ],
       ),
@@ -200,8 +184,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                 ),
             ],
           ),
-          // Not during the guide, which is about the sets.
-          if (AppScope.maybeOf(context) != null && !GuideScope.running(context)) ...[
+          if (AppScope.maybeOf(context) != null) ...[
             const SizedBox(height: 14),
             AlternativesButton(key: const Key('config.swap'), label: l.replaceWithAlternative, onPressed: _swap),
           ],
@@ -211,8 +194,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
             selected: _e.kind,
             onChanged: _setKind,
           ),
-          if (!GuideScope.running(context) &&
-              AppScope.maybeOf(context)?.exerciseById(_e.exerciseId)?.isEndurance != true) ...[
+          if (AppScope.maybeOf(context)?.exerciseById(_e.exerciseId)?.isEndurance != true) ...[
             const SizedBox(height: 12),
             SurfaceCard(
               padding: EdgeInsets.zero,
@@ -234,7 +216,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
             ),
           ],
           const SizedBox(height: 20),
-          GuideSpot(on: setting, radius: 12, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(
             children: [
               const SizedBox(width: 48, child: SectionLabel('#')),
@@ -260,11 +242,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                 direction: _e.sets.length > 1 ? DismissDirection.endToStart : DismissDirection.none,
                 background: removeBackground,
                 onDismissed: (_) => _removeSet(i),
-                child: GuideHalo(
-                  step: GuideStep.setRow,
-                  enabled: i == 0,
-                  radius: 12,
-                  child: Padding(
+                child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
@@ -311,7 +289,6 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                     ],
                   ),
                 ),
-                ),
               ),
             ),
           Padding(
@@ -321,7 +298,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
               style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
             ),
           ),
-          ])),
+          ]),
           const SizedBox(height: 10),
           OutlinedButton.icon(
             key: const Key('config.addSet'),

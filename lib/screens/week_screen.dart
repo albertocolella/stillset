@@ -10,20 +10,19 @@ import '../theme/stillset_theme.dart';
 import '../widgets/backup_actions.dart';
 import '../widgets/above_ring.dart';
 import '../widgets/common.dart';
-import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import '../widgets/hold_button.dart';
-import '../widgets/home_tabs.dart';
 import '../widgets/routine_row.dart';
 import '../widgets/week_ring.dart';
 import '../workout/reminders.dart';
 import '../workout/session_log.dart';
 import 'player_screen.dart';
 import 'routine_editor_screen.dart';
+import 'routines_screen.dart';
 
-/// The Settimana tab: the day chosen on the ring, today at first, then its
-/// routines and all the others. Under the day's routines is the button to
-/// change them, right here.
+/// The Settimana tab: the day chosen on the ring, today at first, and the
+/// button to change its routines, right here. The routines themselves are in
+/// the tab beside it.
 class WeekScreen extends StatefulWidget {
   const WeekScreen({super.key, required this.units, this.today, this.reminders});
 
@@ -144,14 +143,11 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
 
   Future<void> _new(int weekday) async {
     final state = AppScope.of(context);
-    final guide = GuideScope.maybeOf(context);
     // The first routine is for the day in sight, unless its page says
     // otherwise.
     final created = await _open(days: state.routines.isEmpty ? {weekday} : const {});
     if (created == null || !mounted) return;
     if (_draft case final draft?) setState(() => draft.ids.add(created.id));
-    // The first routine is for another day: nothing to start today.
-    if (guide?.step != null && state.weekPlan.forDate(widget.today ?? DateTime.now()).isRest) guide!.finish();
   }
 
   @override
@@ -167,54 +163,58 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
     final day = _Day.of(state, date, today: today);
     final draft = _draft;
     final paused = state.weekPlan.pauseOn(date) != null && !day.done;
+    // The one workout left behind: today can take it up, or give it back.
+    final open = date == today && !day.done && !paused && draft == null;
+    final resumed = open ? state.resumed(today) : null;
+    final behind = resumed ?? (open ? state.missed(today) : null);
+    final behindNames = behind == null ? '' : state.planNames(behind.plan);
     final pausedToday = state.weekPlan.pauseOn(today) != null;
     final name = fmt.weekday(weekday);
     final here = draft == null ? day.plan.routineIds : draft.ids;
     final inDay = [for (final id in here) ?state.routineById(id)];
-    final others = [for (final r in state.routines) if (!here.contains(r.id)) r];
 
-    Widget row(Routine r) => RoutineRow(
+    Widget row(Routine r, _Draft draft) => RoutineRow(
           key: ValueKey('row-${r.id}'),
           routine: r,
           weekday: weekday,
           onOpen: () => _open(routine: r),
           onStart: () => startWorkout(context, routines: [r], units: widget.units),
-          inDay: draft == null ? null : here.contains(r.id),
-          onToggle: draft == null ? null : () => setState(() => draft.toggle(r.id)),
+          inDay: draft.ids.contains(r.id),
+          onToggle: () => setState(() => draft.toggle(r.id)),
         );
 
     final Widget card;
     if (paused && date == today) {
       card = _PausedCard(date: today);
     } else {
-      final missed = date == today && !day.done ? state.missed(today) : null;
-      final left = missed == null ? '' : state.planNames(missed.plan);
-      // Picked up from a day left behind: today's own workout stays at hand.
-      final own = date == today && !day.done && state.resumed(today) ? state.weekPlan.forWeekday(weekday) : null;
       card = _DayCard(
         date: date,
         day: day,
         isToday: date == today,
         paused: paused,
         past: past,
-        oneOff: state.weekPlan.hasOverride(date),
+        // The card under the ring already says it of a workout taken up.
+        oneOff: resumed == null && state.weekPlan.hasOverride(date),
         onStart: () => _startSession(context, day.sessions[day.next], day: today, units: widget.units),
         onToday: () {
           _pick(null);
           _rise();
         },
-        instead: own != null
-            ? (
-                own.isRest ? l.backToRest : l.backToPlanned(state.planNames(own)),
-                () => state.backToPlanned(now),
-              )
-            : left.isEmpty
-                ? null
-                : (l.resumeOr(left), () => state.resumeFrom(missed!, now: now)),
       );
     }
 
+    final badge = ProScope.of(context).unlocked;
+    final person = state.profile?.name.trim() ?? '';
+    final corners = badge || person.isNotEmpty;
     final body = [
+      if (behindNames.isNotEmpty)
+        _LeftBehind(
+          title: (resumed == null ? l.pickUp : l.pickedUp)(behindNames, fmt.weekday(behind!.date.weekday)),
+          // What it takes the place of: today's own.
+          insteadOf: state.planNames(resumed == null ? day.plan : state.weekPlan.forWeekday(weekday)),
+          action: resumed == null ? l.resume : l.undo,
+          onPressed: () => resumed == null ? state.resumeFrom(behind, now: now) : state.backToPlanned(now),
+        ),
       if (paused && date == today) ...[
         const SizedBox(height: 14),
         HoldOrConfirm(
@@ -266,32 +266,37 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
           ),
       ],
       const SizedBox(height: 6),
-      for (final (i, r) in inDay.indexed) ...[
-        row(r),
-        if (draft != null && i < inDay.length - 1) _LinkLine(
-          key: Key('week.link.$i'),
-          linked: draft.linked.contains(r.id),
-          onTap: () => setState(() => draft.link(r.id)),
-        ),
-      ],
-      if (draft != null && inDay.isNotEmpty)
-        _ReminderRow(
-          minutes: draft.reminder,
-          onToggle: _setReminder,
-          onPickTime: () => _pickTime(draft.reminder ?? 18 * 60),
-        ),
-      if (draft == null && state.routines.isNotEmpty)
-        _Line(
+      if (draft != null) ...[
+        for (final (i, r) in inDay.indexed) ...[
+          row(r, draft),
+          if (i < inDay.length - 1) _LinkLine(
+            key: Key('week.link.$i'),
+            linked: draft.linked.contains(r.id),
+            onTap: () => setState(() => draft.link(r.id)),
+          ),
+        ],
+        if (inDay.isNotEmpty)
+          _ReminderRow(
+            minutes: draft.reminder,
+            onToggle: _setReminder,
+            onPickTime: () => _pickTime(draft.reminder ?? 18 * 60),
+          ),
+        for (final r in state.routines)
+          if (!draft.ids.contains(r.id)) row(r, draft),
+      ] else if (state.routines.isNotEmpty)
+        Center(
           child: InkWell(
             key: const Key('week.edit'),
+            borderRadius: BorderRadius.circular(24),
             onTap: () => _edit(date, past: past),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.edit_outlined, size: 18, color: StillsetColors.textSecondary),
                   const SizedBox(width: 10),
-                  Expanded(
+                  Flexible(
                     child: Text(
                       inDay.isEmpty ? l.addToDay(name) : l.changeDay(name),
                       style: StillsetFonts.weight(
@@ -305,7 +310,6 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
             ),
           ),
         ),
-      for (final r in others) row(r),
     ];
     final shown = CurvedAnimation(parent: _enter, curve: const Interval(WeekRing.filled, 1));
 
@@ -328,7 +332,43 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                   child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 200),
                     opacity: draft == null ? 1 : .3,
-                    child: AboveRing(taken: HomeTabs.height + HomeTabs.top, child: card),
+                    child: Stack(
+                      children: [
+                        AboveRing(
+                          alignment: Alignment.center,
+                          // Leaves the corners to the name and the badge.
+                          child: corners ? Padding(padding: const EdgeInsets.symmetric(vertical: 22), child: card) : card,
+                        ),
+                        if (corners)
+                          Positioned(
+                            top: 12,
+                            left: 0,
+                            right: 0,
+                            height: 18,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: _OneLine(Text(
+                                      person,
+                                      key: const Key('week.person'),
+                                      style: StillsetFonts.weight(
+                                        TextStyle(fontSize: 15, height: 1.2, color: StillsetColors.textSecondary),
+                                        FontWeight.w600,
+                                      ),
+                                    )),
+                                  ),
+                                ),
+                                if (badge) ...[
+                                  const SizedBox(width: 12),
+                                  const FittedBox(child: ProBadge(key: Key('week.proBadge'))),
+                                ],
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 Center(
@@ -352,7 +392,11 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                       paused: pausedToday,
                       enter: _enter,
                       onSelect: (i) => _pick(i + 1 == today.weekday ? null : i + 1),
-                      onRelease: _rise,
+                      invite: !state.ringTurned,
+                      onRelease: () {
+                        _rise();
+                        state.markRingTurned();
+                      },
                       child: state.routines.isEmpty && !day.done ? null : _Middle(day: day, paused: paused, isToday: date == today),
                     ),
                   ),
@@ -364,8 +408,9 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
               ],
             ),
           ),
-          // After the last routine, or at the bottom of the screen.
-          SliverFillRemaining(
+          // For the very first one, and after the others while a day is being
+          // changed; at the bottom of the screen when there is room.
+          if (draft != null || state.routines.isEmpty) SliverFillRemaining(
             hasScrollBody: false,
             child: FadeTransition(
               opacity: shown,
@@ -373,30 +418,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                 alignment: Alignment.bottomCenter,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-                  child: GuideHalo(
-                    step: GuideStep.newRoutine,
-                    through: GuideStep.saveRoutine,
-                    radius: 26,
-                    reveal: true,
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton.icon(
-                        key: const Key('week.newRoutine'),
-                        onPressed: () => _new(weekday),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(52),
-                          foregroundColor: StillsetColors.textPrimary,
-                          side: BorderSide(color: StillsetColors.textTertiary),
-                          shape: const StadiumBorder(),
-                        ),
-                        icon: const Icon(Icons.add_rounded, size: 22),
-                        label: Text(
-                          l.newRoutine,
-                          style: StillsetFonts.weight(const TextStyle(fontSize: 16), FontWeight.w600),
-                        ),
-                      ),
-                    ),
-                  ),
+                  child: NewRoutineButton(key: const Key('week.newRoutine'), onPressed: () => _new(weekday)),
                 ),
               ),
             ),
@@ -530,15 +552,15 @@ class _Middle extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final small = TextStyle(fontSize: 14, color: StillsetColors.textSecondary);
-    if (day.done) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.check_rounded, size: 56, color: StillsetColors.work),
-          Text('${day.minutesDone} min', style: small),
-        ],
-      );
-    }
+    Widget minutes(int count, {Color? color}) => Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('$count', style: StillsetFonts.heading(60, color: color)),
+            Text(l.minutesWord, style: small),
+          ],
+        );
+    // The minutes done are in colour, those to do are white.
+    if (day.done) return minutes(day.minutesDone, color: StillsetColors.work);
     if (paused || day.sessions.isEmpty) {
       return Text(
         paused ? l.pausedNow : l.restDay,
@@ -548,13 +570,7 @@ class _Middle extends StatelessWidget {
     final sides = AppScope.of(context).workoutPrefs.sides;
     final left = isToday ? day.sessions.skip(day.next) : day.sessions;
     final seconds = left.expand((s) => s).fold(0, (s, r) => s + r.estimatedDuration(sides).inSeconds);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text('${(seconds / 60).ceil()}', style: StillsetFonts.heading(60)),
-        Text(l.minutesWord, style: small),
-      ],
-    );
+    return minutes((seconds / 60).ceil());
   }
 }
 
@@ -570,7 +586,6 @@ class _DayCard extends StatelessWidget {
     required this.oneOff,
     required this.onStart,
     required this.onToday,
-    required this.instead,
   });
 
   final DateTime date;
@@ -581,10 +596,6 @@ class _DayCard extends StatelessWidget {
   final bool oneOff;
   final VoidCallback onStart;
   final VoidCallback onToday;
-
-  /// What today can hold in place of this: the one workout left behind, or its
-  /// own once that was taken up. What to say, and how to change.
-  final (String, VoidCallback)? instead;
 
   @override
   Widget build(BuildContext context) {
@@ -601,21 +612,10 @@ class _DayCard extends StatelessWidget {
     final reminder = day.done || past || day.sessions.isEmpty ? null : day.plan.reminder;
     final details = TextStyle(fontSize: 14, color: StillsetColors.textSecondary);
     final button = switch ((isToday, day.done)) {
-      (_, true) when isToday => Column(
-          children: [
-            Icon(Icons.check_circle_rounded, size: 28, color: StillsetColors.work),
-            const SizedBox(height: 2),
-            Text(l.done, style: details.copyWith(fontSize: 12)),
-          ],
-        ),
+      (true, true) => null,
       (true, _) => day.sessions.isEmpty
           ? null
-          : GuideHalo(
-              step: GuideStep.start,
-              radius: 24,
-              reveal: true,
-              child: _Pill(key: const Key('week.start'), label: l.start, onPressed: onStart),
-            ),
+          : _Pill(key: const Key('week.start'), label: l.start, onPressed: onStart),
       _ => TextButton(key: const Key('week.today'), onPressed: onToday, child: Text(l.backToToday)),
     };
     final then = many && day.next < day.sessions.length - 1 ? day.sessions[day.next + 1] : null;
@@ -632,9 +632,7 @@ class _DayCard extends StatelessWidget {
       trailingColor: paused || oneOff ? StillsetColors.rest : StillsetColors.textTertiary,
       button: button,
       below: [
-        if (instead case (final label, final onTap))
-          _QuietButton(key: const Key('week.resumeOther'), label: label, onPressed: onTap)
-        else if (then != null)
+        if (then != null)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
@@ -651,7 +649,7 @@ class _DayCard extends StatelessWidget {
       children: [
         // The card is as high on every day, or the ring would move under the
         // finger that goes through them.
-        if (instead != null || then != null)
+        if (then != null)
           _OneLine(Text(names.isEmpty ? l.restDay : names, style: StillsetFonts.heading(names.length > 17 ? 18 : 23)))
         else
           Text(
@@ -662,8 +660,12 @@ class _DayCard extends StatelessWidget {
           ),
         const SizedBox(height: 4),
         if (day.done)
-          _OneLine(Text(
-            '${fmt.exercises(day.logs.fold(0, (n, log) => n + log.completedExercises))} · ${day.minutesDone} min',
+          // The minutes are in the ring.
+          _OneLine(Text.rich(
+            TextSpan(children: [
+              TextSpan(text: l.done, style: TextStyle(color: StillsetColors.work)),
+              TextSpan(text: ' · ${fmt.exercises(day.logs.fold(0, (n, log) => n + log.completedExercises))}'),
+            ]),
             style: details,
           ))
         else if (names.isEmpty)
@@ -758,10 +760,6 @@ class _TopCard extends StatelessWidget {
                           const SizedBox(width: 10),
                           Text(t, style: TextStyle(fontSize: 13, color: trailingColor)),
                         ],
-                        if (ProScope.of(context).unlocked) ...[
-                          const SizedBox(width: 10),
-                          const SizedBox(height: 16, child: FittedBox(child: ProBadge(key: Key('week.proBadge')))),
-                        ],
                       ]),
                     ),
                     const SizedBox(height: 5),
@@ -803,30 +801,48 @@ class _PausedCard extends StatelessWidget {
   }
 }
 
-/// A line that can be tapped, for what should not stand out.
-class _QuietButton extends StatelessWidget {
-  const _QuietButton({super.key, required this.label, required this.onPressed});
+/// Under the ring, only when it happens: a workout left behind can be taken up
+/// today, or today's own can come back. It offers, and does not blame.
+class _LeftBehind extends StatelessWidget {
+  const _LeftBehind({required this.title, required this.insteadOf, required this.action, required this.onPressed});
 
-  final String label;
+  final String title;
+
+  /// The names of today's own routines; empty on a rest day.
+  final String insteadOf;
+  final String action;
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: onPressed,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 32),
-          child: Align(
-            alignment: AlignmentDirectional.bottomStart,
-            heightFactor: 1,
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 14, color: StillsetColors.textSoft),
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: SurfaceCard(
+        key: const Key('week.leftBehind'),
+        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: StillsetFonts.weight(const TextStyle(fontSize: 15), FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(
+                    insteadOf.isEmpty ? l.onlyToday : l.todayInsteadOf(insteadOf),
+                    style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                  ),
+                ],
+              ),
             ),
-          ),
+            const SizedBox(width: 8),
+            TextButton(key: const Key('week.resumeOther'), onPressed: onPressed, child: Text(action)),
+          ],
         ),
-      );
+      ),
+    );
+  }
 }
 
 /// The full button as wide as its word, beside a title.

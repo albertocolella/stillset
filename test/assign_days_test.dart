@@ -123,16 +123,26 @@ void main() {
     testWidgets('a routine that was not planned makes the day done, and changes no plan', (tester) async {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
       expect(find.byKey(const Key('week.start')), findsOneWidget);
-      expect(find.byKey(const Key('routines.start.full')), findsOneWidget);
       await state.saveSession(session(DateTime(2026, 12, 28, 9)));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('week.start')), findsNothing);
-      expect(find.text('Fatto'), findsOneWidget);
+      expect(find.textContaining('Fatto'), findsOneWidget);
       expect(state.weekPlan.forDate(monday).routineIds, ['legs']);
     });
   });
 
   group('the ring', () {
+    testWidgets('its dot pulses until it is touched, once and for all', (tester) async {
+      await open(tester, WeekPlan(weekdays: {4: const DayPlan(routineIds: ['legs'])}));
+      WeekRing ring() => tester.widget(find.byType(WeekRing));
+      expect(ring().invite, isTrue);
+      await tester.tapAt(dayOnRing(tester, 1));
+      await tester.pumpAndSettle();
+      expect(ring().invite, isFalse);
+      expect(state.ringTurned, isTrue);
+      expect(StoredData.fromJson(state.storedData.toJson()).ringTurned, isTrue);
+    });
+
     testWidgets('a finger goes through the days, and the page stays still', (tester) async {
       await open(tester, WeekPlan(weekdays: {4: const DayPlan(routineIds: ['legs'])}));
       final before = tester.getRect(find.byType(WeekRing));

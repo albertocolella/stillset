@@ -12,7 +12,6 @@ import 'package:stillset/models/profile.dart';
 import 'package:stillset/screens/exercise_picker_screen.dart';
 import 'package:stillset/widgets/common.dart';
 import 'package:stillset/widgets/equipment_field.dart';
-import 'package:stillset/widgets/first_run_guide.dart';
 import 'package:stillset/widgets/profile_fields.dart';
 import 'package:stillset/widgets/tap_away.dart';
 
@@ -20,42 +19,38 @@ import 'routine_flow_test.dart' show MemoryStore;
 import 'test_locale.dart';
 
 void main() {
-  testWidgets('a tap away from a question closes the keyboard and lights up the next one', (tester) async {
-    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
-    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
-    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
-    // The part left above the keyboard on a phone.
-    tester.view.physicalSize = const Size(1080, 1480);
+  testWidgets('a tap away from a field closes the keyboard, on a label and on a button that is off', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
     tester.view.devicePixelRatio = 2.75;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(StillsetApp(
-      profileStore: ProfileStore(SharedPreferencesAsync()),
-      loadState: () async => AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+    final field = TextEditingController();
+    final focus = FocusNode();
+    addTearDown(field.dispose);
+    addTearDown(focus.dispose);
+    await tester.pumpWidget(MaterialApp(
+      locale: testLocale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      builder: (_, child) => TapAwayEndsTyping(child: child!),
+      home: Scaffold(
+        body: ListView(children: [
+          NumberField(
+            fieldKey: const Key('height'),
+            label: 'Altezza',
+            suffix: 'cm',
+            controller: field,
+            focusNode: focus,
+            action: TextInputAction.done,
+          ),
+          const GradientButton(label: 'Avanti', onPressed: null),
+        ]),
+      ),
     ));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(const Key('tutorial.start')));
-    await tester.pumpAndSettle();
-    Future<void> show(Finder f) async {
-      await tester.ensureVisible(f);
-      await tester.pumpAndSettle();
-    }
-
-    await show(find.text('kg · cm'));
-    await tester.tap(find.text('kg · cm'));
-    await tester.pumpAndSettle();
-    final height = find.byKey(const Key('onboarding.height'));
-    final gender = find.byKey(const Key('onboarding.halo.gender'));
-    for (final away in [
-      find.descendant(of: find.byType(NumberField).first, matching: find.byType(SectionLabel)),
-      // Off while there are questions to answer: no more than a part of the page.
-      find.byType(GradientButton),
-    ]) {
-      await show(height);
+    final height = find.byKey(const Key('height'));
+    for (final away in [find.byType(SectionLabel), find.byType(GradientButton)]) {
       await tester.tap(height);
       await tester.enterText(height, '178');
       await tester.pumpAndSettle();
-      expect(gender, findsNothing);
       // A tap in the field is not away from it. Too late for a double tap,
       // which would open the copy menu over the label.
       await tester.pump(const Duration(milliseconds: 400));
@@ -66,7 +61,6 @@ void main() {
       await tester.tap(away);
       await tester.pumpAndSettle();
       expect(tester.testTextInput.isVisible, isFalse);
-      expect(gender, findsOneWidget);
     }
   });
 
@@ -84,8 +78,6 @@ void main() {
       loadState: () async => AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
     ));
     await tester.pumpAndSettle();
-    final guide = tester.widget<GuideScope>(find.byType(GuideScope)).notifier!..begin();
-    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('week.newRoutine')));
     await tester.pumpAndSettle();
 
@@ -99,7 +91,6 @@ void main() {
 
     await tester.tap(find.byKey(const Key('routine.options')));
     await tester.pumpAndSettle();
-    expect(guide.step, GuideStep.routineName);
 
     // A scroll is not a tap.
     await type();
@@ -112,7 +103,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.testTextInput.isVisible, isFalse);
     expect(tester.widget<SwitchListTile>(warmUp).value, isTrue);
-    expect(guide.step, GuideStep.addExercise);
 
     await type();
     await tester.tap(find.descendant(of: find.byKey(const Key('routine.setRest')), matching: find.byIcon(Icons.add_rounded)));
@@ -127,7 +117,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(ExercisePickerScreen), findsOneWidget);
     expect(tester.testTextInput.isVisible, isFalse);
-    expect(guide.step, GuideStep.pickExercises);
   });
 
   testWidgets('from one field to another the keyboard stays, and a tag leaves its field ready', (tester) async {

@@ -156,6 +156,7 @@ class AppState extends ChangeNotifier {
       lastExport: _data.lastExport,
       lastBackupReminder: _data.lastBackupReminder,
       swipesLearned: _data.swipesLearned,
+      ringTurned: _data.ringTurned,
     ));
     for (final name in old.difference({for (final e in customExercises) ?e.photo})) {
       await store.deletePhoto(name);
@@ -209,6 +210,13 @@ class AppState extends ChangeNotifier {
   /// A [row] was deleted with a swipe.
   Future<void> markSwipeLearned(SwipeRow row) async {
     if (!swipeLearned(row)) await _update(_data.copyWith(swipesLearned: {..._data.swipesLearned, row}));
+  }
+
+  /// See [StoredData.ringTurned].
+  bool get ringTurned => _data.ringTurned;
+
+  Future<void> markRingTurned() async {
+    if (!ringTurned) await _update(_data.copyWith(ringTurned: true));
   }
 
   /// See [StoredData.exerciseOrder].
@@ -530,12 +538,12 @@ class AppState extends ChangeNotifier {
         ),
       ));
 
-  /// Whether today holds the workout of a day left behind, by [resumeFrom],
-  /// in place of its own.
-  bool resumed(DateTime now) {
-    if (!weekPlan.hasOverride(now)) return false;
+  /// The day left behind that today holds, by [resumeFrom], in place of its
+  /// own workout.
+  MissedDay? resumed(DateTime now) {
+    if (!weekPlan.hasOverride(now)) return null;
     final behind = leftBehind(now, plan: weekPlan.clearDate(now), sessions: sessions);
-    return behind != null && listEquals(behind.plan.routineIds, weekPlan.forDate(now).routineIds);
+    return behind != null && listEquals(behind.plan.routineIds, weekPlan.forDate(now).routineIds) ? behind : null;
   }
 
   /// Today takes its own workout back; undoes [resumeFrom].

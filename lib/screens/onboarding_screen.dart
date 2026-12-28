@@ -1,272 +1,370 @@
-import 'package:flutter/rendering.dart';
+import 'dart:async';
+
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../data/app_state.dart';
+import '../models/exercise.dart';
 import '../models/profile.dart';
+import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
+import '../widgets/above_ring.dart';
 import '../widgets/common.dart';
-import '../widgets/first_run_guide.dart';
-import '../widgets/guide_veil.dart';
+import '../widgets/days_ring.dart';
 import '../widgets/format.dart';
-import '../widgets/profile_fields.dart';
-import '../widgets/wordmark.dart';
+import '../widgets/number_ring.dart';
+import '../widgets/ring_page.dart';
+import 'exercise_picker_screen.dart';
 
-/// The questions, in the order their halos light up, then "Inizia".
-enum _Step { gender, units, height, weight, birthYear, start }
+enum _Step { gender, units, height, weight, birthYear, days, exercises, name }
 
-/// First launch: gender, units, height, weight and year of birth. All are
-/// needed to go on, and can be changed later from the profile, where a name
-/// and the day of birth can be added too. While [guided], a pulsing halo,
-/// like the first-run guide's, shows what to fill in next.
+/// What the first launch gives: the person, and the first routine with its
+/// weekdays, 1 to 7. No routine for someone who left before it was ready.
+typedef FirstAnswers = ({Profile profile, Routine? routine, Set<int> days});
+
+/// The first launch, one question at a time, told by the ring: two choices
+/// inside it, three numbers to turn, the days to tap. Then the exercises and
+/// the name of the first routine. What is asked about the person is needed,
+/// and can be changed later from the profile.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key, this.guided = true, required this.onDone});
+  const OnboardingScreen({super.key, this.withRoutine = true, this.stepsAfter = 0, this.onFirstBack, this.onRoutine, required this.onDone});
 
-  /// False for someone who has skipped the tutorial: no shade and no halo.
-  final bool guided;
+  /// False for someone who has left the tutorial: only the questions about
+  /// the person. Turned off past those, it ends at once.
+  final bool withRoutine;
 
-  final ValueChanged<Profile> onDone;
+  /// How many more there are once this is done, for the bars at the top.
+  final int stepsAfter;
+
+  /// Back from the first question.
+  final VoidCallback? onFirstBack;
+
+  /// Whether the step in sight is about the first routine.
+  final ValueChanged<bool>? onRoutine;
+  final ValueChanged<FirstAnswers> onDone;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBindingObserver, UnfocusWithKeyboard {
-  final _height = TextEditingController();
-  final _weight = TextEditingController();
-  final _heightFocus = FocusNode();
-  final _weightFocus = FocusNode();
+class _OnboardingScreenState extends State<OnboardingScreen> {
+  _Step _step = _Step.gender;
 
-  /// Nothing is chosen for the person: these wait for a tap.
+  /// Nothing is chosen for the person: these wait for a touch.
   Sex? _sex;
   UnitSystem? _units;
-  BirthDate? _born;
+  double? _height;
+  double? _weight;
+  double? _born;
+  Set<int> _days = {};
+  final _exercises = <Exercise>[];
+  TextEditingController? _name;
+
+  /// Goes on by itself after a choice in the ring, once it has filled.
+  Timer? _next;
+  bool _done = false;
+
+  List<_Step> get _steps =>
+      widget.withRoutine ? _Step.values : _Step.values.sublist(0, _Step.birthYear.index + 1);
 
   @override
-  void initState() {
-    super.initState();
-    for (final Listenable c in [_height, _weight, _heightFocus, _weightFocus]) {
-      c.addListener(() => setState(() {}));
-    }
+  void didUpdateWidget(OnboardingScreen old) {
+    super.didUpdateWidget(old);
+    if (_steps.contains(_step)) return;
+    // Everything about the person is there already.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _finish());
   }
-
-  final _scroll = ScrollController();
-  final _stepKeys = {for (final s in _Step.values) s: GlobalKey()};
-  _Step? _shown = _Step.gender;
-
-  /// Brings the question that has just lit up into view, if it isn't.
-  void _follow(_Step? step) {
-    if (step == null || step == _shown) return;
-    _shown = step;
-    if (step == _Step.start) return; // Always on screen.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final box = _stepKeys[step]!.currentContext?.findRenderObject();
-      if (!mounted || box == null || !_scroll.hasClients) return;
-      final viewport = RenderAbstractViewport.of(box);
-      final position = _scroll.position;
-      // Room for the halo below, and for the label above.
-      final lowest = viewport.getOffsetToReveal(box, 1).offset + 20;
-      final highest = viewport.getOffsetToReveal(box, 0).offset - 44;
-      final to = (position.pixels < lowest ? lowest : position.pixels > highest ? highest : position.pixels)
-          .clamp(position.minScrollExtent, position.maxScrollExtent);
-      if (to == position.pixels) return;
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _scroll.jumpTo(to);
-      } else {
-        _scroll.animateTo(to, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
-      }
-    });
-  }
-
-  @override
-  List<FocusNode> get typingFields => [_heightFocus, _weightFocus];
 
   @override
   void dispose() {
-    _scroll.dispose();
-    _heightFocus.dispose();
-    _weightFocus.dispose();
-    _height.dispose();
-    _weight.dispose();
+    _next?.cancel();
+    _name?.dispose();
     super.dispose();
   }
 
-  double? _parse(TextEditingController c) =>
-      double.tryParse(c.text.trim().replaceAll(',', '.'));
-
-  bool _filled(TextEditingController c) => (_parse(c) ?? 0) > 0;
-
-  /// The first question still open. Null while typing an answer: the field
-  /// being typed in is already outlined in lime, and a halo elsewhere would
-  /// make two.
-  _Step? get _step {
-    if (_heightFocus.hasFocus) return _filled(_height) ? null : _Step.height;
-    if (_weightFocus.hasFocus) return _filled(_weight) ? null : _Step.weight;
-    if (_sex == null) return _Step.gender;
-    if (_units == null) return _Step.units;
-    if (!_filled(_height)) return _Step.height;
-    if (!_filled(_weight)) return _Step.weight;
-    if (_born == null) return _Step.birthYear;
-    return _Step.start;
+  void _go(int by) {
+    _next?.cancel();
+    FocusManager.instance.primaryFocus?.unfocus();
+    final i = _steps.indexOf(_step) + by;
+    if (i < 0) return widget.onFirstBack?.call();
+    if (i >= _steps.length) return _finish();
+    if (_steps[i] == _Step.name) _name ??= TextEditingController(text: context.l10n.myRoutine);
+    // The list of the exercises already draws the figure of the profile.
+    if (_steps[i] == _Step.exercises) AppScope.of(context).profile = _profile;
+    widget.onRoutine?.call(_steps[i].index > _Step.birthYear.index);
+    setState(() => _step = _steps[i]);
   }
 
-  void _pickSex(Sex sex) {
-    stopTyping();
-    setState(() => _sex = sex);
+  void _choose(VoidCallback change) {
+    HapticFeedback.selectionClick();
+    setState(change);
+    _next?.cancel();
+    _next = Timer(
+      MediaQuery.disableAnimationsOf(context) ? const Duration(milliseconds: 200) : const Duration(milliseconds: 750),
+      () => _go(1),
+    );
   }
 
-  void _pickUnits(UnitSystem units) {
-    stopTyping();
-    setState(() => _units = units);
-  }
-
-  bool get _complete =>
-      _sex != null &&
-      _units != null &&
-      _filled(_height) &&
-      _filled(_weight) &&
-      _born != null;
-
-  /// The answers, in metric, once they are [_complete].
+  /// In metric, once the questions about the person are answered.
   Profile get _profile {
     final metric = _units == UnitSystem.metric;
-    final height = _parse(_height)!;
-    final weight = _parse(_weight)!;
     return Profile(
       name: '',
       sex: _sex,
-      birthDate: _born,
+      birthDate: BirthDate(_born!.round()),
       units: _units!,
-      heightCm: metric ? height : Units.inchToCm(height),
-      weightKg: metric ? weight : Units.lbToKg(weight),
+      heightCm: metric ? _height! : Units.inchToCm(_height!),
+      weightKg: metric ? _weight! : Units.lbToKg(_weight!),
     );
   }
+
+  Routine _routine(BuildContext context) => Routine(
+        id: _id,
+        name: _name!.text.trim(),
+        exercises: [
+          for (final e in _exercises)
+            RoutineExercise.fromExercise(e, languageCode: Localizations.localeOf(context).languageCode),
+        ],
+      );
+  late final _id = AppState.newId('routine');
+
+  void _finish() {
+    if (_done || !mounted) return;
+    _done = true;
+    widget.onDone((
+      profile: _profile,
+      routine: widget.withRoutine ? _routine(context) : null,
+      days: widget.withRoutine ? {for (final d in _days) d + 1} : const {},
+    ));
+  }
+
+  bool get _answered => switch (_step) {
+        _Step.gender => _sex != null,
+        _Step.units => _units != null,
+        _Step.height => _height != null,
+        _Step.weight => _weight != null,
+        _Step.birthYear => _born != null,
+        _Step.days => _days.isNotEmpty,
+        _Step.exercises => _exercises.isNotEmpty,
+        _Step.name => _name!.text.trim().isNotEmpty,
+      };
 
   @override
-  Widget build(BuildContext context) => GuideVeil(
-        active: widget.guided,
-        // Lighter than in the guide: these are questions of one form.
-        shade: 0.45,
-        child: _screen(context),
-      );
-
-  Widget _screen(BuildContext context) {
-    final l = context.l10n;
-    final units = _units;
-    final step = widget.guided ? _step : null;
-    _follow(step);
-    Widget halo(_Step s, Widget child, {double radius = 16}) => PulsingHalo(
-          key: _stepKeys[s],
-          lit: step == s,
-          radius: radius,
-          haloKey: Key('onboarding.halo.${s.name}'),
-          child: child,
-        );
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              // Not a lazy list: the next question can be below the fold.
-              child: SingleChildScrollView(
-                controller: _scroll,
-                padding: const EdgeInsets.fromLTRB(20, 28, 20, 24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Only the questions to come are in the shade: an answer
-                    // that went dark would look lost.
-                    GuideSpot(on: true, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    const Align(alignment: Alignment.centerLeft, child: StillsetWordmark(size: 22)),
-                    const SizedBox(height: 28),
-                    Text(l.onboardingTitle, style: StillsetFonts.heading(32)),
-                    const SizedBox(height: 8),
-                    Text(
-                      l.onboardingBody,
-                      style: TextStyle(fontSize: 14, height: 1.5, color: StillsetColors.textSecondary),
-                    ),
-                    ])),
-                    const SizedBox(height: 26),
-                    GuideSpot(on: _sex != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    SectionLabel(l.gender),
-                    const SizedBox(height: 8),
-                    halo(
-                      _Step.gender,
-                      GenderField(selected: _sex, onChanged: _pickSex),
-                    ),
-                    ])),
-                    const SizedBox(height: 18),
-                    GuideSpot(on: units != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    SectionLabel(l.units),
-                    const SizedBox(height: 8),
-                    halo(
-                      _Step.units,
-                      SegmentedChoice<UnitSystem>(
-                        options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
-                        selected: _units,
-                        onChanged: _pickUnits,
-                      ),
-                    ),
-                    ])),
-                    const SizedBox(height: 18),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: GuideSpot(on: _filled(_height), child: NumberField(
-                            fieldKey: const Key('onboarding.height'),
-                            label: l.height,
-                            suffix: switch (units) { null => null, UnitSystem.metric => 'cm', UnitSystem.imperial => 'in' },
-                            controller: _height,
-                            focusNode: _heightFocus,
-                            // On to the weight, with the keyboard still open.
-                            action: TextInputAction.next,
-                            halo: (field) => halo(_Step.height, field),
-                          )),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: GuideSpot(on: _filled(_weight), child: NumberField(
-                            fieldKey: const Key('onboarding.weight'),
-                            label: l.weight,
-                            suffix: switch (units) { null => null, UnitSystem.metric => 'kg', UnitSystem.imperial => 'lb' },
-                            controller: _weight,
-                            focusNode: _weightFocus,
-                            action: TextInputAction.done,
-                            halo: (field) => halo(_Step.weight, field),
-                          )),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 18),
-                    GuideSpot(on: _born != null, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    SectionLabel(l.birthYear),
-                    const SizedBox(height: 8),
-                    halo(
-                      _Step.birthYear,
-                      BirthYearField(
-                        key: const Key('onboarding.birthYear'),
-                        value: _born,
-                        onOpen: stopTyping,
-                        onChanged: (d) => setState(() => _born = d),
-                      ),
-                    ),
-                    ])),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-              child: halo(
-                _Step.start,
-                GradientButton(
-                  label: l.start,
-                  onPressed: _complete ? () => widget.onDone(_profile) : null,
-                ),
-                radius: 30,
-              ),
-            ),
-          ],
-        ),
-      ),
+  Widget build(BuildContext context) {
+    final first = _step == _steps.first;
+    return PopScope(
+      canPop: first,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _go(-1);
+      },
+      child: _page(context),
     );
   }
+
+  Widget _page(BuildContext context) {
+    final l = context.l10n;
+    final head = StepsHead(
+      step: _steps.indexOf(_step),
+      of: _steps.length + widget.stepsAfter,
+      onBack: _step == _steps.first && widget.onFirstBack == null ? null : () => _go(-1),
+    );
+    if (_step == _Step.exercises) {
+      return Scaffold(
+        body: SafeArea(
+          child: Column(
+            children: [
+              Padding(padding: RingPage.padding, child: SizedBox(height: 48, child: head)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: Semantics(
+                  header: true,
+                  child: Text(l.firstExercisesTitle, textAlign: TextAlign.center, style: StillsetFonts.heading(26)),
+                ),
+              ),
+              Expanded(child: ExercisePickerScreen.embedded(picked: _exercises, onDone: () => _go(1))),
+            ],
+          ),
+        ),
+      );
+    }
+    final fmt = Fmt.of(context);
+    final metric = _units != UnitSystem.imperial;
+    final (title, body) = switch (_step) {
+      _Step.gender => (l.yourGender, l.onboardingBody),
+      _Step.units => (l.yourUnits, l.yourUnitsBody),
+      _Step.height => (l.yourHeight, l.yourHeightBody),
+      _Step.weight => (l.yourWeight, l.yourWeightBody),
+      _Step.birthYear => (l.yourBirthYear, l.yourBirthYearBody),
+      _Step.days => (l.firstDaysTitle, l.firstDaysBody),
+      _Step.exercises || _Step.name => (l.firstRoutineTitle, l.firstRoutineBody),
+    };
+    final number = switch (_step) { _Step.height || _Step.weight || _Step.birthYear => true, _ => false };
+
+    // Only once there is something to go on with.
+    final asksForIt = _step != _Step.gender && _step != _Step.units;
+    return RingPage(
+      // A new page for each step: the ring fills from the start.
+      key: ValueKey(_step),
+      head: head,
+      title: title,
+      body: body,
+      ringExtra: number ? NumberRing.buttons : 0,
+      ring: (context, width) => switch (_step) {
+        _Step.gender => _Choices<Sex>(
+            options: {Sex.female: l.female, Sex.male: l.male, Sex.nonBinary: l.nonBinary},
+            chosen: _sex,
+            onChosen: (v) => _choose(() => _sex = v),
+          ),
+        _Step.units => _Choices<UnitSystem>(
+            options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
+            chosen: _units,
+            onChosen: (v) => _choose(() {
+              // The numbers given were in the other ones.
+              if (v != _units) _height = _weight = null;
+              _units = v;
+            }),
+          ),
+        _Step.height => NumberRing(
+            label: l.yourHeight,
+            width: width,
+            scale: metric
+                ? const RingScale(start: 120, turn: 100, end: 219, mark: 20, unit: 'cm')
+                : const RingScale(start: 48, turn: 36, end: 86, mark: 6, unit: 'in'),
+            value: _height,
+            onChanged: (v) => setState(() => _height = v),
+          ),
+        _Step.weight => NumberRing(
+            label: l.yourWeight,
+            width: width,
+            scale: metric
+                ? const RingScale(start: 30, turn: 150, end: 300, mark: 30, unit: 'kg', tenths: true)
+                : const RingScale(start: 60, turn: 300, end: 660, mark: 60, unit: 'lb', tenths: true),
+            value: _weight,
+            onChanged: (v) => setState(() => _weight = v),
+          ),
+        _Step.birthYear => NumberRing(
+            label: l.yourBirthYear,
+            width: width,
+            scale: _years,
+            value: _born,
+            onChanged: (v) => setState(() => _born = v),
+          ),
+        _Step.days => DaysRing(
+            letters: [for (var d = 1; d <= 7; d++) fmt.weekdayLetter(d)],
+            names: [for (var d = 1; d <= 7; d++) fmt.weekday(d)],
+            chosen: _days,
+            onChanged: (days) => setState(() => _days = days),
+            child: Column(
+              children: [
+                Text('${_days.length}', style: StillsetFonts.heading(48).copyWith(height: 1.1)),
+                Text(l.daysWord(_days.length), style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+              ],
+            ),
+          ),
+        _Step.exercises || _Step.name => FillingRing(
+            progress: 1,
+            colors: StillsetColors.set.work,
+            child: RingText(
+              '${(_routine(context).estimatedDuration().inSeconds / 60).ceil()}',
+              unit: l.minutesWord,
+            ),
+          ),
+      },
+      below: _step != _Step.name
+          ? null
+          : Column(
+              children: [
+                const SizedBox(height: 14),
+                TextField(
+                  key: const Key('onboarding.name'),
+                  controller: _name,
+                  maxLength: 40,
+                  textAlign: TextAlign.center,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.done,
+                  style: StillsetFonts.weight(const TextStyle(fontSize: 17), FontWeight.w600),
+                  decoration: InputDecoration(labelText: l.routineName, counterText: ''),
+                  onChanged: (_) => setState(() {}),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  '${l.exerciseCount(_exercises.length)} · ${[for (final d in _days.toList()..sort()) fmt.weekday(d + 1)].join(', ')}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+                ),
+              ],
+            ),
+      bottom: asksForIt && _answered
+          ? GradientButton(
+              key: const Key('onboarding.next'),
+              label: _step == _Step.name ? l.save : l.goOn,
+              onPressed: () => _go(1),
+            )
+          : const SizedBox.shrink(),
+    );
+  }
+
+  /// The younger, the less there is to turn.
+  static final _years = () {
+    final start = (DateTime.now().year - 5) ~/ 10 * 10.0;
+    return RingScale(start: start, turn: 100, end: start - 99, mark: 20);
+  }();
+}
+
+/// One of a few answers, inside the ring that fills when it is given.
+class _Choices<T> extends StatelessWidget {
+  const _Choices({required this.options, required this.chosen, required this.onChosen});
+
+  final Map<T, String> options;
+  final T? chosen;
+  final ValueChanged<T> onChosen;
+
+  @override
+  Widget build(BuildContext context) => FillingRing(
+        progress: chosen == null ? 0 : 1,
+        colors: StillsetColors.set.work,
+        child: MediaQuery.withClampedTextScaling(
+          maxScaleFactor: 1.2,
+          child: SizedBox(
+            width: 180,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final MapEntry(:key, :value) in options.entries)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: _choice(value, key == chosen, () => onChosen(key)),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+  Widget _choice(String text, bool on, VoidCallback onTap) => Semantics(
+        inMutuallyExclusiveGroup: true,
+        checked: on,
+        button: true,
+        child: Material(
+          color: on ? Color.alphaBlend(StillsetColors.work.withValues(alpha: .2), StillsetColors.surface) : StillsetColors.surfaceRaised,
+          borderRadius: BorderRadius.circular(26),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 50, minWidth: double.infinity),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: StillsetFonts.weight(
+                  TextStyle(fontSize: text.length > 16 ? 14 : 17, height: 1.25, color: on ? StillsetColors.work : StillsetColors.textPrimary),
+                  FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }

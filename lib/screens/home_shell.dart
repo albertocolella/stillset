@@ -8,22 +8,20 @@ import '../history/history_stats.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
-import '../widgets/first_run_guide.dart';
-import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
 import '../widgets/home_tabs.dart';
 import '../workout/notification_taps.dart' show goesOnFromNotification;
 import '../workout/reminders.dart';
 import '../workout/rest_alerts.dart';
 import '../workout/workout_engine.dart';
-import 'exercise_picker_screen.dart';
 import 'history_screen.dart';
 import 'player_screen.dart';
 import 'profile_screen.dart';
+import 'routines_screen.dart';
 import 'week_recap_screen.dart';
 import 'week_screen.dart';
 
-/// The tabs, at the top: Settimana, Esercizi, Storico, Profilo. On the first visit of
+/// The tabs, at the bottom, near the thumb: Settimana, Routine, Storico, Profilo. On the first visit of
 /// a new week it shows the recap of the week before.
 class HomeShell extends StatefulWidget {
   const HomeShell({
@@ -59,7 +57,6 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
   late final WorkoutReminders _reminders = widget.reminders ?? LocalWorkoutReminders();
   AppState? _state;
-  FirstRunGuide? _guide;
   List<PlannedReminder>? _scheduled;
   String? _scheduledLanguage;
   Color? _scheduledColor;
@@ -71,40 +68,15 @@ class _HomeShellState extends State<HomeShell> {
     if (!identical(state, _state)) {
       _state?.removeListener(_syncReminders);
       _state = state
-        ..addListener(_syncReminders)
-        ..addListener(_followGuide);
+        ..addListener(_syncReminders);
     }
     _syncReminders();
-    final guide = GuideScope.maybeOf(context);
-    if (!identical(guide, _guide)) {
-      _guide?.removeListener(_followGuide);
-      _guide = guide?..addListener(_followGuide);
-      _followGuide();
-    }
-  }
-
-  /// Someone who already has routines (imported, restored), a planned week or
-  /// a workout needs no guide.
-  void _followGuide() {
-    final guide = _guide;
-    final state = _state;
-    final step = guide?.step;
-    if (guide == null || state == null || step == null) return;
-    final planned = [for (var d = 1; d <= 7; d++) state.weekPlan.forWeekday(d)].any((p) => !p.isRest);
-    if (state.sessions.isNotEmpty ||
-        step == GuideStep.newRoutine && state.routines.isNotEmpty ||
-        step.index < GuideStep.start.index && planned) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => guide.finish());
-    }
   }
 
   @override
   void dispose() {
     _reminders.onStart = null;
-    _guide?.removeListener(_followGuide);
-    _state
-      ?..removeListener(_syncReminders)
-      ..removeListener(_followGuide);
+    _state?.removeListener(_syncReminders);
     super.dispose();
   }
 
@@ -273,12 +245,10 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   @override
-  Widget build(BuildContext context) => GuideVeil(active: GuideScope.running(context), child: _screen(context));
-
-  Widget _screen(BuildContext context) {
+  Widget build(BuildContext context) {
     final pages = [
       WeekScreen(units: widget.profile.units, today: widget.clock()),
-      const ExercisePickerScreen.browsing(),
+      RoutinesScreen(units: widget.profile.units, today: widget.clock()),
       HistoryScreen(units: widget.profile.units, clock: widget.clock),
       ProfileScreen(
         profile: widget.profile,
@@ -293,19 +263,16 @@ class _HomeShellState extends State<HomeShell> {
 
     final l = context.l10n;
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, HomeTabs.top, 20, 0),
-              child: HomeTabs(
-                labels: [l.tabWeek, l.tabExercises, l.tabHistory, l.tabProfile],
-                selected: _tab,
-                onSelected: (i) => setState(() => _tab = i),
-              ),
-            ),
-            Expanded(child: pages[_tab]),
-          ],
+      body: SafeArea(bottom: false, child: pages[_tab]),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: HomeTabs(
+            labels: [l.tabWeek, l.tabRoutines, l.tabHistory, l.tabProfile],
+            selected: _tab,
+            onSelected: (i) => setState(() => _tab = i),
+          ),
         ),
       ),
     );

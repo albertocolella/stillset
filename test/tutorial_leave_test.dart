@@ -8,10 +8,9 @@ import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/data/profile_store.dart';
 import 'package:stillset/main.dart';
 import 'package:stillset/models/profile.dart';
+import 'package:stillset/models/routine.dart';
 import 'package:stillset/screens/alerts_intro_screen.dart';
 import 'package:stillset/screens/onboarding_screen.dart';
-import 'package:stillset/screens/routine_editor_screen.dart';
-import 'package:stillset/widgets/first_run_guide.dart';
 import 'package:stillset/workout/alert_permissions.dart';
 
 import 'alert_permissions_test.dart' show FakePermissions;
@@ -22,22 +21,24 @@ void main() {
   final stay = find.byKey(const Key('tutorial.stay'));
   final leave = find.byKey(const Key('tutorial.leave'));
   final newRoutine = find.byKey(const Key('week.newRoutine'));
-  final lit = find.byWidgetPredicate((w) => w is PulsingHalo && w.lit);
+  final start = find.byKey(const Key('tutorial.start'));
 
   setUp(() => SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty());
 
-  Future<ProfileStore> open(WidgetTester tester, {bool known = false, GuideStep? step, FakePermissions? permissions}) async {
+  late AppState state;
+
+  Future<ProfileStore> open(WidgetTester tester, {FakePermissions? permissions}) async {
     tester.view.physicalSize = const Size(1080, 3000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    tester.platformDispatcher.localesTestValue = const [Locale('it')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     final store = ProfileStore(SharedPreferencesAsync());
-    if (known) await store.save(const Profile(units: UnitSystem.metric));
-    if (step != null) await store.saveGuideStep(step);
     await tester.pumpWidget(StillsetApp(
       profileStore: store,
-      loadState: () async => AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
+      loadState: () async => state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
       alertPermissions: permissions ?? FakePermissions({}),
     ));
     await tester.pumpAndSettle();
@@ -60,122 +61,135 @@ void main() {
     return home.canPop;
   }
 
-  testWidgets('back asks, and leaving keeps the page and what was typed', (tester) async {
-    final store = await open(tester, known: true, step: GuideStep.newRoutine);
+  OnboardingScreen questions(WidgetTester tester) => tester.widget(find.byType(OnboardingScreen));
+
+  /// The questions about the person, up to the first routine.
+  Future<void> aboutMe(WidgetTester tester) async {
+    for (final text in ['Uomo', 'kg · cm']) {
+      await tester.tap(find.text(text));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+    }
+    for (var i = 0; i < 3; i++) {
+      final ring = tester.getRect(find.byKey(const Key('ring.number')));
+      await tester.tapAt(ring.centerRight - Offset(ring.width * .08, 0));
+      await tester.pumpAndSettle();
+      await tap(tester, find.byKey(const Key('onboarding.next')));
+    }
+  }
+
+  const answers = (
+    profile: Profile(units: UnitSystem.metric),
+    routine: null,
+    days: <int>{},
+  );
+
+  testWidgets('back asks, and leaving keeps the page; from then on back goes a step back', (tester) async {
+    await open(tester);
+    await tap(tester, start);
     expect(closesApp(tester), isFalse);
-    await tap(tester, newRoutine);
-    final name = find.byKey(const Key('routine.name'));
-    await tester.enterText(name, 'Gambe');
-    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.tap(find.text('Uomo'));
+    await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
-    expect(lit, findsWidgets);
+    expect(find.text('Come misuri?'), findsOneWidget);
 
     await back(tester);
     expect(leave, findsOneWidget);
     await back(tester);
     expect(leave, findsNothing, reason: 'back closes the question, and stays');
-    expect(lit, findsWidgets);
     await back(tester);
     await tap(tester, stay);
-    expect(await store.loadGuideStep(), isNotNull);
-
+    expect(questions(tester).withRoutine, isTrue);
     await back(tester);
     await tap(tester, leave);
-    expect(find.byType(RoutineEditorScreen), findsOneWidget);
-    expect(tester.widget<TextField>(name).controller!.text, 'Gambe');
-    expect(lit, findsNothing);
-    expect(await store.loadGuideStep(), isNull);
-    expect(closesApp(tester), isTrue);
+    expect(questions(tester).withRoutine, isFalse);
+    expect(find.text('Come misuri?'), findsOneWidget);
 
-    // From here on it is the usual back, with the usual question.
     await back(tester);
     expect(leave, findsNothing);
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text('Il tuo genere'), findsOneWidget);
   });
 
   testWidgets('the arrow at the top goes back without asking', (tester) async {
-    await open(tester, known: true, step: GuideStep.newRoutine);
-    await tap(tester, newRoutine);
-    await tap(tester, find.byType(BackButton));
-    expect(leave, findsNothing);
-    expect(newRoutine, findsOneWidget);
-    expect(lit, findsOneWidget);
-  });
-
-  testWidgets('among the first questions the answers stay, and all are still needed', (tester) async {
     await open(tester);
-    await tap(tester, find.byKey(const Key('tutorial.start')));
-    expect(closesApp(tester), isFalse);
-    await tap(tester, find.text('kg · cm'));
-    await tester.enterText(find.byKey(const Key('onboarding.height')), '178');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pumpAndSettle();
-
-    // Over a sheet, back closes the sheet.
-    await tap(tester, find.byKey(const Key('onboarding.birthYear')));
-    await back(tester);
-    expect(find.byKey(const Key('birth.done')), findsNothing);
+    await tap(tester, start);
+    await tap(tester, find.byKey(const Key('onboarding.back')));
     expect(leave, findsNothing);
-
-    await back(tester);
-    await tap(tester, leave);
-    expect(tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).guided, isFalse);
-    expect(find.text('178'), findsOneWidget);
-    expect(lit, findsNothing);
-    expect(closesApp(tester), isTrue);
+    expect(start, findsOneWidget);
   });
 
-  testWidgets('from the first screen, back asks too and leads to the questions without halo', (tester) async {
-    final store = await open(tester);
+  testWidgets('from the first screen back asks too, and the questions about the person stay', (tester) async {
+    await open(tester);
     expect(closesApp(tester), isFalse);
     await back(tester);
-    expect(leave, findsOneWidget);
-    await back(tester);
-    expect(leave, findsNothing);
-    expect(find.byKey(const Key('tutorial.start')), findsOneWidget);
-    await back(tester);
     await tap(tester, leave);
-    final questions = tester.widget<OnboardingScreen>(find.byType(OnboardingScreen));
-    expect(questions.guided, isFalse);
-    expect(lit, findsNothing);
+    expect(questions(tester).withRoutine, isFalse);
     expect(closesApp(tester), isTrue);
-
-    questions.onDone(const Profile(units: UnitSystem.metric));
-    await tester.pumpAndSettle();
+    await aboutMe(tester);
     expect(newRoutine, findsOneWidget);
-    expect(lit, findsNothing);
-    expect(await store.loadGuideStep(), isNull);
+    expect(state.routines, isEmpty);
   });
 
-  testWidgets('the questions lead to the guide', (tester) async {
+  testWidgets('left while making the routine, it goes on to Settimana with what was said', (tester) async {
     final store = await open(tester);
-    await tap(tester, find.byKey(const Key('tutorial.start')));
-    tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).onDone(const Profile(units: UnitSystem.metric));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('guide.halo.newRoutine')), findsOneWidget);
-    expect(await store.loadGuideStep(), GuideStep.newRoutine);
-    expect(closesApp(tester), isFalse);
+    await tap(tester, start);
+    await aboutMe(tester);
+    expect(find.text('Quando ti alleni?'), findsOneWidget);
+    await back(tester);
+    expect(find.text('Resti in questa pagina e non perdi nulla.'), findsNothing);
+    await tap(tester, leave);
+    expect(newRoutine, findsOneWidget);
+    expect(state.routines, isEmpty);
+    expect((await store.load())!.sex, Sex.male);
+    expect(closesApp(tester), isTrue);
   });
 
-  testWidgets('the alerts come between the first screen and the questions, and can be skipped', (tester) async {
-    final both = AlertPermission.values.toSet();
-    final permissions = FakePermissions({...both});
-    await open(tester, permissions: permissions);
-    await tap(tester, find.byKey(const Key('tutorial.start')));
-    expect(find.byType(AlertsIntroScreen), findsOneWidget);
-    expect(find.byType(OnboardingScreen), findsNothing);
-
-    // Back asks here too, once at a time, and leaves the screen where it is.
+  testWidgets('back closes what is open over a question', (tester) async {
+    await open(tester);
+    await tap(tester, start);
+    for (final text in ['Uomo', 'kg · cm']) {
+      await tester.tap(find.text(text));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+    }
+    final ring = tester.getRect(find.byKey(const Key('ring.number')));
+    await tester.tapAt(ring.centerRight - Offset(ring.width * .08, 0));
+    await tester.pumpAndSettle();
+    await tap(tester, find.byKey(const Key('ring.value')));
     await back(tester);
-    await back(tester);
+    expect(find.byKey(const Key('ring.typed')), findsNothing);
     expect(leave, findsNothing);
-    await back(tester);
-    await tap(tester, leave);
+    expect(find.byKey(const Key('ring.value')), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('the first routine is on its days in Settimana', (tester) async {
+    await open(tester);
+    await tap(tester, start);
+    questions(tester).onDone((
+      profile: answers.profile,
+      routine: Routine(id: 'r', name: 'Gambe', exercises: const []),
+      days: {1, 5},
+    ));
+    await tester.pumpAndSettle();
+    expect(state.routines.single.name, 'Gambe');
+    expect([for (var d = 1; d <= 7; d++) if (!state.weekPlan.forWeekday(d).isRest) d], [1, 5]);
+    expect(find.byKey(const Key('week.edit')), findsOneWidget);
+    expect(closesApp(tester), isTrue);
+  });
+
+  testWidgets('the alerts come last and can be skipped', (tester) async {
+    final permissions = FakePermissions(AlertPermission.values.toSet());
+    final store = await open(tester, permissions: permissions);
+    await tap(tester, start);
+    questions(tester).onDone(answers);
+    await tester.pumpAndSettle();
     expect(find.byType(AlertsIntroScreen), findsOneWidget);
+    expect(await store.load(), isNotNull, reason: 'the answers are safe already');
     expect(closesApp(tester), isTrue);
 
     await tap(tester, find.byKey(const Key('alerts.skip')));
-    expect(tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).guided, isFalse);
+    expect(newRoutine, findsOneWidget);
     expect(permissions.calls, isEmpty);
     expect(await AlertPermissions.asked(), isFalse, reason: 'a workout may ask once more');
   });
@@ -183,17 +197,12 @@ void main() {
   testWidgets('"Attiva" asks Android for both, and a workout asks no more', (tester) async {
     final permissions = FakePermissions(AlertPermission.values.toSet());
     await open(tester, permissions: permissions);
-    await tap(tester, find.byKey(const Key('tutorial.start')));
+    await tap(tester, start);
+    questions(tester).onDone(answers);
+    await tester.pumpAndSettle();
     await tap(tester, find.byKey(const Key('alerts.allow')));
     expect(permissions.calls, ['ask', 'settings exactAlarms']);
-    expect(tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).guided, isTrue);
+    expect(newRoutine, findsOneWidget);
     expect(await AlertPermissions.asked(), isTrue);
-  });
-
-  testWidgets('once the guide has ended by itself, back is the usual one', (tester) async {
-    await open(tester, known: true, step: GuideStep.newRoutine);
-    tester.widget<GuideScope>(find.byType(GuideScope)).notifier!.finish();
-    await tester.pumpAndSettle();
-    expect(closesApp(tester), isTrue);
   });
 }
