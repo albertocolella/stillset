@@ -817,7 +817,6 @@
   "exerciseDrawings": "Disegni degli esercizi",
   "color": "Colore",
   "colorHint": "Fuori il lavoro, al centro il recupero.",
-  "colorAqua": "Verde acqua",
   "colorPink": "Rosa",
   "colorOrange": "Arancio",
   "colorViolet": "Viola",
@@ -1151,7 +1150,7 @@
   "proWeightTitle": "Andamento del peso",
   "proWeightHint": "Registri il peso e vedi come cambia nel tempo.",
   "proColorsTitle": "Più colori",
-  "proColorsHint": "Altri tre colori per l'app, oltre a verde acqua e rosa.",
+  "proColorsHint": "Altri due colori per l'app, oltre ad azzurro e rosa.",
   "proFreeNote": "Routine, allenamenti, storico, importazione ed esportazione manuale restano gratis.",
   "proBuy": "Sblocca Pro · {price}",
   "@proBuy": {

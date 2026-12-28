@@ -16,7 +16,7 @@ before you make new ones.
 - The ground is dark, tinted like the colour set in use (`Ground` in
   `lib/theme/color_set.dart`), and there is only a dark theme.
 - Take every colour from `StillsetColors`, never a new one written in a widget.
-  The person can change the colour set, so a fixed aqua would stay aqua. For the
+  The person can change the colour set, so a fixed blue would stay blue. For the
   same reason these colours are not `const`.
 - `ColorSet.work` is the blend of the rings; `StillsetColors.work`, the set's
   `accent`, is the flat colour for everything else.

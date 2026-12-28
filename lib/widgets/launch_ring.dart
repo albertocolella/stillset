@@ -5,12 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/color_set.dart';
 import '../theme/stillset_theme.dart';
 
-/// The launch screen: on the icon's ground, its ring draws itself until it is the
-/// icon, then the app shows through. It stays until [ready], so the app
+/// The launch screen: on the app's blue ground, the icon's ring draws itself
+/// until it is whole, then the app shows through. It stays until [ready], so the app
 /// never appears half loaded. Android's own launch screen before it is
 /// plain and of the same colour (stillset_background in
-/// android/app/src/main/res/values/colors.xml), so the two join up. Both keep
-/// the icon's colours, whatever the app's are.
+/// android/app/src/main/res/values/colors.xml), so the two join up. Both stay
+/// as they are, whatever colours were chosen for the app.
 class LaunchRing extends StatefulWidget {
   const LaunchRing({super.key, required this.ready, required this.child});
 
@@ -83,7 +83,7 @@ class _LaunchRingState extends State<LaunchRing> with TickerProviderStateMixin {
             opacity: ReverseAnimation(CurvedAnimation(parent: _out, curve: const Interval(0.4, 1))),
             child: ColoredBox(
               key: const Key('launch.ring'),
-              color: ColorSet.aqua.ground.background,
+              color: ColorSet.blue.ground.background,
               child: Center(
                 child: AnimatedBuilder(
                   animation: _fill,
@@ -104,11 +104,11 @@ class _LaunchRingState extends State<LaunchRing> with TickerProviderStateMixin {
 /// The ring of the app icon: an arc that, whole, leaves a gap just left of
 /// the top. [progress] draws part of the arc; nothing shows under it.
 class IconRingPainter extends CustomPainter {
-  IconRingPainter({required this.progress, Gradient? gradient}) : gradient = gradient ?? StillsetGradients.of(ColorSet.aqua.work);
+  IconRingPainter({required this.progress, Gradient? gradient}) : gradient = gradient ?? StillsetGradients.of(ColorSet.blue.work);
 
   final double progress;
 
-  /// Aqua when not given, like the app icon it grows from.
+  /// From mint to blue when not given, like the app icon it grows from.
   final Gradient gradient;
 
   @override

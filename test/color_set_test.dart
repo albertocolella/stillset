@@ -43,14 +43,14 @@ void main() {
     RoutineExercise(exerciseId: 'x', name: 'Squat', kind: ExerciseKind.reps, sets: [PlannedSet.reps(10)]),
   ]);
 
-  tearDown(() => StillsetColors.set = ColorSet.aqua);
+  tearDown(() => StillsetColors.set = ColorSet.blue);
 
   test('the choice is in the profile, so also in its file and in the exported data', () {
     expect(profile.toJson().containsKey('colors'), isFalse);
     final pink = profile.copyWith(colors: ColorSet.pink);
     expect(Profile.fromJson(pink.toJson()), pink);
-    expect(Profile.fromJson({...pink.toJson(), 'colors': 'from a newer version'}).colors, ColorSet.aqua);
-    expect(Profile.fromJson({...pink.toJson(), 'colors': 'mint'}).colors, ColorSet.aqua, reason: 'a set that is no longer there');
+    expect(Profile.fromJson({...pink.toJson(), 'colors': 'from a newer version'}).colors, ColorSet.blue);
+    expect(Profile.fromJson({...pink.toJson(), 'colors': 'mint'}).colors, ColorSet.blue, reason: 'a set that is no longer there');
   });
 
   test('every set is easy to read on the ground, and dark text on its buttons', () {
@@ -61,10 +61,10 @@ void main() {
 
     for (final set in ColorSet.values) {
       final ground = set.ground;
-      for (final c in [set.work[1], set.rest[1], set.amber, set.danger, ground.textSoft, ground.textSecondary, ground.textTertiary]) {
+      for (final c in [set.accent, set.rest[1], set.amber, set.danger, ground.textSoft, ground.textSecondary, ground.textTertiary]) {
         expect(contrast(c, ground.surface), greaterThan(4.5), reason: '${set.name} $c');
       }
-      for (final c in [...set.button, set.work[1], set.rest[1]]) {
+      for (final c in [...set.button, set.accent, set.rest[1]]) {
         expect(contrast(c, ground.background), greaterThan(4.5), reason: '${set.name} button $c');
       }
     }
@@ -117,8 +117,8 @@ void main() {
       for (final icon in [Icons.person_outline_rounded, Icons.bar_chart_rounded, Icons.list_rounded, Icons.calendar_view_week_outlined]) {
         await tester.tap(find.byIcon(icon).last);
         await tester.pumpAndSettle();
-        expect(await pixels(tester, shown.work[1]), greaterThan(0), reason: '$icon');
-        for (final c in [gone.work[1], gone.ground.background, gone.ground.surface, gone.ground.border]) {
+        expect(await pixels(tester, shown.accent), greaterThan(0), reason: '$icon');
+        for (final c in [gone.accent, gone.ground.background, gone.ground.surface, gone.ground.border]) {
           expect(await pixels(tester, c), 0, reason: '$icon $c');
         }
         expect(await pixels(tester, shown.ground.background), greaterThan(0), reason: '$icon');
@@ -141,43 +141,43 @@ void main() {
 
     // Without Pro there are two sets, and nothing tells of the others.
     await launch(NoPro());
-    await everyTab(ColorSet.aqua, ColorSet.pink);
+    await everyTab(ColorSet.blue, ColorSet.pink);
     await openProfile();
     await tap(row);
-    expect(offered(), [ColorSet.aqua, ColorSet.pink]);
+    expect(offered(), [ColorSet.blue, ColorSet.pink]);
     await tap(tile(ColorSet.pink));
     expect(row, findsOneWidget, reason: 'still on Profilo');
-    expect(await pixels(tester, ColorSet.aqua.work[1]), 0);
-    expect(notificationColor, ColorSet.pink.work[1]);
-    await everyTab(ColorSet.pink, ColorSet.aqua);
+    expect(await pixels(tester, ColorSet.blue.accent), 0);
+    expect(notificationColor, ColorSet.pink.accent);
+    await everyTab(ColorSet.pink, ColorSet.blue);
 
     // The same where Pro can be bought, until it is.
     final pro = FakePro();
     await launch(pro);
-    await everyTab(ColorSet.pink, ColorSet.aqua);
+    await everyTab(ColorSet.pink, ColorSet.blue);
     await openProfile();
     await tap(row);
-    expect(offered(), [ColorSet.aqua, ColorSet.pink]);
+    expect(offered(), [ColorSet.blue, ColorSet.pink]);
     await tap(tile(ColorSet.pink));
     await pro.buy();
     await tester.pumpAndSettle();
     await tap(row);
     expect(offered(), ColorSet.values);
-    await tap(tile(ColorSet.blue));
-    await everyTab(ColorSet.blue, ColorSet.pink);
+    await tap(tile(ColorSet.violet));
+    await everyTab(ColorSet.violet, ColorSet.pink);
 
-    // Without Pro the app goes back to aqua, but keeps the choice.
+    // Without Pro the app goes back to blue, but keeps the choice.
     await launch(NoPro());
-    await everyTab(ColorSet.aqua, ColorSet.blue);
-    expect((await store.load())!.colors, ColorSet.blue);
+    await everyTab(ColorSet.blue, ColorSet.violet);
+    expect((await store.load())!.colors, ColorSet.violet);
 
     // It comes back with Pro, at once.
     final again = FakePro();
     await launch(again);
     await openProfile();
-    expect(await pixels(tester, ColorSet.blue.work[1]), 0);
+    expect(await pixels(tester, ColorSet.violet.accent), 0);
     await again.buy();
     await tester.pumpAndSettle();
-    await everyTab(ColorSet.blue, ColorSet.aqua);
+    await everyTab(ColorSet.violet, ColorSet.blue);
   });
 }

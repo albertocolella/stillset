@@ -2173,12 +2173,6 @@ abstract class AppLocalizations {
   /// **'Fuori il lavoro, al centro il recupero.'**
   String get colorHint;
 
-  /// No description provided for @colorAqua.
-  ///
-  /// In it, this message translates to:
-  /// **'Verde acqua'**
-  String get colorAqua;
-
   /// No description provided for @colorPink.
   ///
   /// In it, this message translates to:
@@ -3352,7 +3346,7 @@ abstract class AppLocalizations {
   /// No description provided for @proColorsHint.
   ///
   /// In it, this message translates to:
-  /// **'Altri tre colori per l\'app, oltre a verde acqua e rosa.'**
+  /// **'Altri due colori per l\'app, oltre ad azzurro e rosa.'**
   String get proColorsHint;
 
   /// No description provided for @proFreeNote.

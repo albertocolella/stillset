@@ -1262,9 +1262,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get colorHint => 'Fuori il lavoro, al centro il recupero.';
 
   @override
-  String get colorAqua => 'Verde acqua';
-
-  @override
   String get colorPink => 'Rosa';
 
   @override
@@ -1959,7 +1956,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get proColorsHint =>
-      'Altri tre colori per l\'app, oltre a verde acqua e rosa.';
+      'Altri due colori per l\'app, oltre ad azzurro e rosa.';
 
   @override
   String get proFreeNote =>

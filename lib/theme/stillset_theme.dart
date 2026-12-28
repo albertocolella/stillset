@@ -9,7 +9,7 @@ import 'color_set.dart';
 /// own, barely there.
 abstract final class StillsetColors {
   /// The set in use. [useColorSet] changes it on the screens already open.
-  static ColorSet set = ColorSet.aqua;
+  static ColorSet set = ColorSet.blue;
 
   static Color get background => set.ground.background;
   static Color get surface => set.ground.surface;

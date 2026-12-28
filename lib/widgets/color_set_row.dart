@@ -17,7 +17,6 @@ class ColorSetRow extends StatelessWidget {
   final ValueChanged<ColorSet> onChanged;
 
   static String nameOf(ColorSet set, AppLocalizations l) => switch (set) {
-        ColorSet.aqua => l.colorAqua,
         ColorSet.pink => l.colorPink,
         ColorSet.orange => l.colorOrange,
         ColorSet.violet => l.colorViolet,
@@ -60,7 +59,7 @@ class ColorSetRow extends StatelessWidget {
           ),
           const SizedBox(width: 14),
           Expanded(child: Text(l.color, style: const TextStyle(fontSize: 16))),
-          _Dot(color: selected.work[1], size: 14),
+          _Dot(color: selected.accent, size: 14),
           const SizedBox(width: 8),
           Text(nameOf(selected, l), style: TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
           const SizedBox(width: 4),
