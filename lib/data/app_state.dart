@@ -530,12 +530,12 @@ class AppState extends ChangeNotifier {
         ),
       ));
 
-  /// Whether today holds the workout of a day left behind, by [resumeFrom],
-  /// in place of its own.
-  bool resumed(DateTime now) {
-    if (!weekPlan.hasOverride(now)) return false;
+  /// The day left behind that today holds, by [resumeFrom], in place of its
+  /// own workout.
+  MissedDay? resumed(DateTime now) {
+    if (!weekPlan.hasOverride(now)) return null;
     final behind = leftBehind(now, plan: weekPlan.clearDate(now), sessions: sessions);
-    return behind != null && listEquals(behind.plan.routineIds, weekPlan.forDate(now).routineIds);
+    return behind != null && listEquals(behind.plan.routineIds, weekPlan.forDate(now).routineIds) ? behind : null;
   }
 
   /// Today takes its own workout back; undoes [resumeFrom].

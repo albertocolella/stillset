@@ -230,12 +230,16 @@ void main() {
       );
       await open('tutorial', TutorialIntroScreen(onStart: () {}));
       await open('week', home(), scroll: true);
-      for (final (name, tab) in [('exercises', l.tabExercises), ('history', l.tabHistory), ('profile', l.tabProfile)]) {
+      for (final (name, tab) in [('routines', l.tabRoutines), ('history', l.tabHistory), ('profile', l.tabProfile)]) {
         place = name;
         await pump(home());
         await tester.pump(const Duration(milliseconds: 400));
         await tester.tap(find.text(tab).last);
         await look(name);
+        if (name == 'routines') {
+          await tester.tap(find.byKey(const Key('routines.exercises')));
+          await look('exercises');
+        }
         for (var i = 2; i < 5; i++) {
           await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, -520));
           await look('$name$i');

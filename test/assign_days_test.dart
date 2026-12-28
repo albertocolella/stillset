@@ -123,7 +123,6 @@ void main() {
     testWidgets('a routine that was not planned makes the day done, and changes no plan', (tester) async {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
       expect(find.byKey(const Key('week.start')), findsOneWidget);
-      expect(find.byKey(const Key('routines.start.full')), findsOneWidget);
       await state.saveSession(session(DateTime(2026, 12, 28, 9)));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('week.start')), findsNothing);

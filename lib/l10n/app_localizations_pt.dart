@@ -82,6 +82,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabWeek => 'Semana';
 
   @override
+  String get tabRoutines => 'Rotinas';
+
+  @override
   String get tabExercises => 'Exercícios';
 
   @override
@@ -2591,17 +2594,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pausedTag => 'em pausa';
 
   @override
-  String resumeOr(String routine) {
-    return 'Ou retome com $routine';
+  String pickUp(String routine, String day) {
+    return 'Retomar $routine de $day?';
   }
 
   @override
-  String backToPlanned(String routine) {
-    return 'Ou volte para $routine';
+  String pickedUp(String routine, String day) {
+    return 'Hoje você faz $routine de $day';
   }
 
   @override
-  String get backToRest => 'Ou volte para o descanso';
+  String todayInsteadOf(String name) {
+    return 'Hoje, no lugar de $name';
+  }
 
   @override
   String get pauseEnd => 'Encerrar a pausa';

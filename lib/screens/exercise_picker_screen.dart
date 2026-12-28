@@ -20,7 +20,7 @@ import '../widgets/whole_words.dart';
 ///
 /// With [single] the first one tapped is the choice.
 ///
-/// [ExercisePickerScreen.browsing] is the Esercizi tab: nothing to choose,
+/// [ExercisePickerScreen.browsing] is Esercizi, beside the routines: nothing to choose,
 /// a tap opens the exercise.
 class ExercisePickerScreen extends StatefulWidget {
   const ExercisePickerScreen({super.key, this.single = false})

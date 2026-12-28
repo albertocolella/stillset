@@ -223,6 +223,12 @@ abstract class AppLocalizations {
   /// **'Settimana'**
   String get tabWeek;
 
+  /// No description provided for @tabRoutines.
+  ///
+  /// In it, this message translates to:
+  /// **'Routine'**
+  String get tabRoutines;
+
   /// No description provided for @tabExercises.
   ///
   /// In it, this message translates to:
@@ -4381,23 +4387,23 @@ abstract class AppLocalizations {
   /// **'in pausa'**
   String get pausedTag;
 
-  /// No description provided for @resumeOr.
+  /// No description provided for @pickUp.
   ///
   /// In it, this message translates to:
-  /// **'Oppure riprendi da {routine}'**
-  String resumeOr(String routine);
+  /// **'Riprendi {routine} di {day}?'**
+  String pickUp(String routine, String day);
 
-  /// No description provided for @backToPlanned.
+  /// No description provided for @pickedUp.
   ///
   /// In it, this message translates to:
-  /// **'Oppure torna a {routine}'**
-  String backToPlanned(String routine);
+  /// **'Oggi fai {routine} di {day}'**
+  String pickedUp(String routine, String day);
 
-  /// No description provided for @backToRest.
+  /// No description provided for @todayInsteadOf.
   ///
   /// In it, this message translates to:
-  /// **'Oppure torna al riposo'**
-  String get backToRest;
+  /// **'Oggi, al posto di {name}'**
+  String todayInsteadOf(String name);
 
   /// No description provided for @pauseEnd.
   ///

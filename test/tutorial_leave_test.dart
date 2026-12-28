@@ -174,7 +174,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.routines.single.name, 'Gambe');
     expect([for (var d = 1; d <= 7; d++) if (!state.weekPlan.forWeekday(d).isRest) d], [1, 5]);
-    expect(newRoutine, findsOneWidget);
+    expect(find.byKey(const Key('week.edit')), findsOneWidget);
     expect(closesApp(tester), isTrue);
   });
 

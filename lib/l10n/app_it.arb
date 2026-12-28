@@ -44,6 +44,7 @@
     }
   },
   "tabWeek": "Settimana",
+  "tabRoutines": "Routine",
   "tabExercises": "Esercizi",
   "tabHistory": "Storico",
   "tabProfile": "Profilo",
@@ -1573,23 +1574,36 @@
   "pauseConfirm": "Mettere in pausa?",
   "pausedNow": "In pausa",
   "pausedTag": "in pausa",
-  "resumeOr": "Oppure riprendi da {routine}",
-  "@resumeOr": {
+  "pickUp": "Riprendi {routine} di {day}?",
+  "@pickUp": {
     "placeholders": {
       "routine": {
+        "type": "String"
+      },
+      "day": {
         "type": "String"
       }
     }
   },
-  "backToPlanned": "Oppure torna a {routine}",
-  "@backToPlanned": {
+  "pickedUp": "Oggi fai {routine} di {day}",
+  "@pickedUp": {
     "placeholders": {
       "routine": {
+        "type": "String"
+      },
+      "day": {
         "type": "String"
       }
     }
   },
-  "backToRest": "Oppure torna al riposo",
+  "todayInsteadOf": "Oggi, al posto di {name}",
+  "@todayInsteadOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pauseEnd": "Togli la pausa",
   "pauseEndConfirm": "Togliere la pausa?",
   "pausedNote": "Nessun promemoria finché non togli la pausa.",

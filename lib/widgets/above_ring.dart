@@ -3,13 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import '../screens/player_screen.dart';
 import 'workout_visuals.dart';
 
-/// What a screen has over its ring. It stands right above it, and keeps the
-/// ring where the workout has it.
+/// What a screen has over its ring. It keeps the ring where the workout has it.
 class AboveRing extends StatelessWidget {
-  const AboveRing({super.key, required this.taken, required this.child});
+  const AboveRing({super.key, required this.taken, this.alignment = Alignment.bottomCenter, required this.child});
 
   /// The room already taken from the top of the screen, below the phone's bar.
   final double taken;
+
+  /// Where it stands in its room, when that is more than it needs.
+  final Alignment alignment;
   final Widget child;
 
   @override
@@ -18,7 +20,7 @@ class AboveRing extends StatelessWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: PlayerScreen.ringTop(textScale) - taken),
       child: Align(
-        alignment: Alignment.bottomCenter,
+        alignment: alignment,
         heightFactor: 1,
         child: Padding(padding: const EdgeInsets.fromLTRB(0, 8, 0, 6), child: child),
       ),

@@ -6,9 +6,9 @@ import '../theme/stillset_theme.dart';
 import 'common.dart';
 import 'format.dart';
 
-/// A routine in Settimana: its name, how long it is, the days it is on, and a
+/// A routine in its list: its name, how long it is, the days it is on, and a
 /// button to start it. Swiped right it is duplicated, left it is deleted.
-/// While a day is being changed the button adds it to the day or takes it off.
+/// While a day is being changed in Settimana the button adds it to the day or takes it off.
 class RoutineRow extends StatelessWidget {
   const RoutineRow({
     super.key,

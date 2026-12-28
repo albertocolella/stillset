@@ -14,10 +14,10 @@ import '../workout/notification_taps.dart' show goesOnFromNotification;
 import '../workout/reminders.dart';
 import '../workout/rest_alerts.dart';
 import '../workout/workout_engine.dart';
-import 'exercise_picker_screen.dart';
 import 'history_screen.dart';
 import 'player_screen.dart';
 import 'profile_screen.dart';
+import 'routines_screen.dart';
 import 'week_recap_screen.dart';
 import 'week_screen.dart';
 
@@ -248,7 +248,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final pages = [
       WeekScreen(units: widget.profile.units, today: widget.clock()),
-      const ExercisePickerScreen.browsing(),
+      RoutinesScreen(units: widget.profile.units, today: widget.clock()),
       HistoryScreen(units: widget.profile.units, clock: widget.clock),
       ProfileScreen(
         profile: widget.profile,
@@ -269,7 +269,7 @@ class _HomeShellState extends State<HomeShell> {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, HomeTabs.top, 20, 0),
               child: HomeTabs(
-                labels: [l.tabWeek, l.tabExercises, l.tabHistory, l.tabProfile],
+                labels: [l.tabWeek, l.tabRoutines, l.tabHistory, l.tabProfile],
                 selected: _tab,
                 onSelected: (i) => setState(() => _tab = i),
               ),
