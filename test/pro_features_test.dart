@@ -65,6 +65,8 @@ void main() {
     await tester.tap(homeTab(3));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('extra row'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.text('extra row'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('extra row'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('pro.buy')), findsOneWidget);

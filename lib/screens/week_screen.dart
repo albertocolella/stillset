@@ -12,7 +12,6 @@ import '../widgets/above_ring.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
 import '../widgets/hold_button.dart';
-import '../widgets/home_tabs.dart';
 import '../widgets/routine_row.dart';
 import '../widgets/week_ring.dart';
 import '../workout/reminders.dart';
@@ -330,7 +329,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                   child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 200),
                     opacity: draft == null ? 1 : .3,
-                    child: AboveRing(taken: HomeTabs.height + HomeTabs.top, alignment: Alignment.center, child: card),
+                    child: AboveRing(alignment: Alignment.center, child: card),
                   ),
                 ),
                 Center(

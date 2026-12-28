@@ -21,7 +21,7 @@ import 'routines_screen.dart';
 import 'week_recap_screen.dart';
 import 'week_screen.dart';
 
-/// The tabs, at the top: Settimana, Esercizi, Storico, Profilo. On the first visit of
+/// The tabs, at the bottom, near the thumb: Settimana, Routine, Storico, Profilo. On the first visit of
 /// a new week it shows the recap of the week before.
 class HomeShell extends StatefulWidget {
   const HomeShell({
@@ -263,19 +263,16 @@ class _HomeShellState extends State<HomeShell> {
 
     final l = context.l10n;
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, HomeTabs.top, 20, 0),
-              child: HomeTabs(
-                labels: [l.tabWeek, l.tabRoutines, l.tabHistory, l.tabProfile],
-                selected: _tab,
-                onSelected: (i) => setState(() => _tab = i),
-              ),
-            ),
-            Expanded(child: pages[_tab]),
-          ],
+      body: SafeArea(bottom: false, child: pages[_tab]),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+          child: HomeTabs(
+            labels: [l.tabWeek, l.tabRoutines, l.tabHistory, l.tabProfile],
+            selected: _tab,
+            onSelected: (i) => setState(() => _tab = i),
+          ),
         ),
       ),
     );

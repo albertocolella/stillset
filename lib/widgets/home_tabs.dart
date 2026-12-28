@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
 
-/// The app's tabs, in a capsule at the top of the screen.
+/// The app's tabs, in a capsule at the bottom of the screen.
 class HomeTabs extends StatelessWidget {
   const HomeTabs({super.key, required this.labels, required this.selected, required this.onSelected});
 
@@ -15,7 +15,7 @@ class HomeTabs extends StatelessWidget {
   static const height = 48.0;
   static const _size = 14.0;
 
-  /// Over them.
+  /// Over the head of a [RingPage], as tall as they are.
   static const top = 12.0;
 
   @override

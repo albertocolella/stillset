@@ -5,7 +5,7 @@ import 'workout_visuals.dart';
 
 /// What a screen has over its ring. It keeps the ring where the workout has it.
 class AboveRing extends StatelessWidget {
-  const AboveRing({super.key, required this.taken, this.alignment = Alignment.bottomCenter, required this.child});
+  const AboveRing({super.key, this.taken = 0, this.alignment = Alignment.bottomCenter, required this.child});
 
   /// The room already taken from the top of the screen, below the phone's bar.
   final double taken;

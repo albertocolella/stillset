@@ -14,7 +14,6 @@ import '../theme/stillset_theme.dart';
 import '../widgets/above_ring.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
-import '../widgets/home_tabs.dart';
 import '../widgets/workout_visuals.dart';
 import '../workout/session_log.dart';
 import 'session_detail_screen.dart';
@@ -91,7 +90,7 @@ class _HistoryScreenState extends State<HistoryScreen> with SingleTickerProvider
         FadeTransition(
           opacity: _enter,
           child: AboveRing(
-            taken: HomeTabs.height + HomeTabs.top,
+            alignment: Alignment.center,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
