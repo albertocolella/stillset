@@ -2520,6 +2520,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String backToPlanned(String routine) {
+    return 'Or go back to $routine';
+  }
+
+  @override
+  String get backToRest => 'Or go back to resting';
+
+  @override
   String get pauseEnd => 'End the break';
 
   @override

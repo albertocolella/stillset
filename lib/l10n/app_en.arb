@@ -695,6 +695,8 @@
   "pausedNow": "On a break",
   "pausedTag": "on a break",
   "resumeOr": "Or pick up from {routine}",
+  "backToPlanned": "Or go back to {routine}",
+  "backToRest": "Or go back to resting",
   "pauseEnd": "End the break",
   "pauseEndConfirm": "End the break?",
   "pausedNote": "No reminders until you end the break.",

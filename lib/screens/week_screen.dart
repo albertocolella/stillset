@@ -189,6 +189,8 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
     } else {
       final missed = date == today && !day.done ? state.missed(today) : null;
       final left = missed == null ? '' : state.planNames(missed.plan);
+      // Picked up from a day left behind: today's own workout stays at hand.
+      final own = date == today && !day.done && state.resumed(today) ? state.weekPlan.forWeekday(weekday) : null;
       card = _DayCard(
         date: date,
         day: day,
@@ -201,7 +203,14 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
           _pick(null);
           _rise();
         },
-        resume: left.isEmpty ? null : (l.resumeOr(left), () => state.resumeFrom(missed!, now: now)),
+        instead: own != null
+            ? (
+                own.isRest ? l.backToRest : l.backToPlanned(state.planNames(own)),
+                () => state.backToPlanned(now),
+              )
+            : left.isEmpty
+                ? null
+                : (l.resumeOr(left), () => state.resumeFrom(missed!, now: now)),
       );
     }
 
@@ -561,7 +570,7 @@ class _DayCard extends StatelessWidget {
     required this.oneOff,
     required this.onStart,
     required this.onToday,
-    required this.resume,
+    required this.instead,
   });
 
   final DateTime date;
@@ -573,8 +582,9 @@ class _DayCard extends StatelessWidget {
   final VoidCallback onStart;
   final VoidCallback onToday;
 
-  /// The one workout left behind, if any: what to say, and how to take it up.
-  final (String, VoidCallback)? resume;
+  /// What today can hold in place of this: the one workout left behind, or its
+  /// own once that was taken up. What to say, and how to change.
+  final (String, VoidCallback)? instead;
 
   @override
   Widget build(BuildContext context) {
@@ -622,7 +632,7 @@ class _DayCard extends StatelessWidget {
       trailingColor: paused || oneOff ? StillsetColors.rest : StillsetColors.textTertiary,
       button: button,
       below: [
-        if (resume case (final label, final onTap))
+        if (instead case (final label, final onTap))
           _QuietButton(key: const Key('week.resumeOther'), label: label, onPressed: onTap)
         else if (then != null)
           Padding(
@@ -641,7 +651,7 @@ class _DayCard extends StatelessWidget {
       children: [
         // The card is as high on every day, or the ring would move under the
         // finger that goes through them.
-        if (resume != null || then != null)
+        if (instead != null || then != null)
           _OneLine(Text(names.isEmpty ? l.restDay : names, style: StillsetFonts.heading(names.length > 17 ? 18 : 23)))
         else
           Text(

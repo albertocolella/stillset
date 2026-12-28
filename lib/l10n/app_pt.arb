@@ -695,6 +695,8 @@
   "pausedNow": "Em pausa",
   "pausedTag": "em pausa",
   "resumeOr": "Ou retome com {routine}",
+  "backToPlanned": "Ou volte para {routine}",
+  "backToRest": "Ou volte para o descanso",
   "pauseEnd": "Encerrar a pausa",
   "pauseEndConfirm": "Encerrar a pausa?",
   "pausedNote": "Sem lembretes até você encerrar a pausa.",

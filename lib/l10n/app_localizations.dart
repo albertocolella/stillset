@@ -4273,6 +4273,18 @@ abstract class AppLocalizations {
   /// **'Oppure riprendi da {routine}'**
   String resumeOr(String routine);
 
+  /// No description provided for @backToPlanned.
+  ///
+  /// In it, this message translates to:
+  /// **'Oppure torna a {routine}'**
+  String backToPlanned(String routine);
+
+  /// No description provided for @backToRest.
+  ///
+  /// In it, this message translates to:
+  /// **'Oppure torna al riposo'**
+  String get backToRest;
+
   /// No description provided for @pauseEnd.
   ///
   /// In it, this message translates to:

@@ -530,6 +530,17 @@ class AppState extends ChangeNotifier {
         ),
       ));
 
+  /// Whether today holds the workout of a day left behind, by [resumeFrom],
+  /// in place of its own.
+  bool resumed(DateTime now) {
+    if (!weekPlan.hasOverride(now)) return false;
+    final behind = leftBehind(now, plan: weekPlan.clearDate(now), sessions: sessions);
+    return behind != null && listEquals(behind.plan.routineIds, weekPlan.forDate(now).routineIds);
+  }
+
+  /// Today takes its own workout back; undoes [resumeFrom].
+  Future<void> backToPlanned(DateTime now) => _update(_data.copyWith(weekPlan: weekPlan.clearDate(now)));
+
   /// Works out what importing [data] would add, without saving anything.
   ImportPlan planImport(ImportedData data) => ImportPlan.build(
         data,

@@ -1395,6 +1395,11 @@
     "Ouvre les bras sur les côtés, à hauteur des épaules, tant que la poitrine s'étire.",
     "Ramène les mains devant avec contrôle, sans élan et sans cambrer le dos."
   ],
+  "Extended_Childs_Pose": [
+    "Depuis la position à quatre pattes, amène le bassin vers les talons et le front au sol.",
+    "Tends les bras devant toi, paumes au sol, et reste ainsi en respirant doucement.",
+    "Si les genoux te gênent, descends moins."
+  ],
   "EZ-Bar_Curl": [
     "Debout, saisis la barre EZ sur les parties inclinées, paumes vers le haut.",
     "Plie les coudes et monte la barre vers les épaules.",
