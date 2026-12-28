@@ -221,16 +221,16 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await look('first6');
+      await tester.tap(find.byType(SurfaceCard).first);
+      await look('first6-chosen');
+      await tester.tap(find.text(l.addNExercises(1)));
+      await look('first7');
+      await tester.tap(next);
+      await look('first8');
       final days = tester.getRect(find.byType(DaysRing));
       await tester.tapAt(days.centerRight - Offset(days.width * .16, 0));
       await tester.tapAt(days.centerLeft + Offset(days.width * .16, 0));
-      await look('first6-chosen');
-      await tester.tap(next);
-      await look('first7');
-      await tester.tap(find.byType(SurfaceCard).first);
-      await look('first7-chosen');
-      await tester.tap(find.text(l.addNExercises(1)));
-      await look('first8');
+      await look('first8-chosen');
       state.profile = before2;
       await open(
         'alerts',

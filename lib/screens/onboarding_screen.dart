@@ -14,15 +14,15 @@ import '../widgets/number_ring.dart';
 import '../widgets/ring_page.dart';
 import 'exercise_picker_screen.dart';
 
-enum _Step { gender, units, height, weight, birthYear, days, exercises, name }
+enum _Step { gender, units, height, weight, birthYear, exercises, name, days }
 
 /// What the first launch gives: the person, and the first routine with its
 /// weekdays, 1 to 7. No routine for someone who left before it was ready.
 typedef FirstAnswers = ({Profile profile, Routine? routine, Set<int> days});
 
 /// The first launch, one question at a time, told by the ring: two choices
-/// and three numbers to turn, the days to tap. Then the exercises and
-/// the name of the first routine. What is asked about the person is needed,
+/// and three numbers to turn. Then the first routine: its exercises, its name
+/// and the days it is for. What is asked about the person is needed,
 /// and can be changed later from the profile.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, this.withRoutine = true, this.stepsAfter = 0, this.onFirstBack, this.onRoutine, required this.onDone});
@@ -173,14 +173,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
     final fmt = Fmt.of(context);
     final metric = _units != UnitSystem.imperial;
-    final (title, body) = switch (_step) {
-      _Step.gender => (l.yourGender, l.onboardingBody),
-      _Step.units => (l.yourUnits, l.yourUnitsBody),
-      _Step.height => (l.yourHeight, l.yourHeightBody),
-      _Step.weight => (l.yourWeight, l.yourWeightBody),
-      _Step.birthYear => (l.yourBirthYear, l.yourBirthYearBody),
-      _Step.days => (l.firstDaysTitle, l.firstDaysBody),
-      _Step.exercises || _Step.name => (l.firstRoutineTitle, l.firstRoutineBody),
+    final turn = l.turnToChoose(l.goOn);
+    final (title, body, note) = switch (_step) {
+      _Step.gender => (l.yourGender, turn, l.onboardingBody),
+      _Step.units => (l.yourUnits, turn, l.yourUnitsBody),
+      _Step.height => (l.yourHeight, turn, null),
+      _Step.weight => (l.yourWeight, l.yourWeightBody, null),
+      _Step.birthYear => (l.yourBirthYear, turn, l.yourBirthYearBody),
+      _Step.days => (l.firstDaysTitle, l.firstDaysBody, l.firstDaysNote(l.tabWeek)),
+      _Step.exercises || _Step.name => (l.firstRoutineTitle, l.firstRoutineBody, null),
     };
     final number = switch (_step) { _Step.height || _Step.weight || _Step.birthYear => true, _ => false };
     return RingPage(
@@ -189,6 +190,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       head: head,
       title: title,
       body: body,
+      note: note,
       ringExtra: number ? NumberRing.buttons : 0,
       ring: (context, width) => switch (_step) {
         _Step.gender => ChoiceRing<Sex>(
@@ -273,7 +275,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 const SizedBox(height: 10),
                 Text(
-                  '${l.exerciseCount(_exercises.length)} · ${[for (final d in _days.toList()..sort()) fmt.weekday(d + 1)].join(', ')}',
+                  l.exerciseCount(_exercises.length),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
                 ),
@@ -283,7 +285,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       bottom: _answered
           ? GradientButton(
               key: const Key('onboarding.next'),
-              label: _step == _Step.name ? l.save : l.goOn,
+              label: _step == _steps.last && widget.withRoutine ? l.save : l.goOn,
               onPressed: () => _go(1),
             )
           : const SizedBox.shrink(),

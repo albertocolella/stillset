@@ -203,6 +203,27 @@ void main() {
       expect(find.text('Giovedì 31'), findsOneWidget);
     });
 
+    testWidgets('lights the days with something to do, and a little the one chosen', (tester) async {
+      await open(tester, WeekPlan(weekdays: {2: const DayPlan(routineIds: ['legs']), 4: const DayPlan(routineIds: ['legs'])}));
+      List<double> lit() {
+        final lights = tester
+            .widgetList<CustomPaint>(find.descendant(of: find.byType(WeekRing), matching: find.byType(CustomPaint)))
+            .map((p) => p.painter)
+            .whereType<WeekLightPainter>()
+            .single
+            .lights;
+        return [for (var i = 0; i < 7; i++) lights[i]];
+      }
+
+      expect(lit(), [.5, 1, 0, 1, 0, 0, 0]);
+      await tester.tapAt(dayOnRing(tester, 6));
+      await tester.pumpAndSettle();
+      expect(lit(), [0, 1, 0, 1, 0, .5, 0]);
+      await tester.tapAt(dayOnRing(tester, 4));
+      await tester.pumpAndSettle();
+      expect(lit(), [0, 1, 0, 1, 0, 0, 0]);
+    });
+
     testWidgets('has the day over it and what there is to do under it', (tester) async {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
       final ring = tester.getRect(find.byType(WeekRing));
@@ -212,8 +233,9 @@ void main() {
       expect(tester.getRect(find.byKey(const Key('week.start'))).top, greaterThan(ring.bottom));
       await tester.tapAt(dayOnRing(tester, 4));
       await tester.pumpAndSettle();
-      expect(find.text(hint), findsNothing);
-      expect(tester.getRect(find.byKey(const Key('week.today'))).bottom, lessThan(ring.top));
+      // The line stays, and the way back is over the day.
+      expect(tester.getRect(find.text(hint)).bottom, lessThan(ring.top));
+      expect(tester.getRect(find.byKey(const Key('week.today'))).bottom, lessThanOrEqualTo(tester.getRect(find.text('Giovedì 31')).top));
       expect(tester.getRect(find.byType(WeekRing)), ring);
     });
 

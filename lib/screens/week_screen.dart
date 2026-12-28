@@ -347,6 +347,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                         child: _Above(
                           date: date,
                           isToday: date == today,
+                          roomy: AboveRing.hasRoomFor(context, _Above.back),
                           onToday: () {
                             _pick(null);
                             _rise();
@@ -396,7 +397,6 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                       ],
                       label: l.thisWeek,
                       today: today.weekday - 1,
-                      todayDone: _Day.of(state, today, today: today).done,
                       selected: weekday - 1,
                       planned: {
                         for (var d = 1; d <= 7; d++)
@@ -724,32 +724,43 @@ class _DayCard extends StatelessWidget {
 /// Over the ring: the day chosen and what the ring is for, or the way back to
 /// today.
 class _Above extends StatelessWidget {
-  const _Above({required this.date, required this.isToday, required this.onToday});
+  const _Above({required this.date, required this.isToday, required this.roomy, required this.onToday});
 
   final DateTime date;
   final bool isToday;
+
+  /// With room for the way back over the day. On short phones it takes the
+  /// place of the line below.
+  final bool roomy;
   final VoidCallback onToday;
+
+  static const back = 40.0;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final name = '${Fmt.of(context).weekday(date.weekday)} ${date.day}';
+    final toToday = isToday
+        ? null
+        : Center(child: TextButton(key: const Key('week.today'), onPressed: onToday, child: Text(l.backToToday)));
     return Column(
       children: [
+        // Always there, so that the day below stays still.
+        if (roomy) SizedBox(height: back, child: toToday),
         _OneLine(Text(
           isToday ? '${l.today}, $name' : '${name[0].toUpperCase()}${name.substring(1)}',
           style: StillsetFonts.heading(26).copyWith(height: 1.15),
         )),
         SizedBox(
           height: 48,
-          child: Center(
-            child: isToday
-                ? _OneLine(Text(
+          child: toToday != null && !roomy
+              ? toToday
+              : Center(
+                  child: _OneLine(Text(
                     l.turnForDays,
                     style: TextStyle(fontSize: 15, color: StillsetColors.textSecondary),
-                  ))
-                : TextButton(key: const Key('week.today'), onPressed: onToday, child: Text(l.backToToday)),
-          ),
+                  )),
+                ),
         ),
       ],
     );

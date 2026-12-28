@@ -6,19 +6,21 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
+import 'day_lights.dart';
+import 'ring_glow.dart';
 import 'workout_visuals.dart';
 
-/// The week as the workout's ring: the arc goes from Monday to today, the
-/// letter of the chosen day is inside, by the white dot. A finger on the ring
-/// chooses the day: each letter shows as it passes. A tap in the middle shows
-/// them all for a while, today on its disc.
+/// The week as the workout's ring: the days with something to do are lit, with
+/// their letters inside. A finger on the ring moves the white dot and chooses
+/// the day: the others light up a little, and show their letter, only as it
+/// passes. A tap in the middle shows all the letters for a while. Today is on
+/// a disc.
 class WeekRing extends StatefulWidget {
   const WeekRing({
     super.key,
     required this.letters,
     required this.names,
     required this.today,
-    required this.todayDone,
     required this.selected,
     required this.planned,
     required this.label,
@@ -37,10 +39,9 @@ class WeekRing extends StatefulWidget {
   /// For screen readers.
   final List<String> names;
   final int today;
-  final bool todayDone;
   final int selected;
 
-  /// The days with something to do: their letters are brighter.
+  /// The days with something to do.
   final Set<int> planned;
   final String label;
   final ValueChanged<int> onSelect;
@@ -52,14 +53,15 @@ class WeekRing extends StatefulWidget {
   /// The white dot pulses, for who never took hold of it.
   final bool invite;
 
-  /// The arc fills in the first part, then the rest comes in.
+  /// The ring lights up in the first part, then the rest comes in.
   final Animation<double> enter;
 
-  /// The arc comes down from a full ring, as the launch screen leaves it.
+  /// It starts all lit, as the launch screen leaves it, and only its days
+  /// stay so.
   final bool fromFull;
   final Widget? child;
 
-  /// The part of [enter] in which the arc fills.
+  /// The part of [enter] in which the ring lights up.
   static const filled = 0.67;
 
   /// One day of the seven, in radians.
@@ -73,6 +75,8 @@ class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
   late final _slide = AnimationController(vsync: this, duration: const Duration(milliseconds: 180), value: 1);
   late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500));
   late final _all = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
+  double _level(int day) => widget.planned.contains(day) ? 1 : (day == widget.selected ? DayLights.passing : 0);
+  late final _lights = DayLights(this, _level);
   Timer? _rest;
   Timer? _hide;
   int? _pointer;
@@ -120,6 +124,7 @@ class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
   void didUpdateWidget(WeekRing old) {
     super.didUpdateWidget(old);
     if (old.invite != widget.invite) _invite();
+    _lights.go(_level, still: MediaQuery.disableAnimationsOf(context));
     if (_pointer == null && old.selected != widget.selected) {
       _from = _middle(old.selected);
       _settle();
@@ -134,6 +139,7 @@ class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
     _slide.dispose();
     _hide?.cancel();
     _pulse.dispose();
+    _lights.dispose();
     _all.dispose();
     super.dispose();
   }
@@ -216,19 +222,24 @@ class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
         onPointerUp: _up,
         onPointerCancel: _up,
         child: AnimatedBuilder(
-          animation: Listenable.merge([_slide, _pulse, _all, widget.enter]),
+          animation: Listenable.merge([_slide, _pulse, _all, _lights.listenable, widget.enter]),
           builder: (context, _) {
             final enter = widget.enter.value;
             final arc = Curves.easeInOut.transform(math.min(1, enter / WeekRing.filled));
-            final share = (widget.today + (widget.todayDone ? 1 : .5)) / 7;
             final shown = math.max(0.0, (enter - WeekRing.filled) / (1 - WeekRing.filled));
             return Stack(
               fit: StackFit.passthrough,
               children: [
-                ProgressRing(
-                  progress: widget.fromFull ? 1 - (1 - share) * arc : share * arc,
-                  colors: colors,
-                  child: const SizedBox.shrink(),
+                ProgressRing(progress: 0, colors: colors, child: const SizedBox.shrink()),
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: WeekLightPainter(
+                      lights: _lights,
+                      colors: colors,
+                      whole: widget.fromFull ? 1 - arc : 0,
+                      turned: widget.fromFull ? 1 : arc,
+                    ),
+                  ),
                 ),
                 Positioned.fill(
                   child: Opacity(
@@ -245,7 +256,7 @@ class _WeekRingState extends State<WeekRing> with TickerProviderStateMixin {
                         painter: DaysPainter(
                           letters: widget.letters,
                           today: widget.today,
-                          planned: widget.planned,
+                          lights: _lights,
                           at: _at,
                           held: _pointer != null,
                           all: _all.value,
@@ -290,12 +301,30 @@ class RingTouch extends EagerGestureRecognizer {
   bool isPointerAllowed(PointerDownEvent event) => onRing(event.localPosition) && super.isPointerAllowed(event);
 }
 
+/// The lit days on the ring.
+class WeekLightPainter extends CustomPainter {
+  WeekLightPainter({required this.lights, required this.colors, required this.whole, required this.turned});
+
+  final DayLights lights;
+  final List<Color> colors;
+
+  /// See [DayLights.paint].
+  final double whole;
+  final double turned;
+
+  @override
+  void paint(Canvas canvas, Size size) => lights.paint(canvas, size, colors, whole: whole, turned: turned);
+
+  @override
+  bool shouldRepaint(WeekLightPainter old) => true;
+}
+
 /// The letters inside the ring and the white dot.
 class DaysPainter extends CustomPainter {
   DaysPainter({
     required this.letters,
     required this.today,
-    required this.planned,
+    required this.lights,
     required this.at,
     required this.held,
     required this.all,
@@ -307,13 +336,14 @@ class DaysPainter extends CustomPainter {
 
   final List<String> letters;
   final int today;
-  final Set<int> planned;
+  final DayLights lights;
 
   /// The angle of the white dot.
   final double at;
   final bool held;
 
-  /// From 0, only the letter by the dot, to 1, all of them.
+  /// From 0, only the letters of the lit days and the one by the dot, to 1,
+  /// all of them.
   final double all;
 
   /// From 0 to 1 while a halo leaves the dot; 0 for none.
@@ -335,7 +365,8 @@ class DaysPainter extends CustomPainter {
       // From 0 to 1 as the white dot comes near.
       final away = math.atan2(math.sin(at - angle), math.cos(at - angle)).abs();
       final lit = math.max(0.0, 1 - away / (WeekRing.day * .85));
-      final seen = math.max(all, Curves.easeOut.transform(math.min(1, lit * 1.6)));
+      final due = lights.full(i);
+      final seen = [all, due, Curves.easeOut.transform(math.min(1, lit * 1.6))].reduce(math.max);
       if (seen == 0) continue;
       final centre = on(angle, 105 * u);
       final isToday = i == today;
@@ -351,7 +382,7 @@ class DaysPainter extends CustomPainter {
               height: 1,
               color: (isToday
                       ? StillsetColors.background
-                      : Color.lerp(planned.contains(i) ? StillsetColors.textPrimary : StillsetColors.textTertiary, accent, lit)!)
+                      : Color.lerp(StillsetColors.textTertiary, accent, math.max(due, lit))!)
                   .withValues(alpha: seen),
             ),
             FontWeight.w600,
@@ -370,14 +401,7 @@ class DaysPainter extends CustomPainter {
         Paint()..color = Colors.white.withValues(alpha: .5 * (1 - pulse)),
       );
     }
-    canvas.drawCircle(
-      dot + Offset(0, u),
-      (held ? 17 : 11) * u,
-      Paint()
-        ..color = const Color(0xAA000000)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-    );
-    canvas.drawCircle(dot, (held ? 17 : 11) * u, Paint()..color = Colors.white);
+    paintRingDot(canvas, size, at, held: held);
   }
 
   @override

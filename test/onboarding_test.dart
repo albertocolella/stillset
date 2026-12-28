@@ -96,7 +96,24 @@ void main() {
   testWidgets('the answers and the first routine, on the days chosen', (tester) async {
     final results = await open(tester);
     await aboutMe(tester);
-    expect(find.text('Quando ti alleni?'), findsOneWidget);
+    // The routine first: with the days asked before, they looked like all the
+    // days one trains on, with the same exercises.
+    await tester.enterText(find.byKey(const Key('picker.search')), 'goblet squat');
+    await tester.pumpAndSettle();
+    await tap(tester, find.byKey(const Key('picker.row.Goblet_Squat')));
+    await tap(tester, find.text('Aggiungi 1 esercizio'));
+    expect(find.text('1 esercizio'), findsOneWidget);
+    final name = find.byKey(const Key('onboarding.name'));
+    expect(tester.widget<TextField>(name).controller!.text, 'La mia routine');
+    await tester.enterText(name, ' ');
+    await tester.pumpAndSettle();
+    expect(next, findsNothing, reason: 'a routine needs a name');
+    await tester.enterText(name, 'Gambe');
+    await tester.pumpAndSettle();
+    await tap(tester, next);
+
+    expect(find.text('Quando la fai?'), findsOneWidget);
+    expect(find.text('Per gli altri giorni potrai creare routine diverse, in Settimana.'), findsOneWidget);
     expect(next, findsNothing);
     final days = find.byType(DaysRing);
     // Monday, Wednesday, Friday; then Wednesday off again.
@@ -106,24 +123,12 @@ void main() {
     }
     expect(find.text('2'), findsOneWidget);
     expect(find.text('giorni'), findsOneWidget);
-    await tap(tester, next);
-    await tester.enterText(find.byKey(const Key('picker.search')), 'goblet squat');
-    await tester.pumpAndSettle();
-    await tap(tester, find.byKey(const Key('picker.row.Goblet_Squat')));
 
     // The arrow goes back, and what was chosen is still there.
     await tap(tester, find.byKey(const Key('onboarding.back')));
-    expect(find.text('2'), findsOneWidget);
+    expect(find.text('Gambe'), findsOneWidget);
     await tap(tester, next);
-    await tap(tester, find.text('Aggiungi 1 esercizio'));
-    expect(find.text('1 esercizio · lunedì, venerdì'), findsOneWidget);
-    final name = find.byKey(const Key('onboarding.name'));
-    expect(tester.widget<TextField>(name).controller!.text, 'La mia routine');
-    await tester.enterText(name, ' ');
-    await tester.pumpAndSettle();
-    expect(next, findsNothing, reason: 'a routine needs a name');
-    await tester.enterText(name, 'Gambe');
-    await tester.pumpAndSettle();
+    expect(find.text('2'), findsOneWidget);
     expect(results, isEmpty);
     await tap(tester, next);
 
@@ -161,20 +166,25 @@ void main() {
     await choose(tester, .5);
     await tap(tester, next);
     expect(next, findsNothing);
-    expect(find.text('Gira il cerchio'), findsOneWidget);
+    expect(find.byKey(const Key('ring.value')), findsNothing);
   });
 
   testWidgets('gender and units are chosen by turning the ring', (tester) async {
     await open(tester);
     final choice = find.byKey(const Key('ring.choice'));
     const nonBinary = 'Non binario /\npreferisco non dirlo';
-    void shows(String text) {
-      for (final t in ['Gira il cerchio', 'Donna', 'Uomo', nonBinary, 'kg · cm', 'lb · in']) {
+    const what = 'Gira il cerchio e conferma con Avanti.';
+    void shows(String? text) {
+      for (final t in ['Donna', 'Uomo', nonBinary, 'kg · cm', 'lb · in']) {
         expect(find.text(t), t == text ? findsOneWidget : findsNothing, reason: '$text: $t');
       }
     }
 
-    shows('Gira il cerchio');
+    shows(null);
+    // What to do is over the ring, what is good to know under it.
+    final around = tester.getRect(choice);
+    expect(tester.getRect(find.text(what)).bottom, lessThan(around.top));
+    expect(tester.getRect(find.textContaining('restano sul tuo telefono')).top, greaterThan(around.bottom));
 
     // Inside it nothing happens.
     await tester.tapAt(tester.getCenter(choice));
@@ -195,7 +205,7 @@ void main() {
     expect(find.text('Il tuo genere'), findsOneWidget);
     await tap(tester, next);
 
-    shows('Gira il cerchio');
+    shows(null);
     await choose(tester, .6);
     shows('lb · in');
   });

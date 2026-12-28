@@ -134,8 +134,14 @@ void main() {
     expect(find.text('App'), findsOneWidget);
   });
 
-  testWidgets('the launch ring closes, and the ring of Settimana goes down from there', (tester) async {
-    double arc() => tester.widget<ProgressRing>(find.descendant(of: find.byType(WeekRing), matching: find.byType(ProgressRing))).progress;
+  testWidgets('the launch ring closes, and in the ring of Settimana only its days stay lit', (tester) async {
+    /// How much of the ring is lit whatever its days.
+    double whole() => tester
+        .widgetList<CustomPaint>(find.descendant(of: find.byType(WeekRing), matching: find.byType(CustomPaint)))
+        .map((p) => p.painter)
+        .whereType<WeekLightPainter>()
+        .single
+        .whole;
     await tester.pumpWidget(AppScope(
       state: AppState(catalog: ExerciseCatalog(const []), store: MemoryStore()),
       child: MaterialApp(
@@ -152,17 +158,17 @@ void main() {
     ));
     final ring = find.byKey(const Key('launch.ring'));
     while (tester.any(ring)) {
-      expect(arc(), 1);
+      expect(whole(), 1);
       await tester.pump(const Duration(milliseconds: 100));
     }
-    final seen = <double>[arc()];
+    final seen = <double>[whole()];
     for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(milliseconds: 100));
-      seen.add(arc());
+      seen.add(whole());
     }
     expect(seen.first, greaterThan(.9));
     expect(seen.where((v) => v > .2 && v < .8), isNotEmpty);
-    expect(seen.last, closeTo(.5 / 7, .001));
+    expect(seen.last, 0);
   });
 
   Widget player(Duration startDelay, DateTime Function() clock) => AppScope(

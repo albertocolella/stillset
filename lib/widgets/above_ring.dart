@@ -33,9 +33,15 @@ class AboveRing extends StatelessWidget {
     const tabs = 64;
     final needed = top + ring + 10 + card + 8 + tabs;
     // The person's name, the day and the line below it stay over the ring.
-    final room = math.max(0.0, top - (98 + 30 * scale));
-    return (needed - (size.height - bars)).clamp(0.0, room);
+    return (needed - (size.height - bars)).clamp(0.0, _spare(scale));
   }
+
+  /// What is left over the person's name, the day and the line below it.
+  static double _spare(double scale) => math.max(0.0, PlayerScreen.ringTop(scale) - (98 + 30 * scale));
+
+  /// Whether Settimana can have [height] more over its ring.
+  static bool hasRoomFor(BuildContext context, double height) =>
+      _spare(MediaQuery.textScalerOf(context).scale(10) / 10) - raisedOn(context) >= height;
 
   @override
   Widget build(BuildContext context) {

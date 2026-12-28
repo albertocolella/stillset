@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
+import 'day_lights.dart';
 import 'ring_glow.dart';
 import 'week_ring.dart';
 import 'workout_visuals.dart';
@@ -42,29 +43,15 @@ class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
 
   int? get _held => _pointer == null ? null : math.min(6, _at ~/ WeekRing.day);
 
-  /// How lit each day is: 1 when chosen, [_passing] under the finger. They
-  /// light up fast and go out slowly.
-  static const _passing = .5;
-  late final _lit = [
-    for (var i = 0; i < 7; i++)
-      AnimationController(vsync: this, value: widget.chosen.contains(i) ? 1 : 0),
-  ];
+  /// Chosen, or under the finger.
+  double _level(int day) => widget.chosen.contains(day) ? 1 : (day == _held ? DayLights.passing : 0);
+  late final _lights = DayLights(this, _level);
 
   /// All the letters, for a while.
   late final _all = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
   Timer? _hide;
 
-  void _light() {
-    final still = MediaQuery.disableAnimationsOf(context);
-    for (final (i, day) in _lit.indexed) {
-      final to = widget.chosen.contains(i) ? 1.0 : (i == _held ? _passing : 0.0);
-      if (still) {
-        day.value = to;
-      } else {
-        day.animateTo(to, duration: Duration(milliseconds: to > day.value ? 180 : 550), curve: Curves.easeOut);
-      }
-    }
-  }
+  void _light() => _lights.go(_level, still: MediaQuery.disableAnimationsOf(context));
 
   @override
   void didUpdateWidget(DaysRing old) {
@@ -83,9 +70,7 @@ class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
     _hide?.cancel();
     _all.dispose();
     _pulse.dispose();
-    for (final day in _lit) {
-      day.dispose();
-    }
+    _lights.dispose();
     super.dispose();
   }
 
@@ -178,7 +163,7 @@ class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
               chosen: widget.chosen,
               onTap: _toggle,
               pulse: _pulse,
-              lit: _lit,
+              lights: _lights,
               all: _all,
               at: _pointer == null ? null : _at,
               colors: StillsetColors.set.work,
@@ -215,21 +200,21 @@ class _DaysPainter extends CustomPainter {
     required this.chosen,
     required this.onTap,
     required this.pulse,
-    required this.lit,
+    required this.lights,
     required this.all,
     required this.at,
     required this.colors,
     required this.accent,
     required this.text,
     required this.scaler,
-  }) : super(repaint: Listenable.merge([pulse, all, ...lit]));
+  }) : super(repaint: Listenable.merge([pulse, all, lights.listenable]));
 
   final List<String> letters;
   final List<String> names;
   final Set<int> chosen;
   final ValueChanged<int> onTap;
   final Animation<double> pulse;
-  final List<Animation<double>> lit;
+  final DayLights lights;
   final Animation<double> all;
 
   /// The angle of the white dot under the finger.
@@ -242,20 +227,6 @@ class _DaysPainter extends CustomPainter {
   static Offset _centre(Size size, int day) {
     final angle = (day + .5) * WeekRing.day;
     return size.center(Offset.zero) + Offset(math.sin(angle), -math.cos(angle)) * ProgressRing.radius(size) * 105 / 140;
-  }
-
-  /// How far the light of a day goes into the ones beside it, in days. Two in
-  /// a row add up to a full light.
-  static const _fade = .28;
-
-  /// The light at [at], in days from the start of Monday.
-  double _light(double at) {
-    var sum = 0.0;
-    for (var i = 0; i < 7; i++) {
-      final away = ((at - i - .5 + 3.5) % 7 - 3.5).abs();
-      sum += lit[i].value * ((.5 + _fade - away) / (2 * _fade)).clamp(0, 1);
-    }
-    return math.min(1, sum);
   }
 
   @override
@@ -272,23 +243,14 @@ class _DaysPainter extends CustomPainter {
         ..strokeWidth = 13 * u
         ..color = StillsetColors.surfaceRaised,
     );
-    if (lit.any((day) => day.value > 0)) {
-      const points = 7 * 16;
-      paintRingLight(
-        canvas,
-        size,
-        colors,
-        alphas: [for (var i = 0; i <= points; i++) _light(i / 16)],
-        stops: [for (var i = 0; i <= points; i++) i / points],
-      );
-    }
+    lights.paint(canvas, size, colors);
     for (var i = 0; i < 7; i++) {
       final centre = _centre(size, i);
       // The disc comes only with the choice.
-      final light = ((lit[i].value - _DaysRingState._passing) / (1 - _DaysRingState._passing)).clamp(0.0, 1.0);
+      final light = lights.full(i);
       final t = (pulse.value * 7 - i) / 1.4;
       final turn = t > 0 && t < 1 ? math.sin(math.pi * t) : 0.0;
-      final seen = [math.min(1.0, lit[i].value / _DaysRingState._passing), all.value, turn].reduce(math.max);
+      final seen = [math.min(1.0, lights[i] / DayLights.passing), all.value, turn].reduce(math.max);
       if (seen == 0) continue;
       if (light > 0) {
         canvas.drawCircle(centre, 21 * u, Paint()..color = accent.withValues(alpha: light));

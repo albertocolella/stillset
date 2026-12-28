@@ -184,11 +184,12 @@ class _ChoiceRingState<T> extends State<ChoiceRing<T>> with SingleTickerProvider
                       key: ValueKey(chosen),
                       fit: BoxFit.scaleDown,
                       child: Text(
-                        // What is after the slash goes on its own line.
-                        text.replaceFirst(' / ', ' /\n'),
+                        // The page says what to do. What is after the slash goes
+                        // on its own line.
+                        chosen == null ? '' : text.replaceFirst(' / ', ' /\n'),
                         textAlign: TextAlign.center,
                         textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
-                        style: StillsetFonts.heading(chosen == null || text.length > 16 ? 20 : 34).copyWith(height: 1.25),
+                        style: StillsetFonts.heading(text.length > 16 ? 20 : 34).copyWith(height: 1.25),
                       ),
                     ),
                   ),

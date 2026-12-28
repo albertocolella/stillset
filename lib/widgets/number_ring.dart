@@ -252,13 +252,9 @@ class _NumberRingState extends State<NumberRing> {
                   dimension: widget.width * .44,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
+                    // The page says what to do.
                     child: value == null
-                        ? ExcludeSemantics(
-                            child: SizedBox(
-                              width: widget.width * .42,
-                              child: Text(l.turnTheRing, textScaler: TextScaler.noScaling, textAlign: TextAlign.center, style: StillsetFonts.heading(20)),
-                            ),
-                          )
+                        ? const SizedBox.shrink()
                         : InkWell(
                             key: const Key('ring.value'),
                             onTap: _type,

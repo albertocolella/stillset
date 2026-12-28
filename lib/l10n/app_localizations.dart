@@ -349,11 +349,11 @@ abstract class AppLocalizations {
   /// **'La tua altezza'**
   String get yourHeight;
 
-  /// No description provided for @yourHeightBody.
+  /// No description provided for @turnToChoose.
   ///
   /// In it, this message translates to:
-  /// **'Gira il cerchio con il dito.'**
-  String get yourHeightBody;
+  /// **'Gira il cerchio e conferma con {button}.'**
+  String turnToChoose(Object button);
 
   /// No description provided for @yourWeight.
   ///
@@ -394,14 +394,20 @@ abstract class AppLocalizations {
   /// No description provided for @firstDaysTitle.
   ///
   /// In it, this message translates to:
-  /// **'Quando ti alleni?'**
+  /// **'Quando la fai?'**
   String get firstDaysTitle;
 
   /// No description provided for @firstDaysBody.
   ///
   /// In it, this message translates to:
-  /// **'Passa il dito sul cerchio e alzalo sul giorno che vuoi.'**
+  /// **'Passa il dito sul cerchio e alzalo sui giorni che vuoi.'**
   String get firstDaysBody;
+
+  /// No description provided for @firstDaysNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Per gli altri giorni potrai creare routine diverse, in {week}.'**
+  String firstDaysNote(Object week);
 
   /// No description provided for @daysWord.
   ///

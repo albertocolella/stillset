@@ -150,7 +150,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get yourHeight => 'Sua altura';
 
   @override
-  String get yourHeightBody => 'Gire o círculo com o dedo.';
+  String turnToChoose(Object button) {
+    return 'Gire o círculo e confirme com $button.';
+  }
 
   @override
   String get yourWeight => 'Seu peso';
@@ -172,11 +174,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get turnForDays => 'Gire o círculo para ver os outros dias';
 
   @override
-  String get firstDaysTitle => 'Quando você treina?';
+  String get firstDaysTitle => 'Quando você vai fazer?';
 
   @override
   String get firstDaysBody =>
-      'Passe o dedo pelo círculo e solte no dia que quiser.';
+      'Passe o dedo pelo círculo e solte nos dias que quiser.';
+
+  @override
+  String firstDaysNote(Object week) {
+    return 'Para os outros dias você poderá criar outras rotinas, em $week.';
+  }
 
   @override
   String daysWord(int count) {

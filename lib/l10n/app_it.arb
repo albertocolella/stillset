@@ -65,15 +65,26 @@
   "yourUnits": "Come misuri?",
   "yourUnitsBody": "Potrai cambiare idea in Profilo.",
   "yourHeight": "La tua altezza",
-  "yourHeightBody": "Gira il cerchio con il dito.",
+  "turnToChoose": "Gira il cerchio e conferma con {button}.",
+  "@turnToChoose": {
+    "placeholders": {
+      "button": {}
+    }
+  },
   "yourWeight": "Il tuo peso",
   "yourWeightBody": "Gira ancora. Con − e + aggiusti i decimali.",
   "yourBirthYear": "Il tuo anno di nascita",
   "yourBirthYearBody": "Basta l'anno.",
   "turnTheRing": "Gira il cerchio",
   "turnForDays": "Gira il cerchio per vedere gli altri giorni",
-  "firstDaysTitle": "Quando ti alleni?",
-  "firstDaysBody": "Passa il dito sul cerchio e alzalo sul giorno che vuoi.",
+  "firstDaysTitle": "Quando la fai?",
+  "firstDaysBody": "Passa il dito sul cerchio e alzalo sui giorni che vuoi.",
+  "firstDaysNote": "Per gli altri giorni potrai creare routine diverse, in {week}.",
+  "@firstDaysNote": {
+    "placeholders": {
+      "week": {}
+    }
+  },
   "daysWord": "{count, plural, =1{giorno} other{giorni}}",
   "@daysWord": {
     "placeholders": {
