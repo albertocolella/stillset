@@ -43,6 +43,21 @@ void paintRingLight(
   canvas.restore();
 }
 
+/// The white dot at [at], larger under a finger.
+void paintRingDot(Canvas canvas, Size size, double at, {required bool held}) {
+  final r = ProgressRing.radius(size);
+  final u = r / 140;
+  final dot = size.center(Offset.zero) + Offset(math.sin(at), -math.cos(at)) * r;
+  canvas.drawCircle(
+    dot + Offset(0, u),
+    (held ? 17 : 11) * u,
+    Paint()
+      ..color = const Color(0xAA000000)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+  );
+  canvas.drawCircle(dot, (held ? 17 : 11) * u, Paint()..color = Colors.white);
+}
+
 /// The light on the ring: the white dot and the two ends around it. The end
 /// ahead goes with the finger, the one behind comes after.
 @immutable

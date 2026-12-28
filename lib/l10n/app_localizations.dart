@@ -400,7 +400,7 @@ abstract class AppLocalizations {
   /// No description provided for @firstDaysBody.
   ///
   /// In it, this message translates to:
-  /// **'Tocca i giorni sul cerchio. Puoi cambiarli quando vuoi.'**
+  /// **'Passa il dito sul cerchio e alzalo sul giorno che vuoi.'**
   String get firstDaysBody;
 
   /// No description provided for @daysWord.

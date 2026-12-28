@@ -175,7 +175,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get firstDaysBody =>
-      'Tocca i giorni sul cerchio. Puoi cambiarli quando vuoi.';
+      'Passa il dito sul cerchio e alzalo sul giorno che vuoi.';
 
   @override
   String daysWord(int count) {

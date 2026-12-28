@@ -73,7 +73,7 @@
   "turnTheRing": "Gira il cerchio",
   "turnForDays": "Gira il cerchio per vedere gli altri giorni",
   "firstDaysTitle": "Quando ti alleni?",
-  "firstDaysBody": "Tocca i giorni sul cerchio. Puoi cambiarli quando vuoi.",
+  "firstDaysBody": "Passa il dito sul cerchio e alzalo sul giorno che vuoi.",
   "daysWord": "{count, plural, =1{giorno} other{giorni}}",
   "@daysWord": {
     "placeholders": {

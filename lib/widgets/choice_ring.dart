@@ -226,16 +226,7 @@ class _ChoicePainter extends CustomPainter {
     );
     if (!on) return;
     glow.value.paint(canvas, size, colors);
-    final at = glow.value.at;
-    final dot = c + Offset(math.sin(at), -math.cos(at)) * r;
-    canvas.drawCircle(
-      dot + Offset(0, u),
-      (held ? 17 : 11) * u,
-      Paint()
-        ..color = const Color(0xAA000000)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-    );
-    canvas.drawCircle(dot, (held ? 17 : 11) * u, Paint()..color = Colors.white);
+    paintRingDot(canvas, size, glow.value.at, held: held);
   }
 
   @override

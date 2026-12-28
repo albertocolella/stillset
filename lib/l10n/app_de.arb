@@ -49,7 +49,7 @@
   "turnTheRing": "Dreh den Kreis",
   "turnForDays": "Dreh den Kreis, um die anderen Tage zu sehen",
   "firstDaysTitle": "Wann trainierst du?",
-  "firstDaysBody": "Tippe die Tage im Kreis an. Du kannst sie jederzeit ändern.",
+  "firstDaysBody": "Fahr mit dem Finger über den Kreis und heb ihn beim gewünschten Tag.",
   "daysWord": "{count, plural, =1{Tag} other{Tage}}",
   "firstExercisesTitle": "Wähle die Übungen",
   "firstRoutineTitle": "Deine erste Routine",

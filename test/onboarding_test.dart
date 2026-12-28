@@ -329,6 +329,49 @@ void main() {
     });
   });
 
+  testWidgets('the day under the finger says its name, and is chosen when the finger lifts', (tester) async {
+    var chosen = <int>{};
+    await tester.pumpWidget(MaterialApp(
+      home: Center(
+        child: SizedBox.square(
+          dimension: 300,
+          child: StatefulBuilder(
+            builder: (context, setState) => DaysRing(
+              letters: const ['L', 'M', 'M', 'G', 'V', 'S', 'D'],
+              names: const ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'],
+              chosen: chosen,
+              onChanged: (d) => setState(() => chosen = d),
+              child: const Text('quanti'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    final days = find.byType(DaysRing);
+    final finger = await tester.startGesture(onRing(tester, days, .5 / 7));
+    await tester.pumpAndSettle();
+    expect(find.text('lunedì'), findsOneWidget);
+    expect(find.text('quanti'), findsNothing);
+    await finger.moveTo(onRing(tester, days, 2.5 / 7));
+    await tester.pumpAndSettle();
+    expect(find.text('mercoledì'), findsOneWidget);
+    expect(chosen, isEmpty, reason: 'only passed over');
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(chosen, {2});
+    expect(find.text('quanti'), findsOneWidget);
+
+    // The same day again takes it off; the middle chooses nothing.
+    await tester.tapAt(onRing(tester, days, 2.5 / 7));
+    await tester.pumpAndSettle();
+    expect(chosen, isEmpty);
+    await tester.tapAt(tester.getCenter(days));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(chosen, isEmpty);
+  });
+
   testWidgets('a screen reader ticks the days', (tester) async {
     final semantics = tester.ensureSemantics();
     var chosen = <int>{};

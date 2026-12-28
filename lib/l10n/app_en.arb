@@ -49,7 +49,7 @@
   "turnTheRing": "Turn the ring",
   "turnForDays": "Turn the ring to see the other days",
   "firstDaysTitle": "When do you train?",
-  "firstDaysBody": "Tap the days on the ring. You can change them whenever you like.",
+  "firstDaysBody": "Slide a finger along the ring and lift it on the day you want.",
   "daysWord": "{count, plural, =1{day} other{days}}",
   "firstExercisesTitle": "Choose the exercises",
   "firstRoutineTitle": "Your first routine",
