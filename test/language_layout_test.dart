@@ -198,11 +198,17 @@ void main() {
       await pump(OnboardingScreen(onDone: (_) {}, stepsAfter: 1));
       await look('first1');
       final next = find.byKey(const Key('onboarding.next'));
-      await tester.tap(find.text(l.nonBinary));
+      Future<void> choose(double x, double y) async {
+        final ring = tester.getRect(find.byKey(const Key('ring.choice')));
+        await tester.tapAt(ring.center + Offset(x, y) * ring.width * .45);
+      }
+
+      // The longest one, at eight o'clock; then the one at the bottom.
+      await choose(-.87, .5);
       await look('first1-chosen');
       await tester.tap(next);
       await look('first2');
-      await tester.tap(find.text(l.unitsImperial));
+      await choose(0, 1);
       await look('first2-chosen');
       await tester.tap(next);
       for (final n in [3, 4, 5]) {

@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -53,6 +54,12 @@ void main() {
     return results;
   }
 
+  /// Turns the ring to an answer: [turn] is the middle of its share.
+  Future<void> choose(WidgetTester tester, double turn) async {
+    await tester.tapAt(onRing(tester, find.byKey(const Key('ring.choice')), turn));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> tap(WidgetTester tester, Finder f) async {
     await tester.tap(f);
     await tester.pump(const Duration(milliseconds: 300));
@@ -70,12 +77,12 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  Future<void> aboutMe(WidgetTester tester, {String sex = 'Donna', bool imperial = false}) async {
+  Future<void> aboutMe(WidgetTester tester, {double sex = 0, bool imperial = false}) async {
     expect(next, findsNothing);
-    await tap(tester, find.text(sex));
+    await choose(tester, sex);
     await tap(tester, next);
     expect(next, findsNothing, reason: 'nothing chosen yet');
-    await tap(tester, find.text(imperial ? 'lb · in' : 'kg · cm'));
+    await choose(tester, imperial ? .5 : 0);
     await tap(tester, next);
     expect(next, findsNothing, reason: 'nothing to go on with yet');
     await type(tester, imperial ? '70' : '178');
@@ -132,7 +139,7 @@ void main() {
 
   testWidgets('imperial answers are stored in metric, and there may be no routine', (tester) async {
     final results = await open(tester, withRoutine: false);
-    await aboutMe(tester, sex: 'Non binario / preferisco non dirlo', imperial: true);
+    await aboutMe(tester, sex: 2 / 3, imperial: true);
     final (:profile, :routine, :days) = results.single;
     expect(profile.sex, Sex.nonBinary);
     expect(profile.units, UnitSystem.imperial);
@@ -144,14 +151,14 @@ void main() {
 
   testWidgets('other units ask for the height and the weight again', (tester) async {
     await open(tester);
-    await tap(tester, find.text('Uomo'));
+    await choose(tester, 1 / 3);
     await tap(tester, next);
-    await tap(tester, find.text('kg · cm'));
+    await choose(tester, 0);
     await tap(tester, next);
     await type(tester, '178');
     expect(next, findsOneWidget);
     await tap(tester, find.byKey(const Key('onboarding.back')));
-    await tap(tester, find.text('lb · in'));
+    await choose(tester, .5);
     await tap(tester, next);
     expect(next, findsNothing);
     expect(find.text('Gira il cerchio'), findsOneWidget);
@@ -160,27 +167,27 @@ void main() {
   testWidgets('gender and units are chosen by turning the ring', (tester) async {
     await open(tester);
     final choice = find.byKey(const Key('ring.choice'));
-    bool on(String text) => tester
-        .widget<Semantics>(find.ancestor(
-          of: find.text(text),
-          matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.checked != null),
-        ))
-        .properties
-        .checked!;
-    const nonBinary = 'Non binario / preferisco non dirlo';
+    const nonBinary = 'Non binario /\npreferisco non dirlo';
+    void shows(String text) {
+      for (final t in ['Gira il cerchio', 'Donna', 'Uomo', nonBinary, 'kg · cm', 'lb · in']) {
+        expect(find.text(t), t == text ? findsOneWidget : findsNothing, reason: '$text: $t');
+      }
+    }
 
-    // Inside it, where there are no words, nothing happens.
+    shows('Gira il cerchio');
+
+    // Inside it nothing happens.
     await tester.tapAt(tester.getCenter(choice));
     await tester.pumpAndSettle();
     expect(next, findsNothing);
 
     final finger = await tester.startGesture(onRing(tester, choice, .02));
     await tester.pumpAndSettle();
-    expect([on('Donna'), on('Uomo'), on(nonBinary)], [true, false, false]);
+    shows('Donna');
     for (final (turn, chosen) in [(.2, 'Uomo'), (.45, 'Uomo'), (.55, nonBinary), (.8, nonBinary), (.9, 'Donna')]) {
       await finger.moveTo(onRing(tester, choice, turn));
       await tester.pumpAndSettle();
-      expect(on(chosen), isTrue, reason: '$turn');
+      shows(chosen);
     }
     // It waits: the finger can still change its mind.
     await finger.up();
@@ -188,9 +195,26 @@ void main() {
     expect(find.text('Il tuo genere'), findsOneWidget);
     await tap(tester, next);
 
-    await tester.tapAt(onRing(tester, choice, .6));
-    await tester.pumpAndSettle();
-    expect([on('kg · cm'), on('lb · in')], [false, true]);
+    shows('Gira il cerchio');
+    await choose(tester, .6);
+    shows('lb · in');
+  });
+
+  testWidgets('a screen reader goes through the answers', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester);
+    final node = tester.getSemantics(find.bySemanticsLabel('Il tuo genere').last);
+    for (final (action, value) in [
+      (SemanticsAction.increase, 'Donna'),
+      (SemanticsAction.increase, 'Uomo'),
+      (SemanticsAction.decrease, 'Donna'),
+      (SemanticsAction.decrease, 'Non binario / preferisco non dirlo'),
+    ]) {
+      node.owner!.performAction(node.id, action);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(find.bySemanticsLabel('Il tuo genere').last).value, value);
+    }
+    handle.dispose();
   });
 
   group('the ring of a number', () {

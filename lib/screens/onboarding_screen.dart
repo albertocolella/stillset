@@ -192,12 +192,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       ringExtra: number ? NumberRing.buttons : 0,
       ring: (context, width) => switch (_step) {
         _Step.gender => ChoiceRing<Sex>(
+            label: l.yourGender,
             width: width,
             options: {Sex.female: l.female, Sex.male: l.male, Sex.nonBinary: l.nonBinary},
             chosen: _sex,
             onChanged: (v) => setState(() => _sex = v),
           ),
         _Step.units => ChoiceRing<UnitSystem>(
+            label: l.yourUnits,
             width: width,
             options: {UnitSystem.metric: l.unitsMetric, UnitSystem.imperial: l.unitsImperial},
             chosen: _units,
