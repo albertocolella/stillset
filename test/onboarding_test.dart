@@ -94,6 +94,56 @@ void main() {
     await tap(tester, next);
   }
 
+  for (final (size, keyboard) in [(const Size(360, 800), 307.0), (const Size(320, 568), 253.0)]) {
+    testWidgets('the name of the routine stays large over the keyboard, $size', (tester) async {
+      await open(tester);
+      tester.view.physicalSize = size * 3;
+      await tester.pumpAndSettle();
+      await aboutMe(tester);
+      final ring = find.byType(ProgressRing);
+      final name = find.byKey(const Key('onboarding.name'));
+      final before = (tester.getSize(ring), tester.getSize(name));
+
+      // The keyboard is open at once, and what is written takes the place of
+      // the name given by the app.
+      expect(tester.testTextInput.isVisible, isTrue);
+      expect(tester.widget<TextField>(name).controller!.selection, const TextSelection(baseOffset: 0, extentOffset: 14));
+
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard * 3);
+      await tester.pumpAndSettle();
+      expect((tester.getSize(ring), tester.getSize(name)), before);
+      expect(tester.getRect(name).bottom, lessThan(size.height - keyboard));
+      expect(tester.getRect(name).top, greaterThan(24));
+
+      // The button is behind the keyboard: there is one in the ring, if it is
+      // large enough, and the keyboard's own key goes on.
+      final inRing = find.byKey(const Key('onboarding.nextInRing'));
+      expect(inRing, size.width > 320 ? findsOneWidget : findsNothing);
+      if (size.width > 320) {
+        final button = tester.getRect(inRing);
+        expect(button.top, greaterThan(tester.getRect(name).bottom));
+        expect(button.bottom, lessThan(size.height - keyboard));
+        await tester.tap(inRing);
+        await tester.pumpAndSettle();
+        expect(find.text('Quando la fai?'), findsOneWidget);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        // Not again on the way back.
+        expect(tester.testTextInput.isVisible, isFalse);
+        await tester.showKeyboard(name);
+      }
+      await tester.enterText(name, ' ');
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+      expect(name, findsOneWidget, reason: 'a routine needs a name');
+      await tester.enterText(name, 'Gambe');
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      expect(find.text('Quando la fai?'), findsOneWidget);
+    });
+  }
+
   testWidgets('the answers and the first routine, on the days chosen', (tester) async {
     final results = await open(tester);
     await aboutMe(tester);

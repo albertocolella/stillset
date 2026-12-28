@@ -291,7 +291,7 @@ void main() {
       await tester.pumpAndSettle();
       for (var i = 2; i < 5; i++) {
         await look('weekEdit$i');
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, -520));
+        await tester.drag(find.byType(Scrollable).last, const Offset(0, -520));
       }
       // The pause: its button let go too early, then during and after.
       Widget week(int day) => Scaffold(body: WeekScreen(units: UnitSystem.metric, today: DateTime(2026, 12, day, 9)));

@@ -1,4 +1,4 @@
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
@@ -78,7 +78,10 @@ void main() {
   group('in Settimana', () {
     testWidgets('every Monday, in one workout or two', (tester) async {
       await open(tester, WeekPlan());
-      expect(find.text('Aggiungi una routine a lunedì'), findsOneWidget);
+      final semantics = tester.ensureSemantics();
+      expect(find.bySemanticsLabel('Aggiungi una routine a lunedì'), findsOneWidget);
+      semantics.dispose();
+      expect(find.text('Aggiungi'), findsOneWidget);
       await tap(tester, 'week.edit');
       expect(find.text('Cosa fai di lunedì?'), findsOneWidget);
       await tap(tester, 'week.toggle.legs');
@@ -90,23 +93,26 @@ void main() {
       await tap(tester, 'week.done');
       expect(state.weekPlan.forWeekday(1), const DayPlan(routineIds: ['legs', 'full'], linkedToNext: {0}));
       expect(find.text('Gambe + Total body'), findsOneWidget);
-      expect(find.text('Cambia le routine di lunedì'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is Semantics && w.properties.hintOverrides?.onTapHint == 'Cambia le routine di lunedì'),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('another day cancels the changes, and so does back', (tester) async {
+    testWidgets('a tap outside cancels the changes, and so does back', (tester) async {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
-      await tap(tester, 'week.edit');
-      await tap(tester, 'week.toggle.legs');
-      await pickDay(tester, 3);
-      expect(find.text('Modifiche annullate'), findsOneWidget);
-      expect(find.byKey(const Key('week.done')), findsNothing);
-      expect(state.weekPlan.forWeekday(1).routineIds, ['legs']);
-
-      await tap(tester, 'week.edit');
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('week.done')), findsNothing);
-      expect(find.text('Mercoledì 30'), findsOneWidget);
+      for (final close in [() => tester.tapAt(const Offset(180, 20)), tester.binding.handlePopRoute]) {
+        await tap(tester, 'week.edit');
+        await tap(tester, 'week.toggle.legs');
+        await close();
+        await tester.pumpAndSettle();
+        expect(find.text('Modifiche annullate'), findsOneWidget);
+        expect(find.byKey(const Key('week.done')), findsNothing);
+        expect(find.text('Lunedì 28'), findsOneWidget);
+        expect(state.weekPlan.forWeekday(1).routineIds, ['legs']);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+      }
     });
 
     testWidgets('a day gone by changes from the next week', (tester) async {
@@ -244,8 +250,22 @@ void main() {
     testWidgets('leaves what there is to do at the bottom of a tall phone', (tester) async {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
       final page = tester.getRect(find.byType(WeekScreen));
-      expect(tester.getRect(find.byKey(const Key('week.edit'))).bottom, page.bottom);
-      expect(tester.getRect(find.byKey(const Key('week.start'))).bottom, greaterThan(page.bottom - 100));
+      for (final key in ['week.edit', 'week.start']) {
+        expect(tester.getRect(find.byKey(Key(key))).bottom, inInclusiveRange(page.bottom - 40, page.bottom));
+      }
+    });
+
+    testWidgets('has the names beside the sign to start, whole also when they are long, and a tap on them changes the day', (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs', 'full'], linkedToNext: {0})}));
+      final names = tester.getRect(find.text('Gambe + Total body'));
+      expect(tester.getRect(find.byTooltip('Inizia')).left, greaterThanOrEqualTo(names.right));
+      expect(tester.renderObject<RenderParagraph>(find.text('Gambe + Total body')).didExceedMaxLines, isFalse);
+      await tester.tap(find.text('Gambe + Total body'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cosa fai di lunedì?'), findsOneWidget);
     });
 
     testWidgets('goes up on a short phone, so that the button to start is in sight', (tester) async {

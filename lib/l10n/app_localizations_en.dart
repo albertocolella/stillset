@@ -111,7 +111,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tutorialIntroTitle => 'Let me show you the first steps';
 
   @override
-  String get tutorialIntroTurn => 'Drag the dot all the way around.';
+  String get tutorialIntroTurn =>
+      'Drag the dot along the ring,\nall the way around.';
 
   @override
   String get tutorialIntroStart => 'Show me';
@@ -288,6 +289,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String changeDay(String day) {
     return 'Change $day\'s routines';
   }
+
+  @override
+  String get addShort => 'Add';
 
   @override
   String addToDay(String day) {
