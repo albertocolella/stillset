@@ -21,10 +21,15 @@ class _Bundle extends CachingAssetBundle {
       };
       return ByteData.sublistView(utf8.encode(jsonEncode({'female': muscles, 'male': muscles})));
     }
-    if (!['Squat', 'Curl', 'Walk'].map(ExerciseDrawingData.assetFor).contains(key)) throw FlutterError('Unable to load asset: $key');
+    if (!['Squat', 'Curl', 'Walk', 'Run'].map(ExerciseDrawingData.assetFor).contains(key)) throw FlutterError('Unable to load asset: $key');
     if (key.contains('Walk')) {
       final box = [for (var i = 0; i < 3; i++) 'M${100 + i * 20} 100l80 0l0 120l-80 0l0-120'];
       return ByteData.sublistView(utf8.encode(jsonEncode({'female': box, 'male': box})));
+    }
+    if (key.contains('Run')) {
+      // Round a square, so that the last pose is next to the first.
+      final box = [for (final p in ['100 100', '120 100', '120 120', '100 120']) 'M${p}l80 0l0 120l-80 0l0-120'];
+      return ByteData.sublistView(utf8.encode(jsonEncode({'female': box, 'male': box, 'loop': true})));
     }
     final json = jsonEncode({
       'female': ['M0 0l10 0', 'M0 0l20 0', 'M0 0l30 0'],
@@ -48,6 +53,7 @@ void main() {
     bool still = false,
     bool thumbnail = false,
     bool smooth = false,
+    ExerciseTempo tempo = ExerciseTempo.steady,
     Exercise? bodyMap,
   }) async {
     await tester.pumpWidget(MediaQuery(
@@ -62,6 +68,7 @@ void main() {
             placeholder: const Text('none'),
             still: thumbnail,
             smooth: smooth,
+            tempo: tempo,
             bodyMap: bodyMap,
           ),
         ),
@@ -103,6 +110,34 @@ void main() {
         expect(ExerciseDrawing.placeAt(1, poses, tempo), 0);
       }
     }
+  });
+
+  testWidgets('a whole turn goes on from the last pose to the first, never back', (tester) async {
+    await show(tester, 'Run');
+    Offset at() => pose(tester).path.getBounds().topLeft;
+    final seen = [at()];
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(ExerciseTempo.turn * .25);
+      seen.add(at());
+    }
+    const turn = [Offset(100, 100), Offset(120, 100), Offset(120, 120), Offset(100, 120)];
+    expect(seen, [...turn, ...turn, turn.first]);
+  });
+
+  testWidgets('a whole turn is filled in also between the last pose and the first', (tester) async {
+    await show(tester, 'Run', smooth: true, tempo: ExerciseTempo.quick);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
+    await tester.pump(ExerciseTempo.turn * .75);
+    final tops = <double>[];
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(ExerciseTempo.turn * .02);
+      tops.add(pose(tester).path.getBounds().top);
+    }
+    for (var i = 1; i < tops.length; i++) {
+      expect(tops[i] - tops[i - 1], inInclusiveRange(-4, .5));
+    }
+    expect(tops.toSet().length, greaterThan(8));
+    expect(tops.last, closeTo(100, 2));
   });
 
   testWidgets('large pictures move between the poses too', (tester) async {
