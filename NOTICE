@@ -24,7 +24,8 @@ Not covered by the Apache License 2.0:
   - inside the released app (Google Play, APK files), also when extracted
     from it. Their files are not in this repository, and an app built from it
     has none;
-  - on the website, site/img/disegno-*.svg;
+  - on the website, where only two are shown, img/disegno-*. Their files are
+    not in this repository either: they are added when the site is published;
   - in pictures and videos of the app, such as those in site/img/ and
     docs/readme/.
   Without written permission they may not be copied, changed, redistributed or

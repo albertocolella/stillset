@@ -129,6 +129,7 @@ class Demo extends Page {
   }
   start() {
     this.flow();
+    this.load();
     this.draw = () => {
       cancelAnimationFrame(this.f);
       this.f = requestAnimationFrame(() => this.cover());
@@ -594,12 +595,43 @@ class Demo extends Page {
       }, 60);
     }
   }
+  // I disegni si muovono piano come nell'app: avanti e indietro, più lenti dove girano. Finché le pose
+  // non sono arrivate, e per chi ha chiesto meno animazioni, resta l'immagine ferma della pagina.
+  load() {
+    if (this.still) return;
+    this.drawings = [];
+    for (const [name, cycle] of [['corsa', 2400], ['squat', 4000]])
+      fetch(new URL('img/disegno-' + name + '.json', HERE))
+        .then((r) => r.json())
+        .then(({ pose }) => {
+          for (const box of document.querySelectorAll('[data-disegno=' + name + ']')) {
+            const ns = 'http://www.w3.org/2000/svg',
+              svg = document.createElementNS(ns, 'svg'),
+              path = document.createElementNS(ns, 'path');
+            svg.setAttribute('viewBox', '0 0 512 512');
+            svg.append(path);
+            box.replaceChildren(svg);
+            this.drawings.push({ box, path, pose, cycle });
+          }
+        })
+        .catch(() => {});
+  }
+  pose(now) {
+    if (this.hold) return;
+    for (const { box, path, pose, cycle } of this.drawings || []) {
+      if (box.closest('[hidden]')) continue;
+      const way = 1 - Math.abs(1 - 2 * ((now / cycle) % 1)),
+        d = pose[Math.round(((1 - Math.cos(way * Math.PI)) / 2) * (pose.length - 1))];
+      if (path.getAttribute('d') !== d) path.setAttribute('d', d);
+    }
+  }
   // Il tempo va avanti a ogni fotogramma; con la pagina nascosta il browser non ne disegna, e sta fermo.
   flow() {
     let before;
     const step = (now) => {
       const passed = Math.min(0.25, (now - (before ?? now)) / 1000);
       before = now;
+      this.pose(now);
       if (this.state.run && this.steps[this.state.i].len && !this.hold && !this.turn) {
         const past = this.state.past + passed;
         if (past < 1) this.setState({ past });
