@@ -56,7 +56,7 @@
   "firstExercisesTitle": "Elige los ejercicios",
   "firstExercisesBody": "Toca los que quieras poner en “{name}”.",
   "firstRoutineTitle": "Crea tu primera rutina",
-  "firstRoutineBody": "Una rutina reúne los ejercicios de un entrenamiento. Ponle un nombre, o deja este.",
+  "firstRoutineBody": "Una rutina reúne los ejercicios de un entrenamiento. Toca el nombre para cambiarlo.",
   "firstRoutineNote": "Después eliges sus días y sus ejercicios.",
   "myRoutine": "Mi rutina",
   "goOn": "Siguiente",

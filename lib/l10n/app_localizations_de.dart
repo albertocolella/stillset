@@ -215,7 +215,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get firstRoutineBody =>
-      'Eine Routine enthält die Übungen eines Trainings. Gib ihr einen Namen oder lass diesen.';
+      'Eine Routine enthält die Übungen eines Trainings. Tippe zum Ändern auf den Namen.';
 
   @override
   String get firstRoutineNote => 'Danach wählst du ihre Tage und ihre Übungen.';

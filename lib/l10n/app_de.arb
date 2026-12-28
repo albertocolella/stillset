@@ -56,7 +56,7 @@
   "firstExercisesTitle": "Wähle die Übungen",
   "firstExercisesBody": "Tippe auf die Übungen für „{name}“.",
   "firstRoutineTitle": "Erstelle deine erste Routine",
-  "firstRoutineBody": "Eine Routine enthält die Übungen eines Trainings. Gib ihr einen Namen oder lass diesen.",
+  "firstRoutineBody": "Eine Routine enthält die Übungen eines Trainings. Tippe zum Ändern auf den Namen.",
   "firstRoutineNote": "Danach wählst du ihre Tage und ihre Übungen.",
   "myRoutine": "Meine Routine",
   "goOn": "Weiter",

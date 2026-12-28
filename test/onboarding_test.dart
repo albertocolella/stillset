@@ -94,6 +94,40 @@ void main() {
     await tap(tester, next);
   }
 
+  for (final (size, keyboard) in [(const Size(360, 800), 307.0), (const Size(320, 568), 253.0)]) {
+    testWidgets('the name of the routine stays large over the keyboard, $size', (tester) async {
+      await open(tester);
+      tester.view.physicalSize = size * 3;
+      await tester.pumpAndSettle();
+      await aboutMe(tester);
+      final ring = find.byType(ProgressRing);
+      final name = find.byKey(const Key('onboarding.name'));
+      final before = (tester.getSize(ring), tester.getSize(name));
+
+      // The first touch takes the whole name given by the app.
+      await tester.tap(name);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(name).controller!.selection, const TextSelection(baseOffset: 0, extentOffset: 14));
+
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard * 3);
+      await tester.pumpAndSettle();
+      expect((tester.getSize(ring), tester.getSize(name)), before);
+      expect(tester.getRect(name).bottom, lessThan(size.height - keyboard));
+      expect(tester.getRect(name).top, greaterThan(24));
+
+      // The button is behind the keyboard, whose own key goes on.
+      await tester.enterText(name, ' ');
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      await tester.pumpAndSettle();
+      expect(name, findsOneWidget, reason: 'a routine needs a name');
+      await tester.enterText(name, 'Gambe');
+      await tester.testTextInput.receiveAction(TextInputAction.next);
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      expect(find.text('Quando la fai?'), findsOneWidget);
+    });
+  }
+
   testWidgets('the answers and the first routine, on the days chosen', (tester) async {
     final results = await open(tester);
     await aboutMe(tester);

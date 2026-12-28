@@ -11,7 +11,7 @@ import 'home_tabs.dart';
 /// A page of the first launch: what to do is over the ring, which stands
 /// where the workout has it, what is good to know is under it, and the button
 /// is at the bottom.
-class RingPage extends StatelessWidget {
+class RingPage extends StatefulWidget {
   const RingPage({
     super.key,
     required this.head,
@@ -22,6 +22,7 @@ class RingPage extends StatelessWidget {
     this.note,
     this.below,
     this.bottom,
+    this.writing = false,
   });
 
   /// The row at the top.
@@ -41,7 +42,34 @@ class RingPage extends StatelessWidget {
   /// where there is never a button.
   final Widget? bottom;
 
+  /// The ring holds a field: the keyboard goes over the page, and the ring
+  /// stays as large as it was, a little higher only where its middle would be
+  /// covered.
+  final bool writing;
+
   static const padding = EdgeInsets.fromLTRB(20, HomeTabs.top, 20, 0);
+
+  @override
+  State<RingPage> createState() => _RingPageState();
+}
+
+class _RingPageState extends State<RingPage> {
+  final _content = GlobalKey();
+  final _ring = GlobalKey();
+
+  /// From the middle of the ring to the end of its field, with some air.
+  static const _field = 84.0;
+
+  /// How much the page goes up for the keyboard.
+  double _raised(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final content = _content.currentContext?.findRenderObject() as RenderBox?;
+    final ring = _ring.currentContext?.findRenderObject() as RenderBox?;
+    if (!widget.writing || keyboard == 0 || content == null || ring == null) return 0;
+    final middle = ring.localToGlobal(ring.size.center(Offset.zero), ancestor: content).dy;
+    final top = MediaQuery.viewPaddingOf(context).top;
+    return math.max(0, top + middle + _field - (MediaQuery.sizeOf(context).height - keyboard));
+  }
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
@@ -55,7 +83,7 @@ class RingPage extends StatelessWidget {
 
   /// With the space around it, that the ring leaves free on a short phone.
   double _noteHeight(BuildContext context, double width) {
-    final note = this.note;
+    final note = widget.note;
     if (note == null) return 0;
     final text = TextPainter(
       text: TextSpan(text: note, style: _noteStyle(context)),
@@ -70,64 +98,70 @@ class RingPage extends StatelessWidget {
   Widget _page(BuildContext context) {
     final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
     return Scaffold(
+      resizeToAvoidBottomInset: !widget.writing,
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(padding: padding, child: SizedBox(height: HomeTabs.height, child: head)),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, box) {
-                  const taken = HomeTabs.top + HomeTabs.height;
-                  // On a short phone the ring shrinks: all stays in sight.
-                  final room = box.maxHeight - (PlayerScreen.ringTop(scale) - taken) - ringExtra - (below == null ? 0 : 100) - _noteHeight(context, box.maxWidth - 40);
-                  final width = math.min(room.clamp(210.0, FillingRing.maxWidth), box.maxWidth - 40);
-                  return SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AboveRing(
-                          taken: taken,
-                          child: Column(
-                            children: [
-                              Semantics(
-                                header: true,
-                                child: Text(title, textAlign: TextAlign.center, style: StillsetFonts.heading(26).copyWith(height: 1.15)),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                body,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 15, height: 1.35, color: StillsetColors.textSecondary),
-                              ),
-                              // The white dot stands out of the ring.
-                              const SizedBox(height: 8),
-                            ],
-                          ),
-                        ),
-                        Center(child: SizedBox(width: width, child: ring(context, width))),
-                        if (note case final note?)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 16),
-                            child: Text(
-                              note,
-                              textAlign: TextAlign.center,
-                              style: _noteStyle(context),
+        maintainBottomViewPadding: widget.writing,
+        child: Transform.translate(
+          offset: Offset(0, -_raised(context)),
+          child: Column(
+            key: _content,
+            children: [
+              Padding(padding: RingPage.padding, child: SizedBox(height: HomeTabs.height, child: widget.head)),
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    const taken = HomeTabs.top + HomeTabs.height;
+                    // On a short phone the ring shrinks: all stays in sight.
+                    final room = box.maxHeight - (PlayerScreen.ringTop(scale) - taken) - widget.ringExtra - (widget.below == null ? 0 : 100) - _noteHeight(context, box.maxWidth - 40);
+                    final width = math.min(room.clamp(210.0, FillingRing.maxWidth), box.maxWidth - 40);
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          AboveRing(
+                            taken: taken,
+                            child: Column(
+                              children: [
+                                Semantics(
+                                  header: true,
+                                  child: Text(widget.title, textAlign: TextAlign.center, style: StillsetFonts.heading(26).copyWith(height: 1.15)),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  widget.body,
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(fontSize: 15, height: 1.35, color: StillsetColors.textSecondary),
+                                ),
+                                // The white dot stands out of the ring.
+                                const SizedBox(height: 8),
+                              ],
                             ),
                           ),
-                        ?below,
-                        const SizedBox(height: 12),
-                      ],
-                    ),
-                  );
-                },
+                          Center(child: SizedBox(key: _ring, width: width, child: widget.ring(context, width))),
+                          if (widget.note case final note?)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: Text(
+                                note,
+                                textAlign: TextAlign.center,
+                                style: _noteStyle(context),
+                              ),
+                            ),
+                          ?widget.below,
+                          const SizedBox(height: 12),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
-            if (bottom != null) Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-              child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 56), child: bottom),
-            ),
-          ],
+              if (widget.bottom case final bottom?) Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 56), child: bottom),
+              ),
+            ],
+          ),
         ),
       ),
     );

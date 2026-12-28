@@ -107,7 +107,7 @@
     }
   },
   "firstRoutineTitle": "Crea la tua prima routine",
-  "firstRoutineBody": "Una routine raccoglie gli esercizi di un allenamento. Dalle un nome, o lascia questo.",
+  "firstRoutineBody": "Una routine raccoglie gli esercizi di un allenamento. Tocca il nome per cambiarlo.",
   "firstRoutineNote": "Poi scegli i suoi giorni e i suoi esercizi.",
   "myRoutine": "La mia routine",
   "goOn": "Avanti",
