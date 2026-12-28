@@ -113,6 +113,9 @@ class ProgressRing extends StatefulWidget {
   /// From the centre to the middle of the arc.
   static double radius(Size size) => _RingPainter.radius(size);
 
+  /// How thick the arc is.
+  static double stroke(Size size) => _RingPainter._stroke(size);
+
   @override
   State<ProgressRing> createState() => _ProgressRingState();
 }
