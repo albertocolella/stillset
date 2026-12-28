@@ -18,7 +18,6 @@ import 'package:stillset/models/week_plan.dart';
 import 'package:stillset/pro/pro.dart';
 import 'package:stillset/pro/pro_screen.dart';
 import 'package:stillset/screens/alerts_intro_screen.dart';
-import 'package:stillset/screens/assign_day_screen.dart';
 import 'package:stillset/screens/body_weight_screen.dart';
 import 'package:stillset/screens/edit_profile_screen.dart';
 import 'package:stillset/screens/exercise_config_screen.dart';
@@ -198,7 +197,7 @@ void main() {
       );
       await open('tutorial', TutorialIntroScreen(onStart: () {}));
       await open('week', home(), scroll: true);
-      for (final (name, tab) in [('routines', l.tabRoutines), ('history', l.tabHistory), ('profile', l.tabProfile)]) {
+      for (final (name, tab) in [('history', l.tabHistory), ('profile', l.tabProfile)]) {
         place = name;
         await pump(home());
         await tester.pump(const Duration(milliseconds: 400));
@@ -237,11 +236,28 @@ void main() {
       await tester.pumpAndSettle();
       await look('language');
 
-      await open('assign', AssignDayScreen(date: now, units: UnitSystem.metric), scroll: true);
+      await open('weekEdit', Scaffold(body: WeekScreen(units: UnitSystem.metric, today: now)));
+      await tester.ensureVisible(find.byKey(const Key('week.edit'), skipOffstage: false));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('week.edit')));
+      await tester.pumpAndSettle();
+      for (var i = 2; i < 5; i++) {
+        await look('weekEdit$i');
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -520));
+      }
       // The pause: its button let go too early, then during and after.
       Widget week(int day) => Scaffold(body: WeekScreen(units: UnitSystem.metric, today: DateTime(2026, 12, day, 9)));
       await open('weekMissed', week(22));
-      final pause = find.byKey(const Key('week.pause'), skipOffstage: false);
+      place = 'weekPause';
+      await pump(home());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.tabProfile).last);
+      await tester.pumpAndSettle();
+      final pause = find.byKey(const Key('profile.pause'), skipOffstage: false);
+      for (var i = 0; i < 20 && pause.evaluate().isEmpty; i++) {
+        await tester.drag(find.byType(Scrollable).hitTestable().first, const Offset(0, -300));
+        await tester.pumpAndSettle();
+      }
       await tester.ensureVisible(pause);
       await tester.pumpAndSettle();
       final held = await tester.startGesture(tester.getCenter(find.byType(HoldButton)));

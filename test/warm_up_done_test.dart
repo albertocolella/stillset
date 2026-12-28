@@ -237,9 +237,13 @@ void main() {
       await tester.tap(find.byKey(const Key('routine.options')));
       await tester.pumpAndSettle();
       expect(toggle, findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('routine.warmUp')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('routine.warmUp')));
       await tester.pump();
       expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+      await tester.ensureVisible(toggle);
+      await tester.pumpAndSettle();
       await tester.tap(toggle);
       await tester.pump();
       await tester.tap(find.byKey(const Key('routine.save')));

@@ -82,9 +82,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tabWeek => 'Week';
 
   @override
-  String get tabRoutines => 'Routines';
-
-  @override
   String get tabHistory => 'History';
 
   @override
@@ -194,23 +191,70 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weight => 'Weight';
 
   @override
-  String get weekTitle => 'Week';
-
-  @override
   String get thisWeek => 'This week';
-
-  @override
-  String get tapToChange => 'tap to change';
 
   @override
   String get today => 'Today';
 
   @override
-  String get nothingPlanned =>
-      'Nothing planned. Tap a day below to assign a routine.';
+  String changeDay(String day) {
+    return 'Change $day\'s routines';
+  }
 
   @override
-  String get allDone => 'All done';
+  String addToDay(String day) {
+    return 'Add a routine to $day';
+  }
+
+  @override
+  String whatOnDay(String day) {
+    return 'What do you do on $day?';
+  }
+
+  @override
+  String get editDayHint => 'Tap + to add, − to remove.';
+
+  @override
+  String get finishEditing => 'Done';
+
+  @override
+  String everyWeekday(String day) {
+    return 'Every $day';
+  }
+
+  @override
+  String get backToToday => 'Back to today';
+
+  @override
+  String get fromNextWeek => 'Applies from next week.';
+
+  @override
+  String get changesUndone => 'Changes undone';
+
+  @override
+  String addNamed(String name) {
+    return 'Add $name';
+  }
+
+  @override
+  String removeNamed(String name) {
+    return 'Remove $name';
+  }
+
+  @override
+  String get routineDays => 'Days';
+
+  @override
+  String get oneWorkout => 'One single workout';
+
+  @override
+  String get separateWorkouts => 'Separate workouts';
+
+  @override
+  String get minutesWord => 'minutes';
+
+  @override
+  String get nothingPlanned => 'Nothing planned.';
 
   @override
   String sessionOf(int index, int total) {
@@ -226,81 +270,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get thisWeekOnlyTag => 'this week only';
 
   @override
-  String get assignTitle => 'Assign routine';
-
-  @override
-  String get assignHint =>
-      'Pick one or more routines, in the order you\'ll do them';
-
-  @override
-  String get noRoutine => 'no routine';
-
-  @override
   String get sessions => 'Sessions';
-
-  @override
-  String get linkedHint =>
-      'Linked routines run one after the other as a single workout.';
 
   @override
   String get linkToNext => 'Link to the next one';
 
   @override
-  String get appliesTo => 'Applies to';
-
-  @override
   String get thisWeekOnly => 'This week only';
-
-  @override
-  String get everyWeek => 'Every week';
 
   @override
   String get allDays => 'Every day';
 
   @override
-  String onlyDay(String day) {
-    return 'Only $day';
-  }
-
-  @override
-  String saveOnDays(int count) {
-    return 'Save on $count days';
-  }
-
-  @override
-  String get daysAdded => 'Added to these days';
-
-  @override
-  String daysThen(String before, String added) {
-    return '$before, then $added';
-  }
-
-  @override
-  String get daysRemoved => 'Saving removes';
-
-  @override
   String get daysKept => 'Unchanged this week';
 
   @override
-  String thisWeekOnlyNote(String date, String plan) {
-    return 'Only $date. From the week after, back to: $plan.';
-  }
-
-  @override
-  String get reminderManyDays =>
-      'On all the selected days, only if you haven\'t trained yet';
-
-  @override
-  String reminderKept(String day, String time) {
-    return '$day stays at $time';
-  }
-
-  @override
-  String get routinesTitle => 'Routines';
-
-  @override
-  String get noRoutines =>
-      'No routines yet.\nCreate one, then assign it to days of the week.';
+  String get noRoutines => 'Create your first routine and choose its days.';
 
   @override
   String get warmUpTag => 'warm-up';
@@ -2042,9 +2027,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get testProOff => 'Test Pro off';
-
-  @override
-  String get reminderSection => 'Reminder';
 
   @override
   String get reminderRemindAt => 'Remind me at';

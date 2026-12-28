@@ -5,10 +5,12 @@ import 'package:stillset/data/app_state.dart';
 import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/history/history_stats.dart';
 import 'package:stillset/l10n/app_localizations.dart';
+import 'package:stillset/models/app_language.dart';
 import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/models/week_plan.dart';
+import 'package:stillset/screens/profile_screen.dart';
 import 'package:stillset/screens/week_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/hold_button.dart';
@@ -18,6 +20,7 @@ import 'package:stillset/workout/resume.dart';
 import 'history_stats_test.dart' show session;
 import 'routine_flow_test.dart' show MemoryStore;
 import 'test_locale.dart';
+import 'week_helpers.dart';
 
 void main() {
   // January 2027: Monday the 11th to Friday the 15th, one routine a day.
@@ -131,7 +134,9 @@ void main() {
       }
     });
 
-    Future<void> open(WidgetTester tester, DateTime now) async {
+    var paused = 0;
+
+    Future<void> open(WidgetTester tester, DateTime now, {bool profile = false}) async {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(AppScope(
         state: state,
@@ -140,9 +145,25 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           theme: buildStillsetTheme(),
-          home: Scaffold(body: WeekScreen(units: UnitSystem.metric, today: now)),
+          home: Scaffold(
+            body: profile
+                ? ProfileScreen(
+                    profile: const Profile(units: UnitSystem.metric),
+                    onProfileChanged: (_) {},
+                    language: AppLanguage.italian,
+                    onLanguageChanged: (_) {},
+                    clock: () => now,
+                    onPaused: () => paused++,
+                  )
+                : WeekScreen(units: UnitSystem.metric, today: now),
+          ),
         ),
       ));
+      await tester.pumpAndSettle();
+      if (!profile) return;
+      final button = find.byKey(const Key('profile.pause'), skipOffstage: false);
+      if (button.evaluate().isEmpty) return;
+      await tester.ensureVisible(button);
       await tester.pumpAndSettle();
     }
 
@@ -160,10 +181,10 @@ void main() {
 
     testWidgets('a pause is held to start and held to end', (tester) async {
       await state.saveSession(session(jan(11, 18)));
-      await open(tester, jan(12, 18));
+      await open(tester, jan(12, 18), profile: true);
 
       // Let go too early: nothing, but there is another way.
-      final short = await press(tester, 'week.pause');
+      final short = await press(tester, 'profile.pause');
       await tester.pump(const Duration(seconds: 2));
       await short.up();
       await tester.pumpAndSettle();
@@ -171,16 +192,19 @@ void main() {
       expect(find.byKey(const Key('hold.otherWay')), findsOneWidget);
 
       // A finger that moves a little does not lose the press.
-      final long = await press(tester, 'week.pause');
+      final long = await press(tester, 'profile.pause');
       await long.moveBy(const Offset(30, 5));
       await tester.pump(const Duration(milliseconds: 3100));
       await tester.pumpAndSettle();
       await long.up();
       expect(state.weekPlan.pauses, [Pause(from: jan(12))]);
-      expect(find.text('In pausa'), findsOneWidget);
-      expect(find.text('in pausa'), findsNWidgets(4));
+      expect(paused, 1, reason: 'to Settimana, that says it');
+      expect(find.byKey(const Key('profile.pause')), findsNothing);
+      await open(tester, jan(12, 18));
+      expect(find.text('In pausa'), findsNWidgets(2), reason: 'in the card and in the ring');
       expect(find.byKey(const Key('week.start')), findsNothing);
-      expect(find.byKey(const Key('week.pause')), findsNothing);
+      await pickDay(tester, 4);
+      expect(find.text('in pausa'), findsOneWidget);
 
       await open(tester, jan(20, 18));
       final end = await press(tester, 'week.endPause');
@@ -199,8 +223,8 @@ void main() {
     });
 
     testWidgets('scrolling the page from the button does not count as holding it', (tester) async {
-      await open(tester, jan(12, 18));
-      final finger = await press(tester, 'week.pause');
+      await open(tester, jan(12, 18), profile: true);
+      final finger = await press(tester, 'profile.pause');
       await finger.moveBy(const Offset(0, -40));
       await tester.pump(const Duration(seconds: 4));
       await finger.up();
@@ -219,7 +243,7 @@ void main() {
 
     testWidgets('a screen reader confirms instead of holding', (tester) async {
       final semantics = tester.ensureSemantics();
-      await open(tester, jan(12, 18));
+      await open(tester, jan(12, 18), profile: true);
       tester.semantics.performAction(find.semantics.byLabel('Metti in pausa'), SemanticsAction.tap);
       await tester.pumpAndSettle();
       expect(state.weekPlan.pauses, isEmpty);
@@ -232,8 +256,9 @@ void main() {
       for (final n in names) {
         await state.deleteRoutine(n);
       }
-      await open(tester, jan(12, 18));
-      expect(find.byKey(const Key('week.pause')), findsNothing);
+      await open(tester, jan(12, 18), profile: true);
+      expect(find.byType(ProfileScreen), findsOneWidget);
+      expect(find.byKey(const Key('profile.pause')), findsNothing);
     });
   });
 }

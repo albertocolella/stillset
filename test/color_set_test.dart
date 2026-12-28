@@ -23,6 +23,7 @@ import 'package:stillset/workout/session_log.dart';
 
 import 'pro_test.dart' show FakePro;
 import 'routine_flow_test.dart' show MemoryStore;
+import 'week_helpers.dart';
 
 /// How many pixels of what is on screen have exactly [color].
 Future<int> pixels(WidgetTester tester, Color color) async {
@@ -114,19 +115,19 @@ void main() {
     }
 
     Future<void> everyTab(ColorSet shown, ColorSet gone) async {
-      for (final icon in [Icons.person_outline_rounded, Icons.bar_chart_rounded, Icons.list_rounded, Icons.calendar_view_week_outlined]) {
-        await tester.tap(find.byIcon(icon).last);
+      for (final tab in [2, 1, 0]) {
+        await tester.tap(homeTab(tab));
         await tester.pumpAndSettle();
-        expect(await pixels(tester, shown.accent), greaterThan(0), reason: '$icon');
+        expect(await pixels(tester, shown.accent), greaterThan(0), reason: 'tab $tab');
         for (final c in [gone.accent, gone.ground.background, gone.ground.surface, gone.ground.border]) {
-          expect(await pixels(tester, c), 0, reason: '$icon $c');
+          expect(await pixels(tester, c), 0, reason: 'tab $tab, $c');
         }
-        expect(await pixels(tester, shown.ground.background), greaterThan(0), reason: '$icon');
+        expect(await pixels(tester, shown.ground.background), greaterThan(0), reason: 'tab $tab');
       }
     }
 
     Future<void> openProfile() async {
-      await tester.tap(find.byIcon(Icons.person_outline_rounded));
+      await tester.tap(homeTab(2));
       await tester.pumpAndSettle();
     }
 

@@ -21,7 +21,7 @@ import 'routine_flow_test.dart' show MemoryStore;
 void main() {
   final stay = find.byKey(const Key('tutorial.stay'));
   final leave = find.byKey(const Key('tutorial.leave'));
-  final today = find.byKey(Key('week.day.${DateTime.now().weekday}'));
+  final newRoutine = find.byKey(const Key('week.newRoutine'));
   final lit = find.byWidgetPredicate((w) => w is PulsingHalo && w.lit);
 
   setUp(() => SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty());
@@ -61,10 +61,9 @@ void main() {
   }
 
   testWidgets('back asks, and leaving keeps the page and what was typed', (tester) async {
-    final store = await open(tester, known: true, step: GuideStep.today);
+    final store = await open(tester, known: true, step: GuideStep.newRoutine);
     expect(closesApp(tester), isFalse);
-    await tap(tester, today);
-    await tap(tester, find.byKey(const Key('assign.newRoutine')));
+    await tap(tester, newRoutine);
     final name = find.byKey(const Key('routine.name'));
     await tester.enterText(name, 'Gambe');
     FocusManager.instance.primaryFocus?.unfocus();
@@ -95,11 +94,11 @@ void main() {
   });
 
   testWidgets('the arrow at the top goes back without asking', (tester) async {
-    await open(tester, known: true, step: GuideStep.today);
-    await tap(tester, today);
+    await open(tester, known: true, step: GuideStep.newRoutine);
+    await tap(tester, newRoutine);
     await tap(tester, find.byType(BackButton));
     expect(leave, findsNothing);
-    expect(today, findsOneWidget);
+    expect(newRoutine, findsOneWidget);
     expect(lit, findsOneWidget);
   });
 
@@ -143,7 +142,7 @@ void main() {
 
     questions.onDone(const Profile(units: UnitSystem.metric));
     await tester.pumpAndSettle();
-    expect(today, findsOneWidget);
+    expect(newRoutine, findsOneWidget);
     expect(lit, findsNothing);
     expect(await store.loadGuideStep(), isNull);
   });
@@ -153,8 +152,8 @@ void main() {
     await tap(tester, find.byKey(const Key('tutorial.start')));
     tester.widget<OnboardingScreen>(find.byType(OnboardingScreen)).onDone(const Profile(units: UnitSystem.metric));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('guide.halo.today')), findsOneWidget);
-    expect(await store.loadGuideStep(), GuideStep.today);
+    expect(find.byKey(const Key('guide.halo.newRoutine')), findsOneWidget);
+    expect(await store.loadGuideStep(), GuideStep.newRoutine);
     expect(closesApp(tester), isFalse);
   });
 
@@ -192,7 +191,7 @@ void main() {
   });
 
   testWidgets('once the guide has ended by itself, back is the usual one', (tester) async {
-    await open(tester, known: true, step: GuideStep.today);
+    await open(tester, known: true, step: GuideStep.newRoutine);
     tester.widget<GuideScope>(find.byType(GuideScope)).notifier!.finish();
     await tester.pumpAndSettle();
     expect(closesApp(tester), isTrue);

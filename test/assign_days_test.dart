@@ -1,35 +1,50 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
 import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/data/local_store.dart';
 import 'package:stillset/l10n/app_localizations.dart';
+import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/models/week_plan.dart';
-import 'package:stillset/screens/assign_day_screen.dart';
+import 'package:stillset/screens/home_shell.dart';
+import 'package:stillset/models/app_language.dart';
+import 'package:stillset/screens/player_screen.dart';
+import 'package:stillset/screens/routine_editor_screen.dart';
+import 'package:stillset/screens/week_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+import 'package:stillset/widgets/workout_visuals.dart';
+import 'package:stillset/widgets/week_ring.dart';
+import 'package:stillset/workout/rest_alerts.dart';
 
+import 'history_stats_test.dart' show session;
 import 'routine_flow_test.dart' show MemoryStore;
 import 'test_locale.dart';
+import 'week_helpers.dart';
 
+/// The routines of each day: changed in Settimana, under the ring, or on the
+/// routine's own page.
 void main() {
   // Monday 28 December 2026.
   final monday = DateTime(2026, 12, 28);
   final friday = DateTime(2027, 1, 1);
+  const plank = Exercise(id: 'Plank', name: 'Plank', primaryMuscles: [Muscle.abdominals], equipment: ['body only']);
+  Routine routine(String id, String name) => Routine(
+        id: id,
+        name: name,
+        exercises: [RoutineExercise.fromExercise(plank)],
+      );
+  final full = routine('full', 'Total body');
+  final legs = routine('legs', 'Gambe');
 
-  Future<AppState> open(WidgetTester tester, WeekPlan plan) async {
+  late AppState state;
+
+  Future<void> show(WidgetTester tester, Widget screen, {bool still = true}) async {
     tester.view.physicalSize = const Size(1080, 3000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    final state = AppState(
-      catalog: ExerciseCatalog(const []),
-      store: MemoryStore(),
-      data: StoredData(
-        routines: [Routine(id: 'full', name: 'Total body', exercises: const []), Routine(id: 'legs', name: 'Gambe', exercises: const [])],
-        weekPlan: plan,
-      ),
-    );
     await tester.pumpWidget(AppScope(
       state: state,
       child: MaterialApp(
@@ -37,10 +52,19 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildStillsetTheme(),
-        home: AssignDayScreen(date: monday, units: UnitSystem.metric),
+        home: screen,
       ),
     ));
-    return state;
+    await (still ? tester.pumpAndSettle() : tester.pump(const Duration(seconds: 1)));
+  }
+
+  Future<void> open(WidgetTester tester, WeekPlan plan, {DateTime? today}) {
+    state = AppState(
+      catalog: ExerciseCatalog(const [plank]),
+      store: MemoryStore(),
+      data: StoredData(routines: [full, legs], weekPlan: plan),
+    );
+    return show(tester, Scaffold(body: WeekScreen(units: UnitSystem.metric, today: today ?? monday)));
   }
 
   Future<void> tap(WidgetTester tester, String key) async {
@@ -50,63 +74,154 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('one routine on every day', (tester) async {
-    final state = await open(tester, WeekPlan());
-    await tap(tester, 'assign.routine.full');
-    await tap(tester, 'assign.allDays');
-    expect(find.text('Salva su 7 giorni'), findsOneWidget);
-    expect(find.byKey(const Key('assign.changed')), findsNothing);
-    await tap(tester, 'assign.save');
-    for (var d = 1; d <= 7; d++) {
-      expect(state.weekPlan.forWeekday(d).routineIds, ['full']);
+  group('in Settimana', () {
+    testWidgets('every Monday, in one workout or two', (tester) async {
+      await open(tester, WeekPlan());
+      expect(find.text('Aggiungi una routine a lunedì'), findsOneWidget);
+      await tap(tester, 'week.edit');
+      expect(find.text('Cosa fai di lunedì?'), findsOneWidget);
+      await tap(tester, 'week.toggle.legs');
+      await tap(tester, 'week.toggle.full');
+      expect(find.text('Allenamenti separati'), findsOneWidget);
+      await tap(tester, 'week.link.0');
+      expect(find.text('Un solo allenamento'), findsOneWidget);
+      expect(state.weekPlan.forDate(monday).isRest, isTrue, reason: 'nothing before "Fine"');
+      await tap(tester, 'week.done');
+      expect(state.weekPlan.forWeekday(1), const DayPlan(routineIds: ['legs', 'full'], linkedToNext: {0}));
+      expect(find.text('Gambe + Total body'), findsOneWidget);
+      expect(find.text('Cambia le routine di lunedì'), findsOneWidget);
+    });
+
+    testWidgets('another day cancels the changes, and so does back', (tester) async {
+      await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
+      await tap(tester, 'week.edit');
+      await tap(tester, 'week.toggle.legs');
+      await pickDay(tester, 3);
+      expect(find.text('Modifiche annullate'), findsOneWidget);
+      expect(find.byKey(const Key('week.done')), findsNothing);
+      expect(state.weekPlan.forWeekday(1).routineIds, ['legs']);
+
+      await tap(tester, 'week.edit');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('week.done')), findsNothing);
+      expect(find.text('MERCOLEDÌ 30'), findsOneWidget);
+    });
+
+    testWidgets('a day gone by changes from the next week', (tester) async {
+      await open(tester, WeekPlan(), today: friday);
+      await pickDay(tester, 2);
+      await tap(tester, 'week.edit');
+      expect(find.text('Vale dalla prossima settimana.'), findsOneWidget);
+      expect(find.text('Solo questa settimana'), findsNothing);
+      await tap(tester, 'week.toggle.full');
+      await tap(tester, 'week.done');
+      expect(state.weekPlan.forWeekday(2).routineIds, ['full']);
+    });
+
+    testWidgets('a routine that was not planned makes the day done, and changes no plan', (tester) async {
+      await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
+      expect(find.byKey(const Key('week.start')), findsOneWidget);
+      expect(find.byKey(const Key('routines.start.full')), findsOneWidget);
+      await state.saveSession(session(DateTime(2026, 12, 28, 9)));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('week.start')), findsNothing);
+      expect(find.text('Fatto'), findsOneWidget);
+      expect(state.weekPlan.forDate(monday).routineIds, ['legs']);
+    });
+  });
+
+  group('the ring', () {
+    testWidgets('a finger goes through the days, and the page stays still', (tester) async {
+      await open(tester, WeekPlan(weekdays: {4: const DayPlan(routineIds: ['legs'])}));
+      final before = tester.getRect(find.byType(WeekRing));
+      final finger = await tester.startGesture(dayOnRing(tester, 1));
+      for (final d in [1.6, 2.4, 3.2, 4]) {
+        await finger.moveTo(dayOnRing(tester, d));
+        await tester.pump();
+      }
+      expect(tester.getRect(find.byType(WeekRing)), before);
+      expect(find.text('GIOVEDÌ 31'), findsOneWidget);
+      await finger.up();
+      await tester.pumpAndSettle();
+      await tap(tester, 'week.today');
+      expect(find.text('OGGI · LUNEDÌ 28'), findsOneWidget);
+    });
+
+    testWidgets('is a slider for screen readers', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await open(tester, WeekPlan());
+      final ring = find.semantics.byValue('lunedì, Oggi');
+      expect(ring, findsOne);
+      tester.semantics.performAction(ring, SemanticsAction.increase);
+      await tester.pumpAndSettle();
+      expect(find.text('MARTEDÌ 29'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('is as large and in the same place as in the workout', (tester) async {
+      state = AppState(catalog: ExerciseCatalog(const [plank]), store: MemoryStore(), data: StoredData(routines: [full]));
+      await show(
+        tester,
+        HomeShell(
+          profile: const Profile(units: UnitSystem.metric),
+          onProfileChanged: (_) {},
+          language: AppLanguage.italian,
+          onLanguageChanged: (_) {},
+          clock: () => monday,
+        ),
+      );
+      final week = tester.getRect(find.byType(WeekRing));
+      await show(
+        tester,
+        PlayerScreen(routines: [full], units: UnitSystem.metric, alerts: const SilentRestAlerts(), clock: () => monday),
+        still: false,
+      );
+      expect(tester.getRect(find.byType(ProgressRing)), week);
+    });
+  });
+
+  group('on the page of the routine', () {
+    Future<void> openRoutine(WidgetTester tester, WeekPlan plan) async {
+      state = AppState(
+        catalog: ExerciseCatalog(const [plank]),
+        store: MemoryStore(),
+        data: StoredData(routines: [full, legs], weekPlan: plan),
+      );
+      await show(tester, RoutineEditorScreen(routine: full, units: UnitSystem.metric));
     }
-  });
 
-  testWidgets('a day that has a routine keeps it, unlit days are left alone', (tester) async {
-    const legs = DayPlan(routineIds: ['legs'], reminder: 19 * 60);
-    final state = await open(
-      tester,
-      WeekPlan(weekdays: {2: legs, 4: legs}, overrides: {friday: const DayPlan(routineIds: ['legs'])}),
-    );
-    await tap(tester, 'assign.routine.full');
-    await tap(tester, 'assign.day.1');
-    await tap(tester, 'assign.day.2');
-    await tap(tester, 'assign.day.5');
-    expect(find.text('Martedì: Gambe, poi Total body', findRichText: true), findsOneWidget);
-    expect(find.text('Venerdì: Gambe', findRichText: true), findsOneWidget);
-    await tap(tester, 'assign.reminder');
-    expect(find.textContaining('Martedì resta alle 19:00'), findsOneWidget);
-    await tap(tester, 'assign.save');
+    testWidgets('one routine on every day', (tester) async {
+      await openRoutine(tester, WeekPlan());
+      await tap(tester, 'routine.allDays');
+      await tap(tester, 'routine.save');
+      for (var d = 1; d <= 7; d++) {
+        expect(state.weekPlan.forWeekday(d).routineIds, ['full']);
+      }
+    });
 
-    final week = state.weekPlan;
-    expect(week.forWeekday(1), const DayPlan(routineIds: ['full'], reminder: 18 * 60), reason: 'its day stays lit');
-    expect(week.forWeekday(2), const DayPlan(routineIds: ['legs', 'full'], reminder: 19 * 60));
-    expect(week.forWeekday(4), legs);
-    expect(week.forWeekday(5).routineIds, ['full']);
-    expect(week.forDate(friday).routineIds, ['legs'], reason: "this week's change stays");
-  });
+    testWidgets('a day that has a routine keeps it, the others are left alone', (tester) async {
+      const plan = DayPlan(routineIds: ['legs'], reminder: 19 * 60);
+      final thisFriday = DateUtils.addDaysToDate(DateTime.now(), 5 - DateTime.now().weekday);
+      await openRoutine(
+        tester,
+        WeekPlan(
+          weekdays: {1: const DayPlan(routineIds: ['full']), 2: plan, 4: plan},
+          overrides: {thisFriday: const DayPlan(routineIds: ['legs'])},
+        ),
+      );
+      await tap(tester, 'routine.day.1');
+      await tap(tester, 'routine.day.2');
+      await tap(tester, 'routine.day.5');
+      expect(find.text('Questa settimana resta: venerdì'), findsOneWidget);
+      await tap(tester, 'routine.save');
 
-  testWidgets('rest on more days says what it takes away', (tester) async {
-    final state = await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['full']), 2: const DayPlan(routineIds: ['legs'])}));
-    await tap(tester, 'assign.rest');
-    await tap(tester, 'assign.day.2');
-    expect(find.text('Salvando togli'), findsOneWidget);
-    await tap(tester, 'assign.save');
-    expect(state.weekPlan.forWeekday(1).isRest && state.weekPlan.forWeekday(2).isRest, isTrue);
-  });
-
-  testWidgets('"Solo questa settimana" leaves the other days out', (tester) async {
-    final state = await open(tester, WeekPlan());
-    await tap(tester, 'assign.routine.full');
-    await tap(tester, 'assign.allDays');
-    await tester.tap(find.text('Solo questa settimana'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('assign.day.1')), findsNothing);
-    expect(find.text('Salva'), findsOneWidget);
-    await tap(tester, 'assign.save');
-    expect(state.weekPlan.forDate(monday).routineIds, ['full']);
-    for (var d = 1; d <= 7; d++) {
-      expect(state.weekPlan.forWeekday(d).isRest, isTrue);
-    }
+      final week = state.weekPlan;
+      expect(week.forWeekday(1).isRest, isTrue);
+      expect(week.forWeekday(2), const DayPlan(routineIds: ['legs', 'full'], reminder: 19 * 60));
+      expect(week.forWeekday(4), plan);
+      expect(week.forWeekday(5).routineIds, ['full']);
+      expect(week.forDate(thisFriday).routineIds, ['legs'], reason: "this week's change stays");
+    });
   });
 }

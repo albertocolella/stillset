@@ -168,27 +168,5 @@ ThemeData buildStillsetTheme({bool swipeBack = true}) {
             states.contains(WidgetState.disabled) ? child! : fullButton(context, states, child),
       ),
     ),
-    navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: StillsetColors.background,
-      indicatorColor: Colors.transparent,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => StillsetFonts.weight(
-          TextStyle(
-            fontSize: 11,
-            color: states.contains(WidgetState.selected)
-                ? StillsetColors.work
-                : StillsetColors.textTertiary,
-          ),
-          FontWeight.w600,
-        ),
-      ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(
-          color: states.contains(WidgetState.selected)
-              ? StillsetColors.work
-              : StillsetColors.textTertiary,
-        ),
-      ),
-    ),
   );
 }

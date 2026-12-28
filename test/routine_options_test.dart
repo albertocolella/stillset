@@ -44,9 +44,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Preparazione 5 s'), findsNothing);
     await tester.tap(find.descendant(of: rounds, matching: find.byIcon(Icons.add_rounded)));
+    await tester.ensureVisible(warmUp);
+    await tester.pumpAndSettle();
     await tester.tap(warmUp);
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(options);
+    await tester.pumpAndSettle();
     await tester.tap(options);
     await tester.pumpAndSettle();
     expect(warmUp, findsNothing);

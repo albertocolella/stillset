@@ -165,6 +165,13 @@ class PlayerScreen extends StatefulWidget {
   /// in. It takes the place of the first "Pronto"; zero starts at once.
   final Duration? startDelay;
 
+  /// From the bars at the top to the ring, with the phone's usual text size.
+  static const _headHeight = 122.0;
+
+  /// From the top of the screen, below the phone's bar, to the ring. The
+  /// other screens have theirs in the same place.
+  static double ringTop(double textScale) => 74 + _headHeight * textScale;
+
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
 }
@@ -1063,7 +1070,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                 // Together with the bar and the line of the exercises, always
                 // as high: the ring never moves.
                 SizedBox(
-                  height: _headHeight * MediaQuery.textScalerOf(context).scale(10) / 10,
+                  height: PlayerScreen._headHeight * MediaQuery.textScalerOf(context).scale(10) / 10,
                   child: fade(Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -1194,9 +1201,6 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     final leaving = left!.inMilliseconds / math.min(4000, length * .4);
     return WorkoutLight(progress: 1 - left.inMilliseconds / length, rest: paused ? 1 : leaving);
   }
-
-  /// From the bars at the top to the ring, with the phone's usual text size.
-  static const _headHeight = 122.0;
 
   /// The exercise under way, or in a rest the one that comes next.
   Widget _card(WorkoutStep step, RoutineExercise e) {
@@ -2369,9 +2373,6 @@ class _MiniBar extends StatelessWidget {
   final Future<void> Function() onStop;
   final VoidCallback onAction;
 
-  /// The tab bar underneath, so the bar sits right above it.
-  static const navigationBarHeight = 80.0;
-
   /// Behind the bar the screen fades into the ground, or its cards would look
   /// like more of the same.
   static LinearGradient get _fade => LinearGradient(
@@ -2402,7 +2403,7 @@ class _MiniBar extends StatelessWidget {
     return Align(
       alignment: Alignment.bottomCenter,
       child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + navigationBarHeight),
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
         child: Stack(
           children: [
             Positioned.fill(

@@ -11,6 +11,11 @@ before you make new ones.
 - The app helps without being noticed. Say things in few, simple words, with
   no blame and no pressure.
 
+- The ring is the same on every screen that has it: as large, and in the same
+  place (`PlayerScreen.ringTop`). It fills first, then the rest comes in.
+- The tabs are at the top (`HomeTabs`). A list is made of rows over a thin line,
+  cards are for what stands alone.
+
 ## Colours
 
 - The ground is dark, tinted like the colour set in use (`Ground` in

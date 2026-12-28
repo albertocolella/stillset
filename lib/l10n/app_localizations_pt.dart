@@ -82,9 +82,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get tabWeek => 'Semana';
 
   @override
-  String get tabRoutines => 'Rotinas';
-
-  @override
   String get tabHistory => 'Histórico';
 
   @override
@@ -194,23 +191,70 @@ class AppLocalizationsPt extends AppLocalizations {
   String get weight => 'Peso';
 
   @override
-  String get weekTitle => 'Semana';
-
-  @override
   String get thisWeek => 'Esta semana';
-
-  @override
-  String get tapToChange => 'toque para mudar';
 
   @override
   String get today => 'Hoje';
 
   @override
-  String get nothingPlanned =>
-      'Nada planejado. Toque em um dia abaixo para definir uma rotina.';
+  String changeDay(String day) {
+    return 'Mudar as rotinas de $day';
+  }
 
   @override
-  String get allDone => 'Tudo feito';
+  String addToDay(String day) {
+    return 'Adicionar uma rotina: $day';
+  }
+
+  @override
+  String whatOnDay(String day) {
+    return 'Rotinas de $day';
+  }
+
+  @override
+  String get editDayHint => 'Toque em + para adicionar, − para tirar.';
+
+  @override
+  String get finishEditing => 'Pronto';
+
+  @override
+  String everyWeekday(String day) {
+    return 'Cada $day';
+  }
+
+  @override
+  String get backToToday => 'Voltar para hoje';
+
+  @override
+  String get fromNextWeek => 'Vale a partir da próxima semana.';
+
+  @override
+  String get changesUndone => 'Alterações descartadas';
+
+  @override
+  String addNamed(String name) {
+    return 'Adicionar $name';
+  }
+
+  @override
+  String removeNamed(String name) {
+    return 'Tirar $name';
+  }
+
+  @override
+  String get routineDays => 'Dias';
+
+  @override
+  String get oneWorkout => 'Um só treino';
+
+  @override
+  String get separateWorkouts => 'Treinos separados';
+
+  @override
+  String get minutesWord => 'minutos';
+
+  @override
+  String get nothingPlanned => 'Nada planejado.';
 
   @override
   String sessionOf(int index, int total) {
@@ -226,81 +270,22 @@ class AppLocalizationsPt extends AppLocalizations {
   String get thisWeekOnlyTag => 'só esta semana';
 
   @override
-  String get assignTitle => 'Definir rotina';
-
-  @override
-  String get assignHint =>
-      'Escolha uma ou mais rotinas, na ordem em que vai fazer';
-
-  @override
-  String get noRoutine => 'sem rotina';
-
-  @override
   String get sessions => 'Sessões';
-
-  @override
-  String get linkedHint =>
-      'As rotinas ligadas seguem uma após a outra, como um só treino.';
 
   @override
   String get linkToNext => 'Ligar à próxima';
 
   @override
-  String get appliesTo => 'Vale para';
-
-  @override
   String get thisWeekOnly => 'Só esta semana';
-
-  @override
-  String get everyWeek => 'Toda semana';
 
   @override
   String get allDays => 'Todos os dias';
 
   @override
-  String onlyDay(String day) {
-    return 'Só $day';
-  }
-
-  @override
-  String saveOnDays(int count) {
-    return 'Salvar em $count dias';
-  }
-
-  @override
-  String get daysAdded => 'É acrescentada';
-
-  @override
-  String daysThen(String before, String added) {
-    return '$before, depois $added';
-  }
-
-  @override
-  String get daysRemoved => 'Ao salvar, você tira';
-
-  @override
   String get daysKept => 'Nesta semana fica';
 
   @override
-  String thisWeekOnlyNote(String date, String plan) {
-    return 'Só $date. Na semana seguinte volta: $plan.';
-  }
-
-  @override
-  String get reminderManyDays =>
-      'Em todos os dias marcados, só se você ainda não treinou';
-
-  @override
-  String reminderKept(String day, String time) {
-    return '$day continua às $time';
-  }
-
-  @override
-  String get routinesTitle => 'Rotinas';
-
-  @override
-  String get noRoutines =>
-      'Nenhuma rotina ainda.\nCrie uma e depois defina os dias da semana.';
+  String get noRoutines => 'Crie a primeira rotina e escolha os dias dela.';
 
   @override
   String get warmUpTag => 'aquecimento';
@@ -2047,9 +2032,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get testProOff => 'Pro de teste desativado';
-
-  @override
-  String get reminderSection => 'Lembrete';
 
   @override
   String get reminderRemindAt => 'Lembrar às';
