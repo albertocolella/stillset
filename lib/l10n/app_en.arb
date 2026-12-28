@@ -50,6 +50,7 @@
   "yourBirthYear": "Your year of birth",
   "yourBirthYearBody": "Just the year.",
   "turnTheRing": "Turn the ring",
+  "turnForDays": "Turn the ring to see the other days",
   "firstDaysTitle": "When do you train?",
   "firstDaysBody": "Tap the days on the ring. You can change them whenever you like.",
   "daysWord": "{count, plural, =1{day} other{days}}",

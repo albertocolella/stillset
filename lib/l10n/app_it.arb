@@ -74,6 +74,7 @@
   "yourBirthYear": "Il tuo anno di nascita",
   "yourBirthYearBody": "Basta l'anno.",
   "turnTheRing": "Gira il cerchio",
+  "turnForDays": "Gira il cerchio per vedere gli altri giorni",
   "firstDaysTitle": "Quando ti alleni?",
   "firstDaysBody": "Tocca i giorni sul cerchio. Puoi cambiarli quando vuoi.",
   "daysWord": "{count, plural, =1{giorno} other{giorni}}",

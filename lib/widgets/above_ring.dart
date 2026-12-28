@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../screens/player_screen.dart';
@@ -5,20 +7,41 @@ import 'workout_visuals.dart';
 
 /// What a screen has over its ring. It keeps the ring where the workout has it.
 class AboveRing extends StatelessWidget {
-  const AboveRing({super.key, this.taken = 0, this.alignment = Alignment.bottomCenter, required this.child});
+  const AboveRing({super.key, this.taken = 0, this.raised = 0, this.alignment = Alignment.bottomCenter, required this.child});
 
   /// The room already taken from the top of the screen, below the phone's bar.
   final double taken;
+
+  /// How much higher than in the workout the ring stands: see [raisedOn].
+  final double raised;
 
   /// Where it stands in its room, when that is more than it needs.
   final Alignment alignment;
   final Widget child;
 
+  /// For Settimana: 0 on most phones. On a short one the ring goes up, or the
+  /// button to start would be behind the tabs.
+  static double raisedOn(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    // Not the padding around [context], which its own page may have used up.
+    final bars = MediaQueryData.fromView(View.of(context)).padding.vertical;
+    final scale = MediaQuery.textScalerOf(context).scale(10) / 10;
+    final top = PlayerScreen.ringTop(scale);
+    final ring = math.min(FillingRing.maxWidth, size.width - 40);
+    // The day's card, with its button below the name when the text is large.
+    final card = (scale >= 1.4 ? 100 : 72) * scale;
+    const tabs = 64;
+    final needed = top + ring + 10 + card + 8 + tabs;
+    // The person's name, the day and the line below it stay over the ring.
+    final room = math.max(0.0, top - (98 + 30 * scale));
+    return (needed - (size.height - bars)).clamp(0.0, room);
+  }
+
   @override
   Widget build(BuildContext context) {
     final textScale = MediaQuery.textScalerOf(context).scale(10) / 10;
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: PlayerScreen.ringTop(textScale) - taken),
+      constraints: BoxConstraints(minHeight: PlayerScreen.ringTop(textScale) - taken - raised),
       child: Align(
         alignment: alignment,
         heightFactor: 1,

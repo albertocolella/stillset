@@ -50,6 +50,7 @@
   "yourBirthYear": "Ton année de naissance",
   "yourBirthYearBody": "L'année suffit.",
   "turnTheRing": "Tourne le cercle",
+  "turnForDays": "Tourne le cercle pour voir les autres jours",
   "firstDaysTitle": "Quand t'entraînes-tu ?",
   "firstDaysBody": "Touche les jours sur le cercle. Tu peux les changer quand tu veux.",
   "daysWord": "{count, plural, =0{jour} =1{jour} other{jours}}",
