@@ -103,7 +103,7 @@ class ProfileScreen extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(shape: BoxShape.circle, gradient: StillsetGradients.work),
                   child: profile.name.isEmpty
-                      ? const Icon(Icons.person_rounded, size: 30, color: StillsetColors.background)
+                      ? Icon(Icons.person_rounded, size: 30, color: StillsetColors.background)
                       : Text(
                           profile.name.characters.first.toUpperCase(),
                           style: StillsetFonts.heading(24, color: StillsetColors.background),
@@ -119,7 +119,7 @@ class ProfileScreen extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           summary,
-                          style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+                          style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
                         ),
                       ],
                       // Skipped on first launch, when that was possible, or a
@@ -217,11 +217,11 @@ class ProfileScreen extends StatelessWidget {
                     Text(l.importTitle, style: const TextStyle(fontSize: 15)),
                     const SizedBox(height: 2),
                     Text(l.importTileHint,
-                        style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                        style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+              Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
             ],
           ),
         ),
@@ -307,7 +307,7 @@ class _AppVersion extends StatelessWidget {
                 Text(
                   info == null ? '' : context.l10n.appVersion(info.version, info.buildNumber),
                   key: const Key('profile.version'),
-                  style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+                  style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
                 ),
               ],
             ),
@@ -500,13 +500,13 @@ class _StartDelayRow extends StatelessWidget {
                         children: [
                           Flexible(child: Text(l.prefStartDelay, style: const TextStyle(fontSize: 15))),
                           const SizedBox(width: 6),
-                          const Icon(Icons.info_outline_rounded, size: 18, color: StillsetColors.textSecondary),
+                          Icon(Icons.info_outline_rounded, size: 18, color: StillsetColors.textSecondary),
                         ],
                       ),
                       const SizedBox(height: 2),
                       Text(
                         l.prefStartDelayHint,
-                        style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                        style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                       ),
                     ],
                   ),
@@ -561,7 +561,7 @@ class _SwitchRow extends StatelessWidget {
                 children: [
                   Text(title, style: const TextStyle(fontSize: 15)),
                   const SizedBox(height: 2),
-                  Text(hint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                  Text(hint, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
                 ],
               ),
             ),
@@ -790,14 +790,14 @@ class _ChoiceRow<T extends Enum> extends StatelessWidget {
             width: 40,
             height: 40,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(shape: BoxShape.circle, color: StillsetColors.surfaceRaised),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: StillsetColors.surfaceRaised),
             child: Icon(icon, size: 20, color: StillsetColors.textPrimary),
           ),
           const SizedBox(width: 14),
           Expanded(child: Text(title, style: const TextStyle(fontSize: 16))),
-          Text(options[selected]!, style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
+          Text(options[selected]!, style: TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
           const SizedBox(width: 4),
-          const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+          Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
         ],
       ),
     );
@@ -830,11 +830,11 @@ class _LinkTile extends StatelessWidget {
               children: [
                 Text(title, style: const TextStyle(fontSize: 15)),
                 const SizedBox(height: 2),
-                Text(hint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                Text(hint, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+          Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
         ],
       ),
     );
@@ -884,7 +884,7 @@ class _BackupCards extends StatelessWidget {
             child: Text(
               BackupActions.note(context),
               key: const Key('profile.backupNote'),
-              style: const TextStyle(fontSize: 13, height: 1.4, color: StillsetColors.textSecondary),
+              style: TextStyle(fontSize: 13, height: 1.4, color: StillsetColors.textSecondary),
             ),
           ),
       ],
@@ -914,7 +914,7 @@ class _ActionTile extends StatelessWidget {
                 children: [
                   Text(title, style: const TextStyle(fontSize: 15)),
                   const SizedBox(height: 2),
-                  Text(hint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                  Text(hint, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
                 ],
               ),
             ),

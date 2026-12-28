@@ -211,14 +211,14 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
           Text(toBeginningOfSentenceCase(fmt.date(widget.date)), style: StillsetFonts.heading(26)),
           const SizedBox(height: 6),
           Text(l.assignHint,
-              style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+              style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
           const SizedBox(height: 18),
           _ChoiceRow(
             key: const Key('assign.rest'),
             title: l.restDay,
             subtitle: l.noRoutine,
             // Not marked as chosen while the guide points at a routine.
-            badge: rest && !GuideScope.running(context) ? const Icon(Icons.check_rounded, size: 16, color: StillsetColors.background) : null,
+            badge: rest && !GuideScope.running(context) ? Icon(Icons.check_rounded, size: 16, color: StillsetColors.background) : null,
             onTap: () => setState(() {
               _selected.clear();
               _linked.clear();
@@ -237,7 +237,7 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
               subtitle: '${fmt.exercises(r.exercises.length)} · ${fmt.minutes(r.estimatedDuration(fmt.sides))}',
               badge: _selected.contains(r.id)
                   ? Text('${_selected.indexOf(r.id) + 1}',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 13, fontWeight: FontWeight.w700, color: StillsetColors.background))
                   : null,
               onTap: () => _toggle(r.id),
@@ -262,7 +262,7 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
             SectionLabel(l.sessions),
             const SizedBox(height: 4),
             Text(l.linkedHint,
-                style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary)),
+                style: TextStyle(fontSize: 13, color: StillsetColors.textTertiary)),
             for (var i = 0; i < _selected.length - 1; i++)
               SwitchListTile(
                 key: Key('assign.link.$i'),
@@ -294,7 +294,7 @@ class _AssignDayScreenState extends State<AssignDayScreen> {
               const SizedBox(height: 12),
               Text(
                 l.thisWeekOnlyNote(fmt.date(widget.date), _planNames(state.weekPlan.forWeekday(widget.date.weekday))),
-                style: const TextStyle(fontSize: 13, height: 1.4, color: StillsetColors.textSecondary),
+                style: TextStyle(fontSize: 13, height: 1.4, color: StillsetColors.textSecondary),
               ),
             ],
           ],
@@ -351,7 +351,7 @@ class _ChoiceRow extends StatelessWidget {
                 children: [
                   Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                  Text(subtitle, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
                 ],
               ),
             ),
@@ -400,7 +400,7 @@ class _ReminderRow extends StatelessWidget {
               children: [
                 Text(l.reminderRemindAt, style: const TextStyle(fontSize: 15)),
                 const SizedBox(height: 2),
-                Text(hint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                Text(hint, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
               ],
             ),
           ),
@@ -539,7 +539,7 @@ class _DaysNote extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text.rich(TextSpan(children: [
-                    TextSpan(text: '$day: ', style: const TextStyle(color: StillsetColors.textSecondary)),
+                    TextSpan(text: '$day: ', style: TextStyle(color: StillsetColors.textSecondary)),
                     TextSpan(text: what),
                   ]), style: const TextStyle(fontSize: 14)),
                 ),

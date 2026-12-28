@@ -17,12 +17,11 @@ class ColorSetRow extends StatelessWidget {
   final ValueChanged<ColorSet> onChanged;
 
   static String nameOf(ColorSet set, AppLocalizations l) => switch (set) {
-        ColorSet.lime => l.colorLime,
+        ColorSet.aqua => l.colorAqua,
         ColorSet.pink => l.colorPink,
         ColorSet.orange => l.colorOrange,
         ColorSet.violet => l.colorViolet,
         ColorSet.blue => l.colorBlue,
-        ColorSet.mint => l.colorMint,
       };
 
   Future<void> _choose(BuildContext context, ColorSet selected, {required bool pro}) async {
@@ -56,16 +55,16 @@ class ColorSetRow extends StatelessWidget {
             width: 40,
             height: 40,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(shape: BoxShape.circle, color: StillsetColors.surfaceRaised),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: StillsetColors.surfaceRaised),
             child: const Icon(Icons.palette_outlined, size: 20, color: StillsetColors.textPrimary),
           ),
           const SizedBox(width: 14),
           Expanded(child: Text(l.color, style: const TextStyle(fontSize: 16))),
           _Dot(color: selected.work[1], size: 14),
           const SizedBox(width: 8),
-          Text(nameOf(selected, l), style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
+          Text(nameOf(selected, l), style: TextStyle(fontSize: 15, color: StillsetColors.textSecondary)),
           const SizedBox(width: 4),
-          const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+          Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
         ],
       ),
     );
@@ -92,7 +91,7 @@ class _ColorSetSheet extends StatelessWidget {
           children: [
             Text(l.color, style: StillsetFonts.heading(20)),
             const SizedBox(height: 6),
-            Text(l.colorHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+            Text(l.colorHint, style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
             const SizedBox(height: 8),
             for (var i = 0; i < sets.length; i += _perRow)
               Padding(
@@ -126,11 +125,11 @@ class _ColorSetTile extends StatelessWidget {
       button: true,
       selected: selected,
       child: Material(
-        color: StillsetColors.background,
+        color: set.ground.background,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
-          side: BorderSide(width: selected ? 2 : 1, color: selected ? color : StillsetColors.border),
+          side: BorderSide(width: selected ? 2 : 1, color: selected ? color : set.ground.border),
         ),
         child: InkWell(
           key: Key('colors.${set.name}'),
@@ -148,7 +147,7 @@ class _ColorSetTile extends StatelessWidget {
                     width: 44,
                     height: 44,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: StillsetColors.background),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: set.ground.background),
                     child: _Dot(color: set.rest[1], size: 22),
                   ),
                 ),

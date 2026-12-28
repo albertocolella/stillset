@@ -7,7 +7,7 @@ import '../theme/stillset_theme.dart';
 import 'common.dart';
 import 'format.dart';
 
-const _grey = TextStyle(fontSize: 14, height: 1.4, color: StillsetColors.textSecondary);
+TextStyle get _grey => TextStyle(fontSize: 14, height: 1.4, color: StillsetColors.textSecondary);
 
 Future<T?> _showSheet<T>(BuildContext context, {required String title, required Widget child}) =>
     showModalBottomSheet<T>(
@@ -52,7 +52,7 @@ class SideSettingRow extends StatelessWidget {
                       Text(title, style: const TextStyle(fontSize: 15)),
                       if (hint.isNotEmpty) ...[
                         const SizedBox(height: 2),
-                        Text(hint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                        Text(hint, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
                       ],
                     ],
                   ),
@@ -64,11 +64,11 @@ class SideSettingRow extends StatelessWidget {
                     child: Text(
                       value,
                       textAlign: TextAlign.end,
-                      style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary),
+                      style: TextStyle(fontSize: 15, color: StillsetColors.textSecondary),
                     ),
                   ),
                 const SizedBox(width: 4),
-                const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+                Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
               ],
             ),
           ),

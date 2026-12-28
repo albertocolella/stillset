@@ -138,7 +138,7 @@ void main() {
     await tester.tap(field('height'));
     await lit('height');
     await tester.enterText(field('height'), '178');
-    await lit(null); // Still typing: only the field's own outline is lime.
+    await lit(null); // Still typing: only the field's own outline is lit.
     expect(tester.testTextInput.isVisible, isTrue);
     await tester.testTextInput.receiveAction(TextInputAction.next);
     await lit('weight');

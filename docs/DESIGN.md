@@ -13,13 +13,16 @@ before you make new ones.
 
 ## Colours
 
-- The ground is near-black, and there is only a dark theme.
+- The ground is dark, tinted like the colour set in use (`Ground` in
+  `lib/theme/color_set.dart`), and there is only a dark theme.
 - Take every colour from `StillsetColors`, never a new one written in a widget.
-  The person can change the colour set, so a fixed lime would stay lime.
+  The person can change the colour set, so a fixed aqua would stay aqua. For the
+  same reason these colours are not `const`.
 - Each colour has one meaning: `work` for work, progress and the main action,
   `rest` for rests and pauses, `amber` for warnings, `danger` for errors.
-- **Buttons are a solid colour, never a gradient.** Gradients are for rings,
-  progress bars and the logo. `GradientButton` is solid too, despite its name.
+- **The bright gradients are for rings, progress bars and the logo.** Full
+  buttons (`GradientButton`, `FilledButton`) have one that is barely there,
+  from the theme: never give them another.
 
 ## Type and shapes
 

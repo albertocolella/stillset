@@ -195,7 +195,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                         key: const Key('picker.clearSearch'),
                         tooltip: l.clearSearch,
                         onPressed: () => setState(_query.clear),
-                        icon: const Icon(Icons.close_rounded, color: StillsetColors.textSecondary),
+                        icon: Icon(Icons.close_rounded, color: StillsetColors.textSecondary),
                       ),
               ),
               onChanged: (_) => setState(() {}),
@@ -250,7 +250,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
                     child: Text(
                       results.length == total ? l.exerciseCount(total) : l.exerciseCountOf(results.length, total),
                       key: const Key('picker.count'),
-                      style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                      style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -263,13 +263,13 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
                 l.swipeOwnHint,
-                style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+                style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
               ),
             ),
           if (nothing)
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-              child: Text(l.noExercisesFound, style: const TextStyle(color: StillsetColors.textSecondary)),
+              child: Text(l.noExercisesFound, style: TextStyle(color: StillsetColors.textSecondary)),
             ),
           Expanded(
             child: GuideSpot(on: choosing, radius: 0, child: ListView.builder(
@@ -350,7 +350,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               names[state.exerciseOrder]!,
               style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: StillsetColors.textPrimary),
             ),
-            const Icon(Icons.expand_more_rounded, size: 18, color: StillsetColors.textSecondary),
+            Icon(Icons.expand_more_rounded, size: 18, color: StillsetColors.textSecondary),
           ],
         ),
       ),
@@ -398,7 +398,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
               child: picked
                   ? Text(
                       '${order + 1}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: StillsetColors.background,
                         fontWeight: FontWeight.w700,
@@ -461,7 +461,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         children: [
           WholeWords(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          Text(subtitle, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+          Text(subtitle, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
         ],
       );
 }

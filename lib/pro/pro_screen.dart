@@ -37,7 +37,7 @@ class ProScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             pro.unlocked ? l.proThanks : l.proIntro,
-            style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary, height: 1.4),
+            style: TextStyle(fontSize: 15, color: StillsetColors.textSecondary, height: 1.4),
           ),
           const SizedBox(height: 24),
           for (final (icon, title, hint) in features) ...[
@@ -54,7 +54,7 @@ class ProScreen extends StatelessWidget {
                       children: [
                         Text(title, style: const TextStyle(fontSize: 15)),
                         const SizedBox(height: 2),
-                        Text(hint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                        Text(hint, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
                       ],
                     ),
                   ),
@@ -64,7 +64,7 @@ class ProScreen extends StatelessWidget {
             const SizedBox(height: 10),
           ],
           const SizedBox(height: 6),
-          Text(l.proFreeNote, style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary, height: 1.4)),
+          Text(l.proFreeNote, style: TextStyle(fontSize: 13, color: StillsetColors.textTertiary, height: 1.4)),
         ],
       ),
       bottomNavigationBar: SafeArea(
@@ -92,11 +92,11 @@ class ProScreen extends StatelessWidget {
                   onPressed: pro.busy || pro.price == null ? null : pro.buy,
                 ),
                 const SizedBox(height: 6),
-                Text(l.proOnce, style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
+                Text(l.proOnce, style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
                 TextButton(
                   key: const Key('pro.restore'),
                   onPressed: pro.busy ? null : pro.restore,
-                  child: Text(l.proRestore, style: const TextStyle(color: StillsetColors.textSecondary)),
+                  child: Text(l.proRestore, style: TextStyle(color: StillsetColors.textSecondary)),
                 ),
               ],
             ],
@@ -139,10 +139,10 @@ class ProTile extends StatelessWidget {
           Expanded(
             child: Text(
               pro.unlocked ? l.proActive : l.proTileHint,
-              style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+              style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+          Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
         ],
       ),
     );

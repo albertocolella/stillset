@@ -245,7 +245,7 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
             padding: const EdgeInsets.fromLTRB(2, 0, 2, 10),
             child: Text(
               parts.any((p) => _chosen.contains(p.key)) ? l.muscleGroupOnly(name) : l.muscleGroupWhole(name),
-              style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+              style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
             ),
           ),
           for (var i = 0; i < parts.length; i += 2)
@@ -316,7 +316,7 @@ class _FilterSheetState<T> extends State<_FilterSheet<T>> {
                       child: Text(
                         hint,
                         maxLines: 1,
-                        style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                        style: TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
                       ),
                     ),
                   ),

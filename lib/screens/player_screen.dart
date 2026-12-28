@@ -688,7 +688,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
               const SizedBox(height: 6),
               Text(
                 l.endWorkoutBody('$done', _engine.exerciseCount, Fmt.clock(_engine.activeTime(now))),
-                style: const TextStyle(color: StillsetColors.textSecondary),
+                style: TextStyle(color: StillsetColors.textSecondary),
               ),
               const SizedBox(height: 20),
               FilledButton(
@@ -1184,7 +1184,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         subtitle = _lastTime(e) ?? '${_muscle(e)}${fmt.sets(e, widget.units)}';
         record = _record(e);
     }
-    const subtitleStyle = TextStyle(fontSize: 14, color: StillsetColors.textSecondary);
+    final subtitleStyle = TextStyle(fontSize: 14, color: StillsetColors.textSecondary);
     return [
       _Title(title),
       const SizedBox(height: 4),
@@ -1322,7 +1322,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
               e.isAlternating && step.side == null
                   ? fmt.eachSide(reps)
                   : l.target('${_engine.targetOf(step.exerciseIndex, step.setIndex).reps}'),
-              style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+              style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
             ),
           ],
         ),
@@ -1352,7 +1352,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
             ),
           ),
           if (step.kind != StepKind.ready)
-            Text(l.ofTime(_countdown(length)), style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+            Text(l.ofTime(_countdown(length)), style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
         ],
       ),
     );
@@ -1487,7 +1487,7 @@ class _TopBar extends StatelessWidget {
                 onPressed: onMinimize,
                 style: IconButton.styleFrom(
                   backgroundColor: StillsetColors.surface,
-                  side: const BorderSide(color: StillsetColors.border),
+                  side: BorderSide(color: StillsetColors.border),
                   fixedSize: const Size(44, 44),
                 ),
                 icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 24),
@@ -1505,7 +1505,7 @@ class _TopBar extends StatelessWidget {
                     onPressed: onStop,
                     style: IconButton.styleFrom(
                       backgroundColor: StillsetColors.surface,
-                      side: const BorderSide(color: StillsetColors.border),
+                      side: BorderSide(color: StillsetColors.border),
                       fixedSize: const Size(44, 44),
                     ),
                     icon: const Icon(Icons.stop_rounded, size: 20),
@@ -1519,7 +1519,7 @@ class _TopBar extends StatelessWidget {
                   style: IconButton.styleFrom(
                     backgroundColor: StillsetColors.surface,
                     disabledBackgroundColor: StillsetColors.surface,
-                    side: const BorderSide(color: StillsetColors.border),
+                    side: BorderSide(color: StillsetColors.border),
                     fixedSize: const Size(44, 44),
                   ),
                   icon: Icon(
@@ -1552,7 +1552,7 @@ class _TopBar extends StatelessWidget {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
+                          style: TextStyle(fontSize: 12, color: StillsetColors.textSecondary),
                         ),
                       ],
                     ),
@@ -1731,7 +1731,7 @@ class _ImageNoteCard extends StatelessWidget {
       color: StillsetColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: StillsetColors.border),
+        side: BorderSide(color: StillsetColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -1758,7 +1758,7 @@ class _ImageNoteCard extends StatelessWidget {
                         placeholder: ExercisePlaceholder(exercise: catalogEntry),
                       ),
                     ),
-                    const Positioned(
+                    Positioned(
                       right: 4,
                       bottom: 4,
                       child: Icon(Icons.open_in_full_rounded, size: 14, color: StillsetColors.textSecondary),
@@ -1772,7 +1772,7 @@ class _ImageNoteCard extends StatelessWidget {
                   text,
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13.5, height: 1.45, color: Color(0xFFD4D4D8)),
+                  style: TextStyle(fontSize: 13.5, height: 1.45, color: StillsetColors.textSoft),
                 ),
               ),
               const SizedBox(width: 8),
@@ -1835,7 +1835,7 @@ class _NextCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   setLabel ?? fmt.sets(exercise, units),
-                  style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                  style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                 ),
               ],
             ),
@@ -1845,7 +1845,7 @@ class _NextCard extends StatelessWidget {
             onPressed: onAdd,
             style: OutlinedButton.styleFrom(
               shape: const StadiumBorder(),
-              side: const BorderSide(color: StillsetColors.border),
+              side: BorderSide(color: StillsetColors.border),
               foregroundColor: StillsetColors.textPrimary,
             ),
             child: Text('+$value $unit'),
@@ -1949,7 +1949,7 @@ class _Pill extends StatelessWidget {
                       TextSpan(text: value, style: StillsetFonts.heading(26)),
                       TextSpan(
                         text: ' $unit',
-                        style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                        style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                       ),
                     ],
                   ),
@@ -2040,7 +2040,7 @@ class _WarmUpDone extends StatelessWidget {
             Text(
               l.warmUpDoneQuestion,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary),
+              style: TextStyle(fontSize: 16, color: StillsetColors.textSecondary),
             ),
             const SizedBox(height: 28),
             SizedBox(
@@ -2052,7 +2052,7 @@ class _WarmUpDone extends StatelessWidget {
                   children: [
                     Text(name, style: StillsetFonts.heading(22)),
                     const SizedBox(height: 4),
-                    Text(info, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+                    Text(info, style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
                   ],
                 ),
               ),
@@ -2125,12 +2125,12 @@ class _Controls extends StatelessWidget {
     final l = context.l10n;
     final side = IconButton.styleFrom(
       backgroundColor: StillsetColors.surface,
-      side: const BorderSide(color: StillsetColors.border),
+      side: BorderSide(color: StillsetColors.border),
       fixedSize: const Size(56, 56),
     );
     final Widget main;
     if (repWork && !paused) {
-      // Lime, like "Inizia": the workout waits for this tap.
+      // Like "Inizia": the workout waits for this tap.
       main = AnimatedBuilder(
         animation: doneShown,
         // Not there at all while it waits, for touches and screen readers too.
@@ -2142,10 +2142,9 @@ class _Controls extends StatelessWidget {
           tooltip: l.done,
           onPressed: onMain,
           style: IconButton.styleFrom(
-            backgroundColor: StillsetColors.work,
             foregroundColor: StillsetColors.background,
             fixedSize: const Size(84, 84),
-          ),
+          ).copyWith(backgroundBuilder: fullButton),
           icon: const Icon(Icons.check_rounded, size: 40),
         ),
       );
@@ -2249,7 +2248,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
                         children: [
                           WholeWords(l.summaryTitle, style: StillsetFonts.heading(44)),
                           const SizedBox(height: 6),
-                          Text(log.title, style: const TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
+                          Text(log.title, style: TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
                           const SizedBox(height: 32),
                           Row(
                             children: [
@@ -2262,7 +2261,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
                             const SizedBox(height: 24),
                             Text(
                               l.nothingSaved,
-                              style: const TextStyle(color: StillsetColors.textSecondary),
+                              style: TextStyle(color: StillsetColors.textSecondary),
                             ),
                           ],
                           if (records.isNotEmpty) ...[
@@ -2312,7 +2311,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
         minimumSize: size,
         padding: padding,
         foregroundColor: StillsetColors.textPrimary,
-        side: const BorderSide(color: StillsetColors.textTertiary),
+        side: BorderSide(color: StillsetColors.textTertiary),
       ),
       label: Text(small ? l.anotherRoundShort : l.anotherRound),
     );
@@ -2325,7 +2324,7 @@ class WorkoutSummaryScreen extends StatelessWidget {
       if (!small) ...[
         Text(l.anotherRoundTitle, style: StillsetFonts.heading(24)),
         const SizedBox(height: 4),
-        Text(l.anotherRoundHint, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+        Text(l.anotherRoundHint, style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
         const SizedBox(height: 16),
       ],
       round,
@@ -2379,12 +2378,12 @@ class _RecordsCard extends StatelessWidget {
                     '${s.name} · ${value(s)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                    style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                   ),
                 if (records.length > 3)
                   Text(
                     l.andMore(records.length - 3),
-                    style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                    style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                   ),
               ],
             ),
@@ -2452,7 +2451,7 @@ class _MiniBar extends StatelessWidget {
 
   /// Behind the bar the screen fades into the ground, or its cards would look
   /// like more of the same.
-  static final _fade = LinearGradient(
+  static LinearGradient get _fade => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     stops: const [0, 0.45, 1],
@@ -2610,7 +2609,7 @@ class _StatsPanel extends StatelessWidget {
     final open = this.open && kcal != null;
     return Material(
       color: open ? StillsetColors.surface : StillsetColors.surfaceRaised,
-      shape: const RoundedRectangleBorder(
+      shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: BorderSide(color: StillsetColors.border),
       ),
@@ -2635,7 +2634,7 @@ class _StatsPanel extends StatelessWidget {
                         Icon(Icons.local_fire_department_rounded, size: 18, color: StillsetColors.amber),
                         const SizedBox(height: 2),
                         Text('$kcal', style: StillsetFonts.heading(20)),
-                        const Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
+                        Text('kcal', style: TextStyle(fontSize: 11, color: StillsetColors.textSecondary)),
                       ],
                     ),
                   ),
@@ -2643,7 +2642,7 @@ class _StatsPanel extends StatelessWidget {
               : Semantics(
                   label: l.caloriesEstimated,
                   button: true,
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 20,
                     height: tabHeight,
                     child: Icon(Icons.chevron_left_rounded, size: 18, color: StillsetColors.textSecondary),

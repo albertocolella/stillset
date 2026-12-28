@@ -238,7 +238,7 @@ class _PickField extends StatelessWidget {
             color: StillsetColors.surface,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: StillsetColors.border),
+              side: BorderSide(color: StillsetColors.border),
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(
@@ -262,7 +262,7 @@ class _PickField extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const Icon(Icons.expand_more_rounded, size: 20, color: StillsetColors.textSecondary),
+                    Icon(Icons.expand_more_rounded, size: 20, color: StillsetColors.textSecondary),
                   ],
                 ),
               ),
@@ -320,7 +320,7 @@ class NumberField extends StatelessWidget {
               style: StillsetFonts.heading(22),
               decoration: InputDecoration(
                 suffixText: suffix,
-                suffixStyle: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
+                suffixStyle: TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
               ),
             ),
           ),

@@ -160,7 +160,7 @@ class EquipmentFieldState extends State<EquipmentField> {
                 ActionChip(
                   key: Key('equipment.offer.$t'),
                   label: Text(fmt.equipment(t)),
-                  labelStyle: const TextStyle(color: Color(0xFFD4D4D8)),
+                  labelStyle: TextStyle(color: StillsetColors.textSoft),
                   onPressed: () => _add(t),
                 ),
             ],

@@ -39,7 +39,7 @@ class RoutinesScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Text(
                     l.noRoutines,
-                    style: const TextStyle(fontSize: 15, height: 1.5, color: StillsetColors.textSecondary),
+                    style: TextStyle(fontSize: 15, height: 1.5, color: StillsetColors.textSecondary),
                   ),
                 )
               : ListView.separated(
@@ -93,7 +93,7 @@ class _RoutineTile extends StatelessWidget {
               children: [
                 Text(routine.name, style: StillsetFonts.heading(18)),
                 const SizedBox(height: 4),
-                Text(details, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                Text(details, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
               ],
             ),
           ),

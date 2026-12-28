@@ -78,7 +78,7 @@ class _ImportScreenState extends State<ImportScreen> {
           Text(l.importIntro, style: const TextStyle(fontSize: 15, height: 1.4)),
           const SizedBox(height: 10),
           Text(l.importFormats,
-              style: const TextStyle(fontSize: 13, height: 1.4, color: StillsetColors.textSecondary)),
+              style: TextStyle(fontSize: 13, height: 1.4, color: StillsetColors.textSecondary)),
           const SizedBox(height: 24),
           if (_stage == _Stage.reading)
             Row(children: [

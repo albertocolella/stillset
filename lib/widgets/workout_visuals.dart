@@ -176,7 +176,7 @@ class _RingPainter extends CustomPainter {
 
     // Inner disc and track.
     if (!bare) {
-      canvas.drawCircle(c, r - stroke / 2, Paint()..color = const Color(0xFF111113));
+      canvas.drawCircle(c, r - stroke / 2, Paint()..color = StillsetColors.background);
       canvas.drawCircle(
         c,
         r,

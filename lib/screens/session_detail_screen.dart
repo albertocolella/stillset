@@ -66,7 +66,7 @@ class SessionDetailScreen extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             '${toCapitalized(fmt.date(session.startedAt))} · $start · ${Fmt.hoursMinutes(session.activeTime)}',
-            style: const TextStyle(color: StillsetColors.textSecondary),
+            style: TextStyle(color: StillsetColors.textSecondary),
           ),
           const SizedBox(height: 20),
           for (final entry in groups.entries) ...[
@@ -82,7 +82,7 @@ class SessionDetailScreen extends StatelessWidget {
                       width: 28,
                       child: Text(
                         '${sides.first.setIndex + 1}',
-                        style: const TextStyle(color: StillsetColors.textTertiary),
+                        style: TextStyle(color: StillsetColors.textTertiary),
                       ),
                     ),
                     Expanded(child: Text(_set(sides, fmt), style: const TextStyle(fontSize: 15))),

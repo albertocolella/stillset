@@ -17,7 +17,7 @@ class TutorialIntroScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    const bodyStyle = TextStyle(fontSize: 16, height: 1.5, color: StillsetColors.textSecondary);
+    final bodyStyle = TextStyle(fontSize: 16, height: 1.5, color: StillsetColors.textSecondary);
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -98,7 +98,7 @@ class _Row extends StatelessWidget {
               decoration: BoxDecoration(color: StillsetColors.textSecondary, borderRadius: BorderRadius.circular(5)),
             ),
             const Spacer(),
-            const Icon(Icons.chevron_right_rounded, color: StillsetColors.textSecondary),
+            Icon(Icons.chevron_right_rounded, color: StillsetColors.textSecondary),
           ],
         ),
       );

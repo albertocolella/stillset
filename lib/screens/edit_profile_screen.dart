@@ -189,7 +189,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           const SizedBox(height: 18),
           Text(
             l.editProfileHint,
-            style: const TextStyle(fontSize: 14, height: 1.5, color: StillsetColors.textSecondary),
+            style: TextStyle(fontSize: 14, height: 1.5, color: StillsetColors.textSecondary),
           ),
         ]),
       ),

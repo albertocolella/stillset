@@ -173,7 +173,7 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
                     IconButton(
                       tooltip: l.close,
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close_rounded, color: StillsetColors.textSecondary),
+                      icon: Icon(Icons.close_rounded, color: StillsetColors.textSecondary),
                     ),
                 ],
               ),
@@ -278,7 +278,7 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
     return FilterChip(
       key: Key('create.type.${type.name}'),
       label: Text(label),
-      labelStyle: TextStyle(color: on ? accent : const Color(0xFFD4D4D8), fontWeight: on ? FontWeight.w600 : null),
+      labelStyle: TextStyle(color: on ? accent : StillsetColors.textSoft, fontWeight: on ? FontWeight.w600 : null),
       selected: on,
       showCheckmark: false,
       selectedColor: accent.withValues(alpha: 0.14),
@@ -291,7 +291,7 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
   }
 
   Widget _photoTile() {
-    const placeholder = Icon(Icons.add_a_photo_outlined, size: 28, color: StillsetColors.textTertiary);
+    final placeholder = Icon(Icons.add_a_photo_outlined, size: 28, color: StillsetColors.textTertiary);
     return Stack(
       children: [
         Material(
@@ -318,7 +318,7 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
               tooltip: context.l10n.photoRemove,
               onPressed: () => setState(() => _savedPhoto = _newPhoto = null),
               visualDensity: VisualDensity.compact,
-              icon: const CircleAvatar(
+              icon: CircleAvatar(
                 radius: 12,
                 backgroundColor: StillsetColors.background,
                 child: Icon(Icons.close_rounded, size: 16, color: StillsetColors.textPrimary),
@@ -335,7 +335,7 @@ class _ExerciseSheetState extends State<_ExerciseSheet> {
         style: OutlinedButton.styleFrom(
           foregroundColor: StillsetColors.textPrimary,
           padding: const EdgeInsets.symmetric(horizontal: 14),
-          side: const BorderSide(color: StillsetColors.border),
+          side: BorderSide(color: StillsetColors.border),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
         icon: Icon(icon, size: 18, color: StillsetColors.work),

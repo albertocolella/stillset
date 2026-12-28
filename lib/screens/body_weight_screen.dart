@@ -72,7 +72,7 @@ class WeightCard extends StatelessWidget {
               Expanded(child: SectionLabel(l.weight)),
               if (trend.recent.length > 1)
                 Text(l.lastNDays(WeightTrend.window),
-                    style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
+                    style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
             ],
           ),
           const SizedBox(height: 4),
@@ -87,7 +87,7 @@ class WeightCard extends StatelessWidget {
                 style: StillsetFonts.heading(36),
               ),
               const SizedBox(width: 4),
-              Text(Fmt.weightUnit(units), style: const TextStyle(color: StillsetColors.textSecondary)),
+              Text(Fmt.weightUnit(units), style: TextStyle(color: StillsetColors.textSecondary)),
               const SizedBox(width: 12),
               if (change != null)
                 Flexible(
@@ -112,7 +112,7 @@ class WeightCard extends StatelessWidget {
             ),
           ] else ...[
             const SizedBox(height: 4),
-            Text(kg == null ? l.addWeightHint : tracks ? l.logWeightHint : l.updateWeightHint, style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+            Text(kg == null ? l.addWeightHint : tracks ? l.logWeightHint : l.updateWeightHint, style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
           ],
           const SizedBox(height: 14),
           SizedBox(
@@ -122,7 +122,7 @@ class WeightCard extends StatelessWidget {
               onPressed: () => kg == null ? _add(context) : _log(context),
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size.fromHeight(46),
-                side: const BorderSide(color: StillsetColors.border),
+                side: BorderSide(color: StillsetColors.border),
               ),
               icon: Icon(tracks || kg == null ? Icons.add_rounded : Icons.edit_rounded),
               label: Text(kg == null ? l.addWeight : tracks ? l.logWeight : l.updateWeight),
@@ -136,7 +136,7 @@ class WeightCard extends StatelessWidget {
               child: TextButton(
                 key: const Key('weight.discoverPro'),
                 onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ProScreen())),
-                child: Text(l.weightWithPro, style: const TextStyle(color: StillsetColors.textSecondary)),
+                child: Text(l.weightWithPro, style: TextStyle(color: StillsetColors.textSecondary)),
               ),
             ),
           ],
@@ -289,7 +289,7 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
                     child: Text(
                       _day == _today ? l.todayDate(fmt.dayMonth(_day)) : fmt.dayMonth(_day),
                       textAlign: TextAlign.right,
-                      style: const TextStyle(fontSize: 15, color: StillsetColors.textSecondary),
+                      style: TextStyle(fontSize: 15, color: StillsetColors.textSecondary),
                     ),
                   ),
                 ],
@@ -324,7 +324,7 @@ class _LogWeightScreenState extends State<LogWeightScreen> {
                   ? l.tapToType(Fmt.weightUnit(_units))
                   : l.lastWeighIn(Fmt.weightUnit(_units), _oneDecimal(context, last.kg, _units), fmt.dayMonth(last.day)),
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+              style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
             ),
           ),
         ],

@@ -250,6 +250,7 @@ class AlternativesButton extends StatelessWidget {
           minimumSize: const Size.fromHeight(50),
           backgroundColor: StillsetColors.surfaceRaised,
           foregroundColor: StillsetColors.textPrimary,
+          backgroundBuilder: (_, _, child) => child!,
         ),
         icon: const Icon(Icons.swap_horiz_rounded, size: 22),
         label: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 15)),

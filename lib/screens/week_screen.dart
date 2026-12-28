@@ -79,7 +79,7 @@ class WeekScreen extends StatelessWidget {
           runSpacing: 2,
           children: [
             SectionLabel(l.thisWeek),
-            Text(l.tapToChange, style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
+            Text(l.tapToChange, style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary)),
           ],
         ),
         const SizedBox(height: 10),
@@ -174,7 +174,7 @@ class _PausedCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(l.pausedNow, style: StillsetFonts.heading(28, color: StillsetColors.rest)),
           const SizedBox(height: 6),
-          Text(l.pausedNote, style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+          Text(l.pausedNote, style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
           const SizedBox(height: 18),
           HoldOrConfirm(
             key: const Key('week.endPause'),
@@ -251,7 +251,7 @@ class _TodayCard extends StatelessWidget {
             Text(l.restDay, style: StillsetFonts.heading(28)),
             const SizedBox(height: 6),
             Text(l.nothingPlanned,
-                style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+                style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
             ?resume,
           ],
         ),
@@ -268,7 +268,7 @@ class _TodayCard extends StatelessWidget {
             Text(l.allDone, style: StillsetFonts.heading(28, color: StillsetColors.work)),
             const SizedBox(height: 6),
             Text(sessions.map((s) => s.map((r) => r.name).join(' + ')).join(' · '),
-                style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+                style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
           ],
         ),
       );
@@ -293,7 +293,7 @@ class _TodayCard extends StatelessWidget {
           Text(first.map((r) => r.name).join(' + '), style: StillsetFonts.heading(28)),
           const SizedBox(height: 6),
           Text('${fmt.exercises(exercises)} · ${fmt.minutes(duration)}',
-              style: const TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
+              style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary)),
           const SizedBox(height: 18),
           GuideHalo(
             step: GuideStep.start,
@@ -310,7 +310,7 @@ class _TodayCard extends StatelessWidget {
                   next.map((r) => r.name).join(' + '),
                   fmt.exercises(next.fold<int>(0, (n, r) => n + r.exercises.length)),
                 ),
-                style: const TextStyle(fontSize: 13, color: StillsetColors.textTertiary),
+                style: TextStyle(fontSize: 13, color: StillsetColors.textTertiary),
               ),
           ],
         ],
@@ -384,7 +384,7 @@ class _DayRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
+            Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
           ],
         ),
       ),
@@ -421,7 +421,7 @@ class _BackupReminder extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: Text(BackupActions.note(context),
-                style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+                style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,

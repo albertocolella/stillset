@@ -2203,11 +2203,11 @@ abstract class AppLocalizations {
   /// **'Fuori il lavoro, al centro il recupero.'**
   String get colorHint;
 
-  /// No description provided for @colorLime.
+  /// No description provided for @colorAqua.
   ///
   /// In it, this message translates to:
-  /// **'Lime'**
-  String get colorLime;
+  /// **'Verde acqua'**
+  String get colorAqua;
 
   /// No description provided for @colorPink.
   ///
@@ -2232,12 +2232,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Azzurro'**
   String get colorBlue;
-
-  /// No description provided for @colorMint.
-  ///
-  /// In it, this message translates to:
-  /// **'Menta'**
-  String get colorMint;
 
   /// No description provided for @language.
   ///
@@ -3400,7 +3394,7 @@ abstract class AppLocalizations {
   /// No description provided for @proColorsHint.
   ///
   /// In it, this message translates to:
-  /// **'Altri quattro colori per l\'app, oltre a lime e rosa.'**
+  /// **'Altri tre colori per l\'app, oltre a verde acqua e rosa.'**
   String get proColorsHint;
 
   /// No description provided for @proFreeNote.

@@ -89,7 +89,7 @@ void main() {
     expect(find.text('0:30'), findsOneWidget);
   });
 
-  testWidgets('"Pronto" has the blue ring, the exercise the lime one', (tester) async {
+  testWidgets('"Pronto" has the ring of the rests, the exercise the one of work', (tester) async {
     var now = DateTime(2026, 12, 23, 18);
     final state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore());
     await tester.pumpWidget(AppScope(

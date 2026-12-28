@@ -21,14 +21,15 @@ class ExercisePlaceholder extends StatelessWidget {
 
 /// A line drawing of [equipment], filling its box.
 class EquipmentOutline extends StatelessWidget {
-  const EquipmentOutline({super.key, required this.equipment, this.color = StillsetColors.textTertiary});
+  const EquipmentOutline({super.key, required this.equipment, this.color});
 
   final Equipment equipment;
-  final Color color;
+  /// The quietest of the texts' colours when null.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-        child: CustomPaint(size: Size.infinite, painter: _EquipmentPainter(equipment, color)),
+        child: CustomPaint(size: Size.infinite, painter: _EquipmentPainter(equipment, color ?? StillsetColors.textTertiary)),
       );
 }
 

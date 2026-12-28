@@ -181,7 +181,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> with WidgetsBinding
                     const SizedBox(height: 8),
                     Text(
                       l.onboardingBody,
-                      style: const TextStyle(fontSize: 14, height: 1.5, color: StillsetColors.textSecondary),
+                      style: TextStyle(fontSize: 14, height: 1.5, color: StillsetColors.textSecondary),
                     ),
                     ])),
                     const SizedBox(height: 26),

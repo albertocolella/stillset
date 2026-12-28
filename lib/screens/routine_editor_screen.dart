@@ -546,7 +546,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                   if (exercises.length > 1 || tellSwipe && exercises.isNotEmpty)
                     Text(
                       [if (exercises.length > 1) l.dragToReorder, if (tellSwipe) l.swipeToDelete].join(' · '),
-                      style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+                      style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
                     ),
                 ],
               ),
@@ -592,7 +592,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                             if (e.sets.length > 1 && e.restBetweenSets != null)
                               l.restBetweenSetsShort(Fmt.duration(e.restBetweenSets!)),
                           ].join(' · '),
-                          style: const TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                          style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
                         ),
                       ],
                     ),
@@ -608,7 +608,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                     ),
                   ReorderableDragStartListener(
                     index: i,
-                    child: const Padding(
+                    child: Padding(
                       padding: EdgeInsets.all(8),
                       child: Icon(Icons.drag_indicator_rounded, color: StillsetColors.textTertiary),
                     ),
@@ -683,7 +683,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                             child: Text(
                               l.supersetHint,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
+                              style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
                             ),
                           ),
                         ],
@@ -712,7 +712,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
             onPressed: _addExercises,
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(52),
-              side: const BorderSide(color: StillsetColors.border),
+              side: BorderSide(color: StillsetColors.border),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
             ),
             icon: const Icon(Icons.add_rounded),
@@ -762,7 +762,7 @@ class _OptionsHeader extends StatelessWidget {
                         l.optionsReady(Fmt.duration(r.readyCountdown)),
                         l.roundCount(r.rounds),
                       ].join(' · '),
-                      style: const TextStyle(fontSize: 13, height: 1.35, color: StillsetColors.textSecondary),
+                      style: TextStyle(fontSize: 13, height: 1.35, color: StillsetColors.textSecondary),
                     ),
                     if (r.isWarmUp && r.prependToEveryWorkout) ...[
                       const SizedBox(height: 4),
@@ -779,7 +779,7 @@ class _OptionsHeader extends StatelessWidget {
             AnimatedRotation(
               turns: open ? 0.5 : 0,
               duration: _unfoldTime(context),
-              child: const Icon(Icons.expand_more_rounded, color: StillsetColors.textSecondary),
+              child: Icon(Icons.expand_more_rounded, color: StillsetColors.textSecondary),
             ),
           ],
         ),
@@ -865,7 +865,7 @@ class _SettingBlock extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(28, 12, 28, 8),
                       child: WholeWords(label.toUpperCase(), textAlign: TextAlign.center, style: StillsetFonts.label()),
                     ),
-                    const Positioned(
+                    Positioned(
                       top: 9,
                       right: 9,
                       child: Icon(Icons.info_outline_rounded, size: 18, color: StillsetColors.textSecondary),
