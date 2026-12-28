@@ -203,6 +203,9 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
       );
     }
 
+    final badge = ProScope.of(context).unlocked;
+    final person = state.profile?.name.trim() ?? '';
+    final corners = badge || person.isNotEmpty;
     final body = [
       if (behindNames.isNotEmpty)
         _LeftBehind(
@@ -329,7 +332,43 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                   child: AnimatedOpacity(
                     duration: const Duration(milliseconds: 200),
                     opacity: draft == null ? 1 : .3,
-                    child: AboveRing(alignment: Alignment.center, child: card),
+                    child: Stack(
+                      children: [
+                        AboveRing(
+                          alignment: Alignment.center,
+                          // Leaves the corners to the name and the badge.
+                          child: corners ? Padding(padding: const EdgeInsets.symmetric(vertical: 22), child: card) : card,
+                        ),
+                        if (corners)
+                          Positioned(
+                            top: 12,
+                            left: 0,
+                            right: 0,
+                            height: 18,
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Align(
+                                    alignment: AlignmentDirectional.centerStart,
+                                    child: _OneLine(Text(
+                                      person,
+                                      key: const Key('week.person'),
+                                      style: StillsetFonts.weight(
+                                        TextStyle(fontSize: 15, height: 1.2, color: StillsetColors.textSecondary),
+                                        FontWeight.w600,
+                                      ),
+                                    )),
+                                  ),
+                                ),
+                                if (badge) ...[
+                                  const SizedBox(width: 12),
+                                  const FittedBox(child: ProBadge(key: Key('week.proBadge'))),
+                                ],
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 Center(
@@ -353,7 +392,11 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                       paused: pausedToday,
                       enter: _enter,
                       onSelect: (i) => _pick(i + 1 == today.weekday ? null : i + 1),
-                      onRelease: _rise,
+                      invite: !state.ringTurned,
+                      onRelease: () {
+                        _rise();
+                        state.markRingTurned();
+                      },
                       child: state.routines.isEmpty && !day.done ? null : _Middle(day: day, paused: paused, isToday: date == today),
                     ),
                   ),
@@ -716,10 +759,6 @@ class _TopCard extends StatelessWidget {
                         if (trailing case final t?) ...[
                           const SizedBox(width: 10),
                           Text(t, style: TextStyle(fontSize: 13, color: trailingColor)),
-                        ],
-                        if (ProScope.of(context).unlocked) ...[
-                          const SizedBox(width: 10),
-                          const SizedBox(height: 16, child: FittedBox(child: ProBadge(key: Key('week.proBadge')))),
                         ],
                       ]),
                     ),

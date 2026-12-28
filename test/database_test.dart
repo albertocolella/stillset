@@ -57,6 +57,7 @@ StoredData everything({int workouts = 5}) => StoredData(
       lastExport: DateTime(2026, 12, 2, 10),
       lastBackupReminder: DateTime(2026, 12, 3, 10),
       swipesLearned: {SwipeRow.sets},
+      ringTurned: true,
       exerciseOrder: ExerciseOrder.values.last,
     );
 
@@ -207,7 +208,9 @@ void main() {
       expect(back.sessions.map((s) => s.id), [for (var i = 0; i < 5; i++) 'session_$i']);
       expect(back.toJson(), state.storedData.toJson());
       Map<String, Object?> exported(List<int> bytes) =>
-          (jsonDecode(utf8.decode(bytes)) as Map)['data'] as Map<String, Object?>..remove('swipes_learned');
+          (jsonDecode(utf8.decode(bytes)) as Map)['data'] as Map<String, Object?>
+            ..remove('swipes_learned')
+            ..remove('ring_turned');
       expect(exported(BackupFile.encode(back, now: DateTime(2026, 12, 21))), exported(bytes));
     });
   });
