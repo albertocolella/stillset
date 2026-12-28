@@ -164,8 +164,8 @@ class ExerciseDrawing extends StatefulWidget {
   final ExerciseTempo tempo;
 
   /// Fills in the movement between the poses, for large pictures: small ones
-  /// don't show the difference. Quick exercises that go back and forth do
-  /// without.
+  /// don't show the difference. Quick exercises do without, and
+  /// so do whole turns, which have poses enough.
   final bool smooth;
 
   /// The exercise whose muscles a small figure in a corner sums up; null for
@@ -252,7 +252,7 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
         ..duration = cycle;
     }
     if (!_controller.isAnimating) _controller.repeat();
-    if (widget.smooth && (loops || widget.tempo != ExerciseTempo.quick)) unawaited(_fillIn(_data!.framesFor(widget.sex)));
+    if (widget.smooth && !loops && widget.tempo != ExerciseTempo.quick) unawaited(_fillIn(_data!.framesFor(widget.sex)));
   }
 
   /// Works out the movement between [frames], aside: it takes about a second,
@@ -261,7 +261,7 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
     if (identical(frames, _stepsOf)) return;
     _stepsOf = frames;
     _steps = null;
-    final poses = [for (final f in frames) f.sources, if (_data!.loops) frames.first.sources];
+    final poses = [for (final f in frames) f.sources];
     final steps = await _stepsAside(poses);
     if (mounted && identical(frames, _stepsOf)) _steps = steps;
   }
@@ -275,7 +275,7 @@ class _ExerciseDrawingState extends State<ExerciseDrawing> with SingleTickerProv
     final steps = identical(frames, _stepsOf) ? _steps : null;
     if (steps == null || i >= steps.length || steps[i] == null) return frames[place.round() % frames.length];
     final (:there, :back) = steps[i]!;
-    return part < .5 ? frames[i].towards(there, part) : frames[(i + 1) % frames.length].towards(back, 1 - part);
+    return part < .5 ? frames[i].towards(there, part) : frames[i + 1].towards(back, 1 - part);
   }
 
   @override

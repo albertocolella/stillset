@@ -53,7 +53,6 @@ void main() {
     bool still = false,
     bool thumbnail = false,
     bool smooth = false,
-    ExerciseTempo tempo = ExerciseTempo.steady,
     Exercise? bodyMap,
   }) async {
     await tester.pumpWidget(MediaQuery(
@@ -68,7 +67,6 @@ void main() {
             placeholder: const Text('none'),
             still: thumbnail,
             smooth: smooth,
-            tempo: tempo,
             bodyMap: bodyMap,
           ),
         ),
@@ -122,22 +120,6 @@ void main() {
     }
     const turn = [Offset(100, 100), Offset(120, 100), Offset(120, 120), Offset(100, 120)];
     expect(seen, [...turn, ...turn, turn.first]);
-  });
-
-  testWidgets('a whole turn is filled in also between the last pose and the first', (tester) async {
-    await show(tester, 'Run', smooth: true, tempo: ExerciseTempo.quick);
-    await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 1)));
-    await tester.pump(ExerciseTempo.turn * .75);
-    final tops = <double>[];
-    for (var i = 0; i < 12; i++) {
-      await tester.pump(ExerciseTempo.turn * .02);
-      tops.add(pose(tester).path.getBounds().top);
-    }
-    for (var i = 1; i < tops.length; i++) {
-      expect(tops[i] - tops[i - 1], inInclusiveRange(-4, .5));
-    }
-    expect(tops.toSet().length, greaterThan(8));
-    expect(tops.last, closeTo(100, 2));
   });
 
   testWidgets('large pictures move between the poses too', (tester) async {
