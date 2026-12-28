@@ -1,15 +1,22 @@
+import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
+import 'day_lights.dart';
+import 'ring_glow.dart';
 import 'week_ring.dart';
 import 'workout_visuals.dart';
 
-/// The days to train on, tapped on the workout's ring: each lights up its
-/// part of it. Until the first one, the days pulse in turn.
+/// The days to train on, chosen on the workout's ring: the one where the
+/// finger lifts lights up its part of it, that fades into the next ones, or
+/// goes out if it was on. Only the chosen days have their letter, and the one
+/// under the finger; a tap in the middle shows them all for a while. With none
+/// chosen, a white dot shows where to begin.
 class DaysRing extends StatefulWidget {
   const DaysRing({super.key, required this.letters, required this.names, required this.chosen, required this.onChanged, required this.child});
 
@@ -26,64 +33,142 @@ class DaysRing extends StatefulWidget {
   State<DaysRing> createState() => _DaysRingState();
 }
 
-class _DaysRingState extends State<DaysRing> with SingleTickerProviderStateMixin {
-  late final _pulse = AnimationController(vsync: this, duration: const Duration(milliseconds: 3500));
-  late bool _touched = widget.chosen.isNotEmpty;
+class _DaysRingState extends State<DaysRing> with TickerProviderStateMixin {
+  /// The finger, and where it is: clockwise from the top.
+  int? _pointer;
+  double _at = 0;
+
+  int? get _held => _pointer == null ? null : math.min(6, _at ~/ WeekRing.day);
+
+  /// Chosen, or under the finger.
+  double _level(int day) => widget.chosen.contains(day) ? 1 : (day == _held ? DayLights.passing : 0);
+  late final _lights = DayLights(this, _level);
+
+  /// All the letters, for a while.
+  late final _all = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
+  Timer? _hide;
+
+  void _light() => _lights.go(_level, still: MediaQuery.disableAnimationsOf(context));
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _touched || MediaQuery.disableAnimationsOf(context) ? _pulse.stop() : _pulse.repeat();
+  void didUpdateWidget(DaysRing old) {
+    super.didUpdateWidget(old);
+    _light();
   }
 
   @override
   void dispose() {
-    _pulse.dispose();
+    _hide?.cancel();
+    _all.dispose();
+    _lights.dispose();
     super.dispose();
   }
 
   void _toggle(int day) {
     HapticFeedback.selectionClick();
-    _touched = true;
-    _pulse
-      ..stop()
-      ..value = 0;
     widget.onChanged(widget.chosen.contains(day) ? ({...widget.chosen}..remove(day)) : {...widget.chosen, day});
   }
 
-  void _tap(TapUpDetails details) {
-    final d = details.localPosition - context.size!.center(Offset.zero);
+  Offset _fromCentre(Offset local) => local - context.size!.center(Offset.zero);
+
+  /// On the ring or on a letter, not on the number in it.
+  bool _onRing(Offset local) {
     final r = ProgressRing.radius(context.size!);
-    // On the ring or on a letter, not on the number in it.
-    if (d.distance < r * .55 || d.distance > r + 30) return;
-    _toggle(math.min(6, math.atan2(d.dx, -d.dy) % (2 * math.pi) ~/ WeekRing.day));
+    final d = _fromCentre(local).distance;
+    return d > r * .66 && d < r + 30;
+  }
+
+  void _follow(Offset local) {
+    final d = _fromCentre(local);
+    final before = _held;
+    setState(() => _at = math.atan2(d.dx, -d.dy) % (2 * math.pi));
+    if (_held == before) return;
+    if (before != null) HapticFeedback.selectionClick();
+    _light();
+  }
+
+  void _down(PointerDownEvent e) {
+    if (_pointer != null || !_onRing(e.localPosition)) return;
+    _showAll(false);
+    _pointer = e.pointer;
+    _follow(e.localPosition);
+    _light();
+  }
+
+  void _up(PointerEvent e) {
+    if (e.pointer != _pointer) return;
+    final day = _held!;
+    setState(() => _pointer = null);
+    e is PointerUpEvent ? _toggle(day) : _light();
+  }
+
+  void _showAll(bool on) {
+    _hide?.cancel();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _all.value = on ? 1 : 0;
+    } else {
+      on ? _all.forward() : _all.reverse();
+    }
+    if (on) _hide = Timer(const Duration(seconds: 4), () => _showAll(false));
+  }
+
+  void _tapMiddle(TapUpDetails tap) {
+    if (_onRing(tap.localPosition) || _fromCentre(tap.localPosition).distance > ProgressRing.radius(context.size!)) return;
+    _showAll(_all.value == 0 || _all.status == AnimationStatus.reverse);
   }
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
+  Widget build(BuildContext context) => RawGestureDetector(
         excludeFromSemantics: true,
-        onTapUp: _tap,
-        child: CustomPaint(
-          painter: _DaysPainter(
-            letters: widget.letters,
-            names: widget.names,
-            chosen: widget.chosen,
-            onTap: _toggle,
-            pulse: _pulse,
-            colors: StillsetColors.set.work,
-            accent: StillsetColors.work,
-            text: DefaultTextStyle.of(context).style,
-            scaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+        gestures: {
+          // The page does not scroll with a finger that turns the ring.
+          RingTouch: GestureRecognizerFactoryWithHandlers<RingTouch>(() => RingTouch(_onRing), (_) {}),
+          TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+            TapGestureRecognizer.new,
+            (tap) => tap.onTapUp = _tapMiddle,
           ),
-          child: AspectRatio(
-            aspectRatio: 1,
-            child: Center(
-              child: FractionallySizedBox(
-                widthFactor: .42,
-                heightFactor: .36,
-                child: FittedBox(fit: BoxFit.scaleDown, child: widget.child),
+        },
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: _down,
+          onPointerMove: (e) {
+            if (e.pointer == _pointer) _follow(e.localPosition);
+          },
+          onPointerUp: _up,
+          onPointerCancel: _up,
+          child: CustomPaint(
+            painter: _DaysPainter(
+              letters: widget.letters,
+              names: widget.names,
+              chosen: widget.chosen,
+              onTap: _toggle,
+              lights: _lights,
+              all: _all,
+              at: _pointer == null ? null : _at,
+              colors: StillsetColors.set.work,
+              accent: StillsetColors.work,
+              text: DefaultTextStyle.of(context).style,
+              scaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
+            ),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: Stack(fit: StackFit.expand, children: [
+                if (widget.chosen.isEmpty && _pointer == null) const RingStart(),
+                Center(
+                child: FractionallySizedBox(
+                  widthFactor: .46,
+                  heightFactor: .36,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    // Two days may have the same letter.
+                    child: switch (_held) {
+                      final day? => ExcludeSemantics(child: Text(widget.names[day], style: StillsetFonts.heading(26))),
+                      null => widget.child,
+                    },
+                  ),
+                ),
               ),
+              ]),
             ),
           ),
         ),
@@ -96,18 +181,24 @@ class _DaysPainter extends CustomPainter {
     required this.names,
     required this.chosen,
     required this.onTap,
-    required this.pulse,
+    required this.lights,
+    required this.all,
+    required this.at,
     required this.colors,
     required this.accent,
     required this.text,
     required this.scaler,
-  }) : super(repaint: pulse);
+  }) : super(repaint: Listenable.merge([all, lights.listenable]));
 
   final List<String> letters;
   final List<String> names;
   final Set<int> chosen;
   final ValueChanged<int> onTap;
-  final Animation<double> pulse;
+  final DayLights lights;
+  final Animation<double> all;
+
+  /// The angle of the white dot under the finger.
+  final double? at;
   final List<Color> colors;
   final Color accent;
   final TextStyle text;
@@ -124,29 +215,23 @@ class _DaysPainter extends CustomPainter {
     final r = ProgressRing.radius(size);
     if (r <= 0) return;
     final u = r / 140;
-    final rect = Rect.fromCircle(center: c, radius: r);
-    final line = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 13 * u
-      ..strokeCap = StrokeCap.round;
-    canvas.drawCircle(c, r, line..color = StillsetColors.surfaceRaised);
-    line
-      ..color = Colors.white
-      ..shader = StillsetGradients.of(colors).createShader(rect.deflate(25 * u));
+    canvas.drawCircle(
+      c,
+      r,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 13 * u
+        ..color = StillsetColors.surfaceRaised,
+    );
+    lights.paint(canvas, size, colors);
     for (var i = 0; i < 7; i++) {
-      final on = chosen.contains(i);
       final centre = _centre(size, i);
-      if (on) {
-        // Two days in a row join up.
-        final from = chosen.contains((i + 6) % 7) ? 0 : .09;
-        final to = chosen.contains((i + 1) % 7) ? 0 : .09;
-        canvas.drawArc(rect, i * WeekRing.day - math.pi / 2 + from, WeekRing.day - from - to, false, line);
-        canvas.drawCircle(centre, 21 * u, Paint()..color = accent);
-      } else if (pulse.value > 0) {
-        final t = (pulse.value * 7 - i) / 1.4;
-        if (t > 0 && t < 1) {
-          canvas.drawCircle(centre, (15 + 13 * t) * u, Paint()..color = accent.withValues(alpha: .6 * math.sin(math.pi * t)));
-        }
+      // The disc comes only with the choice.
+      final light = lights.full(i);
+      final seen = [math.min(1.0, lights[i] / DayLights.passing), all.value].reduce(math.max);
+      if (seen == 0) continue;
+      if (light > 0) {
+        canvas.drawCircle(centre, 21 * u, Paint()..color = accent.withValues(alpha: light));
       }
       final painter = TextPainter(
         textDirection: TextDirection.ltr,
@@ -154,7 +239,7 @@ class _DaysPainter extends CustomPainter {
         text: TextSpan(
           text: letters[i],
           style: StillsetFonts.weight(
-            text.copyWith(fontSize: 19 * u, height: 1, color: on ? StillsetColors.background : StillsetColors.textSoft),
+            text.copyWith(fontSize: 19 * u, height: 1, color: Color.lerp(StillsetColors.textPrimary, StillsetColors.background, light)!.withValues(alpha: seen)),
             FontWeight.w600,
           ),
         ),
@@ -162,6 +247,7 @@ class _DaysPainter extends CustomPainter {
       painter.paint(canvas, centre - painter.size.center(Offset.zero));
       painter.dispose();
     }
+    if (at case final at?) paintRingDot(canvas, size, at, held: true);
   }
 
   @override

@@ -349,11 +349,17 @@ abstract class AppLocalizations {
   /// **'La tua altezza'**
   String get yourHeight;
 
-  /// No description provided for @yourHeightBody.
+  /// No description provided for @slideToChoose.
   ///
   /// In it, this message translates to:
-  /// **'Gira il cerchio con il dito.'**
-  String get yourHeightBody;
+  /// **'Passa il dito sul cerchio per vedere le scelte. Alzalo sulla tua e premi {button}.'**
+  String slideToChoose(Object button);
+
+  /// No description provided for @turnToChoose.
+  ///
+  /// In it, this message translates to:
+  /// **'Gira il cerchio e conferma con {button}.'**
+  String turnToChoose(Object button);
 
   /// No description provided for @yourWeight.
   ///
@@ -394,14 +400,20 @@ abstract class AppLocalizations {
   /// No description provided for @firstDaysTitle.
   ///
   /// In it, this message translates to:
-  /// **'Quando ti alleni?'**
+  /// **'Quando la fai?'**
   String get firstDaysTitle;
 
   /// No description provided for @firstDaysBody.
   ///
   /// In it, this message translates to:
-  /// **'Tocca i giorni sul cerchio. Puoi cambiarli quando vuoi.'**
+  /// **'Passa il dito sul cerchio e alzalo sui giorni che vuoi.'**
   String get firstDaysBody;
+
+  /// No description provided for @firstDaysNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Per gli altri giorni potrai creare altre routine nella schermata {week}.'**
+  String firstDaysNote(Object week);
 
   /// No description provided for @daysWord.
   ///
@@ -415,17 +427,29 @@ abstract class AppLocalizations {
   /// **'Scegli gli esercizi'**
   String get firstExercisesTitle;
 
+  /// No description provided for @firstExercisesBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca quelli da mettere in “{name}”.'**
+  String firstExercisesBody(Object name);
+
   /// No description provided for @firstRoutineTitle.
   ///
   /// In it, this message translates to:
-  /// **'La tua prima routine'**
+  /// **'Crea la tua prima routine'**
   String get firstRoutineTitle;
 
   /// No description provided for @firstRoutineBody.
   ///
   /// In it, this message translates to:
-  /// **'Dalle un nome, o lascia questo.'**
+  /// **'Una routine raccoglie gli esercizi di un allenamento. Dalle un nome, o lascia questo.'**
   String get firstRoutineBody;
+
+  /// No description provided for @firstRoutineNote.
+  ///
+  /// In it, this message translates to:
+  /// **'Poi scegli i suoi giorni e i suoi esercizi.'**
+  String get firstRoutineNote;
 
   /// No description provided for @myRoutine.
   ///

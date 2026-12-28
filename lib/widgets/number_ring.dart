@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
 import 'format.dart';
+import 'ring_glow.dart';
 import 'week_ring.dart';
 import 'workout_visuals.dart';
 
@@ -242,6 +243,7 @@ class _NumberRingState extends State<NumberRing> {
                           text: DefaultTextStyle.of(context).style,
                           scaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2),
                         ),
+                        child: value == null ? const RingStart() : null,
                       ),
                     ),
                   ),
@@ -252,13 +254,9 @@ class _NumberRingState extends State<NumberRing> {
                   dimension: widget.width * .44,
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
+                    // The page says what to do.
                     child: value == null
-                        ? ExcludeSemantics(
-                            child: SizedBox(
-                              width: widget.width * .42,
-                              child: Text(l.turnTheRing, textScaler: TextScaler.noScaling, textAlign: TextAlign.center, style: StillsetFonts.heading(20)),
-                            ),
-                          )
+                        ? const SizedBox.shrink()
                         : InkWell(
                             key: const Key('ring.value'),
                             onTap: _type,
@@ -362,15 +360,7 @@ class _DialPainter extends CustomPainter {
     if (round == 1) canvas.drawCircle(c, r, blended(.4));
     final angle = (turns - round) * whole;
     if (angle > .01) canvas.drawArc(rect, -math.pi / 2, angle, false, blended(1));
-    final dot = on(angle, 140);
-    canvas.drawCircle(
-      dot + Offset(0, u),
-      (held ? 17 : 11) * u,
-      Paint()
-        ..color = const Color(0xAA000000)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-    );
-    canvas.drawCircle(dot, (held ? 17 : 11) * u, Paint()..color = Colors.white);
+    paintRingDot(canvas, size, angle, held: held);
   }
 
   @override

@@ -150,7 +150,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String get yourHeight => 'Sua altura';
 
   @override
-  String get yourHeightBody => 'Gire o círculo com o dedo.';
+  String slideToChoose(Object button) {
+    return 'Passe o dedo pelo círculo para ver as opções. Solte na sua e toque em $button.';
+  }
+
+  @override
+  String turnToChoose(Object button) {
+    return 'Gire o círculo e confirme com $button.';
+  }
 
   @override
   String get yourWeight => 'Seu peso';
@@ -172,11 +179,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get turnForDays => 'Gire o círculo para ver os outros dias';
 
   @override
-  String get firstDaysTitle => 'Quando você treina?';
+  String get firstDaysTitle => 'Quando você vai fazer?';
 
   @override
   String get firstDaysBody =>
-      'Toque nos dias no círculo. Você pode mudá-los quando quiser.';
+      'Passe o dedo pelo círculo e solte nos dias que quiser.';
+
+  @override
+  String firstDaysNote(Object week) {
+    return 'Para os outros dias você poderá criar outras rotinas na tela $week.';
+  }
 
   @override
   String daysWord(int count) {
@@ -193,10 +205,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get firstExercisesTitle => 'Escolha os exercícios';
 
   @override
-  String get firstRoutineTitle => 'Sua primeira rotina';
+  String firstExercisesBody(Object name) {
+    return 'Toque nos que quer colocar em “$name”.';
+  }
 
   @override
-  String get firstRoutineBody => 'Dê um nome a ela, ou deixe este.';
+  String get firstRoutineTitle => 'Crie sua primeira rotina';
+
+  @override
+  String get firstRoutineBody =>
+      'Uma rotina reúne os exercícios de um treino. Dê um nome a ela, ou deixe este.';
+
+  @override
+  String get firstRoutineNote =>
+      'Depois você escolhe os dias e os exercícios dela.';
 
   @override
   String get myRoutine => 'Minha rotina';

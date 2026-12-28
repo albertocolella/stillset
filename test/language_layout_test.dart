@@ -197,12 +197,20 @@ void main() {
       final before2 = state.profile;
       await pump(OnboardingScreen(onDone: (_) {}, stepsAfter: 1));
       await look('first1');
-      await tester.tap(find.text(l.nonBinary));
-      await tester.pump(const Duration(seconds: 1));
-      await look('first2');
-      await tester.tap(find.text(l.unitsImperial));
-      await tester.pump(const Duration(seconds: 1));
       final next = find.byKey(const Key('onboarding.next'));
+      Future<void> choose(double x, double y) async {
+        final ring = tester.getRect(find.byKey(const Key('ring.choice')));
+        await tester.tapAt(ring.center + Offset(x, y) * ring.width * .45);
+      }
+
+      // The longest one, at eight o'clock; then the one at the bottom.
+      await choose(-.87, .5);
+      await look('first1-chosen');
+      await tester.tap(next);
+      await look('first2');
+      await choose(0, 1);
+      await look('first2-chosen');
+      await tester.tap(next);
       for (final n in [3, 4, 5]) {
         await look('first$n');
         await tester.ensureVisible(find.byKey(const Key('ring.number')));
@@ -213,16 +221,19 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       await look('first6');
+      // As long as it can be, and wide.
+      await tester.enterText(find.byKey(const Key('onboarding.name')), 'Mmmmmmmmm Mmmmmmmmm Mmmmmmmmm Mmmmmmmmmm');
+      await look('first6-long');
+      await tester.tap(next);
+      await look('first7');
       final days = tester.getRect(find.byType(DaysRing));
       await tester.tapAt(days.centerRight - Offset(days.width * .16, 0));
       await tester.tapAt(days.centerLeft + Offset(days.width * .16, 0));
-      await look('first6-chosen');
-      await tester.tap(next);
-      await look('first7');
-      await tester.tap(find.byType(SurfaceCard).first);
       await look('first7-chosen');
-      await tester.tap(find.text(l.addNExercises(1)));
+      await tester.tap(next);
       await look('first8');
+      await tester.tap(find.byType(SurfaceCard).first);
+      await look('first8-chosen');
       state.profile = before2;
       await open(
         'alerts',

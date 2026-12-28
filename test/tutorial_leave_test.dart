@@ -70,12 +70,20 @@ void main() {
 
   OnboardingScreen questions(WidgetTester tester) => tester.widget(find.byType(OnboardingScreen));
 
+  /// "Uomo" is at four o'clock on the ring, "kg · cm" at the top.
+  Future<void> choose(WidgetTester tester, String answer) async {
+    final ring = tester.getRect(find.byKey(const Key('ring.choice')));
+    final to = answer == 'Uomo' ? const Offset(.87, .5) : const Offset(0, -1);
+    await tester.tapAt(ring.center + to * ring.width * .45);
+    await tester.pumpAndSettle();
+    expect(find.text(answer), findsOneWidget);
+  }
+
   /// The questions about the person, up to the first routine.
   Future<void> aboutMe(WidgetTester tester) async {
-    for (final text in ['Uomo', 'kg · cm']) {
-      await tester.tap(find.text(text));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pumpAndSettle();
+    for (final answer in ['Uomo', 'kg · cm']) {
+      await choose(tester, answer);
+      await tap(tester, find.byKey(const Key('onboarding.next')));
     }
     for (var i = 0; i < 3; i++) {
       final ring = tester.getRect(find.byKey(const Key('ring.number')));
@@ -95,9 +103,8 @@ void main() {
     await open(tester);
     await begin(tester);
     expect(closesApp(tester), isFalse);
-    await tester.tap(find.text('Uomo'));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pumpAndSettle();
+    await choose(tester, 'Uomo');
+    await tap(tester, find.byKey(const Key('onboarding.next')));
     expect(find.text('Come misuri?'), findsOneWidget);
 
     await back(tester);
@@ -129,14 +136,14 @@ void main() {
     final store = await open(tester);
     await begin(tester);
     await aboutMe(tester);
-    expect(find.text('Quando ti alleni?'), findsOneWidget);
+    expect(find.text('Crea la tua prima routine'), findsOneWidget);
     await back(tester);
     expect(leave, findsOneWidget);
     await back(tester);
     expect(leave, findsNothing, reason: 'back closes the question, and stays');
     await back(tester);
     await tap(tester, stay);
-    expect(find.text('Quando ti alleni?'), findsOneWidget);
+    expect(find.text('Crea la tua prima routine'), findsOneWidget);
     await back(tester);
     await tap(tester, leave);
     expect(newRoutine, findsOneWidget);
@@ -148,10 +155,9 @@ void main() {
   testWidgets('back closes what is open over a question', (tester) async {
     await open(tester);
     await begin(tester);
-    for (final text in ['Uomo', 'kg · cm']) {
-      await tester.tap(find.text(text));
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.pumpAndSettle();
+    for (final answer in ['Uomo', 'kg · cm']) {
+      await choose(tester, answer);
+      await tap(tester, find.byKey(const Key('onboarding.next')));
     }
     final ring = tester.getRect(find.byKey(const Key('ring.number')));
     await tester.tapAt(ring.centerRight - Offset(ring.width * .08, 0));

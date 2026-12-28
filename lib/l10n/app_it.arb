@@ -65,15 +65,32 @@
   "yourUnits": "Come misuri?",
   "yourUnitsBody": "Potrai cambiare idea in Profilo.",
   "yourHeight": "La tua altezza",
-  "yourHeightBody": "Gira il cerchio con il dito.",
+  "slideToChoose": "Passa il dito sul cerchio per vedere le scelte. Alzalo sulla tua e premi {button}.",
+  "@slideToChoose": {
+    "placeholders": {
+      "button": {}
+    }
+  },
+  "turnToChoose": "Gira il cerchio e conferma con {button}.",
+  "@turnToChoose": {
+    "placeholders": {
+      "button": {}
+    }
+  },
   "yourWeight": "Il tuo peso",
   "yourWeightBody": "Gira ancora. Con − e + aggiusti i decimali.",
   "yourBirthYear": "Il tuo anno di nascita",
   "yourBirthYearBody": "Basta l'anno.",
   "turnTheRing": "Gira il cerchio",
   "turnForDays": "Gira il cerchio per vedere gli altri giorni",
-  "firstDaysTitle": "Quando ti alleni?",
-  "firstDaysBody": "Tocca i giorni sul cerchio. Puoi cambiarli quando vuoi.",
+  "firstDaysTitle": "Quando la fai?",
+  "firstDaysBody": "Passa il dito sul cerchio e alzalo sui giorni che vuoi.",
+  "firstDaysNote": "Per gli altri giorni potrai creare altre routine nella schermata {week}.",
+  "@firstDaysNote": {
+    "placeholders": {
+      "week": {}
+    }
+  },
   "daysWord": "{count, plural, =1{giorno} other{giorni}}",
   "@daysWord": {
     "placeholders": {
@@ -83,8 +100,15 @@
     }
   },
   "firstExercisesTitle": "Scegli gli esercizi",
-  "firstRoutineTitle": "La tua prima routine",
-  "firstRoutineBody": "Dalle un nome, o lascia questo.",
+  "firstExercisesBody": "Tocca quelli da mettere in “{name}”.",
+  "@firstExercisesBody": {
+    "placeholders": {
+      "name": {}
+    }
+  },
+  "firstRoutineTitle": "Crea la tua prima routine",
+  "firstRoutineBody": "Una routine raccoglie gli esercizi di un allenamento. Dalle un nome, o lascia questo.",
+  "firstRoutineNote": "Poi scegli i suoi giorni e i suoi esercizi.",
   "myRoutine": "La mia routine",
   "goOn": "Avanti",
   "stepOf": "Passo {step} di {total}",

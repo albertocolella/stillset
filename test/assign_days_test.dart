@@ -156,7 +156,8 @@ void main() {
       await finger.up();
       await tester.pumpAndSettle();
       await tap(tester, 'week.today');
-      expect(find.text('Oggi, lunedì 28'), findsOneWidget);
+      expect(find.text('Oggi'), findsOneWidget);
+      expect(find.text('Lunedì 28'), findsOneWidget);
     });
 
     testWidgets('is a slider for screen readers', (tester) async {
@@ -183,7 +184,8 @@ void main() {
       await tester.tapAt(tester.getCenter(ring));
       await tester.pumpAndSettle();
       expect(all(), 1);
-      expect(find.text('Oggi, lunedì 28'), findsOneWidget);
+      expect(find.text('Oggi'), findsOneWidget);
+      expect(find.text('Lunedì 28'), findsOneWidget);
       // By themselves.
       await tester.pump(const Duration(seconds: 4));
       await tester.pumpAndSettle();
@@ -203,17 +205,39 @@ void main() {
       expect(find.text('Giovedì 31'), findsOneWidget);
     });
 
+    testWidgets('lights the days with something to do, and a little the one chosen', (tester) async {
+      await open(tester, WeekPlan(weekdays: {2: const DayPlan(routineIds: ['legs']), 4: const DayPlan(routineIds: ['legs'])}));
+      List<double> lit() {
+        final lights = tester
+            .widgetList<CustomPaint>(find.descendant(of: find.byType(WeekRing), matching: find.byType(CustomPaint)))
+            .map((p) => p.painter)
+            .whereType<WeekLightPainter>()
+            .single
+            .lights;
+        return [for (var i = 0; i < 7; i++) lights[i]];
+      }
+
+      expect(lit(), [.5, 1, 0, 1, 0, 0, 0]);
+      await tester.tapAt(dayOnRing(tester, 6));
+      await tester.pumpAndSettle();
+      expect(lit(), [0, 1, 0, 1, 0, .5, 0]);
+      await tester.tapAt(dayOnRing(tester, 4));
+      await tester.pumpAndSettle();
+      expect(lit(), [0, 1, 0, 1, 0, 0, 0]);
+    });
+
     testWidgets('has the day over it and what there is to do under it', (tester) async {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
       final ring = tester.getRect(find.byType(WeekRing));
       const hint = 'Gira il cerchio per vedere gli altri giorni';
-      expect(tester.getRect(find.text('Oggi, lunedì 28')).bottom, lessThan(ring.top));
+      expect(tester.getRect(find.text('Lunedì 28')).bottom, lessThan(ring.top));
       expect(tester.getRect(find.text(hint)).bottom, lessThan(ring.top));
       expect(tester.getRect(find.byKey(const Key('week.start'))).top, greaterThan(ring.bottom));
       await tester.tapAt(dayOnRing(tester, 4));
       await tester.pumpAndSettle();
-      expect(find.text(hint), findsNothing);
-      expect(tester.getRect(find.byKey(const Key('week.today'))).bottom, lessThan(ring.top));
+      // The line stays, and the way back is over the day.
+      expect(tester.getRect(find.text(hint)).bottom, lessThan(ring.top));
+      expect(tester.getRect(find.byKey(const Key('week.today'))).bottom, lessThanOrEqualTo(tester.getRect(find.text('Giovedì 31')).top));
       expect(tester.getRect(find.byType(WeekRing)), ring);
     });
 
@@ -246,6 +270,8 @@ void main() {
       expect(after.size, before.size);
       expect(after.top, lessThan(before.top));
       expect(tester.getRect(find.byKey(const Key('week.start'))).bottom, lessThan(592 - 61));
+      // No room for the day in large.
+      expect(find.text('Oggi, lunedì 28'), findsOneWidget);
     });
 
     testWidgets('is as large and in the same place as in the workout', (tester) async {

@@ -1,3 +1,4 @@
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +11,7 @@ import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/widgets/days_ring.dart';
 import 'package:stillset/widgets/number_ring.dart';
 import 'package:stillset/widgets/workout_visuals.dart';
+import 'package:stillset/widgets/ring_glow.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
 import 'test_locale.dart';
@@ -53,6 +55,12 @@ void main() {
     return results;
   }
 
+  /// Turns the ring to an answer: [turn] is the middle of its share.
+  Future<void> choose(WidgetTester tester, double turn) async {
+    await tester.tapAt(onRing(tester, find.byKey(const Key('ring.choice')), turn));
+    await tester.pumpAndSettle();
+  }
+
   Future<void> tap(WidgetTester tester, Finder f) async {
     await tester.tap(f);
     await tester.pump(const Duration(milliseconds: 300));
@@ -70,10 +78,13 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  Future<void> aboutMe(WidgetTester tester, {String sex = 'Donna', bool imperial = false}) async {
+  Future<void> aboutMe(WidgetTester tester, {double sex = 0, bool imperial = false}) async {
     expect(next, findsNothing);
-    await tap(tester, find.text(sex));
-    await tap(tester, find.text(imperial ? 'lb · in' : 'kg · cm'));
+    await choose(tester, sex);
+    await tap(tester, next);
+    expect(next, findsNothing, reason: 'nothing chosen yet');
+    await choose(tester, imperial ? .5 : 0);
+    await tap(tester, next);
     expect(next, findsNothing, reason: 'nothing to go on with yet');
     await type(tester, imperial ? '70' : '178');
     await tap(tester, next);
@@ -86,27 +97,10 @@ void main() {
   testWidgets('the answers and the first routine, on the days chosen', (tester) async {
     final results = await open(tester);
     await aboutMe(tester);
-    expect(find.text('Quando ti alleni?'), findsOneWidget);
-    expect(next, findsNothing);
-    final days = find.byType(DaysRing);
-    // Monday, Wednesday, Friday; then Wednesday off again.
-    for (final d in [0, 2, 4, 2]) {
-      await tester.tapAt(onRing(tester, days, (d + .5) / 7, at: .75));
-      await tester.pumpAndSettle();
-    }
-    expect(find.text('2'), findsOneWidget);
-    expect(find.text('giorni'), findsOneWidget);
-    await tap(tester, next);
-    await tester.enterText(find.byKey(const Key('picker.search')), 'goblet squat');
-    await tester.pumpAndSettle();
-    await tap(tester, find.byKey(const Key('picker.row.Goblet_Squat')));
-
-    // The arrow goes back, and what was chosen is still there.
-    await tap(tester, find.byKey(const Key('onboarding.back')));
-    expect(find.text('2'), findsOneWidget);
-    await tap(tester, next);
-    await tap(tester, find.text('Aggiungi 1 esercizio'));
-    expect(find.text('1 esercizio · lunedì, venerdì'), findsOneWidget);
+    // First what a routine is and its name, then what goes in it: otherwise the
+    // list of exercises comes out of nowhere.
+    expect(find.text('Crea la tua prima routine'), findsOneWidget);
+    expect(find.textContaining('Una routine raccoglie gli esercizi di un allenamento.'), findsOneWidget);
     final name = find.byKey(const Key('onboarding.name'));
     expect(tester.widget<TextField>(name).controller!.text, 'La mia routine');
     await tester.enterText(name, ' ');
@@ -114,8 +108,36 @@ void main() {
     expect(next, findsNothing, reason: 'a routine needs a name');
     await tester.enterText(name, 'Gambe');
     await tester.pumpAndSettle();
-    expect(results, isEmpty);
     await tap(tester, next);
+
+    // The days are asked once there is a routine: before it, they looked like
+    // all the days one trains on, with the same exercises.
+    expect(find.text('Quando la fai?'), findsOneWidget);
+    expect(find.text('Per gli altri giorni potrai creare altre routine nella schermata Settimana.'), findsOneWidget);
+    expect(next, findsNothing);
+    final days = find.byType(DaysRing);
+    expect(find.descendant(of: days, matching: find.byType(RingStart)), findsOneWidget);
+    // Monday, Wednesday, Friday; then Wednesday off again.
+    for (final d in [0, 2, 4, 2]) {
+      await tester.tapAt(onRing(tester, days, (d + .5) / 7, at: .75));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('giorni'), findsOneWidget);
+
+    // The arrow goes back, and what was chosen is still there.
+    await tap(tester, find.byKey(const Key('onboarding.back')));
+    expect(find.text('Gambe'), findsOneWidget);
+    await tap(tester, next);
+    expect(find.text('2'), findsOneWidget);
+    await tap(tester, next);
+
+    expect(find.text('Tocca quelli da mettere in “Gambe”.'), findsOneWidget);
+    await tester.enterText(find.byKey(const Key('picker.search')), 'goblet squat');
+    await tester.pumpAndSettle();
+    await tap(tester, find.byKey(const Key('picker.row.Goblet_Squat')));
+    expect(results, isEmpty);
+    await tap(tester, find.text('Aggiungi 1 esercizio'));
 
     final (:profile, :routine, days: on) = results.single;
     expect(
@@ -129,7 +151,7 @@ void main() {
 
   testWidgets('imperial answers are stored in metric, and there may be no routine', (tester) async {
     final results = await open(tester, withRoutine: false);
-    await aboutMe(tester, sex: 'Non binario / preferisco non dirlo', imperial: true);
+    await aboutMe(tester, sex: 2 / 3, imperial: true);
     final (:profile, :routine, :days) = results.single;
     expect(profile.sex, Sex.nonBinary);
     expect(profile.units, UnitSystem.imperial);
@@ -141,14 +163,85 @@ void main() {
 
   testWidgets('other units ask for the height and the weight again', (tester) async {
     await open(tester);
-    await tap(tester, find.text('Uomo'));
-    await tap(tester, find.text('kg · cm'));
+    await choose(tester, 1 / 3);
+    await tap(tester, next);
+    await choose(tester, 0);
+    await tap(tester, next);
     await type(tester, '178');
     expect(next, findsOneWidget);
     await tap(tester, find.byKey(const Key('onboarding.back')));
-    await tap(tester, find.text('lb · in'));
+    await choose(tester, .5);
+    await tap(tester, next);
     expect(next, findsNothing);
-    expect(find.text('Gira il cerchio'), findsOneWidget);
+    expect(find.byKey(const Key('ring.value')), findsNothing);
+  });
+
+  testWidgets('gender and units are chosen by turning the ring', (tester) async {
+    await open(tester);
+    final choice = find.byKey(const Key('ring.choice'));
+    const nonBinary = 'Non binario /\npreferisco non dirlo';
+    const what = 'Passa il dito sul cerchio per vedere le scelte. Alzalo sulla tua e premi Avanti.';
+    void shows(String? text) {
+      for (final t in ['Donna', 'Uomo', nonBinary, 'kg · cm', 'lb · in']) {
+        expect(find.text(t), t == text ? findsOneWidget : findsNothing, reason: '$text: $t');
+      }
+    }
+
+    shows(null);
+    // What to do is over the ring, what is good to know under it.
+    final around = tester.getRect(choice);
+    expect(tester.getRect(find.text(what)).bottom, lessThan(around.top));
+    expect(tester.getRect(find.textContaining('restano sul tuo telefono')).top, greaterThan(around.bottom));
+
+    // Inside it nothing happens.
+    await tester.tapAt(tester.getCenter(choice));
+    await tester.pumpAndSettle();
+    expect(next, findsNothing);
+    // A white dot at the top says where to begin, until the ring is touched.
+    expect(find.byType(RingStart), findsOneWidget);
+    expect(tester.getRect(find.byType(RingStart)), around);
+
+    final finger = await tester.startGesture(onRing(tester, choice, .02));
+    await tester.pumpAndSettle();
+    shows('Donna');
+    expect(find.byType(RingStart), findsNothing);
+    for (final (turn, chosen) in [(.2, 'Uomo'), (.45, 'Uomo'), (.55, nonBinary), (.8, nonBinary), (.9, 'Donna')]) {
+      await finger.moveTo(onRing(tester, choice, turn));
+      await tester.pumpAndSettle();
+      shows(chosen);
+    }
+    // It waits: the finger can still change its mind.
+    await finger.up();
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text('Il tuo genere'), findsOneWidget);
+    await tap(tester, next);
+
+    shows(null);
+    await choose(tester, .6);
+    shows('lb · in');
+    // The numbers have it too.
+    await tap(tester, next);
+    expect(find.byType(RingStart), findsOneWidget);
+    await tester.tapAt(onRing(tester, find.byKey(const Key('ring.number')), .3));
+    await tester.pumpAndSettle();
+    expect(find.byType(RingStart), findsNothing);
+  });
+
+  testWidgets('a screen reader goes through the answers', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester);
+    final node = tester.getSemantics(find.bySemanticsLabel('Il tuo genere').last);
+    for (final (action, value) in [
+      (SemanticsAction.increase, 'Donna'),
+      (SemanticsAction.increase, 'Uomo'),
+      (SemanticsAction.decrease, 'Donna'),
+      (SemanticsAction.decrease, 'Non binario / preferisco non dirlo'),
+    ]) {
+      node.owner!.performAction(node.id, action);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(find.bySemanticsLabel('Il tuo genere').last).value, value);
+    }
+    handle.dispose();
   });
 
   group('the ring of a number', () {
@@ -261,6 +354,49 @@ void main() {
       expect(node.evaluate().single.value, '105,1 kg');
       semantics.dispose();
     });
+  });
+
+  testWidgets('the day under the finger says its name, and is chosen when the finger lifts', (tester) async {
+    var chosen = <int>{};
+    await tester.pumpWidget(MaterialApp(
+      home: Center(
+        child: SizedBox.square(
+          dimension: 300,
+          child: StatefulBuilder(
+            builder: (context, setState) => DaysRing(
+              letters: const ['L', 'M', 'M', 'G', 'V', 'S', 'D'],
+              names: const ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'],
+              chosen: chosen,
+              onChanged: (d) => setState(() => chosen = d),
+              child: const Text('quanti'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    final days = find.byType(DaysRing);
+    final finger = await tester.startGesture(onRing(tester, days, .5 / 7));
+    await tester.pumpAndSettle();
+    expect(find.text('lunedì'), findsOneWidget);
+    expect(find.text('quanti'), findsNothing);
+    await finger.moveTo(onRing(tester, days, 2.5 / 7));
+    await tester.pumpAndSettle();
+    expect(find.text('mercoledì'), findsOneWidget);
+    expect(chosen, isEmpty, reason: 'only passed over');
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(chosen, {2});
+    expect(find.text('quanti'), findsOneWidget);
+
+    // The same day again takes it off; the middle chooses nothing.
+    await tester.tapAt(onRing(tester, days, 2.5 / 7));
+    await tester.pumpAndSettle();
+    expect(chosen, isEmpty);
+    await tester.tapAt(tester.getCenter(days));
+    await tester.pumpAndSettle(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(chosen, isEmpty);
   });
 
   testWidgets('a screen reader ticks the days', (tester) async {
