@@ -13,9 +13,8 @@ import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/day_circles.dart';
 import '../widgets/exercise_photo.dart';
-import '../widgets/first_run_guide.dart';
-import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
+import '../widgets/unfocus_with_keyboard.dart';
 import '../widgets/swipe_peek.dart';
 import 'exercise_config_screen.dart';
 import 'exercise_detail_screen.dart';
@@ -323,23 +322,13 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
   }
 
   @override
-  Widget build(BuildContext context) => GuideVeil(active: GuideScope.running(context), child: _screen(context));
-
-  Widget _screen(BuildContext context) {
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    // The field being typed in has its own lime outline: no halo elsewhere.
-    final typing = _nameFocus.hasFocus;
-    final unnamed = _name.text.trim().isEmpty;
     final fmt = Fmt.of(context);
     final exercises = _draft.exercises;
     final groups = _draft.groups;
     // Without animations the row can't show it, so it is written.
     final tellSwipe = MediaQuery.disableAnimationsOf(context) && !AppScope.of(context).swipeLearned(SwipeRow.exercises);
-    // The guide leaves the exercises in the light also while "Salva" is lit:
-    // they can still be changed, and the first one shows how to delete it.
-    final guideStep = GuideScope.maybeOf(context)?.step;
-    bool rowLit(int i) =>
-        !typing && (guideStep == GuideStep.exerciseRow && i == 0 || guideStep == GuideStep.saveRoutine && _canSave);
     return PopScope(
       canPop: !_dirty,
       onPopInvokedWithResult: (didPop, _) async {
@@ -370,19 +359,11 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
               ),
             Padding(
               padding: const EdgeInsets.only(right: 12),
-              child: GuideHalo(
-                step: GuideStep.saveRoutine,
-                lights: !typing,
-                enabled: _canSave,
-                radius: 24,
-                // Inside the button: around it the bar would cut the halo.
-                gap: -4,
-                child: TextButton(
+              child: TextButton(
                   key: const Key('routine.save'),
                   onPressed: _canSave ? _save : null,
                   child: Text(l.save, style: const TextStyle(fontSize: 16)),
                 ),
-              ),
             ),
           ],
         ),
@@ -394,22 +375,10 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
           header: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              GuideSpot(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SectionLabel(l.routineName),
               const SizedBox(height: 8),
-              GuideHalo(
-                step: GuideStep.routineName,
-                // Lit again if it was left empty: "Salva" needs it.
-                through: GuideStep.saveRoutine,
-                rewinds: false,
-                lights: !typing &&
-                    switch (GuideScope.maybeOf(context)?.step) {
-                      GuideStep.routineName => true,
-                      GuideStep.addExercise || GuideStep.saveRoutine => unnamed,
-                      _ => false,
-                    },
-                radius: 16,
-                child: TextField(
+              TextField(
                   key: const Key('routine.name'),
                   controller: _name,
                   focusNode: _nameFocus,
@@ -419,8 +388,7 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                   decoration: InputDecoration(hintText: l.routineNameHint),
                   onChanged: (_) => setState(() => _dirty = true),
                 ),
-              ),
-              ])),
+              ]),
               const SizedBox(height: 10),
               DayCircles(
                 days: _days(AppScope.of(context)),
@@ -563,8 +531,6 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                 ],
               ),
               const SizedBox(height: 20),
-              // Not in the first-run guide, which has its own path.
-              if (!GuideScope.running(context))
                 if (exercises.indexWhere((e) => e.asksForSides) case final i when i >= 0) ...[
                   AskSidesCard(
                     name: context.exerciseName(exercises[i].exerciseId, exercises[i].name),
@@ -609,14 +575,12 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                 children: [
                   // Opens the exercise; the rest of the row changes its sets,
                   // which is what the first-run guide waits for.
-                  GuideDetour(
-                    child: ExerciseThumbnail(
+                  ExerciseThumbnail(
                       key: Key('routine.view.$i'),
                       exercise: AppScope.of(context).exerciseById(e.exerciseId),
                       size: 56,
                       onTap: () => _view(i),
                     ),
-                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -660,7 +624,6 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                 ],
               ),
             );
-            if (i == 0) card = GuideHalo(step: GuideStep.exerciseRow, lights: !typing, child: card);
             // A superset: a lime bar beside its exercises, its name above.
             if (inSuperset) {
               card = IntrinsicHeight(
@@ -734,24 +697,18 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                       ),
                     ),
                   // Around the slide too: the bin it uncovers is in the light.
-                  GuideSpot(
-                    on: rowLit(i),
-                    child: SwipePeek(
+                  SwipePeek(
                       row: SwipeRow.exercises,
-                      enabled: i == 0 && !_peeked && (guideStep == null || rowLit(i)),
+                      enabled: i == 0 && !_peeked,
                       onShown: () => _peeked = true,
                       background: deleteBackground,
                       child: swipeable,
                     ),
-                  ),
                 ],
               ),
             );
           },
-          footer: GuideHalo(
-            step: GuideStep.addExercise,
-            lights: !typing && !unnamed,
-            child: OutlinedButton.icon(
+          footer: OutlinedButton.icon(
             key: const Key('routine.addExercise'),
             onPressed: _addExercises,
             style: OutlinedButton.styleFrom(
@@ -761,7 +718,6 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
             ),
             icon: const Icon(Icons.add_rounded),
             label: Text(l.addExercise),
-          ),
           ),
         ),
       ),

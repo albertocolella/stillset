@@ -109,7 +109,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tutorialIntroBody =>
-      'A short tutorial: tap what lights up and set up your first routine.';
+      'You set up your first routine, one step at a time.';
 
   @override
   String get tutorialIntroStart => 'Show me';
@@ -143,6 +143,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingBody =>
       'Your data is used to estimate calories and stays on your phone.';
+
+  @override
+  String get yourGender => 'Your gender';
+
+  @override
+  String get yourUnits => 'How do you measure?';
+
+  @override
+  String get yourUnitsBody => 'You can change your mind in Profile.';
+
+  @override
+  String get yourHeight => 'Your height';
+
+  @override
+  String get yourHeightBody => 'Turn the ring with your finger.';
+
+  @override
+  String get yourWeight => 'Your weight';
+
+  @override
+  String get yourWeightBody => 'Turn it again. − and + adjust the decimals.';
+
+  @override
+  String get yourBirthYear => 'Your year of birth';
+
+  @override
+  String get yourBirthYearBody => 'Just the year.';
+
+  @override
+  String get turnTheRing => 'Turn the ring';
+
+  @override
+  String get firstDaysTitle => 'When do you train?';
+
+  @override
+  String get firstDaysBody =>
+      'Tap the days on the ring. You can change them whenever you like.';
+
+  @override
+  String daysWord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days',
+      one: 'day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get firstExercisesTitle => 'Choose the exercises';
+
+  @override
+  String get firstRoutineTitle => 'Your first routine';
+
+  @override
+  String get firstRoutineBody => 'Give it a name, or keep this one.';
+
+  @override
+  String get myRoutine => 'My routine';
+
+  @override
+  String get goOn => 'Next';
+
+  @override
+  String stepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
 
   @override
   String get name => 'Name';

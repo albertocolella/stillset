@@ -132,7 +132,7 @@ class _WeekRingState extends State<WeekRing> with SingleTickerProviderStateMixin
       excludeFromSemantics: true,
       gestures: {
         // The page does not scroll with a finger that turns the ring.
-        _RingTouch: GestureRecognizerFactoryWithHandlers<_RingTouch>(() => _RingTouch(_onRing), (_) {}),
+        RingTouch: GestureRecognizerFactoryWithHandlers<RingTouch>(() => RingTouch(_onRing), (_) {}),
       },
       child: Listener(
         behavior: HitTestBehavior.opaque,
@@ -209,8 +209,8 @@ class _WeekRingState extends State<WeekRing> with SingleTickerProviderStateMixin
 }
 
 /// Keeps for itself the fingers that go down on the ring.
-class _RingTouch extends EagerGestureRecognizer {
-  _RingTouch(this.onRing);
+class RingTouch extends EagerGestureRecognizer {
+  RingTouch(this.onRing);
 
   final bool Function(Offset local) onRing;
 

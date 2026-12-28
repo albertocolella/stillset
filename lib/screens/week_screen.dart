@@ -10,7 +10,6 @@ import '../theme/stillset_theme.dart';
 import '../widgets/backup_actions.dart';
 import '../widgets/above_ring.dart';
 import '../widgets/common.dart';
-import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import '../widgets/hold_button.dart';
 import '../widgets/home_tabs.dart';
@@ -144,14 +143,11 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
 
   Future<void> _new(int weekday) async {
     final state = AppScope.of(context);
-    final guide = GuideScope.maybeOf(context);
     // The first routine is for the day in sight, unless its page says
     // otherwise.
     final created = await _open(days: state.routines.isEmpty ? {weekday} : const {});
     if (created == null || !mounted) return;
     if (_draft case final draft?) setState(() => draft.ids.add(created.id));
-    // The first routine is for another day: nothing to start today.
-    if (guide?.step != null && state.weekPlan.forDate(widget.today ?? DateTime.now()).isRest) guide!.finish();
   }
 
   @override
@@ -373,12 +369,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                 alignment: Alignment.bottomCenter,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-                  child: GuideHalo(
-                    step: GuideStep.newRoutine,
-                    through: GuideStep.saveRoutine,
-                    radius: 26,
-                    reveal: true,
-                    child: SizedBox(
+                  child: SizedBox(
                       width: double.infinity,
                       child: OutlinedButton.icon(
                         key: const Key('week.newRoutine'),
@@ -396,7 +387,6 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
                         ),
                       ),
                     ),
-                  ),
                 ),
               ),
             ),
@@ -610,12 +600,7 @@ class _DayCard extends StatelessWidget {
         ),
       (true, _) => day.sessions.isEmpty
           ? null
-          : GuideHalo(
-              step: GuideStep.start,
-              radius: 24,
-              reveal: true,
-              child: _Pill(key: const Key('week.start'), label: l.start, onPressed: onStart),
-            ),
+          : _Pill(key: const Key('week.start'), label: l.start, onPressed: onStart),
       _ => TextButton(key: const Key('week.today'), onPressed: onToday, child: Text(l.backToToday)),
     };
     final then = many && day.next < day.sessions.length - 1 ? day.sessions[day.next + 1] : null;

@@ -8,8 +8,6 @@ import '../history/history_stats.dart';
 import '../models/app_language.dart';
 import '../models/profile.dart';
 import '../theme/stillset_theme.dart';
-import '../widgets/first_run_guide.dart';
-import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
 import '../widgets/home_tabs.dart';
 import '../workout/notification_taps.dart' show goesOnFromNotification;
@@ -59,7 +57,6 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
   late final WorkoutReminders _reminders = widget.reminders ?? LocalWorkoutReminders();
   AppState? _state;
-  FirstRunGuide? _guide;
   List<PlannedReminder>? _scheduled;
   String? _scheduledLanguage;
   Color? _scheduledColor;
@@ -71,40 +68,15 @@ class _HomeShellState extends State<HomeShell> {
     if (!identical(state, _state)) {
       _state?.removeListener(_syncReminders);
       _state = state
-        ..addListener(_syncReminders)
-        ..addListener(_followGuide);
+        ..addListener(_syncReminders);
     }
     _syncReminders();
-    final guide = GuideScope.maybeOf(context);
-    if (!identical(guide, _guide)) {
-      _guide?.removeListener(_followGuide);
-      _guide = guide?..addListener(_followGuide);
-      _followGuide();
-    }
-  }
-
-  /// Someone who already has routines (imported, restored), a planned week or
-  /// a workout needs no guide.
-  void _followGuide() {
-    final guide = _guide;
-    final state = _state;
-    final step = guide?.step;
-    if (guide == null || state == null || step == null) return;
-    final planned = [for (var d = 1; d <= 7; d++) state.weekPlan.forWeekday(d)].any((p) => !p.isRest);
-    if (state.sessions.isNotEmpty ||
-        step == GuideStep.newRoutine && state.routines.isNotEmpty ||
-        step.index < GuideStep.start.index && planned) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => guide.finish());
-    }
   }
 
   @override
   void dispose() {
     _reminders.onStart = null;
-    _guide?.removeListener(_followGuide);
-    _state
-      ?..removeListener(_syncReminders)
-      ..removeListener(_followGuide);
+    _state?.removeListener(_syncReminders);
     super.dispose();
   }
 
@@ -273,9 +245,7 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   @override
-  Widget build(BuildContext context) => GuideVeil(active: GuideScope.running(context), child: _screen(context));
-
-  Widget _screen(BuildContext context) {
+  Widget build(BuildContext context) {
     final pages = [
       WeekScreen(units: widget.profile.units, today: widget.clock()),
       const ExercisePickerScreen.browsing(),

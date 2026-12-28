@@ -1,282 +1,290 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stillset/data/app_state.dart';
+import 'package:stillset/data/exercise_catalog.dart';
+import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/screens/onboarding_screen.dart';
-import 'package:stillset/l10n/app_localizations.dart';
 import 'package:stillset/theme/stillset_theme.dart';
-import 'package:stillset/widgets/common.dart';
-import 'package:stillset/widgets/first_run_guide.dart';
-import 'package:stillset/widgets/guide_veil.dart';
+import 'package:stillset/widgets/days_ring.dart';
+import 'package:stillset/widgets/number_ring.dart';
+import 'package:stillset/widgets/workout_visuals.dart';
 
+import 'routine_flow_test.dart' show MemoryStore;
 import 'test_locale.dart';
 
-/// Opens the wheel and takes the year it starts from, 30 years ago.
-Future<void> pickBirthYear(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('onboarding.birthYear')));
-  await tester.pump();
-  await tester.pump(const Duration(seconds: 1));
-  await tester.tap(find.byKey(const Key('birth.done')));
-  await tester.pump();
-  await tester.pump(const Duration(seconds: 1));
+/// A finger on the ring at [turn], from 0 at the top to 1 all the way round.
+Offset onRing(WidgetTester tester, Finder ring, double turn, {double at = 1}) {
+  final r = tester.getRect(ring);
+  return r.center + Offset.fromDirection((turn - .25) * 6.283185307, ProgressRing.radius(r.size) * at);
 }
 
-final birthDate = BirthDate(DateTime.now().year - 30);
-
 void main() {
+  late ExerciseCatalog catalog;
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    // The app's own fonts: the test font is far wider.
-    for (final (family, file) in [('Inter', 'Inter'), ('SpaceGrotesk', 'SpaceGrotesk')]) {
-      final bytes = File('assets/fonts/$file.ttf').readAsBytesSync();
-      await (FontLoader(family)..addFont(Future.value(ByteData.sublistView(bytes)))).load();
-    }
+    catalog = await ExerciseCatalog.load(rootBundle);
   });
 
-  Future<Profile?> fill(WidgetTester tester, {bool imperial = false, String sex = 'Donna'}) async {
-    Profile? result;
+  final next = find.byKey(const Key('onboarding.next'));
+  final ring = find.byKey(const Key('ring.number'));
+
+  Future<List<FirstAnswers>> open(WidgetTester tester, {bool withRoutine = true}) async {
+    final results = <FirstAnswers>[];
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(AppScope(
+      state: AppState(catalog: catalog, store: MemoryStore()),
+      child: MaterialApp(
         locale: testLocale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        
-      theme: buildStillsetTheme(),
-      // Animations off, so the halo holds still and pumpAndSettle can settle.
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: true),
-        child: child!,
+        theme: buildStillsetTheme(),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(disableAnimations: true),
+          child: child!,
+        ),
+        home: OnboardingScreen(withRoutine: withRoutine, onDone: results.add),
       ),
-      home: OnboardingScreen(onDone: (p) => result = p),
     ));
-
-    await tester.tap(find.text('Inizia'));
-    await tester.pump();
-    expect(result, isNull, reason: 'Inizia stays disabled until every field is filled');
-
-    // The list scrolls under the logo: bring each field into view first.
-    Future<void> show(Finder f) async {
-      await tester.scrollUntilVisible(f, 80, scrollable: find.byType(Scrollable).first);
-      // Mid-screen, clear of the button at the bottom.
-      await Scrollable.ensureVisible(tester.element(f), alignment: 0.5);
-      await tester.pumpAndSettle();
-    }
-    await show(find.text(imperial ? 'lb · in' : 'kg · cm'));
-    await tester.tap(find.text(imperial ? 'lb · in' : 'kg · cm'));
-    await show(find.text(sex));
-    await tester.tap(find.text(sex));
-    await show(find.byKey(const Key('onboarding.birthYear')));
-    await pickBirthYear(tester);
-    await show(find.byKey(const Key('onboarding.height')));
-    await tester.enterText(find.byKey(const Key('onboarding.height')), imperial ? '70' : '178');
-    await show(find.byKey(const Key('onboarding.weight')));
-    await tester.enterText(find.byKey(const Key('onboarding.weight')), imperial ? '165' : '76,5');
-    await tester.pump();
-    await tester.tap(find.text('Inizia'));
-    await tester.pump();
-    return result;
+    await tester.pumpAndSettle();
+    return results;
   }
 
-  testWidgets('metric answers are saved as typed', (tester) async {
-    final profile = await fill(tester);
+  Future<void> tap(WidgetTester tester, Finder f) async {
+    await tester.tap(f);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> type(WidgetTester tester, String value) async {
+    if (find.byKey(const Key('ring.value')).evaluate().isEmpty) {
+      await tester.tapAt(onRing(tester, ring, .5));
+      await tester.pumpAndSettle();
+    }
+    await tap(tester, find.byKey(const Key('ring.value')));
+    await tester.enterText(find.byKey(const Key('ring.typed')), value);
+    await tap(tester, find.byKey(const Key('ring.typedOk')));
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  Future<void> aboutMe(WidgetTester tester, {String sex = 'Donna', bool imperial = false}) async {
+    expect(next, findsNothing);
+    await tap(tester, find.text(sex));
+    await tap(tester, find.text(imperial ? 'lb · in' : 'kg · cm'));
+    expect(next, findsNothing, reason: 'nothing to go on with yet');
+    await type(tester, imperial ? '70' : '178');
+    await tap(tester, next);
+    await type(tester, imperial ? '165' : '76,5');
+    await tap(tester, next);
+    await type(tester, '1990');
+    await tap(tester, next);
+  }
+
+  testWidgets('the answers and the first routine, on the days chosen', (tester) async {
+    final results = await open(tester);
+    await aboutMe(tester);
+    expect(find.text('Quando ti alleni?'), findsOneWidget);
+    expect(next, findsNothing);
+    final days = find.byType(DaysRing);
+    // Monday, Wednesday, Friday; then Wednesday off again.
+    for (final d in [0, 2, 4, 2]) {
+      await tester.tapAt(onRing(tester, days, (d + .5) / 7, at: .75));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('giorni'), findsOneWidget);
+    await tap(tester, next);
+    await tester.enterText(find.byKey(const Key('picker.search')), 'goblet squat');
+    await tester.pumpAndSettle();
+    await tap(tester, find.byKey(const Key('picker.row.Goblet_Squat')));
+
+    // The arrow goes back, and what was chosen is still there.
+    await tap(tester, find.byKey(const Key('onboarding.back')));
+    expect(find.text('2'), findsOneWidget);
+    await tap(tester, next);
+    await tap(tester, find.text('Aggiungi 1 esercizio'));
+    expect(find.text('1 esercizio · lunedì, venerdì'), findsOneWidget);
+    final name = find.byKey(const Key('onboarding.name'));
+    expect(tester.widget<TextField>(name).controller!.text, 'La mia routine');
+    await tester.enterText(name, ' ');
+    await tester.pumpAndSettle();
+    expect(next, findsNothing, reason: 'a routine needs a name');
+    await tester.enterText(name, 'Gambe');
+    await tester.pumpAndSettle();
+    expect(results, isEmpty);
+    await tap(tester, next);
+
+    final (:profile, :routine, days: on) = results.single;
     expect(
       profile,
-      Profile(
-        name: '',
-        sex: Sex.female,
-        birthDate: birthDate,
-        units: UnitSystem.metric,
-        heightCm: 178,
-        weightKg: 76.5,
-      ),
+      Profile(name: '', sex: Sex.female, birthDate: BirthDate(1990), units: UnitSystem.metric, heightCm: 178, weightKg: 76.5),
     );
+    expect(routine!.name, 'Gambe');
+    expect(routine.exercises.single.exerciseId, 'Goblet_Squat');
+    expect(on, {1, 5});
   });
 
-  testWidgets('imperial answers are stored in metric', (tester) async {
-    final profile = await fill(tester, imperial: true);
-    expect(profile!.units, UnitSystem.imperial);
+  testWidgets('imperial answers are stored in metric, and there may be no routine', (tester) async {
+    final results = await open(tester, withRoutine: false);
+    await aboutMe(tester, sex: 'Non binario / preferisco non dirlo', imperial: true);
+    final (:profile, :routine, :days) = results.single;
+    expect(profile.sex, Sex.nonBinary);
+    expect(profile.units, UnitSystem.imperial);
     expect(profile.heightCm, closeTo(177.8, 0.01));
     expect(profile.weightKg, closeTo(74.84, 0.01));
+    expect(routine, isNull);
+    expect(days, isEmpty);
   });
 
-  testWidgets('the third choice is saved too', (tester) async {
-    final profile = await fill(tester, sex: 'Non binario / preferisco non dirlo');
-    expect(profile!.sex, Sex.nonBinary);
-    expect(Profile.fromJson(profile.toJson()).sex, Sex.nonBinary);
+  testWidgets('other units ask for the height and the weight again', (tester) async {
+    await open(tester);
+    await tap(tester, find.text('Uomo'));
+    await tap(tester, find.text('kg · cm'));
+    await type(tester, '178');
+    expect(next, findsOneWidget);
+    await tap(tester, find.byKey(const Key('onboarding.back')));
+    await tap(tester, find.text('lb · in'));
+    expect(next, findsNothing);
+    expect(find.text('Gira il cerchio'), findsOneWidget);
   });
 
-  testWidgets('one halo at a time leads from the gender to Inizia', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3600);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      locale: testLocale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: buildStillsetTheme(),
-      home: OnboardingScreen(onDone: (_) {}),
-    ));
+  group('the ring of a number', () {
+    double? value;
+    Future<void> show(WidgetTester tester, RingScale scale, {double? from}) async {
+      value = from;
+      await tester.pumpWidget(MaterialApp(
+        locale: testLocale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: buildStillsetTheme(),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Center(
+              child: StatefulBuilder(
+                builder: (context, setState) => NumberRing(
+                  label: 'Il tuo peso',
+                  scale: scale,
+                  value: value,
+                  onChanged: (v) => setState(() => value = v),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ));
+    }
 
-    // The animation never ends: pump() and not pumpAndSettle().
-    Future<void> lit(String? step) async {
+    const kilos = RingScale(start: 30, turn: 150, end: 300, mark: 30, unit: 'kg', tenths: true);
+
+    testWidgets('a first touch chooses, a later one only takes hold', (tester) async {
+      await show(tester, kilos);
+      await tester.tapAt(onRing(tester, ring, .25));
       await tester.pump();
-      final halos = find.byWidgetPredicate(
-          (w) => w is CustomPaint && w.key is ValueKey<String> && (w.key! as ValueKey<String>).value.startsWith('onboarding.halo.'));
-      expect(tester.widgetList(halos).map((w) => (w.key! as ValueKey<String>).value), [if (step != null) 'onboarding.halo.$step']);
-    }
+      expect(value, closeTo(68, 1));
+      final chosen = value;
+      await tester.tapAt(onRing(tester, ring, .7));
+      await tester.pump();
+      expect(value, chosen);
+    });
 
-    Finder field(String name) => find.byKey(Key('onboarding.$name'));
-    await lit('gender');
-    await tester.tap(find.text('Uomo'));
-    await lit('units');
-    await tester.tap(find.text('kg · cm'));
-    await lit('height');
-    await tester.tap(field('height'));
-    await lit('height');
-    await tester.enterText(field('height'), '178');
-    await lit(null); // Still typing: only the field's own outline is lit.
-    expect(tester.testTextInput.isVisible, isTrue);
-    await tester.testTextInput.receiveAction(TextInputAction.next);
-    await lit('weight');
-    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
-    await tester.enterText(field('weight'), '76');
-    await lit(null);
-    // Android's back button hides the keyboard: that also ends the typing.
-    tester.view.viewInsets = FakeViewPadding.zero;
-    await tester.pump();
-    await lit('birthYear');
-    await pickBirthYear(tester);
-    await lit('start');
-    await tester.enterText(field('weight'), '');
-    await lit('weight');
+    testWidgets('a first touch just before the top is the start', (tester) async {
+      await show(tester, kilos);
+      await tester.tapAt(onRing(tester, ring, .95));
+      expect(value, 30);
+    });
+
+    testWidgets('it turns past the top into the second turn, and stops at its ends', (tester) async {
+      await show(tester, kilos, from: 165);
+      final finger = await tester.startGesture(onRing(tester, ring, .9));
+      for (var t = .9; t < 1.3; t += .02) {
+        await finger.moveTo(onRing(tester, ring, t));
+      }
+      await tester.pump();
+      expect(value, closeTo(225, 5));
+      for (var t = 1.3; t < 4; t += .02) {
+        await finger.moveTo(onRing(tester, ring, t));
+      }
+      expect(value, 300);
+      await finger.up();
+      final back = await tester.startGesture(onRing(tester, ring, .5));
+      for (var t = .5; t > -4; t -= .02) {
+        await back.moveTo(onRing(tester, ring, t));
+      }
+      expect(value, 30);
+      await back.up();
+    });
+
+    testWidgets('− and + go by a tenth, and run while held', (tester) async {
+      await show(tester, kilos, from: 76.5);
+      await tester.tap(find.byKey(const Key('ring.more')));
+      await tester.pump();
+      expect(value, 76.6);
+      await tester.tap(find.byKey(const Key('ring.less')));
+      await tester.pump();
+      expect(value, 76.5);
+      final finger = await tester.startGesture(tester.getCenter(find.byKey(const Key('ring.more'))));
+      await tester.pump(const Duration(milliseconds: 600));
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 70));
+      }
+      await finger.up();
+      await tester.pump();
+      final held = value;
+      expect(held, greaterThan(77));
+      await tester.pump(const Duration(seconds: 1));
+      expect(value, held);
+    });
+
+    testWidgets('the years go back in time, and + is still the next year', (tester) async {
+      await show(tester, const RingScale(start: 2020, turn: 100, end: 1921, mark: 20));
+      await tester.tapAt(onRing(tester, ring, .3));
+      await tester.pump();
+      expect(value, closeTo(1990, 1));
+      final chosen = value!;
+      await tester.tap(find.byKey(const Key('ring.more')));
+      expect(value, chosen + 1);
+    });
+
+    testWidgets('a screen reader moves it, also before a first touch', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await show(tester, kilos);
+      final node = find.semantics.byLabel('Il tuo peso');
+      tester.semantics.increase(node);
+      await tester.pump();
+      expect(value, 105);
+      tester.semantics.increase(node);
+      await tester.pump();
+      expect(value, 105.1);
+      expect(node.evaluate().single.value, '105,1 kg');
+      semantics.dispose();
+    });
   });
 
-  testWidgets('on a short phone each question scrolls into view when it lights up', (tester) async {
-    tester.view.physicalSize = const Size(720, 1280);
-    tester.view.devicePixelRatio = 2;
-    addTearDown(tester.view.reset);
+  testWidgets('a screen reader ticks the days', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var chosen = <int>{};
     await tester.pumpWidget(MaterialApp(
-      locale: testLocale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: buildStillsetTheme(),
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(disableAnimations: true),
-        child: child!,
+      home: Center(
+        child: SizedBox.square(
+          dimension: 300,
+          child: StatefulBuilder(
+            builder: (context, setState) => DaysRing(
+              letters: const ['L', 'M', 'M', 'G', 'V', 'S', 'D'],
+              names: const ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'],
+              chosen: chosen,
+              onChanged: (d) => setState(() => chosen = d),
+              child: const Text('0'),
+            ),
+          ),
+        ),
       ),
-      home: OnboardingScreen(onDone: (_) {}),
     ));
-    Finder field(String name) => find.byKey(Key('onboarding.$name'));
-    await tester.pumpAndSettle();
-    expect(find.text('Non binario / preferisco non dirlo').hitTestable(), findsOneWidget);
-    await tester.tap(find.text('Uomo').hitTestable());
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('kg · cm').hitTestable());
-    await tester.pumpAndSettle();
-    expect(field('height').hitTestable(), findsOneWidget);
-    await tester.enterText(field('height'), '178');
-    await tester.testTextInput.receiveAction(TextInputAction.next);
-    await tester.enterText(field('weight'), '76');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    expect(field('birthYear').hitTestable(), findsOneWidget);
-  });
-
-  testWidgets('answers given stay in the light, questions to come do not', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3600);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      locale: testLocale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: buildStillsetTheme(),
-      home: OnboardingScreen(onDone: (_) {}),
-    ));
-    bool answered(Finder f) =>
-        tester.widget<GuideSpot>(find.ancestor(of: f, matching: find.byType(GuideSpot)).last).on;
-    final height = find.byKey(const Key('onboarding.height'));
-    expect(answered(find.text('Ciao!')), isTrue);
-    for (final f in [find.text('Donna'), height]) {
-      expect(answered(f), isFalse);
-    }
-    await tester.tap(find.text('Donna'));
+    tester.semantics.tap(find.semantics.byLabel('giovedì'));
     await tester.pump();
-    expect(answered(find.text('Donna')), isTrue);
-    expect(answered(height), isFalse);
-    // The height waits for the units.
-    await tester.tap(find.text('kg · cm'));
-    await tester.pump();
-    await tester.enterText(height, '178');
-    await tester.pump();
-    expect(answered(height), isTrue);
-  });
-
-  testWidgets('nothing is chosen in advance, and gender and units are needed', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3600);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    Profile? result;
-    await tester.pumpWidget(MaterialApp(
-      locale: testLocale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: buildStillsetTheme(),
-      home: OnboardingScreen(onDone: (p) => result = p),
-    ));
-    for (final c in tester.widgetList<SegmentedChoice<Sex>>(find.byType(SegmentedChoice<Sex>))) {
-      expect(c.selected, isNull);
-    }
-    expect(tester.widget<SegmentedChoice<UnitSystem>>(find.byType(SegmentedChoice<UnitSystem>)).selected, isNull);
-
-    TextField field(String name) => tester.widget(find.byKey(Key('onboarding.$name')));
-    expect(field('height').enabled, isFalse, reason: 'a number means nothing before its unit');
-    expect(field('weight').enabled, isFalse);
-    await tester.tap(find.text('lb · in'));
-    await tester.pump();
-    expect(field('height').enabled, isTrue);
-    expect(field('weight').enabled, isTrue);
-
-    await tester.enterText(find.byKey(const Key('onboarding.height')), '70');
-    await tester.enterText(find.byKey(const Key('onboarding.weight')), '165');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump();
-    expect(find.byKey(const Key('onboarding.halo.gender')), findsOneWidget, reason: 'still open');
-    await tester.tap(find.text('Inizia'));
-    expect(result, isNull);
-    await tester.tap(find.text('Donna'));
-    await tester.pump();
-    expect(find.byKey(const Key('onboarding.halo.birthYear')), findsOneWidget);
-    await tester.tap(find.text('Inizia'));
-    expect(result, isNull, reason: 'the year of birth is needed too');
-    await pickBirthYear(tester);
-    await tester.tap(find.text('Inizia'));
-    expect(result!.birthDate, birthDate);
-    expect(result!.sex, Sex.female);
-    expect(result!.units, UnitSystem.imperial);
-  });
-
-  testWidgets('without the tutorial there is no halo and no shade, and all is needed as well', (tester) async {
-    tester.view.physicalSize = const Size(1080, 3600);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    Profile? result;
-    await tester.pumpWidget(MaterialApp(
-      locale: testLocale,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: buildStillsetTheme(),
-      home: OnboardingScreen(guided: false, onDone: (p) => result = p),
-    ));
-    await tester.pumpAndSettle();
-    expect(tester.widgetList<PulsingHalo>(find.byType(PulsingHalo)).any((h) => h.lit), isFalse);
-    expect(find.byKey(const Key('guide.veil')), paintsNothing);
-    expect(find.text('Salta'), findsNothing);
-    await tester.tap(find.text('Inizia'));
-    expect(result, isNull);
+    expect(chosen, {3});
+    semantics.dispose();
   });
 }

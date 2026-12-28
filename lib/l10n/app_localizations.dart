@@ -274,7 +274,7 @@ abstract class AppLocalizations {
   /// No description provided for @tutorialIntroBody.
   ///
   /// In it, this message translates to:
-  /// **'Un breve tutorial: tocca ciò che si illumina e prepari la tua prima routine.'**
+  /// **'Prepari la tua prima routine, un passo alla volta.'**
   String get tutorialIntroBody;
 
   /// No description provided for @tutorialIntroStart.
@@ -336,6 +336,120 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'I dati servono a stimare le calorie e restano sul tuo telefono.'**
   String get onboardingBody;
+
+  /// No description provided for @yourGender.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo genere'**
+  String get yourGender;
+
+  /// No description provided for @yourUnits.
+  ///
+  /// In it, this message translates to:
+  /// **'Come misuri?'**
+  String get yourUnits;
+
+  /// No description provided for @yourUnitsBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Potrai cambiare idea in Profilo.'**
+  String get yourUnitsBody;
+
+  /// No description provided for @yourHeight.
+  ///
+  /// In it, this message translates to:
+  /// **'La tua altezza'**
+  String get yourHeight;
+
+  /// No description provided for @yourHeightBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Gira il cerchio con il dito.'**
+  String get yourHeightBody;
+
+  /// No description provided for @yourWeight.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo peso'**
+  String get yourWeight;
+
+  /// No description provided for @yourWeightBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Gira ancora. Con − e + aggiusti i decimali.'**
+  String get yourWeightBody;
+
+  /// No description provided for @yourBirthYear.
+  ///
+  /// In it, this message translates to:
+  /// **'Il tuo anno di nascita'**
+  String get yourBirthYear;
+
+  /// No description provided for @yourBirthYearBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Basta l\'anno.'**
+  String get yourBirthYearBody;
+
+  /// No description provided for @turnTheRing.
+  ///
+  /// In it, this message translates to:
+  /// **'Gira il cerchio'**
+  String get turnTheRing;
+
+  /// No description provided for @firstDaysTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Quando ti alleni?'**
+  String get firstDaysTitle;
+
+  /// No description provided for @firstDaysBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca i giorni sul cerchio. Puoi cambiarli quando vuoi.'**
+  String get firstDaysBody;
+
+  /// No description provided for @daysWord.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{giorno} other{giorni}}'**
+  String daysWord(int count);
+
+  /// No description provided for @firstExercisesTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Scegli gli esercizi'**
+  String get firstExercisesTitle;
+
+  /// No description provided for @firstRoutineTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'La tua prima routine'**
+  String get firstRoutineTitle;
+
+  /// No description provided for @firstRoutineBody.
+  ///
+  /// In it, this message translates to:
+  /// **'Dalle un nome, o lascia questo.'**
+  String get firstRoutineBody;
+
+  /// No description provided for @myRoutine.
+  ///
+  /// In it, this message translates to:
+  /// **'La mia routine'**
+  String get myRoutine;
+
+  /// No description provided for @goOn.
+  ///
+  /// In it, this message translates to:
+  /// **'Avanti'**
+  String get goOn;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In it, this message translates to:
+  /// **'Passo {step} di {total}'**
+  String stepOf(int step, int total);
 
   /// No description provided for @name.
   ///

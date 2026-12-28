@@ -281,7 +281,6 @@ class NumberField extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     required this.action,
-    this.halo = _plain,
   });
 
   final Key fieldKey;
@@ -294,11 +293,6 @@ class NumberField extends StatelessWidget {
   final FocusNode focusNode;
   final TextInputAction action;
 
-  /// Puts the halo around the field alone, not its label.
-  final Widget Function(Widget field) halo;
-
-  static Widget _plain(Widget field) => field;
-
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -306,8 +300,7 @@ class NumberField extends StatelessWidget {
       children: [
         SectionLabel(label),
         const SizedBox(height: 8),
-        halo(
-          Opacity(
+        Opacity(
             opacity: suffix == null ? 0.4 : 1,
             child: TextField(
               key: fieldKey,
@@ -324,7 +317,6 @@ class NumberField extends StatelessWidget {
               ),
             ),
           ),
-        ),
       ],
     );
   }

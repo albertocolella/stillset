@@ -21,7 +21,6 @@ import '../workout/beeper.dart';
 import '../widgets/backup_actions.dart';
 import '../widgets/color_set_row.dart';
 import '../widgets/common.dart';
-import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
 import '../widgets/hold_button.dart';
 import '../widgets/wordmark.dart';
@@ -59,11 +58,10 @@ class ProfileScreen extends StatelessWidget {
   /// "Metti in pausa" was held.
   final VoidCallback? onPaused;
 
-  /// Nothing to pause without a weekly plan, nor during the first steps.
+  /// Nothing to pause without a weekly plan.
   bool _canPause(BuildContext context) {
     final week = AppScope.of(context).weekPlan;
     return week.pauseOn(clock()) == null &&
-        !GuideScope.running(context) &&
         [for (var d = 1; d <= 7; d++) week.forWeekday(d)].any((p) => !p.isRest);
   }
 

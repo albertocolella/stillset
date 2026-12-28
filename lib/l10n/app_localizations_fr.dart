@@ -108,8 +108,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tutorialIntroTitle => 'Je te montre les premiers pas';
 
   @override
-  String get tutorialIntroBody =>
-      'Un court tutoriel : touche ce qui s\'allume et prépare ta première routine.';
+  String get tutorialIntroBody => 'Tu prépares ta première routine, pas à pas.';
 
   @override
   String get tutorialIntroStart => 'Montre-moi';
@@ -144,6 +143,76 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get onboardingBody =>
       'Les données servent à estimer les calories et restent sur ton téléphone.';
+
+  @override
+  String get yourGender => 'Ton genre';
+
+  @override
+  String get yourUnits => 'Quelles unités ?';
+
+  @override
+  String get yourUnitsBody => 'Tu pourras changer d\'avis dans Profil.';
+
+  @override
+  String get yourHeight => 'Ta taille';
+
+  @override
+  String get yourHeightBody => 'Tourne le cercle avec le doigt.';
+
+  @override
+  String get yourWeight => 'Ton poids';
+
+  @override
+  String get yourWeightBody =>
+      'Tourne encore. Avec − et + tu ajustes les décimales.';
+
+  @override
+  String get yourBirthYear => 'Ton année de naissance';
+
+  @override
+  String get yourBirthYearBody => 'L\'année suffit.';
+
+  @override
+  String get turnTheRing => 'Tourne le cercle';
+
+  @override
+  String get firstDaysTitle => 'Quand t\'entraînes-tu ?';
+
+  @override
+  String get firstDaysBody =>
+      'Touche les jours sur le cercle. Tu peux les changer quand tu veux.';
+
+  @override
+  String daysWord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'jours',
+      one: 'jour',
+      zero: 'jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get firstExercisesTitle => 'Choisis les exercices';
+
+  @override
+  String get firstRoutineTitle => 'Ta première routine';
+
+  @override
+  String get firstRoutineBody => 'Donne-lui un nom, ou garde celui-ci.';
+
+  @override
+  String get myRoutine => 'Ma routine';
+
+  @override
+  String get goOn => 'Suivant';
+
+  @override
+  String stepOf(int step, int total) {
+    return 'Étape $step sur $total';
+  }
 
   @override
   String get name => 'Prénom';

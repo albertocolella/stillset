@@ -4,7 +4,6 @@ import '../models/exercise.dart';
 import '../theme/stillset_theme.dart';
 import 'common.dart';
 import 'exercise_placeholder.dart';
-import 'first_run_guide.dart';
 import 'format.dart';
 
 /// The filters of the exercise list, side by side. Each is as wide as its
@@ -39,7 +38,7 @@ class FilterButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = count > 0;
-    final color = active ? GuideScope.chosen(context) : StillsetColors.textPrimary;
+    final color = active ? StillsetColors.work : StillsetColors.textPrimary;
     return Semantics(
       button: true,
       selected: active,

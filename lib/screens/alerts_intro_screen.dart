@@ -2,13 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../theme/stillset_theme.dart';
+import '../widgets/above_ring.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
+import '../widgets/ring_page.dart';
 import '../widgets/wordmark.dart';
 import '../workout/alert_permissions.dart';
 
 /// Says what the workout's notifications are for before Android asks. Shown
-/// before the first questions and, to someone who skipped it there, once more
+/// after the first questions and, to someone who skipped it there, once more
 /// on coming back to a workout left while a timer ran: the moment an alert
 /// would have helped. "Attiva" asks for all that is missing, one after the
 /// other: Android has no single request for notifications and exact alarms.
@@ -46,96 +48,46 @@ class _AlertsIntroScreenState extends State<AlertsIntroScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final bodyStyle = TextStyle(fontSize: 16, height: 1.5, color: StillsetColors.textSecondary);
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 28, 20, 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Align(alignment: Alignment.centerLeft, child: StillsetWordmark(size: 22)),
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const _Example(),
-                        const SizedBox(height: 36),
-                        Text(l.alertsIntroTitle, style: StillsetFonts.heading(32)),
-                        const SizedBox(height: 10),
-                        Text(l.alertsIntroBody, style: bodyStyle),
-                        if (widget.missing.contains(AlertPermission.exactAlarms)) ...[
-                          const SizedBox(height: 10),
-                          Text(l.alertsIntroExact, style: bodyStyle),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              GradientButton(
-                key: const Key('alerts.allow'),
-                label: l.alertsIntroAllow,
-                onPressed: _busy ? null : _allow,
-              ),
-              const SizedBox(height: 6),
-              TextButton(
-                key: const Key('alerts.skip'),
-                onPressed: _busy ? null : widget.onDone,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(widget.skipLabel?.call(l) ?? l.notNow, style: TextStyle(fontSize: 16, color: StillsetColors.textSecondary)),
-                ),
-              ),
-            ],
-          ),
-        ),
+    return RingPage(
+      head: const Align(alignment: Alignment.centerLeft, child: StillsetWordmark(size: 22)),
+      title: l.alertsIntroTitle,
+      body: l.alertsIntroBody,
+      ring: (context, width) => FillingRing(
+        progress: 1,
+        colors: StillsetColors.set.rest,
+        child: Icon(Icons.notifications_rounded, size: width * .26, color: StillsetColors.rest),
       ),
-    );
-  }
-}
-
-/// A notification like the ones the workout sends.
-class _Example extends StatelessWidget {
-  const _Example();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    return ExcludeSemantics(
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: StillsetColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: StillsetColors.border),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: StillsetColors.background),
-              child: const Icon(Icons.notifications_none_rounded, size: 22, color: StillsetColors.textPrimary),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Goblet squat', style: StillsetFonts.weight(const TextStyle(fontSize: 16), FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(
-                    '${l.setOfLong(2, 4)} · ${l.alertWorkBody.toLowerCase()}',
-                    style: TextStyle(fontSize: 14, color: StillsetColors.textSecondary),
-                  ),
-                ],
+      below: widget.missing.contains(AlertPermission.exactAlarms)
+          ? Padding(
+              padding: const EdgeInsets.only(top: 14),
+              child: Text(
+                l.alertsIntroExact,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 14, height: 1.4, color: StillsetColors.textSecondary),
+              ),
+            )
+          : null,
+      bottom: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GradientButton(
+            key: const Key('alerts.allow'),
+            label: l.alertsIntroAllow,
+            onPressed: _busy ? null : _allow,
+          ),
+          const SizedBox(height: 6),
+          TextButton(
+            key: const Key('alerts.skip'),
+            onPressed: _busy ? null : widget.onDone,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(
+                widget.skipLabel?.call(l) ?? l.notNow,
+                style: TextStyle(fontSize: 16, color: StillsetColors.textSecondary),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

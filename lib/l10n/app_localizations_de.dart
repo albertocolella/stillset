@@ -109,7 +109,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tutorialIntroBody =>
-      'Ein kurzes Tutorial: Tippe auf das, was aufleuchtet, und erstelle deine erste Routine.';
+      'Du stellst deine erste Routine zusammen, Schritt für Schritt.';
 
   @override
   String get tutorialIntroStart => 'Zeig mir, wie';
@@ -144,6 +144,75 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get onboardingBody =>
       'Mit den Daten werden die Kalorien geschätzt. Sie bleiben auf deinem Handy.';
+
+  @override
+  String get yourGender => 'Dein Geschlecht';
+
+  @override
+  String get yourUnits => 'Wie misst du?';
+
+  @override
+  String get yourUnitsBody => 'Du kannst es im Profil ändern.';
+
+  @override
+  String get yourHeight => 'Deine Größe';
+
+  @override
+  String get yourHeightBody => 'Dreh den Kreis mit dem Finger.';
+
+  @override
+  String get yourWeight => 'Dein Gewicht';
+
+  @override
+  String get yourWeightBody =>
+      'Dreh weiter. Mit − und + stellst du die Dezimalen ein.';
+
+  @override
+  String get yourBirthYear => 'Dein Geburtsjahr';
+
+  @override
+  String get yourBirthYearBody => 'Das Jahr reicht.';
+
+  @override
+  String get turnTheRing => 'Dreh den Kreis';
+
+  @override
+  String get firstDaysTitle => 'Wann trainierst du?';
+
+  @override
+  String get firstDaysBody =>
+      'Tippe die Tage im Kreis an. Du kannst sie jederzeit ändern.';
+
+  @override
+  String daysWord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tage',
+      one: 'Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get firstExercisesTitle => 'Wähle die Übungen';
+
+  @override
+  String get firstRoutineTitle => 'Deine erste Routine';
+
+  @override
+  String get firstRoutineBody => 'Gib ihr einen Namen oder lass diesen.';
+
+  @override
+  String get myRoutine => 'Meine Routine';
+
+  @override
+  String get goOn => 'Weiter';
+
+  @override
+  String stepOf(int step, int total) {
+    return 'Schritt $step von $total';
+  }
 
   @override
   String get name => 'Name';

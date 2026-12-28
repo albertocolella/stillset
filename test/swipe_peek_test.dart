@@ -10,8 +10,6 @@ import 'package:stillset/models/routine.dart';
 import 'package:stillset/screens/exercise_config_screen.dart';
 import 'package:stillset/screens/routine_editor_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
-import 'package:stillset/widgets/first_run_guide.dart';
-import 'package:stillset/widgets/guide_veil.dart';
 import 'package:stillset/widgets/swipe_peek.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
@@ -44,24 +42,21 @@ void main() {
         units: UnitSystem.metric,
       );
 
-  Future<void> open(WidgetTester tester, {FirstRunGuide? guide, bool still = false}) => tester.pumpWidget(
-        GuideScope(
-          guide: guide ?? FirstRunGuide(),
-          child: AppScope(
-            state: state,
-            child: MaterialApp(
-              // A new screen each time, as when it is opened again.
-              key: UniqueKey(),
-              locale: testLocale,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              theme: buildStillsetTheme(),
-              builder: (context, child) =>
-                  MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: still), child: child!),
-              home: screen,
-            ),
+  Future<void> open(WidgetTester tester, {bool still = false}) => tester.pumpWidget(
+        AppScope(
+          state: state,
+          child: MaterialApp(
+            // A new screen each time, as when it is opened again.
+            key: UniqueKey(),
+            locale: testLocale,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: buildStillsetTheme(),
+            builder: (context, child) =>
+                MediaQuery(data: MediaQuery.of(context).copyWith(disableAnimations: still), child: child!),
+            home: screen,
           ),
-        ),
+          ),
       );
 
   /// The furthest to the left [target] goes in the next three seconds.
@@ -149,36 +144,6 @@ void main() {
     await tester.pumpAndSettle();
     await open(tester);
     expect(await furthest(tester, set0), 0);
-  });
-
-  testWidgets('the first-run guide does not hold the sets back', (tester) async {
-    for (final step in [GuideStep.setRow, GuideStep.configDone]) {
-      screen = config();
-      await open(tester, guide: FirstRunGuide()..resume(step));
-      expect(await furthest(tester, set0), closeTo(SwipePeek.distance, 0.1));
-    }
-  });
-
-  testWidgets('during the guide the first exercise slides only while it is lit', (tester) async {
-    screen = editor();
-    final guide = FirstRunGuide()..resume(GuideStep.addExercise);
-    await open(tester, guide: guide);
-    expect(await furthest(tester, row0), 0);
-    guide.tap(GuideStep.pickExercises);
-    await tester.pump();
-    expect(guide.step, GuideStep.exerciseRow);
-    expect(await furthest(tester, row0), closeTo(SwipePeek.distance, 0.1));
-  });
-
-  testWidgets('the exercises are lit and show it while "Salva" is lit too', (tester) async {
-    screen = editor();
-    await open(tester, guide: FirstRunGuide()..resume(GuideStep.saveRoutine));
-    await tester.pump();
-    final lit = tester.widgetList<GuideSpot>(
-      find.ancestor(of: find.byType(SwipePeek), matching: find.byType(GuideSpot)),
-    );
-    expect(lit.map((s) => s.on), [true, true]);
-    expect(await furthest(tester, row0), closeTo(SwipePeek.distance, 0.1));
   });
 
   testWidgets('a tap before it moves only puts it off', (tester) async {

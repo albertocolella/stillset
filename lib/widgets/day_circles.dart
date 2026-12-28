@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
 import 'common.dart';
-import 'first_run_guide.dart';
 import 'format.dart';
 
 /// "Giorni", L M M G V S D: the weekdays of a routine.
@@ -60,9 +59,8 @@ class DayCircles extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    // During the guide lime is only for what to tap.
                     color: switch (lit) {
-                      true => GuideScope.running(context) ? StillsetColors.textPrimary : StillsetColors.work,
+                      true => StillsetColors.work,
                       false => StillsetColors.surface,
                     },
                     border: lit ? null : Border.all(color: StillsetColors.border, width: 2),
