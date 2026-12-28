@@ -14,6 +14,7 @@ import 'package:stillset/screens/onboarding_screen.dart';
 import 'package:stillset/workout/alert_permissions.dart';
 
 import 'alert_permissions_test.dart' show FakePermissions;
+import 'first_turn_test.dart' show turnFirstRing;
 import 'routine_flow_test.dart' show MemoryStore;
 
 /// Android's back during the tutorial.
@@ -47,6 +48,12 @@ void main() {
 
   Future<void> tap(WidgetTester tester, Finder f) async {
     await tester.tap(f);
+    await tester.pumpAndSettle();
+  }
+
+  /// Goes once around the ring of the first screen.
+  Future<void> begin(WidgetTester tester) async {
+    await turnFirstRing(tester, 0, 360);
     await tester.pumpAndSettle();
   }
 
@@ -86,7 +93,7 @@ void main() {
 
   testWidgets('back asks, and leaving keeps the page; from then on back goes a step back', (tester) async {
     await open(tester);
-    await tap(tester, start);
+    await begin(tester);
     expect(closesApp(tester), isFalse);
     await tester.tap(find.text('Uomo'));
     await tester.pump(const Duration(milliseconds: 300));
@@ -112,7 +119,7 @@ void main() {
 
   testWidgets('the arrow at the top goes back without asking', (tester) async {
     await open(tester);
-    await tap(tester, start);
+    await begin(tester);
     await tap(tester, find.byKey(const Key('onboarding.back')));
     expect(leave, findsNothing);
     expect(start, findsOneWidget);
@@ -132,7 +139,7 @@ void main() {
 
   testWidgets('left while making the routine, it goes on to Settimana with what was said', (tester) async {
     final store = await open(tester);
-    await tap(tester, start);
+    await begin(tester);
     await aboutMe(tester);
     expect(find.text('Quando ti alleni?'), findsOneWidget);
     await back(tester);
@@ -146,7 +153,7 @@ void main() {
 
   testWidgets('back closes what is open over a question', (tester) async {
     await open(tester);
-    await tap(tester, start);
+    await begin(tester);
     for (final text in ['Uomo', 'kg · cm']) {
       await tester.tap(find.text(text));
       await tester.pump(const Duration(milliseconds: 300));
@@ -165,7 +172,7 @@ void main() {
 
   testWidgets('the first routine is on its days in Settimana', (tester) async {
     await open(tester);
-    await tap(tester, start);
+    await begin(tester);
     questions(tester).onDone((
       profile: answers.profile,
       routine: Routine(id: 'r', name: 'Gambe', exercises: const []),
@@ -181,7 +188,7 @@ void main() {
   testWidgets('the alerts come last and can be skipped', (tester) async {
     final permissions = FakePermissions(AlertPermission.values.toSet());
     final store = await open(tester, permissions: permissions);
-    await tap(tester, start);
+    await begin(tester);
     questions(tester).onDone(answers);
     await tester.pumpAndSettle();
     expect(find.byType(AlertsIntroScreen), findsOneWidget);
@@ -197,7 +204,7 @@ void main() {
   testWidgets('"Attiva" asks Android for both, and a workout asks no more', (tester) async {
     final permissions = FakePermissions(AlertPermission.values.toSet());
     await open(tester, permissions: permissions);
-    await tap(tester, start);
+    await begin(tester);
     questions(tester).onDone(answers);
     await tester.pumpAndSettle();
     await tap(tester, find.byKey(const Key('alerts.allow')));

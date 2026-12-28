@@ -19,7 +19,7 @@ class RingPage extends StatelessWidget {
     required this.ring,
     this.ringExtra = 0,
     this.below,
-    required this.bottom,
+    this.bottom,
   });
 
   /// The row at the top.
@@ -32,8 +32,9 @@ class RingPage extends StatelessWidget {
   final double ringExtra;
   final Widget? below;
 
-  /// Its room is kept also while it is empty, so that nothing moves.
-  final Widget bottom;
+  /// Its room is kept also while it is empty, so that nothing moves; null
+  /// where there is never a button.
+  final Widget? bottom;
 
   static const padding = EdgeInsets.fromLTRB(20, HomeTabs.top, 20, 0);
 
@@ -89,7 +90,7 @@ class RingPage extends StatelessWidget {
                 },
               ),
             ),
-            Padding(
+            if (bottom != null) Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 56), child: bottom),
             ),

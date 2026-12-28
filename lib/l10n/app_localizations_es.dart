@@ -111,7 +111,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tutorialIntroTitle => 'Te muestro los primeros pasos';
 
   @override
-  String get tutorialIntroBody => 'Preparas tu primera rutina, paso a paso.';
+  String get tutorialIntroTurn => 'Da una vuelta al círculo para empezar.';
 
   @override
   String get tutorialIntroStart => 'Muéstrame';
@@ -138,9 +138,6 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get alertsLateNote =>
       'Los avisos del entrenamiento pueden llegar tarde. Permite «Alarmas y recordatorios».';
-
-  @override
-  String get onboardingTitle => '¡Hola!';
 
   @override
   String get onboardingBody =>
