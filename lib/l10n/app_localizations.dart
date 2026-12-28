@@ -223,12 +223,6 @@ abstract class AppLocalizations {
   /// **'Settimana'**
   String get tabWeek;
 
-  /// No description provided for @tabRoutines.
-  ///
-  /// In it, this message translates to:
-  /// **'Routine'**
-  String get tabRoutines;
-
   /// No description provided for @tabHistory.
   ///
   /// In it, this message translates to:
@@ -433,23 +427,11 @@ abstract class AppLocalizations {
   /// **'Peso'**
   String get weight;
 
-  /// No description provided for @weekTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Settimana'**
-  String get weekTitle;
-
   /// No description provided for @thisWeek.
   ///
   /// In it, this message translates to:
   /// **'Questa settimana'**
   String get thisWeek;
-
-  /// No description provided for @tapToChange.
-  ///
-  /// In it, this message translates to:
-  /// **'tocca per cambiare'**
-  String get tapToChange;
 
   /// No description provided for @today.
   ///
@@ -457,17 +439,101 @@ abstract class AppLocalizations {
   /// **'Oggi'**
   String get today;
 
+  /// No description provided for @changeDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambia le routine di {day}'**
+  String changeDay(String day);
+
+  /// No description provided for @addToDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi una routine a {day}'**
+  String addToDay(String day);
+
+  /// No description provided for @whatOnDay.
+  ///
+  /// In it, this message translates to:
+  /// **'Cosa fai di {day}?'**
+  String whatOnDay(String day);
+
+  /// No description provided for @editDayHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca + per aggiungere, − per togliere.'**
+  String get editDayHint;
+
+  /// No description provided for @finishEditing.
+  ///
+  /// In it, this message translates to:
+  /// **'Fine'**
+  String get finishEditing;
+
+  /// No description provided for @everyWeekday.
+  ///
+  /// In it, this message translates to:
+  /// **'Ogni {day}'**
+  String everyWeekday(String day);
+
+  /// No description provided for @backToToday.
+  ///
+  /// In it, this message translates to:
+  /// **'Torna a oggi'**
+  String get backToToday;
+
+  /// No description provided for @fromNextWeek.
+  ///
+  /// In it, this message translates to:
+  /// **'Vale dalla prossima settimana.'**
+  String get fromNextWeek;
+
+  /// No description provided for @changesUndone.
+  ///
+  /// In it, this message translates to:
+  /// **'Modifiche annullate'**
+  String get changesUndone;
+
+  /// No description provided for @addNamed.
+  ///
+  /// In it, this message translates to:
+  /// **'Aggiungi {name}'**
+  String addNamed(String name);
+
+  /// No description provided for @removeNamed.
+  ///
+  /// In it, this message translates to:
+  /// **'Togli {name}'**
+  String removeNamed(String name);
+
+  /// No description provided for @routineDays.
+  ///
+  /// In it, this message translates to:
+  /// **'Giorni'**
+  String get routineDays;
+
+  /// No description provided for @oneWorkout.
+  ///
+  /// In it, this message translates to:
+  /// **'Un solo allenamento'**
+  String get oneWorkout;
+
+  /// No description provided for @separateWorkouts.
+  ///
+  /// In it, this message translates to:
+  /// **'Allenamenti separati'**
+  String get separateWorkouts;
+
+  /// No description provided for @minutesWord.
+  ///
+  /// In it, this message translates to:
+  /// **'minuti'**
+  String get minutesWord;
+
   /// No description provided for @nothingPlanned.
   ///
   /// In it, this message translates to:
-  /// **'Niente in programma. Tocca un giorno qui sotto per assegnare una routine.'**
+  /// **'Niente in programma.'**
   String get nothingPlanned;
-
-  /// No description provided for @allDone.
-  ///
-  /// In it, this message translates to:
-  /// **'Tutto fatto'**
-  String get allDone;
 
   /// No description provided for @sessionOf.
   ///
@@ -487,35 +553,11 @@ abstract class AppLocalizations {
   /// **'solo questa settimana'**
   String get thisWeekOnlyTag;
 
-  /// No description provided for @assignTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Assegna routine'**
-  String get assignTitle;
-
-  /// No description provided for @assignHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Scegli una o più routine, nell\'ordine in cui le farai'**
-  String get assignHint;
-
-  /// No description provided for @noRoutine.
-  ///
-  /// In it, this message translates to:
-  /// **'nessuna routine'**
-  String get noRoutine;
-
   /// No description provided for @sessions.
   ///
   /// In it, this message translates to:
   /// **'Sessioni'**
   String get sessions;
-
-  /// No description provided for @linkedHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Le routine collegate partono una dopo l\'altra come un unico allenamento.'**
-  String get linkedHint;
 
   /// No description provided for @linkToNext.
   ///
@@ -523,23 +565,11 @@ abstract class AppLocalizations {
   /// **'Collega al successivo'**
   String get linkToNext;
 
-  /// No description provided for @appliesTo.
-  ///
-  /// In it, this message translates to:
-  /// **'Vale per'**
-  String get appliesTo;
-
   /// No description provided for @thisWeekOnly.
   ///
   /// In it, this message translates to:
   /// **'Solo questa settimana'**
   String get thisWeekOnly;
-
-  /// No description provided for @everyWeek.
-  ///
-  /// In it, this message translates to:
-  /// **'Ogni settimana'**
-  String get everyWeek;
 
   /// No description provided for @allDays.
   ///
@@ -547,70 +577,16 @@ abstract class AppLocalizations {
   /// **'Tutti i giorni'**
   String get allDays;
 
-  /// No description provided for @onlyDay.
-  ///
-  /// In it, this message translates to:
-  /// **'Solo {day}'**
-  String onlyDay(String day);
-
-  /// No description provided for @saveOnDays.
-  ///
-  /// In it, this message translates to:
-  /// **'Salva su {count} giorni'**
-  String saveOnDays(int count);
-
-  /// No description provided for @daysAdded.
-  ///
-  /// In it, this message translates to:
-  /// **'Si aggiunge'**
-  String get daysAdded;
-
-  /// No description provided for @daysThen.
-  ///
-  /// In it, this message translates to:
-  /// **'{before}, poi {added}'**
-  String daysThen(String before, String added);
-
-  /// No description provided for @daysRemoved.
-  ///
-  /// In it, this message translates to:
-  /// **'Salvando togli'**
-  String get daysRemoved;
-
   /// No description provided for @daysKept.
   ///
   /// In it, this message translates to:
   /// **'Questa settimana resta'**
   String get daysKept;
 
-  /// No description provided for @thisWeekOnlyNote.
-  ///
-  /// In it, this message translates to:
-  /// **'Solo {date}. Dalla settimana dopo torna: {plan}.'**
-  String thisWeekOnlyNote(String date, String plan);
-
-  /// No description provided for @reminderManyDays.
-  ///
-  /// In it, this message translates to:
-  /// **'In tutti i giorni accesi, solo se non ti sei ancora allenato'**
-  String get reminderManyDays;
-
-  /// No description provided for @reminderKept.
-  ///
-  /// In it, this message translates to:
-  /// **'{day} resta alle {time}'**
-  String reminderKept(String day, String time);
-
-  /// No description provided for @routinesTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Routine'**
-  String get routinesTitle;
-
   /// No description provided for @noRoutines.
   ///
   /// In it, this message translates to:
-  /// **'Ancora nessuna routine.\nCreane una e poi assegnala ai giorni della settimana.'**
+  /// **'Crea la prima routine e scegli i giorni in cui farla.'**
   String get noRoutines;
 
   /// No description provided for @warmUpTag.
@@ -3498,12 +3474,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Pro di prova disattivata'**
   String get testProOff;
-
-  /// No description provided for @reminderSection.
-  ///
-  /// In it, this message translates to:
-  /// **'Promemoria'**
-  String get reminderSection;
 
   /// No description provided for @reminderRemindAt.
   ///

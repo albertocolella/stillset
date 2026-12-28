@@ -7,7 +7,7 @@ import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
 import 'package:stillset/models/week_plan.dart';
-import 'package:stillset/screens/assign_day_screen.dart';
+import 'package:stillset/screens/week_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
 import 'package:stillset/workout/reminders.dart';
 import 'package:stillset/workout/session_log.dart';
@@ -73,15 +73,17 @@ void main() {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: buildStillsetTheme(),
-        home: AssignDayScreen(date: day, units: UnitSystem.metric, reminders: reminders),
+        home: Scaffold(body: WeekScreen(today: day, units: UnitSystem.metric, reminders: reminders)),
       ),
     ));
-    await tester.scrollUntilVisible(find.byKey(const Key('assign.reminder')), 200);
-    await tester.tap(find.byKey(const Key('assign.reminder')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('week.edit')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('week.reminder')));
     await tester.pump();
     expect(reminders.asked, 1);
     expect(find.text('18:00'), findsOneWidget);
-    await tester.tap(find.byKey(const Key('assign.save')));
+    await tester.tap(find.byKey(const Key('week.done')));
     await tester.pumpAndSettle();
     expect(state.weekPlan.forDate(day).reminder, 18 * 60);
     expect(state.weekPlan.forDate(day.add(const Duration(days: 7))).reminder, 18 * 60, reason: 'every Tuesday');

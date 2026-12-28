@@ -11,6 +11,7 @@ import '../models/profile.dart';
 import '../models/routine.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/day_circles.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/guide_veil.dart';
@@ -25,10 +26,13 @@ import '../workout/workout_engine.dart';
 /// Create or change a routine: name, rests, the "Pronto" countdown and the
 /// exercises in order. Nothing is saved until "Salva".
 class RoutineEditorScreen extends StatefulWidget {
-  const RoutineEditorScreen({super.key, this.routine, required this.units});
+  const RoutineEditorScreen({super.key, this.routine, this.days = const {}, required this.units});
 
   /// The routine to change, or null for a new one.
   final Routine? routine;
+
+  /// The weekdays a new routine starts with.
+  final Set<int> days;
   final UnitSystem units;
 
   @override
@@ -80,6 +84,18 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
 
   bool _dirty = false;
 
+  /// The weekdays it is on; null until they are changed.
+  Set<int>? _chosenDays;
+
+  Set<int> _days(AppState state) =>
+      _chosenDays ??
+      (_isNew
+          ? widget.days
+          : {
+              for (var d = 1; d <= 7; d++)
+                if (state.weekPlan.forWeekday(d).routineIds.contains(_draft.id)) d,
+            });
+
   /// The rests, the countdown, the rounds and the warm-up are folded away
   /// each time the screen opens: most of the time one comes for the exercises.
   bool _optionsOpen = false;
@@ -101,6 +117,20 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
     _dirty = true;
   });
 
+  /// The days changed here that have a one-off change this week, which stays.
+  List<int> get _keptThisWeek {
+    final chosen = _chosenDays;
+    if (chosen == null) return const [];
+    final week = AppScope.of(context).weekPlan;
+    final now = DateTime.now();
+    return [
+      for (var d = 1; d <= 7; d++)
+        if (week.forWeekday(d).routineIds.contains(_draft.id) != chosen.contains(d) &&
+            week.hasOverride(DateUtils.addDaysToDate(now, d - now.weekday)))
+          d,
+    ];
+  }
+
   @override
   void dispose() {
     // "Esercizio tolto" belongs to this screen: it goes with it.
@@ -116,7 +146,8 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
 
   Future<void> _save() async {
     final routine = _draft.copyWith(name: _name.text.trim());
-    await AppScope.of(context).saveRoutine(routine);
+    final state = AppScope.of(context);
+    await state.saveRoutine(routine, days: _days(state));
     if (mounted) Navigator.of(context).pop(routine);
   }
 
@@ -390,7 +421,20 @@ class _RoutineEditorScreenState extends State<RoutineEditorScreen>
                 ),
               ),
               ])),
-              const SizedBox(height: 20),
+              const SizedBox(height: 10),
+              DayCircles(
+                days: _days(AppScope.of(context)),
+                onChanged: (days) => setState(() {
+                  _chosenDays = days;
+                  _dirty = true;
+                }),
+              ),
+              if (_keptThisWeek case final kept when kept.isNotEmpty)
+                Text(
+                  '${l.daysKept}: ${kept.map(fmt.weekday).join(', ')}',
+                  style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
+                ),
+              const SizedBox(height: 12),
               _OptionsHeader(
                 key: const Key('routine.options'),
                 open: _optionsOpen,

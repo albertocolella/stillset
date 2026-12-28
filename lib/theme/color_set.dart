@@ -4,10 +4,10 @@ import 'dart:ui' show Color;
 /// cards on it, and the greys of the texts, tinted alike.
 enum Ground {
   night(
-    background: Color(0xFF07131E),
-    surface: Color(0xFF102332),
-    raised: Color(0xFF183449),
-    border: Color(0xFF1F3F56),
+    background: Color(0xFF02070C),
+    surface: Color(0xFF08141F),
+    raised: Color(0xFF102433),
+    border: Color(0xFF172F41),
     textSoft: Color(0xFFD3DBE2),
     textSecondary: Color(0xFFB8C5D0),
     textTertiary: Color(0xFFA2B1BD),
@@ -71,8 +71,8 @@ enum ColorSet {
     rest: [Color(0xFFDCCBFF), Color(0xFFB69FFF), Color(0xFF7B5CFF)],
     accent: Color(0xFF58CBFF),
     button: [Color(0xFF3DBBFA), Color(0xFF1C9CE6)],
-    workLight: [Color(0xFF072F4A), Color(0xFF06263B), Color(0xFF081A29)],
-    restLight: [Color(0xFF2C2443), Color(0xFF221D34), Color(0xFF191624)],
+    workLight: [Color(0xFF05253C), Color(0xFF041A29), Color(0xFF030C14)],
+    restLight: [Color(0xFF231B38), Color(0xFF181426), Color(0xFF0B0A12)],
     history: [Color(0xFF23577A), Color(0xFF3789B8)],
     danger: Color(0xFFFF7A7A),
   ),

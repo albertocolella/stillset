@@ -44,7 +44,6 @@
     }
   },
   "tabWeek": "Settimana",
-  "tabRoutines": "Routine",
   "tabHistory": "Storico",
   "tabProfile": "Profilo",
   "alertsIntroTitle": "Ti avviso quando tocca a te",
@@ -79,12 +78,66 @@
   "units": "Unità di misura",
   "height": "Altezza",
   "weight": "Peso",
-  "weekTitle": "Settimana",
   "thisWeek": "Questa settimana",
-  "tapToChange": "tocca per cambiare",
   "today": "Oggi",
-  "nothingPlanned": "Niente in programma. Tocca un giorno qui sotto per assegnare una routine.",
-  "allDone": "Tutto fatto",
+  "changeDay": "Cambia le routine di {day}",
+  "@changeDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "addToDay": "Aggiungi una routine a {day}",
+  "@addToDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "whatOnDay": "Cosa fai di {day}?",
+  "@whatOnDay": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "editDayHint": "Tocca + per aggiungere, − per togliere.",
+  "finishEditing": "Fine",
+  "everyWeekday": "Ogni {day}",
+  "@everyWeekday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "backToToday": "Torna a oggi",
+  "fromNextWeek": "Vale dalla prossima settimana.",
+  "changesUndone": "Modifiche annullate",
+  "addNamed": "Aggiungi {name}",
+  "@addNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "removeNamed": "Togli {name}",
+  "@removeNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "routineDays": "Giorni",
+  "oneWorkout": "Un solo allenamento",
+  "separateWorkouts": "Allenamenti separati",
+  "minutesWord": "minuti",
+  "nothingPlanned": "Niente in programma.",
   "sessionOf": "{index} di {total}",
   "@sessionOf": {
     "placeholders": {
@@ -108,71 +161,12 @@
     }
   },
   "thisWeekOnlyTag": "solo questa settimana",
-  "assignTitle": "Assegna routine",
-  "assignHint": "Scegli una o più routine, nell'ordine in cui le farai",
-  "noRoutine": "nessuna routine",
   "sessions": "Sessioni",
-  "linkedHint": "Le routine collegate partono una dopo l'altra come un unico allenamento.",
   "linkToNext": "Collega al successivo",
-  "appliesTo": "Vale per",
   "thisWeekOnly": "Solo questa settimana",
-  "everyWeek": "Ogni settimana",
   "allDays": "Tutti i giorni",
-  "onlyDay": "Solo {day}",
-  "@onlyDay": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "saveOnDays": "Salva su {count} giorni",
-  "@saveOnDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "daysAdded": "Si aggiunge",
-  "daysThen": "{before}, poi {added}",
-  "@daysThen": {
-    "placeholders": {
-      "before": {
-        "type": "String"
-      },
-      "added": {
-        "type": "String"
-      }
-    }
-  },
-  "daysRemoved": "Salvando togli",
   "daysKept": "Questa settimana resta",
-  "thisWeekOnlyNote": "Solo {date}. Dalla settimana dopo torna: {plan}.",
-  "@thisWeekOnlyNote": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      },
-      "plan": {
-        "type": "String"
-      }
-    }
-  },
-  "reminderManyDays": "In tutti i giorni accesi, solo se non ti sei ancora allenato",
-  "reminderKept": "{day} resta alle {time}",
-  "@reminderKept": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "routinesTitle": "Routine",
-  "noRoutines": "Ancora nessuna routine.\nCreane una e poi assegnala ai giorni della settimana.",
+  "noRoutines": "Crea la prima routine e scegli i giorni in cui farla.",
   "warmUpTag": "riscaldamento",
   "startRoutine": "Inizia {name}",
   "@startRoutine": {
@@ -1207,7 +1201,6 @@
   "undo": "Annulla",
   "testProOn": "Pro di prova attiva (solo build di test)",
   "testProOff": "Pro di prova disattivata",
-  "reminderSection": "Promemoria",
   "reminderRemindAt": "Ricordamelo alle",
   "reminderHint": "Solo se non ti sei ancora allenato",
   "reminderTitle": "È ora di allenarti",

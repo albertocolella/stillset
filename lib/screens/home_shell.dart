@@ -11,6 +11,7 @@ import '../theme/stillset_theme.dart';
 import '../widgets/first_run_guide.dart';
 import '../widgets/guide_veil.dart';
 import '../widgets/format.dart';
+import '../widgets/home_tabs.dart';
 import '../workout/notification_taps.dart' show goesOnFromNotification;
 import '../workout/reminders.dart';
 import '../workout/rest_alerts.dart';
@@ -18,11 +19,10 @@ import '../workout/workout_engine.dart';
 import 'history_screen.dart';
 import 'player_screen.dart';
 import 'profile_screen.dart';
-import 'routines_screen.dart';
 import 'week_recap_screen.dart';
 import 'week_screen.dart';
 
-/// The four tabs: Settimana, Routine, Storico, Profilo. On the first visit of
+/// The tabs, at the top: Settimana, Storico, Profilo. On the first visit of
 /// a new week it shows the recap of the week before.
 class HomeShell extends StatefulWidget {
   const HomeShell({
@@ -82,9 +82,8 @@ class _HomeShellState extends State<HomeShell> {
     }
   }
 
-  /// Moves to Settimana once the first routine is saved. Someone who already
-  /// has routines (imported, restored), a planned week or a workout needs no
-  /// guide.
+  /// Someone who already has routines (imported, restored), a planned week or
+  /// a workout needs no guide.
   void _followGuide() {
     final guide = _guide;
     final state = _state;
@@ -92,12 +91,10 @@ class _HomeShellState extends State<HomeShell> {
     if (guide == null || state == null || step == null) return;
     final planned = [for (var d = 1; d <= 7; d++) state.weekPlan.forWeekday(d)].any((p) => !p.isRest);
     if (state.sessions.isNotEmpty ||
-        step == GuideStep.today && state.routines.isNotEmpty ||
+        step == GuideStep.newRoutine && state.routines.isNotEmpty ||
         step.index < GuideStep.start.index && planned) {
       WidgetsBinding.instance.addPostFrameCallback((_) => guide.finish());
-      return;
     }
-    if (step == GuideStep.assignSave && _tab != 0 && mounted) setState(() => _tab = 0);
   }
 
   @override
@@ -279,28 +276,35 @@ class _HomeShellState extends State<HomeShell> {
 
   Widget _screen(BuildContext context) {
     final pages = [
-      WeekScreen(units: widget.profile.units),
-      RoutinesScreen(units: widget.profile.units),
+      WeekScreen(units: widget.profile.units, today: widget.clock()),
       HistoryScreen(units: widget.profile.units, clock: widget.clock),
       ProfileScreen(
         profile: widget.profile,
         onProfileChanged: widget.onProfileChanged,
         language: widget.language,
         onLanguageChanged: widget.onLanguageChanged,
+        clock: widget.clock,
+        // Settimana says it, with the way back.
+        onPaused: () => setState(() => _tab = 0),
       ),
     ];
 
+    final l = context.l10n;
     return Scaffold(
-      body: SafeArea(child: pages[_tab]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: (i) => setState(() => _tab = i),
-        destinations: [
-          NavigationDestination(icon: const Icon(Icons.calendar_view_week_outlined), label: context.l10n.tabWeek),
-          NavigationDestination(icon: const Icon(Icons.list_rounded), label: context.l10n.tabRoutines),
-          NavigationDestination(icon: const Icon(Icons.bar_chart_rounded), label: context.l10n.tabHistory),
-          NavigationDestination(icon: const Icon(Icons.person_outline_rounded), label: context.l10n.tabProfile),
-        ],
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, HomeTabs.top, 20, 0),
+              child: HomeTabs(
+                labels: [l.tabWeek, l.tabHistory, l.tabProfile],
+                selected: _tab,
+                onSelected: (i) => setState(() => _tab = i),
+              ),
+            ),
+            Expanded(child: pages[_tab]),
+          ],
+        ),
       ),
     );
   }

@@ -5,10 +5,8 @@ import '../theme/stillset_theme.dart';
 import 'guide_veil.dart';
 
 /// The places the first-run guide lights up, in the order it goes through
-/// them: from today in Settimana, through its first routine, to the first
-/// workout.
+/// them: from "Nuova routine" in Settimana to the first workout.
 enum GuideStep {
-  today,
   newRoutine,
   routineName,
   addExercise,
@@ -17,7 +15,6 @@ enum GuideStep {
   setRow,
   configDone,
   saveRoutine,
-  assignSave,
   start,
 }
 
@@ -136,8 +133,8 @@ class GuideHalo extends StatefulWidget {
   final GuideStep? from;
   final GuideStep? through;
 
-  /// False for a target that counts when tapped but has no halo: the days
-  /// other than today, or anything while a field is being typed in.
+  /// False for a target that counts when tapped but has no halo:
+  /// anything while a field is being typed in.
   final bool lights;
 
   /// Whether a tap while [through] keeps it lit takes the guide back here.

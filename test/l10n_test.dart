@@ -68,9 +68,8 @@ void main() {
       const Locale('en'),
       (_) => WeekScreen(units: UnitSystem.metric, today: DateTime(2026, 12, 21)),
     );
-    expect(find.text('Week'), findsOneWidget);
-    expect(find.text('MONDAY, DECEMBER 21'), findsOneWidget);
-    expect(find.text('MON'), findsOneWidget);
+    expect(find.text('TODAY · MONDAY 21'), findsOneWidget);
+    expect(find.text('New routine'), findsOneWidget);
     expect(find.text('Rest'), findsWidgets);
     expect(fmt.number(22.5), '22.5');
     expect(fmt.weekday(DateTime.friday), 'Friday');

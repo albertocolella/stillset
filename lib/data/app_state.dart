@@ -332,7 +332,10 @@ class AppState extends ChangeNotifier {
 
   /// Saves [routine]. Only one routine starts before every workout: making
   /// this one the warm-up stops the previous one from doing so.
-  Future<void> saveRoutine(Routine routine) {
+  ///
+  /// With [days], it is on those weekdays and on no other, beside what they
+  /// already hold.
+  Future<void> saveRoutine(Routine routine, {Set<int>? days}) {
     final list = [
       for (final r in routines)
         if (routine.prependToEveryWorkout && r.id != routine.id && r.prependToEveryWorkout)
@@ -346,7 +349,18 @@ class AppState extends ChangeNotifier {
     } else {
       list.add(routine);
     }
-    return _update(_data.copyWith(routines: list));
+    var week = weekPlan;
+    if (days != null) {
+      for (var d = 1; d <= 7; d++) {
+        final plan = week.forWeekday(d);
+        final has = plan.routineIds.contains(routine.id);
+        if (has == days.contains(d)) continue;
+        week = has
+            ? week.setWeekday(d, plan.without(routine.id))
+            : week.addToWeekday(d, DayPlan(routineIds: [routine.id]));
+      }
+    }
+    return _update(_data.copyWith(routines: list, weekPlan: week));
   }
 
   /// Saves the note written during a workout on the exercise at [index] of

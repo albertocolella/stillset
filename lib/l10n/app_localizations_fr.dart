@@ -82,9 +82,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tabWeek => 'Semaine';
 
   @override
-  String get tabRoutines => 'Routines';
-
-  @override
   String get tabHistory => 'Historique';
 
   @override
@@ -195,23 +192,70 @@ class AppLocalizationsFr extends AppLocalizations {
   String get weight => 'Poids';
 
   @override
-  String get weekTitle => 'Semaine';
-
-  @override
   String get thisWeek => 'Cette semaine';
-
-  @override
-  String get tapToChange => 'touche pour changer';
 
   @override
   String get today => 'Aujourd\'hui';
 
   @override
-  String get nothingPlanned =>
-      'Rien de prévu. Touche un jour ci-dessous pour lui attribuer une routine.';
+  String changeDay(String day) {
+    return 'Changer les routines du $day';
+  }
 
   @override
-  String get allDone => 'Tout est fait';
+  String addToDay(String day) {
+    return 'Ajouter une routine au $day';
+  }
+
+  @override
+  String whatOnDay(String day) {
+    return 'Que fais-tu le $day ?';
+  }
+
+  @override
+  String get editDayHint => 'Touche + pour ajouter, − pour retirer.';
+
+  @override
+  String get finishEditing => 'Terminé';
+
+  @override
+  String everyWeekday(String day) {
+    return 'Chaque $day';
+  }
+
+  @override
+  String get backToToday => 'Revenir à aujourd\'hui';
+
+  @override
+  String get fromNextWeek => 'Valable dès la semaine prochaine.';
+
+  @override
+  String get changesUndone => 'Modifications annulées';
+
+  @override
+  String addNamed(String name) {
+    return 'Ajouter $name';
+  }
+
+  @override
+  String removeNamed(String name) {
+    return 'Retirer $name';
+  }
+
+  @override
+  String get routineDays => 'Jours';
+
+  @override
+  String get oneWorkout => 'Un seul entraînement';
+
+  @override
+  String get separateWorkouts => 'Entraînements séparés';
+
+  @override
+  String get minutesWord => 'minutes';
+
+  @override
+  String get nothingPlanned => 'Rien de prévu.';
 
   @override
   String sessionOf(int index, int total) {
@@ -227,81 +271,22 @@ class AppLocalizationsFr extends AppLocalizations {
   String get thisWeekOnlyTag => 'cette semaine seulement';
 
   @override
-  String get assignTitle => 'Attribuer une routine';
-
-  @override
-  String get assignHint =>
-      'Choisis une ou plusieurs routines, dans l\'ordre où tu les feras';
-
-  @override
-  String get noRoutine => 'aucune routine';
-
-  @override
   String get sessions => 'Séances';
-
-  @override
-  String get linkedHint =>
-      'Les routines liées s\'enchaînent comme un seul entraînement.';
 
   @override
   String get linkToNext => 'Lier à la suivante';
 
   @override
-  String get appliesTo => 'S\'applique à';
-
-  @override
   String get thisWeekOnly => 'Cette semaine seulement';
-
-  @override
-  String get everyWeek => 'Chaque semaine';
 
   @override
   String get allDays => 'Tous les jours';
 
   @override
-  String onlyDay(String day) {
-    return 'Seulement $day';
-  }
-
-  @override
-  String saveOnDays(int count) {
-    return 'Enregistrer sur $count jours';
-  }
-
-  @override
-  String get daysAdded => 'S\'ajoute';
-
-  @override
-  String daysThen(String before, String added) {
-    return '$before, puis $added';
-  }
-
-  @override
-  String get daysRemoved => 'L\'enregistrement retire';
-
-  @override
   String get daysKept => 'Inchangé cette semaine';
 
   @override
-  String thisWeekOnlyNote(String date, String plan) {
-    return 'Seulement $date. Dès la semaine suivante, retour à : $plan.';
-  }
-
-  @override
-  String get reminderManyDays =>
-      'Tous les jours sélectionnés, seulement si l\'entraînement n\'est pas encore fait';
-
-  @override
-  String reminderKept(String day, String time) {
-    return '$day reste à $time';
-  }
-
-  @override
-  String get routinesTitle => 'Routines';
-
-  @override
-  String get noRoutines =>
-      'Pas encore de routine.\nCrées-en une, puis attribue-la à des jours de la semaine.';
+  String get noRoutines => 'Crée ta première routine et choisis ses jours.';
 
   @override
   String get warmUpTag => 'échauffement';
@@ -2056,9 +2041,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get testProOff => 'Pro de test désactivé';
-
-  @override
-  String get reminderSection => 'Rappel';
 
   @override
   String get reminderRemindAt => 'Me le rappeler à';

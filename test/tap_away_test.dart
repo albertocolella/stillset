@@ -86,9 +86,7 @@ void main() {
     await tester.pumpAndSettle();
     final guide = tester.widget<GuideScope>(find.byType(GuideScope)).notifier!..begin();
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(Key('week.day.${DateTime.now().weekday}')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('assign.newRoutine')));
+    await tester.tap(find.byKey(const Key('week.newRoutine')));
     await tester.pumpAndSettle();
 
     final name = find.byKey(const Key('routine.name'));
@@ -123,6 +121,8 @@ void main() {
     expect(find.text('1:30'), findsNothing);
 
     await type();
+    await tester.scrollUntilVisible(find.byKey(const Key('routine.addExercise')), 100, scrollable: find.byType(Scrollable).first);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('routine.addExercise')));
     await tester.pumpAndSettle();
     expect(find.byType(ExercisePickerScreen), findsOneWidget);

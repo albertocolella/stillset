@@ -21,7 +21,9 @@ import '../workout/beeper.dart';
 import '../widgets/backup_actions.dart';
 import '../widgets/color_set_row.dart';
 import '../widgets/common.dart';
+import '../widgets/first_run_guide.dart';
 import '../widgets/format.dart';
+import '../widgets/hold_button.dart';
 import '../widgets/wordmark.dart';
 import 'import_screen.dart';
 import 'info_screens.dart';
@@ -38,6 +40,8 @@ class ProfileScreen extends StatelessWidget {
     required this.onLanguageChanged,
     this.contactAddress = Contact.officialAddress,
     this.alertPermissions = const LocalAlertPermissions(),
+    this.clock = DateTime.now,
+    this.onPaused,
   });
 
   final Profile profile;
@@ -49,6 +53,20 @@ class ProfileScreen extends StatelessWidget {
   final String contactAddress;
 
   final AlertPermissions alertPermissions;
+
+  /// Fixed in tests.
+  final DateTime Function() clock;
+
+  /// "Metti in pausa" was held.
+  final VoidCallback? onPaused;
+
+  /// Nothing to pause without a weekly plan, nor during the first steps.
+  bool _canPause(BuildContext context) {
+    final week = AppScope.of(context).weekPlan;
+    return week.pauseOn(clock()) == null &&
+        !GuideScope.running(context) &&
+        [for (var d = 1; d <= 7; d++) week.forWeekday(d)].any((p) => !p.isRest);
+  }
 
   Future<void> _write(BuildContext context) async {
     final l = context.l10n;
@@ -151,6 +169,18 @@ class ProfileScreen extends StatelessWidget {
         SectionLabel(l.sectionWorkout),
         const SizedBox(height: 10),
         _WorkoutPrefsCard(permissions: alertPermissions),
+        if (_canPause(context)) ...[
+          const SizedBox(height: 10),
+          HoldOrConfirm(
+            key: const Key('profile.pause'),
+            label: l.pauseStart,
+            question: l.pauseConfirm,
+            onDone: () {
+              AppScope.of(context).pause(clock());
+              onPaused?.call();
+            },
+          ),
+        ],
         const SizedBox(height: 28),
         SectionLabel(l.sectionApp),
         const SizedBox(height: 10),
