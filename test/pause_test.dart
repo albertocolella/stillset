@@ -220,9 +220,10 @@ void main() {
       expect(find.text('Oggi, al posto di Gambe'), findsOneWidget);
       await tap(tester, 'week.resumeOther');
       expect(state.weekPlan.forDate(jan(20)).routineIds, ['Gambe'], reason: 'today has its own back');
-      expect(find.text('solo questa settimana'), findsNothing);
+      expect(find.text('Riprendi Schiena di martedì?'), findsOneWidget);
       await tap(tester, 'week.resumeOther');
-      expect(find.text('solo questa settimana'), findsOneWidget);
+      expect(find.text('Oggi fai Schiena di martedì'), findsOneWidget);
+      expect(find.text('solo questa settimana'), findsNothing, reason: 'the card already says it');
       expect(state.weekPlan.forDate(jan(20)).routineIds, ['Schiena']);
       expect(state.weekPlan.forDate(jan(21)).routineIds, ['Spalle'], reason: 'the rest does not move');
       expect(state.weekPlan.forDate(jan(27)).routineIds, ['Gambe']);

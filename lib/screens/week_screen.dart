@@ -164,6 +164,11 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
     final day = _Day.of(state, date, today: today);
     final draft = _draft;
     final paused = state.weekPlan.pauseOn(date) != null && !day.done;
+    // The one workout left behind: today can take it up, or give it back.
+    final open = date == today && !day.done && !paused && draft == null;
+    final resumed = open ? state.resumed(today) : null;
+    final behind = resumed ?? (open ? state.missed(today) : null);
+    final behindNames = behind == null ? '' : state.planNames(behind.plan);
     final pausedToday = state.weekPlan.pauseOn(today) != null;
     final name = fmt.weekday(weekday);
     final here = draft == null ? day.plan.routineIds : draft.ids;
@@ -189,7 +194,8 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
         isToday: date == today,
         paused: paused,
         past: past,
-        oneOff: state.weekPlan.hasOverride(date),
+        // The card under the ring already says it of a workout taken up.
+        oneOff: resumed == null && state.weekPlan.hasOverride(date),
         onStart: () => _startSession(context, day.sessions[day.next], day: today, units: widget.units),
         onToday: () {
           _pick(null);
@@ -197,12 +203,6 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
         },
       );
     }
-
-    // The one workout left behind: today can take it up, or give it back.
-    final open = date == today && !day.done && !paused && draft == null;
-    final resumed = open ? state.resumed(today) : null;
-    final behind = resumed ?? (open ? state.missed(today) : null);
-    final behindNames = behind == null ? '' : state.planNames(behind.plan);
 
     final body = [
       if (behindNames.isNotEmpty)
