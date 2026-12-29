@@ -2279,6 +2279,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapSetNumberHint => 'Tap the number to change the set type';
 
   @override
+  String get tapNumbersHint =>
+      'Tap a number to type it, or the set\'s number to change its type';
+
+  @override
   String setN(int n) {
     return 'Set $n';
   }

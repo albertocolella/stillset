@@ -113,12 +113,6 @@ class PlannedSet {
   int get hashCode => Object.hash(reps, duration, weightKg, incline, type);
 }
 
-/// The next incline with − or +, by 1%; null for none.
-double? nextIncline(double? percent, int direction) {
-  final next = ((percent ?? 0).round() + direction).clamp(0, 40).toDouble();
-  return next == 0 ? null : next;
-}
-
 /// An exercise as configured inside a routine.
 class RoutineExercise {
   RoutineExercise({

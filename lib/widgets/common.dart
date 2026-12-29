@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/stillset_theme.dart';
 import 'format.dart';
+import 'step_button.dart';
 import 'whole_words.dart';
 
 /// The pill-shaped primary action ("Inizia", "Fatto"). Its gradient is
@@ -166,6 +167,8 @@ class ValueStepper extends StatelessWidget {
     this.width = 64,
     this.semanticLabel,
     this.unit,
+    this.onHeld,
+    this.onType,
   });
 
   final String value;
@@ -174,6 +177,12 @@ class ValueStepper extends StatelessWidget {
   final String? unit;
   final VoidCallback? onMinus;
   final VoidCallback? onPlus;
+
+  /// One step, −1 or 1, while − or + is held down; without it, a tap's step.
+  final void Function(int direction, bool large)? onHeld;
+
+  /// A tap on the value, to write it.
+  final VoidCallback? onType;
   final double width;
   final String? semanticLabel;
 
@@ -182,21 +191,39 @@ class ValueStepper extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _RoundIconButton(icon: Icons.remove_rounded, onPressed: onMinus, tooltip: context.l10n.less),
-        SizedBox(
-          width: width,
-          // A long value, like 102.5, shrinks instead of breaking onto two lines.
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text.rich(
-              ValueUnit.span(value, unit),
-              maxLines: 1,
-              semanticsLabel: semanticLabel == null ? null : [semanticLabel, value, ?unit].join(' '),
-              style: StillsetFonts.heading(20),
+        StepButton(
+          icon: Icons.remove_rounded,
+          onStep: onMinus,
+          onHeld: onHeld == null ? null : (large) => onHeld!(-1, large),
+          tooltip: context.l10n.less,
+          disabledColor: StillsetColors.surface,
+        ),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onType,
+          child: SizedBox(
+            width: width,
+            // As tall as − and +, to be easy to hit.
+            height: onType == null ? null : 40,
+            // A long value, like 102.5, shrinks instead of breaking onto two lines.
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text.rich(
+                ValueUnit.span(value, unit),
+                maxLines: 1,
+                semanticsLabel: semanticLabel == null ? null : [semanticLabel, value, ?unit].join(' '),
+                style: StillsetFonts.heading(20),
+              ),
             ),
           ),
         ),
-        _RoundIconButton(icon: Icons.add_rounded, onPressed: onPlus, tooltip: context.l10n.more),
+        StepButton(
+          icon: Icons.add_rounded,
+          onStep: onPlus,
+          onHeld: onHeld == null ? null : (large) => onHeld!(1, large),
+          tooltip: context.l10n.more,
+          disabledColor: StillsetColors.surface,
+        ),
       ],
     );
   }
@@ -208,29 +235,6 @@ abstract final class ValueUnit {
         if (unit != null)
           TextSpan(text: ' $unit', style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
       ]);
-}
-
-class _RoundIconButton extends StatelessWidget {
-  const _RoundIconButton({required this.icon, required this.onPressed, required this.tooltip});
-
-  final IconData icon;
-  final VoidCallback? onPressed;
-  final String tooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      tooltip: tooltip,
-      onPressed: onPressed,
-      style: IconButton.styleFrom(
-        backgroundColor: StillsetColors.surfaceRaised,
-        disabledBackgroundColor: StillsetColors.surface,
-        fixedSize: const Size(40, 40),
-        minimumSize: const Size(40, 40),
-      ),
-      icon: Icon(icon, size: 20),
-    );
-  }
 }
 
 /// A rounded dark card used for list rows and blocks.

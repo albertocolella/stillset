@@ -12,6 +12,7 @@ import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
 import '../widgets/format.dart';
 import '../widgets/swipe_peek.dart';
+import '../widgets/type_number.dart';
 import 'alternatives_sheet.dart';
 import 'exercise_sheet.dart';
 import '../workout/workout_engine.dart';
@@ -53,13 +54,15 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
   late RoutineExercise _e = widget.exercise;
   late final _note = TextEditingController(text: widget.exercise.note ?? '');
 
-  /// Weight step: 2.5 kg or 5 lb, stored in kg.
   /// A treadmill has its incline in the place of the weight.
   late final bool _hasIncline = AppScope.maybeOf(context)?.exerciseById(_e.exerciseId)?.hasIncline ?? false;
 
-  bool _isLoaded(int i) => (_hasIncline ? _e.sets[i].incline : _e.sets[i].weightKg) != null;
+  double? _loadOf(int i) => _hasIncline ? _e.sets[i].incline : _e.sets[i].weightKg;
 
-  double get _weightStepKg => widget.units == UnitSystem.metric ? 2.5 : Units.lbToKg(5);
+  /// The value being changed, by its set, and the later sets that were the same
+  /// when it began: they change with it. Kept until another value is touched,
+  /// so that going past the value of a different set does not take it along.
+  ({int set, bool load, Set<int> alike})? _editing;
 
   @override
   void dispose() {
@@ -69,6 +72,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
 
   void _setKind(ExerciseKind kind) {
     if (kind == _e.kind) return;
+    _editing = null;
     setState(
       () => _e = _e.copyWith(
         kind: kind,
@@ -91,6 +95,53 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
     });
   }
 
+  /// Changes set [i], and the later ones of the same type that had the same
+  /// reps or time, or the same weight or incline for [load].
+  void _setAlike(int i, PlannedSet Function(PlannedSet s) change, {required bool load}) {
+    var editing = _editing;
+    if (editing == null || editing.set != i || editing.load != load) {
+      final from = _e.sets[i];
+      bool same(PlannedSet s) =>
+          s.type == from.type &&
+          (load ? s.hasLoadOf(from) : s.reps == from.reps && s.duration == from.duration);
+      editing = (
+        set: i,
+        load: load,
+        alike: {
+          for (var j = i + 1; j < _e.sets.length; j++)
+            if (same(_e.sets[j])) j,
+        },
+      );
+    }
+    setState(() {
+      _editing = editing;
+      _e = _e.copyWith(sets: [
+        for (final (j, s) in _e.sets.indexed) j == i || editing!.alike.contains(j) ? change(s) : s,
+      ]);
+    });
+  }
+
+  void _setReps(int i, int reps) =>
+      _setAlike(i, (s) => s.withReps(reps), load: false);
+
+  Future<void> _typeReps(int i) async {
+    final typed = await typeNumber(context, label: context.l10n.repsOfSet(i + 1), text: '${_e.sets[i].reps}');
+    if (typed != null && mounted) _setReps(i, typed.round().clamp(1, 999));
+  }
+
+  Future<void> _typeLoad(int i) async {
+    final fmt = Fmt.of(context), now = _loadOf(i);
+    final typed = await typeNumber(
+      context,
+      label: _hasIncline ? context.l10n.inclineOfSet(i + 1) : context.l10n.weightOfSet(i + 1),
+      text: now == null ? '' : fmt.number(_hasIncline ? now : Fmt.weightValue(now, widget.units)),
+      unit: _hasIncline ? '%' : Fmt.weightUnit(widget.units),
+      decimal: true,
+    );
+    if (typed == null || !mounted) return;
+    _setLoad(i, _hasIncline ? Fmt.typedIncline(typed) : Fmt.typedWeight(typed, widget.units));
+  }
+
   Duration get _rest => _e.restBetweenSets ?? widget.routineRest;
 
   /// Back to following the routine when the value matches it again.
@@ -106,31 +157,32 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
   void _stepRest(int direction) =>
       _setRest(nextTimeSetting(_rest, direction, small: const Duration(seconds: 15)));
 
-  void _amount(int i, int delta) {
+  void _amount(int i, int delta, [bool large = false]) {
     final s = _e.sets[i];
     if (s.reps != null) {
-      _setAt(i, PlannedSet.reps((s.reps! + delta).clamp(1, 999), weightKg: s.weightKg, type: s.type));
+      _setReps(i, Fmt.nextReps(s.reps!, delta, large: large));
     } else {
       final secs = nextTimeSetting(s.duration!, delta, small: const Duration(seconds: 5)).inSeconds.clamp(5, 3 * 3600);
-      _setAt(i, PlannedSet.timed(Duration(seconds: secs), weightKg: s.weightKg, type: s.type));
+      _setAlike(i, (s) => s.withDuration(Duration(seconds: secs)), load: false);
     }
   }
 
-  void _load(int i, int delta) => _hasIncline ? _incline(i, delta) : _weight(i, delta);
+  void _load(int i, int delta, [bool large = false]) => _setLoad(
+        i,
+        _hasIncline
+            ? Fmt.nextIncline(_loadOf(i), delta, large: large)
+            : Fmt.nextWeight(_loadOf(i), delta, widget.units, large: large),
+      );
 
-  void _incline(int i, int delta) => _setAt(i, _e.sets[i].withIncline(nextIncline(_e.sets[i].incline, delta)));
-
-  void _weight(int i, int delta) {
-    final s = _e.sets[i];
-    final current = s.weightKg ?? 0;
-    final next = current + delta * _weightStepKg;
-    // Round to the step so lb steps don't drift.
-    final steps = (next / _weightStepKg).round();
-    _setAt(i, s.withWeight(steps <= 0 ? null : steps * _weightStepKg));
-  }
+  /// The weight in kilos, or the incline.
+  void _setLoad(int i, double? value) =>
+      _setAlike(i, (s) => _hasIncline ? s.withIncline(value) : s.withWeight(value), load: true);
 
   void _removeSet(int i) {
-    setState(() => _e = _e.copyWith(sets: [..._e.sets]..removeAt(i)));
+    setState(() {
+      _editing = null;
+      _e = _e.copyWith(sets: [..._e.sets]..removeAt(i));
+    });
     AppScope.maybeOf(context)?.markSwipeLearned(SwipeRow.sets);
   }
 
@@ -143,7 +195,9 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
       backgroundColor: StillsetColors.surface,
       builder: (context) => SetTypeSheet(setNumber: i + 1, selected: _e.sets[i].type),
     );
-    if (type != null) _setAt(i, _e.sets[i].withType(type));
+    if (type == null) return;
+    _editing = null;
+    _setAt(i, _e.sets[i].withType(type));
   }
 
   void _done() {
@@ -276,6 +330,8 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                               width: 52,
                               onMinus: () => _amount(i, -1),
                               onPlus: () => _amount(i, 1),
+                              onHeld: (direction, large) => _amount(i, direction, large),
+                              onType: reps ? () => _typeReps(i) : null,
                             ),
                           ),
                         ),
@@ -286,17 +342,18 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                           child: FittedBox(
                             child: ValueStepper(
                               key: Key('config.weight.$i'),
-                              value: switch (_e.sets[i]) {
-                                PlannedSet(:final incline?) when _hasIncline => fmt.incline(incline),
-                                PlannedSet(:final weightKg?) when !_hasIncline =>
-                                  fmt.number(Fmt.weightValue(weightKg, widget.units)),
-                                _ => '—',
+                              value: switch (_loadOf(i)) {
+                                null => '—',
+                                final v when _hasIncline => fmt.incline(v),
+                                final v => fmt.number(Fmt.weightValue(v, widget.units)),
                               },
-                              unit: _hasIncline || !_isLoaded(i) ? null : Fmt.weightUnit(widget.units),
+                              unit: _hasIncline || _loadOf(i) == null ? null : Fmt.weightUnit(widget.units),
                               semanticLabel: _hasIncline ? l.inclineOfSet(i + 1) : l.weightOfSet(i + 1),
                               width: 84,
-                              onMinus: _isLoaded(i) ? () => _load(i, -1) : null,
+                              onMinus: _loadOf(i) == null ? null : () => _load(i, -1),
                               onPlus: () => _load(i, 1),
+                              onHeld: (direction, large) => _load(i, direction, large),
+                              onType: () => _typeLoad(i),
                             ),
                           ),
                         ),
@@ -309,7 +366,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text(
-              [l.tapSetNumberHint, if (_e.sets.length > 1) l.swipeToRemoveSet].join(' · '),
+              [reps ? l.tapNumbersHint : l.tapSetNumberHint, if (_e.sets.length > 1) l.swipeToRemoveSet].join(' · '),
               style: TextStyle(fontSize: 12, color: StillsetColors.textTertiary),
             ),
           ),
@@ -317,7 +374,10 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
           const SizedBox(height: 10),
           OutlinedButton.icon(
             key: const Key('config.addSet'),
-            onPressed: () => setState(() => _e = _e.copyWith(sets: [..._e.sets, _e.sets.last])),
+            onPressed: () => setState(() {
+              _editing = null;
+              _e = _e.copyWith(sets: [..._e.sets, _e.sets.last]);
+            }),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
               side: BorderSide(color: StillsetColors.border),

@@ -3835,6 +3835,12 @@ abstract class AppLocalizations {
   /// **'Tocca il numero per cambiare tipo di serie'**
   String get tapSetNumberHint;
 
+  /// No description provided for @tapNumbersHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca un numero per scriverlo, quello della serie per cambiarne il tipo'**
+  String get tapNumbersHint;
+
   /// No description provided for @setN.
   ///
   /// In it, this message translates to:

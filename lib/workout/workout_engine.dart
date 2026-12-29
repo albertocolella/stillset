@@ -748,14 +748,16 @@ class WorkoutEngine {
   static const minTimed = Duration(seconds: 5);
 
   /// +/− on the reps of the current set.
-  void changeReps(int delta) {
+  void changeReps(int delta) => setReps((currentSet.reps ?? 0) + delta);
+
+  void setReps(int reps) {
     final s = step;
     if (s == null) return;
     final k = s.exerciseIndex;
     final j = currentSetIndex;
     final set = currentSet;
     if (set.reps == null) return;
-    _setValue(k, j, s.part, set.withReps((set.reps! + delta).clamp(1, 999)));
+    _setValue(k, j, s.part, set.withReps(reps.clamp(1, 999)));
   }
 
   /// +/− on the weight: changes this set and the remaining sets of the same

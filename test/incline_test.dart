@@ -82,6 +82,32 @@ void main() {
     expect(within('config.weight.0', find.text('—')), findsOneWidget);
   });
 
+  testWidgets('the incline is written too, and the next equal sets follow', (tester) async {
+    await open(tester, config(_run([4, 4, 8])));
+    await tester.tap(find.text('4%').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('number.typed')), '2,5');
+    await tester.tap(find.byKey(const Key('number.typedOk')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('2,5%'), findsNWidgets(2));
+    expect(find.text('8%'), findsOneWidget);
+    await tester.tap(within('config.weight.0', find.byIcon(Icons.add_rounded)));
+    await tester.pump();
+    expect(find.text('3%'), findsNWidgets(2));
+  });
+
+  testWidgets('held down, + runs up to 40% and stops', (tester) async {
+    await open(tester, config(_run([1])));
+    final hold = await tester.startGesture(tester.getCenter(within('config.weight.0', find.byIcon(Icons.add_rounded))));
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await hold.up();
+    await tester.pumpAndSettle();
+    expect(find.text('40%'), findsOneWidget);
+  });
+
   testWidgets('the weight has its name over the field and its unit inside', (tester) async {
     await open(tester, config(RoutineExercise(
         exerciseId: 'Goblet_Squat', name: 'Goblet squat', kind: ExerciseKind.reps,
