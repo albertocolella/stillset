@@ -471,6 +471,7 @@ class ImportPlan {
           reps: s.reps,
           duration: s.reps == null && s.seconds != null ? Duration(seconds: s.seconds!) : null,
           weightKg: s.weightKg,
+          incline: e.hasIncline ? _weight(s.incline) : null,
         ));
       }
       final end = w.end != null && w.end!.isAfter(w.start) ? w.end! : w.start;
@@ -500,7 +501,12 @@ class ImportPlan {
         final planned = [
           for (final s in x.sets)
             if (timed)
-              PlannedSet.timed(Duration(seconds: s.seconds!), weightKg: _weight(s.weightKg), type: s.type)
+              PlannedSet.timed(
+                Duration(seconds: s.seconds!),
+                weightKg: _weight(s.weightKg),
+                incline: e.hasIncline ? _weight(s.incline) : null,
+                type: s.type,
+              )
             else
               PlannedSet.reps((s.reps ?? 0) > 0 ? s.reps! : 10, weightKg: _weight(s.weightKg), type: s.type),
         ];

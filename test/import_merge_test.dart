@@ -193,6 +193,35 @@ void main() {
     expect({for (final r in data.routines) r.id: r.prependToEveryWorkout}, {'warm': true, 'other': false});
   });
 
+  test('the incline comes with workouts and routines, and another one is a difference', () {
+    Routine run(double incline) => Routine(id: 'run', name: 'Corsa', exercises: [
+          RoutineExercise(
+            exerciseId: 'Running_Treadmill',
+            name: 'Tapis roulant',
+            kind: ExerciseKind.time,
+            sets: [PlannedSet.timed(const Duration(minutes: 10), incline: incline)],
+          ),
+        ]);
+    final done = SessionLog(
+      id: 's1',
+      routineIds: const ['run'],
+      title: 'Corsa',
+      startedAt: DateTime(2026, 12, 21, 18),
+      endedAt: DateTime(2026, 12, 21, 19),
+      activeTime: const Duration(hours: 1),
+      sets: const [
+        PerformedSet(
+            exerciseId: 'Running_Treadmill', name: 'Tapis', setIndex: 0, duration: Duration(minutes: 10), incline: 4),
+      ],
+      plannedExercises: 1,
+    );
+    final p = plan(StoredData(routines: [run(4)], sessions: [done]), StoredData(routines: [run(2)]));
+    expect(p.conflicts.single.kind, ImportConflictKind.routine);
+    final (data, _) = p.resolve({...p.conflicts});
+    expect(data.routines.single.exercises.single.sets.single.incline, 4);
+    expect(data.sessions.single.sets.single.incline, 4);
+  });
+
   test('photos are saved with the exercises that use them', () async {
     final store = _PhotoStore();
     final state = AppState(catalog: catalog, store: store)..profile = profile;

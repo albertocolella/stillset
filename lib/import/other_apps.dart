@@ -24,7 +24,7 @@ enum ImportSource {
 
 /// One set as the other app recorded it. Warm-up sets are left out.
 class ImportedSet {
-  const ImportedSet({required this.exercise, this.muscle, this.reps, this.seconds, this.weightKg});
+  const ImportedSet({required this.exercise, this.muscle, this.reps, this.seconds, this.weightKg, this.incline});
 
   final String exercise;
 
@@ -33,6 +33,9 @@ class ImportedSet {
   final int? reps;
   final int? seconds;
   final double? weightKg;
+
+  /// How steep the treadmill was, in percent.
+  final double? incline;
 }
 
 class ImportedWorkout {
@@ -45,11 +48,12 @@ class ImportedWorkout {
 }
 
 class ImportedPlannedSet {
-  const ImportedPlannedSet({this.reps, this.seconds, this.weightKg, this.type = SetType.normal});
+  const ImportedPlannedSet({this.reps, this.seconds, this.weightKg, this.incline, this.type = SetType.normal});
 
   final int? reps;
   final int? seconds;
   final double? weightKg;
+  final double? incline;
   final SetType type;
 }
 

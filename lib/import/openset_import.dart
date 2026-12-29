@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 
 import '../models/routine.dart';
+import '../openset/openset_codec.dart';
 import 'other_apps.dart';
 
 /// Reads OpenSet documents (https://github.com/getdiby/openset) of any app: a
@@ -123,8 +124,14 @@ abstract final class OpenSetImport {
 
   static String? _text(Object? raw) => raw is String && raw.trim().isNotEmpty ? raw.trim() : null;
 
-  static (String, String?) _exerciseName(Map<String, Object?> e, Map<Object?, Object?> names) {
-    final id = _text(e['exercise_id']);
+  /// A run with an [incline] is on a treadmill.
+  static (String, String?) _exerciseName(
+    Map<String, Object?> e,
+    Map<Object?, Object?> names, {
+    required bool incline,
+  }) {
+    var id = _text(e['exercise_id']);
+    if (id == 'run' && incline) id = 'treadmill';
     final (known, muscle) = _library[id] ?? (null, null);
     return (_text(names[id]) ?? known ?? _text(e['name']) ?? _named(id) ?? '?', muscle);
   }
@@ -157,7 +164,7 @@ abstract final class OpenSetImport {
       [
         for (final (i, k) in kept.indexed)
           () {
-            final (name, muscle) = _exerciseName(k.exercise, names);
+            final (name, muscle) = _exerciseName(k.exercise, names, incline: k.sets.any((s) => s.incline != null));
             return ImportedRoutineExercise(
               name: name,
               muscle: muscle,
@@ -182,7 +189,8 @@ abstract final class OpenSetImport {
       reps: reps == null ? null : _number(reps)?.round() ?? 10,
       seconds: reps == null ? seconds : null,
       weightKg: _kg(_number(load), load?['unit']),
-      type: switch (s['app_stillset_type']) {
+      incline: _number(s['incline']) ?? (s[OpenSetCodec.inclineKey] as num?)?.toDouble(),
+      type: switch (s[OpenSetCodec.setTypeKey]) {
         final String code => SetType.fromCode(code),
         _ => reps != null && (reps['type'] == 'amrap' || reps['type'] == 'max') ? SetType.failure : SetType.normal,
       },
@@ -218,9 +226,10 @@ abstract final class OpenSetImport {
     for (final s in _maps(d['set_executions'])) {
       if (s['status'] == 'skipped') continue;
       final at = (s['set_ref'] as Map?)?.cast<String, Object?>() ?? const {};
-      final (name, muscle) = _exerciseName(_planned(plan, at) ?? s, _names(plan));
-      if (name == '?') continue;
       final values = (s['dimensions'] as Map?)?.cast<String, Object?>() ?? const {};
+      final incline = _number(values['incline']);
+      final (name, muscle) = _exerciseName(_planned(plan, at) ?? s, _names(plan), incline: incline != null);
+      if (name == '?') continue;
       final reps = _number(values['reps'])?.round();
       final seconds = _seconds(values['duration']) ?? _seconds(values['duration_per_side']);
       if ((reps ?? 0) <= 0 && (seconds ?? 0) <= 0) continue;
@@ -230,6 +239,7 @@ abstract final class OpenSetImport {
         reps: (reps ?? 0) > 0 ? reps : null,
         seconds: seconds,
         weightKg: _kg(_number(values['load']), (values['load'] as Map?)?['unit']),
+        incline: incline,
       ));
     }
     if (sets.isEmpty) return null;

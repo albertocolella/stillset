@@ -125,6 +125,40 @@ void main() {
     expect(r.exercises.first.linkedToNext, isTrue);
   });
 
+  test('the incline of the treadmill comes along, planned and done', () {
+    final data = parseOtherAppExport(bytes([
+      doc('workout', workout('Corsa', id: 'run', [
+        series('SEQUENTIAL', [
+          {
+            'exercise_id': 'run',
+            'sets': [
+              {'dimensions': ['duration', 'incline'], 'duration': fixed(10, 'min'), 'incline': fixed(4, '%')},
+            ],
+          },
+        ]),
+      ])),
+      doc('workout_execution', {
+        'execution_id': 'x',
+        'workout_ref': {'workout_id': 'run'},
+        'started_at': '2026-12-14T17:00:00Z',
+        'completed_at': '2026-12-14T17:24:00Z',
+        'set_executions': [
+          {
+            'set_ref': {'block': 0, 'series': 0, 'exercise': 0, 'set': 0},
+            'status': 'completed',
+            'dimensions': {'duration': {'value': 600, 'unit': 's'}, 'incline': {'value': 3, 'unit': '%'}},
+          },
+        ],
+      }),
+    ]));
+    const treadmill =
+        Exercise(id: 'Running_Treadmill', name: 'Running, Treadmill', primaryMuscles: [Muscle.quadriceps]);
+    final plan = ImportPlan.build(data, mine: StoredData(), catalog: [treadmill], newId: (p) => p);
+    expect(plan.newExercises, isEmpty);
+    expect(plan.routines.single.exercises.single.sets.single.incline, 4);
+    expect(plan.sessions.single.sets.single.incline, 3);
+  });
+
   test('a file about something else is refused', () {
     expect(() => parseOtherAppExport(bytes(doc('recipe', {'name': 'Torta'}))), throwsFormatException);
   });
