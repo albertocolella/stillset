@@ -620,6 +620,7 @@
   "setTypeFailureShort": "F",
   "setTypeDropShort": "D",
   "tapSetNumberHint": "Tap the number to change the set type",
+  "tapNumbersHint": "Tap a number to type it, or the set's number to change its type",
   "setN": "Set {n}",
   "setTypeOfSet": "Type of set {n}",
   "ok": "OK",

@@ -1372,6 +1372,7 @@
   "setTypeFailureShort": "C",
   "setTypeDropShort": "D",
   "tapSetNumberHint": "Tocca il numero per cambiare tipo di serie",
+  "tapNumbersHint": "Tocca un numero per scriverlo, quello della serie per cambiarne il tipo",
   "setN": "Serie {n}",
   "@setN": {
     "placeholders": {

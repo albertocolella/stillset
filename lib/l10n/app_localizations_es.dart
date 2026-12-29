@@ -2285,6 +2285,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get tapSetNumberHint => 'Toca el número para cambiar el tipo de serie';
 
   @override
+  String get tapNumbersHint =>
+      'Toca un número para escribirlo, o el de la serie para cambiar su tipo';
+
+  @override
   String setN(int n) {
     return 'Serie $n';
   }

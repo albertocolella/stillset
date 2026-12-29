@@ -2285,6 +2285,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tippe auf die Nummer, um die Satzart zu ändern';
 
   @override
+  String get tapNumbersHint =>
+      'Tippe auf eine Zahl, um sie einzugeben, oder auf die Satznummer, um die Satzart zu ändern';
+
+  @override
   String setN(int n) {
     return 'Satz $n';
   }

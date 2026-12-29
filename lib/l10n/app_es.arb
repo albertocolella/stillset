@@ -620,6 +620,7 @@
   "setTypeFailureShort": "F",
   "setTypeDropShort": "D",
   "tapSetNumberHint": "Toca el número para cambiar el tipo de serie",
+  "tapNumbersHint": "Toca un número para escribirlo, o el de la serie para cambiar su tipo",
   "setN": "Serie {n}",
   "setTypeOfSet": "Tipo de la serie {n}",
   "ok": "OK",

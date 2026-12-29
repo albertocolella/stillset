@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/stillset_theme.dart';
 import 'format.dart';
 import 'ring_glow.dart';
+import 'type_number.dart';
 import 'week_ring.dart';
 import 'workout_visuals.dart';
 
@@ -149,34 +150,13 @@ class _NumberRingState extends State<NumberRing> {
   String _text(BuildContext context, double value) => _scale.tenths ? Fmt.of(context).number(value) : '${value.round()}';
 
   Future<void> _type() async {
-    final controller = TextEditingController(text: _text(context, widget.value!));
-    controller.selection = TextSelection(baseOffset: 0, extentOffset: controller.text.length);
-    final typed = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(widget.label),
-        content: TextField(
-          key: const Key('ring.typed'),
-          controller: controller,
-          autofocus: true,
-          keyboardType: TextInputType.numberWithOptions(decimal: _scale.tenths),
-          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-          decoration: InputDecoration(suffixText: _scale.unit),
-          onSubmitted: (v) => Navigator.pop(context, v),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.cancel)),
-          TextButton(
-            key: const Key('ring.typedOk'),
-            onPressed: () => Navigator.pop(context, controller.text),
-            child: Text(context.l10n.ok),
-          ),
-        ],
-      ),
+    final value = await typeNumber(
+      context,
+      label: widget.label,
+      text: _text(context, widget.value!),
+      unit: _scale.unit,
+      decimal: _scale.tenths,
     );
-    // The dialog still shows it while it closes.
-    Timer(const Duration(seconds: 1), controller.dispose);
-    final value = double.tryParse((typed ?? '').replaceAll(',', '.'));
     if (value != null && mounted) _set(value);
   }
 

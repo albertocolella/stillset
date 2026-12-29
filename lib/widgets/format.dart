@@ -79,6 +79,29 @@ class Fmt {
   static double weightValue(double kg, UnitSystem units) =>
       units == UnitSystem.metric ? kg : Units.kgToLb(kg);
 
+  /// The stored weight after one step of − or + from [kg]: the next multiple of
+  /// 2.5 kg or 5 lb, or of 10 kg or 20 lb when [large]. Null is no weight.
+  static double? nextWeight(double? kg, int direction, UnitSystem units, {bool large = false}) {
+    final step = (units == UnitSystem.metric ? 2.5 : 5) * (large ? 4 : 1);
+    // A hair of tolerance: pounds are stored in kilos.
+    final at = weightValue(kg ?? 0, units) / step;
+    final next = (direction > 0 ? (at + 1e-6).floor() + 1 : (at - 1e-6).ceil() - 1) * step;
+    return typedWeight(next.toDouble(), units);
+  }
+
+  /// The stored weight for a number written in the person's units, with one
+  /// decimal as it is shown. Null is no weight.
+  static double? typedWeight(double value, UnitSystem units) {
+    final shown = (value * 10).round().clamp(0, 9999) / 10;
+    if (shown == 0) return null;
+    return units == UnitSystem.metric ? shown : Units.lbToKg(shown);
+  }
+
+  /// The reps after one step from [reps], or at the next multiple of 5 when
+  /// [large].
+  static int nextReps(int reps, int direction, {bool large = false}) =>
+      (large ? (direction > 0 ? reps ~/ 5 + 1 : (reps / 5).ceil() - 1) * 5 : reps + direction).clamp(1, 999);
+
   static String weightUnit(UnitSystem units) => units == UnitSystem.metric ? 'kg' : 'lb';
 
   String weight(double kg, UnitSystem units) => '${number(weightValue(kg, units))} ${weightUnit(units)}';
