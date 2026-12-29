@@ -76,6 +76,22 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
     super.dispose();
   }
 
+  Future<void> _start(_Day day, DateTime date) =>
+      _startSession(context, day.sessions[day.next], day: date, units: widget.units);
+
+  /// A tap on the card of a day with a workout to do.
+  Future<void> _menu(_Day day, DateTime date) async {
+    final action = await showDayMenu(context, routines: day.sessions[day.next], weekday: date.weekday);
+    if (!mounted) return;
+    switch (action) {
+      case DayAction.start:
+        await _start(day, date);
+      case DayAction.edit:
+        await _edit(date, past: false);
+      case null:
+    }
+  }
+
   Future<void> _edit(DateTime date, {required bool past}) async {
     final state = AppScope.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -126,11 +142,13 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
     final name = fmt.weekday(weekday);
     final empty = !day.plan.routineIds.any((id) => state.routineById(id) != null);
 
+    // With nothing to start, a menu would have one entry only.
+    final ready = open && day.sessions.isNotEmpty;
     final change = state.routines.isEmpty
         ? null
         : (
-            label: empty ? l.addToDay(name) : l.changeDay(name),
-            onTap: () => _edit(date, past: past),
+            label: ready ? '${l.start}, ${l.edit}' : (empty ? l.addToDay(name) : l.changeDay(name)),
+            onTap: () => ready ? _menu(day, date) : _edit(date, past: past),
           );
     final Widget card;
     if (paused && date == today) {
@@ -143,7 +161,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
         past: past,
         // The card under the ring already says it of a workout taken up.
         oneOff: resumed == null && state.weekPlan.hasOverride(date),
-        onStart: () => _startSession(context, day.sessions[day.next], day: today, units: widget.units),
+        onStart: () => _start(day, date),
         change: change,
       );
     }

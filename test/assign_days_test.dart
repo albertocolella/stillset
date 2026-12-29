@@ -91,7 +91,7 @@ void main() {
       expect(state.weekPlan.forWeekday(1), const DayPlan(routineIds: ['legs', 'full'], linkedToNext: {0}));
       expect(find.text('Gambe + Total body'), findsOneWidget);
       expect(
-        find.byWidgetPredicate((w) => w is Semantics && w.properties.hintOverrides?.onTapHint == 'Cambia le routine di lunedì'),
+        find.byWidgetPredicate((w) => w is Semantics && w.properties.hintOverrides?.onTapHint == 'Inizia, Modifica'),
         findsOneWidget,
       );
     });
@@ -100,6 +100,7 @@ void main() {
       await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
       for (final close in [() => tester.tapAt(const Offset(180, 20)), tester.binding.handlePopRoute]) {
         await tap(tester, 'week.edit');
+        await tap(tester, 'dayMenu.edit');
         await tap(tester, 'week.toggle.legs');
         await close();
         await tester.pumpAndSettle();
@@ -252,7 +253,7 @@ void main() {
       }
     });
 
-    testWidgets('has the names beside the sign to start, whole also when they are long, and a tap on them changes the day', (tester) async {
+    testWidgets('has the names beside the sign to start, whole also when they are long, and a tap on them opens the menu', (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -262,7 +263,20 @@ void main() {
       expect(tester.renderObject<RenderParagraph>(find.text('Gambe + Total body')).didExceedMaxLines, isFalse);
       await tester.tap(find.text('Gambe + Total body'));
       await tester.pumpAndSettle();
+      expect(find.text('Inizia'), findsOneWidget);
+      expect(find.text('Cambia le routine di lunedì'), findsOneWidget);
+      await tap(tester, 'dayMenu.edit');
       expect(find.text('Cosa fai di lunedì?'), findsOneWidget);
+    });
+
+    testWidgets('starts the workout from the menu of the card too', (tester) async {
+      await open(tester, WeekPlan(weekdays: {1: const DayPlan(routineIds: ['legs'])}));
+      await tap(tester, 'week.edit');
+      await tester.tap(find.byKey(const Key('dayMenu.start')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(PlayerScreen), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('goes up on a short phone, so that the button to start is in sight', (tester) async {
