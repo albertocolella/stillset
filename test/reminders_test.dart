@@ -79,6 +79,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('week.edit')));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('dayMenu.edit')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('week.reminder')));
     await tester.pump();
     expect(reminders.asked, 1);

@@ -289,6 +289,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('week.edit')));
       await tester.pumpAndSettle();
+      await look('dayMenu');
+      await tester.tap(find.byKey(const Key('dayMenu.edit')));
+      await tester.pumpAndSettle();
       for (var i = 2; i < 5; i++) {
         await look('weekEdit$i');
         await tester.drag(find.byType(Scrollable).last, const Offset(0, -520));

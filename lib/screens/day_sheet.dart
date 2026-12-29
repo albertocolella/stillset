@@ -6,12 +6,59 @@ import '../models/routine.dart';
 import '../models/week_plan.dart';
 import '../theme/stillset_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/exercise_menu.dart';
 import '../widgets/format.dart';
 import '../widgets/routine_row.dart';
 import '../workout/reminders.dart';
 import 'player_screen.dart';
 import 'routine_editor_screen.dart';
 import 'routines_screen.dart';
+
+/// The two things to do with a day that has a workout to do now.
+enum DayAction { start, edit }
+
+/// The menu of the day's card, with the names of the [routines] to do now.
+/// Null when it is closed without choosing.
+Future<DayAction?> showDayMenu(BuildContext context, {required List<Routine> routines, required int weekday}) {
+  final l = context.l10n;
+  final fmt = Fmt.of(context);
+  final sides = AppScope.of(context).workoutPrefs.sides;
+  final exercises = fmt.exercises(routines.fold(0, (n, r) => n + r.exercises.length));
+  final time = fmt.minutes(routines.fold(Duration.zero, (d, r) => d + r.estimatedDuration(sides)));
+  return showModalBottomSheet<DayAction>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(routines.map((r) => r.name).join(' + '), style: StillsetFonts.heading(22)),
+            const SizedBox(height: 12),
+            SheetMenuRow(
+              key: const Key('dayMenu.start'),
+              icon: Icons.play_arrow_rounded,
+              title: l.start,
+              detail: '$exercises · $time',
+              main: true,
+              onTap: () => Navigator.pop(context, DayAction.start),
+            ),
+            SheetMenuRow(
+              key: const Key('dayMenu.edit'),
+              icon: Icons.edit_outlined,
+              title: l.edit,
+              detail: l.changeDay(fmt.weekday(weekday)),
+              onTap: () => Navigator.pop(context, DayAction.edit),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
 
 /// What a day holds, from the bottom of Settimana: its routines, the workouts
 /// they make and the reminder. The changes go in [draft]; true with "Fine".

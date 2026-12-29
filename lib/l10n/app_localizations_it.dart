@@ -142,7 +142,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get yourGender => 'Il tuo genere';
 
   @override
-  String get yourUnits => 'Chili o libbre?';
+  String get yourUnits => 'Chilogrammi o libbre?';
 
   @override
   String get yourUnitsBody => 'Potrai cambiare idea in Profilo.';
@@ -180,11 +180,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get turnForDays => 'Trascina il punto per vedere gli altri giorni';
 
   @override
-  String get firstDaysTitle => 'Quando la fai?';
+  String get firstDaysTitle => 'Scegli il primo giorno di allenamento';
 
   @override
   String get firstDaysBody =>
-      'Trascina il punto su un giorno e alza il dito. Ripeti per gli altri.';
+      'Trascina il punto su un giorno e alza il dito. Ripeti se fai questa routine in più giorni.';
 
   @override
   String firstDaysNote(Object week) {
@@ -290,9 +290,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String changeDay(String day) {
     return 'Cambia le routine di $day';
   }
-
-  @override
-  String get addShort => 'Aggiungi';
 
   @override
   String addToDay(String day) {
