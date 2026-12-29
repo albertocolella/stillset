@@ -16,6 +16,7 @@ import '../models/workout_prefs.dart';
 import '../workout/routine_changes.dart';
 import '../workout/resume.dart';
 import '../workout/session_log.dart';
+import 'backup_file.dart';
 import 'exercise_catalog.dart';
 import 'exercise_matcher.dart';
 import 'health_sync.dart';
@@ -549,29 +550,33 @@ class AppState extends ChangeNotifier {
   /// Today takes its own workout back; undoes [resumeFrom].
   Future<void> backToPlanned(DateTime now) => _update(_data.copyWith(weekPlan: weekPlan.clearDate(now)));
 
-  /// Works out what importing [data] would add, without saving anything.
-  ImportPlan planImport(ImportedData data) => ImportPlan.build(
-        data,
-        known: allExercises.all,
-        history: sessions,
-        routines: routines,
-        weekPlan: weekPlan,
-        newId: newId,
-      );
+  /// Works out what importing [data] would do, without saving anything.
+  ImportPlan planImport(ImportedData data) =>
+      ImportPlan.build(data, mine: _data, catalog: catalog.all, newId: newId);
 
-  /// Saves everything [plan] adds in one go.
-  Future<void> applyImport(ImportPlan plan) {
-    var week = weekPlan;
-    for (final e in plan.weekdays.entries) {
-      week = week.setWeekday(e.key, e.value);
+  /// The same for a file of Stillset's own.
+  ImportPlan planStillsetImport(BackupContents file) =>
+      ImportPlan.fromStillset(file, mine: _data, profile: profile, catalog: catalog);
+
+  /// Saves what [plan] does in one go, with the file's side of the conflicts
+  /// in [fromFile]; [photos] are those in the file.
+  Future<void> applyImport(
+    ImportPlan plan, {
+    Set<ImportConflict> fromFile = const {},
+    Map<String, Uint8List> photos = const {},
+  }) async {
+    final (data, changed) = plan.resolve(fromFile);
+    final old = {for (final e in customExercises) ?e.photo};
+    final used = {for (final e in data.customExercises) ?e.photo};
+    for (final MapEntry(key: name, value: bytes) in photos.entries) {
+      if (used.contains(name) && !old.contains(name)) await store.savePhoto(name, bytes);
     }
+    await _update(data);
+    for (final name in old.difference(used)) {
+      await store.deletePhoto(name);
+    }
+    if (changed != null && changed != profile) await saveProfile(changed);
     _sendToHealth(plan.sessions);
-    return _update(_data.copyWith(
-      customExercises: [...customExercises, ...plan.newExercises],
-      sessions: [...sessions, ...plan.sessions]..sort((a, b) => a.startedAt.compareTo(b.startedAt)),
-      routines: [...routines, ...plan.routines],
-      weekPlan: week,
-    ));
   }
 
   Future<void> _update(StoredData data) async {

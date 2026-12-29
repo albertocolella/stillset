@@ -981,18 +981,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get sectionData => 'Datos';
 
   @override
-  String get importTitle => 'Importar desde un archivo';
+  String get importTitle => 'Importar tus datos';
 
   @override
   String get importTileHint => 'De Stillset o de otra app';
 
   @override
   String get importIntro =>
-      'Trae aquí tu historial y tus rutinas: elige el archivo exportado por Stillset o por otra app.';
+      'Trae aquí tu historial y tus rutinas: lo que ya tienes se queda y se añade lo que falta.';
 
   @override
   String get importFormats =>
-      'Vale un archivo de Stillset, una copia de GymMane (.zip o .json), un CSV de GymMane, Strong, Hevy o FitNotes, o cualquier CSV con fecha, ejercicio, repeticiones y peso.';
+      'Vale un archivo de Stillset, un archivo OpenSet de cualquier app, una copia de GymMane (.zip o .json), un CSV de GymMane, Strong, Hevy o FitNotes, o cualquier CSV con fecha, ejercicio, repeticiones y peso.';
 
   @override
   String get chooseFile => 'Elegir archivo';
@@ -1067,6 +1067,68 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get importNothing => 'No hay nada nuevo que importar en este archivo.';
+
+  @override
+  String importWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pesos corporales',
+      one: '1 peso corporal',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importUnsupported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ejercicios no tienen sitio en Stillset y los salto',
+      one: '1 ejercicio no tiene sitio en Stillset y lo salto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importConflicts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cosas son distintas de las que tienes aquí',
+      one: '1 cosa es distinta de la que tienes aquí',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importProposal =>
+      'Ya he marcado una opción: cámbiala donde quieras.';
+
+  @override
+  String get importKeep => 'Dejar igual';
+
+  @override
+  String get importTake => 'Del archivo';
+
+  @override
+  String get importAll => 'Para todas';
+
+  @override
+  String importHere(String what) {
+    return 'Aquí: $what';
+  }
+
+  @override
+  String importInFile(String what) {
+    return 'En el archivo: $what';
+  }
+
+  @override
+  String get importDetails => 'Cambian los detalles';
+
+  @override
+  String get importProfile => 'Tus datos y los ajustes';
 
   @override
   String get importButton => 'Importar';
@@ -1785,32 +1847,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get exportFailed => 'No se ha podido guardar el archivo';
-
-  @override
-  String get restoreConfirmTitle => '¿Sustituir tus datos?';
-
-  @override
-  String restoreConfirmBody(int routines, int sessions) {
-    String _temp0 = intl.Intl.pluralLogic(
-      routines,
-      locale: localeName,
-      other: '$routines rutinas',
-      one: '1 rutina',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      sessions,
-      locale: localeName,
-      other: '$sessions entrenamientos',
-      one: '1 entrenamiento',
-    );
-    return 'Las rutinas, la semana y el historial de este teléfono se sustituirán por los del archivo: $_temp0 y $_temp1.';
-  }
-
-  @override
-  String get restoreConfirm => 'Sustituir';
-
-  @override
-  String get restoreDone => 'Datos restaurados';
 
   @override
   String get backupReminderTitle => 'Pon tus datos a salvo';

@@ -205,6 +205,16 @@ class WeekPlan {
   /// The weekly schedule for [weekday], ignoring one-off changes.
   DayPlan forWeekday(int weekday) => _weekdays[weekday] ?? DayPlan.rest;
 
+  /// The one-off changes, by date.
+  Map<DateTime, DayPlan> get dates => Map.unmodifiable(_overrides);
+
+  /// With [others] too, leaving out those that touch one already here.
+  WeekPlan withPauses(Iterable<Pause> others) => _with(pauses: [
+        ...pauses,
+        for (final o in others)
+          if (!pauses.any((p) => !p.endedBy(o.from) && !o.endedBy(p.from))) o,
+      ]..sort((a, b) => a.from.compareTo(b.from)));
+
   /// Takes [routineId] out of every day, e.g. after the routine is deleted.
   WeekPlan without(String routineId) => _with(
         weekdays: {for (final e in _weekdays.entries) e.key: e.value.without(routineId)},

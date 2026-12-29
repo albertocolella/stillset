@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
 import 'package:stillset/data/backup_file.dart';
 import 'package:stillset/data/exercise_catalog.dart';
+import 'package:stillset/data/stored_data.dart';
 import 'package:stillset/import/import_plan.dart';
 import 'package:stillset/import/other_apps.dart';
 import 'package:stillset/l10n/app_localizations.dart';
@@ -113,7 +114,7 @@ void main() {
   ImportPlan plan(ImportedData data,
           {List<Routine> routines = const [], WeekPlan? week, List<SessionLog> history = const []}) =>
       ImportPlan.build(data,
-          known: known, history: history, routines: routines, weekPlan: week ?? WeekPlan(), newId: newId);
+          mine: StoredData(sessions: history, routines: routines, weekPlan: week), catalog: known, newId: newId);
 
   group('reading other apps', () {
     test('Strong: one workout per date and name, warm-ups left out', () {
@@ -227,7 +228,7 @@ void main() {
       expect(second.isEmpty, isTrue);
     });
 
-    test('routines with a name already used are kept as they are; only free weekdays are set', () {
+    test('a routine and a weekday already used are asked about; free weekdays are set', () {
       final data = parseOtherAppExport(bytes(jsonEncode(gymManeBackup())));
       final p = plan(data);
       final r = p.routines.single;
@@ -243,10 +244,23 @@ void main() {
       final again = plan(data, routines: [existing], week: busy);
       expect(again.routines, isEmpty);
       expect(again.weekdays, {1: const DayPlan(routineIds: ['mine'])});
+      expect(again.conflicts.map((c) => c.kind), [ImportConflictKind.routine, ImportConflictKind.weekday]);
+      expect(again.proposal, isEmpty, reason: 'what is on the phone is proposed');
+
+      final (kept, _) = again.resolve(again.proposal);
+      expect(kept.routines.single.exercises, isEmpty);
+      expect(kept.weekPlan.forWeekday(3).routineIds, ['other']);
+      expect(kept.customExercises, isEmpty, reason: 'only the routine left out used it');
+
+      final (taken, _) = again.resolve({...again.conflicts});
+      expect(taken.routines.single.id, 'mine');
+      expect(taken.routines.single.exercises, hasLength(3));
+      expect(taken.customExercises.single.name, 'Hip Thrust Machine');
+      expect(taken.weekPlan.forWeekday(3).routineIds, ['mine']);
     });
   });
 
-  Future<void> openImport(WidgetTester tester, AppState state, FileReader pickFile, {ValueChanged<Profile>? onProfile}) async {
+  Future<void> openImport(WidgetTester tester, AppState state, FileReader pickFile) async {
     final view = tester.view;
     view.physicalSize = const Size(1080, 2400);
     view.devicePixelRatio = 3;
@@ -263,8 +277,7 @@ void main() {
           builder: (context) => Scaffold(
             body: TextButton(
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => ImportScreen(
-                  units: UnitSystem.metric, pickFile: pickFile, onProfileChanged: onProfile ?? (_) {}),
+                builder: (_) => ImportScreen(units: UnitSystem.metric, pickFile: pickFile),
               )),
               child: const Text('apri'),
             ),
@@ -297,35 +310,36 @@ void main() {
     expect(find.text('Importazione fatta'), findsOneWidget);
   });
 
-  testWidgets('a Stillset file is recognised in the same place, and replaces the data only after a yes', (tester) async {
-    Routine routine(String id) => Routine(id: id, name: id, exercises: const []);
+  testWidgets('a Stillset file adds to what is there, and asks about what differs', (tester) async {
+    Routine routine(String id, int reps) => Routine(id: id, name: id, exercises: [
+          RoutineExercise(
+            exerciseId: 'Plank',
+            name: 'Plank',
+            kind: ExerciseKind.reps,
+            sets: List.filled(reps, const PlannedSet.reps(10)),
+          ),
+        ]);
     final source = AppState(catalog: ExerciseCatalog(known), store: MemoryStore());
-    await source.saveRoutine(routine('dal file'));
-    const profile = Profile(name: 'Alberto', units: UnitSystem.metric, weightKg: 78);
-    var file = BackupFile.encode(source.storedData, profile: profile, now: DateTime(2026, 12, 21));
+    for (final r in [routine('Gambe', 4), routine('Petto', 4), routine('Nuova', 3)]) {
+      await source.saveRoutine(r);
+    }
+    var file = BackupFile.encode(source.storedData, now: DateTime(2026, 12, 21));
 
     final state = AppState(catalog: ExerciseCatalog(known), store: MemoryStore());
-    await state.saveRoutine(routine('del telefono'));
-    Profile? restored;
-    await openImport(tester, state, () async => file, onProfile: (p) => restored = p);
+    await state.saveRoutine(routine('Gambe', 2));
+    await state.saveRoutine(routine('Petto', 2));
+    await openImport(tester, state, () async => file);
 
     await tester.tap(find.byKey(const Key('import.choose')));
     await tester.pumpAndSettle();
     expect(find.text('DATI DI STILLSET'), findsOneWidget);
-    expect(find.text('Sostituire i dati?'), findsOneWidget);
-    expect(find.textContaining('1 routine e 0 allenamenti'), findsOneWidget);
-    expect(find.text('Sostituisci'), findsOneWidget);
-    expect(state.routines.single.id, 'del telefono');
-
-    // Another file, from another app: it adds, so nothing of the first is left.
-    final stillset = file;
-    file = bytes(strongCsv);
-    await tester.tap(find.text('Scegli un altro file'));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('import.backup')), findsNothing);
-    expect(find.text('Importa'), findsOneWidget);
+    expect(find.text('1 routine'), findsOneWidget);
+    expect(find.text('2 cose sono diverse da quelle che hai qui'), findsOneWidget);
+    expect(find.text('Qui: 1 esercizio, 2 serie\nNel file: 1 esercizio, 4 serie'), findsNWidgets(2));
+    expect(state.routines, hasLength(2), reason: 'nothing is saved before the yes');
 
     // Made by a newer Stillset: refused, not read as something else.
+    final stillset = file;
     file = bytes('{"format":"stillset-backup","version":99,"data":{}}');
     await tester.tap(find.text('Scegli un altro file'));
     await tester.pumpAndSettle();
@@ -334,10 +348,14 @@ void main() {
     file = stillset;
     await tester.tap(find.byKey(const Key('import.choose')));
     await tester.pumpAndSettle();
+    final second = find.descendant(of: find.byKey(const Key('import.conflict.1')), matching: find.text('Dal file'));
+    await tester.ensureVisible(second);
+    await tester.pumpAndSettle();
+    await tester.tap(second);
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('import.confirm')));
     await tester.pumpAndSettle();
-    expect(state.routines.single.id, 'dal file');
-    expect(restored, profile);
-    expect(find.text('Dati ripristinati'), findsOneWidget);
+    expect({for (final r in state.routines) r.name: r.exercises.single.sets.length}, {'Gambe': 2, 'Petto': 4, 'Nuova': 3});
+    expect(find.text('Importazione fatta'), findsOneWidget);
   });
 }

@@ -377,16 +377,22 @@ void main() {
       await tester.pump();
       await look('birthDate');
       await tester.pumpWidget(const SizedBox());
-      await open('import', ImportScreen(units: UnitSystem.metric, onProfileChanged: (_) {}));
-      await open('importBackup', ImportScreen(
+      await open('import', const ImportScreen(units: UnitSystem.metric));
+      // A file where every kind of thing differs.
+      final other = AppState(catalog: catalog, store: MemoryStore(), data: state.storedData);
+      await other.saveRoutine(legs.copyWith(name: '${legs.name} 2', rounds: 3), days: {1, 2, 3, 4, 5, 6, 7});
+      await open('importConflicts', ImportScreen(
           units: UnitSystem.metric,
-          onProfileChanged: (_) {},
-          pickFile: () async => BackupFile.encode(state.storedData, profile: profile, now: now)));
+          pickFile: () async => BackupFile.encode(other.storedData, profile: profile.copyWith(name: 'A'), now: now)));
       await tester.tap(find.byKey(const Key('import.choose')));
       await tester.pump();
       await tester.pump();
-      expect(find.byKey(const Key('import.backup'), skipOffstage: false), findsOneWidget);
-      await look('importBackup');
+      for (var i = 0; i < 4; i++) {
+        await look('importConflicts$i');
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -520));
+        await tester.pump();
+      }
+      expect(find.byKey(const Key('import.conflicts')), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
       await open('pro', const ProScreen(), scroll: true);
       await open('privacy', const PrivacyScreen(), scroll: true);

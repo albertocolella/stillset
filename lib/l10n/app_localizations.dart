@@ -1786,7 +1786,7 @@ abstract class AppLocalizations {
   /// No description provided for @importTitle.
   ///
   /// In it, this message translates to:
-  /// **'Importa da un file'**
+  /// **'Importa i dati'**
   String get importTitle;
 
   /// No description provided for @importTileHint.
@@ -1798,13 +1798,13 @@ abstract class AppLocalizations {
   /// No description provided for @importIntro.
   ///
   /// In it, this message translates to:
-  /// **'Porta qui storico e routine: scegli il file esportato da Stillset o da un\'altra app.'**
+  /// **'Porta qui storico e routine: quello che hai già resta, e si aggiunge quello che manca.'**
   String get importIntro;
 
   /// No description provided for @importFormats.
   ///
   /// In it, this message translates to:
-  /// **'Vanno bene il file di Stillset, il backup di GymMane (.zip o .json), il CSV di GymMane, Strong, Hevy o FitNotes, oppure un CSV con data, esercizio, ripetizioni e peso.'**
+  /// **'Vanno bene il file di Stillset, un file OpenSet di qualsiasi app, il backup di GymMane (.zip o .json), il CSV di GymMane, Strong, Hevy o FitNotes, oppure un CSV con data, esercizio, ripetizioni e peso.'**
   String get importFormats;
 
   /// No description provided for @chooseFile.
@@ -1866,6 +1866,72 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Niente di nuovo da importare in questo file.'**
   String get importNothing;
+
+  /// No description provided for @importWeights.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 peso corporeo} other{{count} pesi corporei}}'**
+  String importWeights(int count);
+
+  /// No description provided for @importUnsupported.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 esercizio non ha un posto in Stillset e lo salto} other{{count} esercizi non hanno un posto in Stillset e li salto}}'**
+  String importUnsupported(int count);
+
+  /// No description provided for @importConflicts.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{1 cosa è diversa da quella che hai qui} other{{count} cose sono diverse da quelle che hai qui}}'**
+  String importConflicts(int count);
+
+  /// No description provided for @importProposal.
+  ///
+  /// In it, this message translates to:
+  /// **'Ho già segnato una scelta: cambiala dove vuoi.'**
+  String get importProposal;
+
+  /// No description provided for @importKeep.
+  ///
+  /// In it, this message translates to:
+  /// **'Resta com\'è'**
+  String get importKeep;
+
+  /// No description provided for @importTake.
+  ///
+  /// In it, this message translates to:
+  /// **'Dal file'**
+  String get importTake;
+
+  /// No description provided for @importAll.
+  ///
+  /// In it, this message translates to:
+  /// **'Per tutte'**
+  String get importAll;
+
+  /// No description provided for @importHere.
+  ///
+  /// In it, this message translates to:
+  /// **'Qui: {what}'**
+  String importHere(String what);
+
+  /// No description provided for @importInFile.
+  ///
+  /// In it, this message translates to:
+  /// **'Nel file: {what}'**
+  String importInFile(String what);
+
+  /// No description provided for @importDetails.
+  ///
+  /// In it, this message translates to:
+  /// **'Cambiano i dettagli'**
+  String get importDetails;
+
+  /// No description provided for @importProfile.
+  ///
+  /// In it, this message translates to:
+  /// **'I tuoi dati e le impostazioni'**
+  String get importProfile;
 
   /// No description provided for @importButton.
   ///
@@ -2976,30 +3042,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non sono riuscito a salvare il file'**
   String get exportFailed;
-
-  /// No description provided for @restoreConfirmTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Sostituire i dati?'**
-  String get restoreConfirmTitle;
-
-  /// No description provided for @restoreConfirmBody.
-  ///
-  /// In it, this message translates to:
-  /// **'Routine, settimana e storico di questo telefono verranno sostituiti da quelli del file: {routines, plural, =1{1 routine} other{{routines} routine}} e {sessions, plural, =1{1 allenamento} other{{sessions} allenamenti}}.'**
-  String restoreConfirmBody(int routines, int sessions);
-
-  /// No description provided for @restoreConfirm.
-  ///
-  /// In it, this message translates to:
-  /// **'Sostituisci'**
-  String get restoreConfirm;
-
-  /// No description provided for @restoreDone.
-  ///
-  /// In it, this message translates to:
-  /// **'Dati ripristinati'**
-  String get restoreDone;
 
   /// No description provided for @backupReminderTitle.
   ///

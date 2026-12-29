@@ -229,7 +229,7 @@ class ProfileScreen extends StatelessWidget {
           tile,
           const SizedBox(height: 10),
         ],
-        _BackupCards(profile: profile, onProfileChanged: onProfileChanged),
+        _BackupCards(profile: profile),
         if (AppScope.of(context).health.supported) ...[
           const SizedBox(height: 10),
           const _HealthConnectCard(),
@@ -840,13 +840,12 @@ class _LinkTile extends StatelessWidget {
   }
 }
 
-/// "Esporta i dati" and "Importa da un file": a JSON copy of everything, or
+/// "Esporta i dati" and "Importa i dati": a JSON copy of everything, or
 /// another app's export, free and by hand. Automatic backups are in Stillset Pro.
 class _BackupCards extends StatelessWidget {
-  const _BackupCards({required this.profile, required this.onProfileChanged});
+  const _BackupCards({required this.profile});
 
   final Profile profile;
-  final ValueChanged<Profile> onProfileChanged;
 
   Future<void> _export(BuildContext context) => BackupActions.export(context);
 
@@ -869,7 +868,7 @@ class _BackupCards extends StatelessWidget {
           icon: Icons.download_rounded,
           title: l.importTitle,
           hint: l.importTileHint,
-          open: (_) => ImportScreen(units: profile.units, onProfileChanged: onProfileChanged),
+          open: (_) => ImportScreen(units: profile.units),
         ),
         // Said here too, not only in the monthly reminder: most people take
         // for granted that Android backs up every app.

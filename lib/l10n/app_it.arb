@@ -573,10 +573,10 @@
     }
   },
   "sectionData": "Dati",
-  "importTitle": "Importa da un file",
+  "importTitle": "Importa i dati",
   "importTileHint": "Da Stillset o da un'altra app",
-  "importIntro": "Porta qui storico e routine: scegli il file esportato da Stillset o da un'altra app.",
-  "importFormats": "Vanno bene il file di Stillset, il backup di GymMane (.zip o .json), il CSV di GymMane, Strong, Hevy o FitNotes, oppure un CSV con data, esercizio, ripetizioni e peso.",
+  "importIntro": "Porta qui storico e routine: quello che hai già resta, e si aggiunge quello che manca.",
+  "importFormats": "Vanno bene il file di Stillset, un file OpenSet di qualsiasi app, il backup di GymMane (.zip o .json), il CSV di GymMane, Strong, Hevy o FitNotes, oppure un CSV con data, esercizio, ripetizioni e peso.",
   "chooseFile": "Scegli il file",
   "importReading": "Leggo il file…",
   "importFrom": "Dati di {app}",
@@ -639,6 +639,52 @@
     }
   },
   "importNothing": "Niente di nuovo da importare in questo file.",
+  "importWeights": "{count, plural, =1{1 peso corporeo} other{{count} pesi corporei}}",
+  "@importWeights": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importUnsupported": "{count, plural, =1{1 esercizio non ha un posto in Stillset e lo salto} other{{count} esercizi non hanno un posto in Stillset e li salto}}",
+  "@importUnsupported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importConflicts": "{count, plural, =1{1 cosa è diversa da quella che hai qui} other{{count} cose sono diverse da quelle che hai qui}}",
+  "@importConflicts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importProposal": "Ho già segnato una scelta: cambiala dove vuoi.",
+  "importKeep": "Resta com'è",
+  "importTake": "Dal file",
+  "importAll": "Per tutte",
+  "importHere": "Qui: {what}",
+  "@importHere": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "importInFile": "Nel file: {what}",
+  "@importInFile": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "importDetails": "Cambiano i dettagli",
+  "importProfile": "I tuoi dati e le impostazioni",
   "importButton": "Importa",
   "importDone": "Importazione fatta",
   "importError": "Non riconosco questo file. Controlla che sia uno dei formati qui sopra.",
@@ -1111,20 +1157,6 @@
   "exportHint": "Routine, settimana e storico in un file",
   "exportDone": "Dati esportati",
   "exportFailed": "Non sono riuscito a salvare il file",
-  "restoreConfirmTitle": "Sostituire i dati?",
-  "restoreConfirmBody": "Routine, settimana e storico di questo telefono verranno sostituiti da quelli del file: {routines, plural, =1{1 routine} other{{routines} routine}} e {sessions, plural, =1{1 allenamento} other{{sessions} allenamenti}}.",
-  "@restoreConfirmBody": {
-    "placeholders": {
-      "routines": {
-        "type": "int"
-      },
-      "sessions": {
-        "type": "int"
-      }
-    }
-  },
-  "restoreConfirm": "Sostituisci",
-  "restoreDone": "Dati ripristinati",
   "backupReminderTitle": "Metti al sicuro i tuoi dati",
   "backupReminderBody": "Il backup di Android non include Stillset. Esporta i dati ogni tanto, così non li perdi se il telefono si rompe.",
   "backupReminderPro": "Con Pro le copie sono automatiche.",
