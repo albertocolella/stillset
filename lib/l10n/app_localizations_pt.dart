@@ -608,6 +608,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get orderName => 'A-Z';
 
   @override
+  String get orderNameReversed => 'Z-A';
+
+  @override
   String get orderTooltip => 'Ordenar';
 
   @override

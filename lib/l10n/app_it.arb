@@ -353,6 +353,7 @@
   "typePlyometrics": "Pliometria",
   "orderCommon": "Più comuni",
   "orderName": "A-Z",
+  "orderNameReversed": "Z-A",
   "orderTooltip": "Ordina",
   "exerciseCountOf": "{count} di {total} esercizi",
   "@exerciseCountOf": {

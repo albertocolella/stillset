@@ -1129,6 +1129,12 @@ abstract class AppLocalizations {
   /// **'A-Z'**
   String get orderName;
 
+  /// No description provided for @orderNameReversed.
+  ///
+  /// In it, this message translates to:
+  /// **'Z-A'**
+  String get orderNameReversed;
+
   /// No description provided for @orderTooltip.
   ///
   /// In it, this message translates to:
