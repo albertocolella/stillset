@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
+import 'package:stillset/data/backup_file.dart';
 import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/data/local_store.dart';
 import 'package:stillset/history/history_stats.dart';
@@ -383,6 +384,22 @@ void main() {
       await look('birthDate');
       await tester.pumpWidget(const SizedBox());
       await open('import', const ImportScreen(units: UnitSystem.metric));
+      // A file where every kind of thing differs.
+      final other = AppState(catalog: catalog, store: MemoryStore(), data: state.storedData);
+      await other.saveRoutine(legs.copyWith(name: '${legs.name} 2', rounds: 3), days: {1, 2, 3, 4, 5, 6, 7});
+      await open('importConflicts', ImportScreen(
+          units: UnitSystem.metric,
+          pickFile: () async => BackupFile.encode(other.storedData, profile: profile.copyWith(name: 'A'), now: now)));
+      await tester.tap(find.byKey(const Key('import.choose')));
+      await tester.pump();
+      await tester.pump();
+      for (var i = 0; i < 4; i++) {
+        await look('importConflicts$i');
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -520));
+        await tester.pump();
+      }
+      expect(find.byKey(const Key('import.conflicts')), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
       await open('pro', const ProScreen(), scroll: true);
       await open('privacy', const PrivacyScreen(), scroll: true);
       await open('privacy_free', ProScope(pro: NoPro(), child: const PrivacyScreen()), scroll: true);

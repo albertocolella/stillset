@@ -984,18 +984,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sectionData => 'Daten';
 
   @override
-  String get importTitle => 'Aus einer anderen App importieren';
+  String get importTitle => 'Daten importieren';
 
   @override
-  String get importTileHint => 'GymMane, Strong, Hevy, FitNotes oder CSV';
+  String get importTileHint => 'Aus Stillset oder einer anderen App';
 
   @override
   String get importIntro =>
-      'Nimm deinen Verlauf und deine Routinen mit. Exportiere die Daten aus der anderen App und wähle dann die Datei aus.';
+      'Hol dir deinen Verlauf und deine Routinen: Was du schon hast, bleibt, und was fehlt, kommt dazu.';
 
   @override
   String get importFormats =>
-      'Möglich sind ein GymMane-Backup (.zip oder .json), eine CSV-Datei aus GymMane, Strong, Hevy oder FitNotes oder jede CSV-Datei mit Datum, Übung, Wiederholungen und Gewicht.';
+      'Möglich sind eine Stillset-Datei, eine OpenSet-Datei aus jeder App, ein GymMane-Backup (.zip oder .json), eine CSV-Datei aus GymMane, Strong, Hevy oder FitNotes oder jede CSV-Datei mit Datum, Übung, Wiederholungen und Gewicht.';
 
   @override
   String get chooseFile => 'Datei auswählen';
@@ -1071,6 +1071,69 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get importNothing =>
       'In dieser Datei gibt es nichts Neues zu importieren.';
+
+  @override
+  String importWeights(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Körpergewichte',
+      one: '1 Körpergewicht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importUnsupported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Übungen haben in Stillset keinen Platz und werden ausgelassen',
+      one: '1 Übung hat in Stillset keinen Platz und wird ausgelassen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importConflicts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Sachen sind anders als hier',
+      one: '1 Sache ist anders als hier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importProposal =>
+      'Eine Auswahl ist schon markiert: Ändere sie, wo du willst.';
+
+  @override
+  String get importKeep => 'Bleibt so';
+
+  @override
+  String get importTake => 'Aus der Datei';
+
+  @override
+  String get importAll => 'Für alle';
+
+  @override
+  String importHere(String what) {
+    return 'Hier: $what';
+  }
+
+  @override
+  String importInFile(String what) {
+    return 'In der Datei: $what';
+  }
+
+  @override
+  String get importDetails => 'Die Details sind anders';
+
+  @override
+  String get importProfile => 'Deine Daten und Einstellungen';
 
   @override
   String get importButton => 'Importieren';
@@ -1793,41 +1856,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportFailed => 'Datei konnte nicht gespeichert werden';
-
-  @override
-  String get restoreTitle => 'Aus einer Datei wiederherstellen';
-
-  @override
-  String get restoreHint => 'Aus einer von Stillset exportierten Datei';
-
-  @override
-  String get restoreNotBackup => 'Diese Datei stammt nicht von Stillset';
-
-  @override
-  String get restoreConfirmTitle => 'Deine Daten ersetzen?';
-
-  @override
-  String restoreConfirmBody(int routines, int sessions) {
-    String _temp0 = intl.Intl.pluralLogic(
-      routines,
-      locale: localeName,
-      other: '$routines Routinen',
-      one: '1 Routine',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      sessions,
-      locale: localeName,
-      other: '$sessions Trainings',
-      one: '1 Training',
-    );
-    return 'Routinen, Woche und Verlauf auf diesem Handy werden durch die aus der Datei ersetzt: $_temp0 und $_temp1.';
-  }
-
-  @override
-  String get restoreConfirm => 'Ersetzen';
-
-  @override
-  String get restoreDone => 'Daten wiederhergestellt';
 
   @override
   String get backupReminderTitle => 'Bring deine Daten in Sicherheit';

@@ -9,7 +9,6 @@ import 'package:stillset/import/import_plan.dart';
 import 'package:stillset/import/other_apps.dart';
 import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/routine.dart';
-import 'package:stillset/models/week_plan.dart';
 import 'package:stillset/workout/session_log.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
@@ -198,10 +197,8 @@ void main() {
           ImportedSet(exercise: 'Mio esercizio', seconds: 30),
         ]),
       ]),
-      known: catalog.all,
-      history: const [],
-      routines: const [],
-      weekPlan: WeekPlan(),
+      mine: StoredData(),
+      catalog: catalog.all,
       newId: (prefix) => '${prefix}_1',
     );
     expect(plan.sessions.single.sets.map((s) => s.exerciseId), ['Childs_Pose', 'Cobra_Stretch', 'custom_1']);

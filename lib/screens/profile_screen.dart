@@ -225,37 +225,11 @@ class ProfileScreen extends StatelessWidget {
         const SizedBox(height: 28),
         SectionLabel(l.sectionData),
         const SizedBox(height: 10),
-        SurfaceCard(
-          key: const Key('profile.import'),
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-          onTap: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => ImportScreen(units: profile.units)),
-          ),
-          child: Row(
-            children: [
-              Icon(Icons.download_rounded, color: StillsetColors.work),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l.importTitle, style: const TextStyle(fontSize: 15)),
-                    const SizedBox(height: 2),
-                    Text(l.importTileHint,
-                        style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: StillsetColors.textTertiary),
-            ],
-          ),
-        ),
-        const SizedBox(height: 10),
         for (final tile in ProFeaturesScope.maybeOf(context)?.dataTiles(context) ?? const <Widget>[]) ...[
           tile,
           const SizedBox(height: 10),
         ],
-        _BackupCards(profile: profile, onProfileChanged: onProfileChanged),
+        _BackupCards(profile: profile),
         if (AppScope.of(context).health.supported) ...[
           const SizedBox(height: 10),
           const _HealthConnectCard(),
@@ -866,20 +840,15 @@ class _LinkTile extends StatelessWidget {
   }
 }
 
-/// "Esporta i dati" and "Ripristina da un file": a JSON copy of everything,
-/// free and by hand. Automatic backups are in Stillset Pro.
+/// "Esporta i dati" and "Importa i dati": a JSON copy of everything, or
+/// another app's export, free and by hand. Automatic backups are in Stillset Pro.
 class _BackupCards extends StatelessWidget {
-  const _BackupCards({required this.profile, required this.onProfileChanged});
+  const _BackupCards({required this.profile});
 
   final Profile profile;
-  final ValueChanged<Profile> onProfileChanged;
 
   Future<void> _export(BuildContext context) => BackupActions.export(context);
 
-  Future<void> _restore(BuildContext context) async {
-    final p = await BackupActions.restore(context);
-    if (p != null) onProfileChanged(p);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -894,12 +863,12 @@ class _BackupCards extends StatelessWidget {
           onTap: () => _export(context),
         ),
         const SizedBox(height: 10),
-        _ActionTile(
-          key: const Key('profile.restore'),
-          icon: Icons.restore_rounded,
-          title: l.restoreTitle,
-          hint: l.restoreHint,
-          onTap: () => _restore(context),
+        _LinkTile(
+          key: const Key('profile.import'),
+          icon: Icons.download_rounded,
+          title: l.importTitle,
+          hint: l.importTileHint,
+          open: (_) => ImportScreen(units: profile.units),
         ),
         // Said here too, not only in the monthly reminder: most people take
         // for granted that Android backs up every app.

@@ -48,6 +48,16 @@ abstract final class BackupFile {
     })));
   }
 
+  /// Whether the bytes are a Stillset backup, of any version, readable or not.
+  static bool isBackup(Uint8List bytes) {
+    try {
+      final json = jsonDecode(utf8.decode(bytes));
+      return json is Map && json['format'] == format;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Throws a [FormatException] when the bytes are not a Stillset backup.
   static BackupContents decode(Uint8List bytes) {
     final Object? json;

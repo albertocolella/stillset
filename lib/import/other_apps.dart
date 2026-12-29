@@ -4,7 +4,9 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 
 import '../models/profile.dart';
+import '../models/routine.dart';
 import 'csv_table.dart';
+import 'openset_import.dart';
 
 /// The apps whose exports Stillset reads. Each parser is written from the
 /// file format alone; no code comes from those apps.
@@ -13,6 +15,7 @@ enum ImportSource {
   strong('Strong'),
   hevy('Hevy'),
   fitnotes('FitNotes'),
+  openset('OpenSet'),
   generic('CSV');
 
   const ImportSource(this.label);
@@ -21,7 +24,7 @@ enum ImportSource {
 
 /// One set as the other app recorded it. Warm-up sets are left out.
 class ImportedSet {
-  const ImportedSet({required this.exercise, this.muscle, this.reps, this.seconds, this.weightKg});
+  const ImportedSet({required this.exercise, this.muscle, this.reps, this.seconds, this.weightKg, this.incline});
 
   final String exercise;
 
@@ -30,6 +33,9 @@ class ImportedSet {
   final int? reps;
   final int? seconds;
   final double? weightKg;
+
+  /// How steep the treadmill was, in percent.
+  final double? incline;
 }
 
 class ImportedWorkout {
@@ -42,11 +48,13 @@ class ImportedWorkout {
 }
 
 class ImportedPlannedSet {
-  const ImportedPlannedSet({this.reps, this.seconds, this.weightKg});
+  const ImportedPlannedSet({this.reps, this.seconds, this.weightKg, this.incline, this.type = SetType.normal});
 
   final int? reps;
   final int? seconds;
   final double? weightKg;
+  final double? incline;
+  final SetType type;
 }
 
 class ImportedRoutineExercise {
@@ -56,6 +64,7 @@ class ImportedRoutineExercise {
     required this.sets,
     this.restSeconds,
     this.note,
+    this.linkedToNext = false,
   });
 
   final String name;
@@ -63,6 +72,9 @@ class ImportedRoutineExercise {
   final List<ImportedPlannedSet> sets;
   final int? restSeconds;
   final String? note;
+
+  /// In a superset with the next one.
+  final bool linkedToNext;
 }
 
 class ImportedRoutine {
@@ -81,6 +93,7 @@ class ImportedData {
     required this.workouts,
     this.routines = const [],
     this.weekdays = const {},
+    this.skippedExercises = 0,
   });
 
   final ImportSource source;
@@ -89,13 +102,18 @@ class ImportedData {
 
   /// Weekday (1 = Monday) to the other app's routine ids for that day.
   final Map<int, List<String>> weekdays;
+
+  /// Exercises of its routines that Stillset has no way to hold.
+  final int skippedExercises;
 }
 
 /// Reads an export of another app: a GymMane backup (.zip or .json) or a CSV
 /// from GymMane, Strong, Hevy, FitNotes, or any file with date, exercise and
 /// reps or weight columns. Weights without a unit are read in [units].
+/// OpenSet files are read whatever app they come from.
 /// Throws [FormatException] when the file is none of these.
 ImportedData parseOtherAppExport(Uint8List bytes, {UnitSystem units = UnitSystem.metric}) {
+  if (OpenSetImport.documents(bytes) case final docs?) return OpenSetImport.parse(docs);
   if (bytes.length > 4 && bytes[0] == 0x50 && bytes[1] == 0x4B) {
     final archive = ZipDecoder().decodeBytes(bytes);
     for (final file in archive.files) {
