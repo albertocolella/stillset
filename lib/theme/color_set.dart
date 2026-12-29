@@ -79,12 +79,12 @@ enum ColorSet {
   pink(
     free: true,
     ground: Ground.rose,
-    work: [Color(0xFFFFC4B8), Color(0xFFFF7AB8), Color(0xFFB84FE0)],
-    accent: Color(0xFFFF7AB8),
-    button: [Color(0xFFE663A2), Color(0xFFCC508D)],
+    work: [Color(0xFFFFA9B8), Color(0xFFFF5CAB), Color(0xFFBE46FF)],
+    accent: Color(0xFFFF5CAB),
+    button: [Color(0xFFFF5CAB), Color(0xFFF0469A)],
     workLight: [Color(0xFF361A2A), Color(0xFF25121D), Color(0xFF10090D)],
     restLight: [Color(0xFF122036), Color(0xFF0E1725), Color(0xFF080B11)],
-    history: [Color(0xFF6E3F57), Color(0xFFB35C86)],
+    history: [Color(0xFF7A3558), Color(0xFFC24C86)],
     danger: Color(0xFFFF7A5C),
   ),
   orange(
