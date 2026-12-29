@@ -595,15 +595,16 @@ class Demo extends Page {
       }, 60);
     }
   }
-  // I disegni si muovono piano come nell'app: avanti e indietro, più lenti dove girano. Finché le pose
+  // I disegni si muovono piano come nell'app: avanti e indietro, più lenti dove girano,
+  // o sempre in avanti se le pose sono un giro intero, come la corsa. Finché le pose
   // non sono arrivate, e per chi ha chiesto meno animazioni, resta l'immagine ferma della pagina.
   load() {
     if (this.still) return;
     this.drawings = [];
-    for (const [name, cycle] of [['corsa', 2400], ['squat', 4000]])
+    for (const [name, cycle] of [['corsa', 1600], ['squat', 4000]])
       fetch(new URL('img/disegno-' + name + '.json', HERE))
         .then((r) => r.json())
-        .then(({ pose }) => {
+        .then(({ pose, loop }) => {
           for (const box of document.querySelectorAll('[data-disegno=' + name + ']')) {
             const ns = 'http://www.w3.org/2000/svg',
               svg = document.createElementNS(ns, 'svg'),
@@ -611,17 +612,18 @@ class Demo extends Page {
             svg.setAttribute('viewBox', '0 0 512 512');
             svg.append(path);
             box.replaceChildren(svg);
-            this.drawings.push({ box, path, pose, cycle });
+            this.drawings.push({ box, path, pose, loop, cycle });
           }
         })
         .catch(() => {});
   }
   pose(now) {
     if (this.hold) return;
-    for (const { box, path, pose, cycle } of this.drawings || []) {
+    for (const { box, path, pose, loop, cycle } of this.drawings || []) {
       if (box.closest('[hidden]')) continue;
-      const way = 1 - Math.abs(1 - 2 * ((now / cycle) % 1)),
-        d = pose[Math.round(((1 - Math.cos(way * Math.PI)) / 2) * (pose.length - 1))];
+      const t = (now / cycle) % 1,
+        way = 1 - Math.abs(1 - 2 * t),
+        d = pose[loop ? Math.floor(t * pose.length) : Math.round(((1 - Math.cos(way * Math.PI)) / 2) * (pose.length - 1))];
       if (path.getAttribute('d') !== d) path.setAttribute('d', d);
     }
   }
@@ -762,7 +764,7 @@ class Demo extends Page {
     const X = [
       {
         name: RUN[L],
-        muscles: ['Gambe, glutei', 'Legs, glutes', 'Piernas, glúteos', 'Pernas, glúteos', 'Beine, Gesäß', 'Jambes, fessiers'][L],
+        muscles: ['Quadricipiti, polpacci', 'Quads, calves', 'Cuádriceps, gemelos', 'Quadríceps, panturrilhas', 'Quadrizeps, Waden', 'Quadriceps, mollets'][L],
         note: [
           'Schiena dritta e passi corti. Trova un ritmo che riesci a tenere.',
           'Stay tall, take short steps. Find a pace you can hold.',

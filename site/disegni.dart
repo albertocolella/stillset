@@ -30,8 +30,10 @@ void main(List<String> args) {
       '<style>path{fill:none;stroke:#f4f4f5;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}'
       '@media (max-width:100px){path{stroke-width:5}}</style><path d="${poses.first}"/></svg>',
     );
-    final all = _filledIn(poses);
-    File('$to/disegno-${d.name}.json').writeAsStringSync(jsonEncode({'©': _rights, 'pose': all}));
+    // A whole turn has poses enough, and starts again from the first.
+    final loops = json['loop'] == true;
+    final all = loops ? [for (final p in poses) _write(Outline.parse(p))] : _filledIn(poses);
+    File('$to/disegno-${d.name}.json').writeAsStringSync(jsonEncode({'©': _rights, if (loops) 'loop': true, 'pose': all}));
     stdout.writeln('${d.name}: ${poses.length} poses, ${all.length} with those in between');
   }
 }
