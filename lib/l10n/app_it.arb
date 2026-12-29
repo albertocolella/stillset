@@ -62,7 +62,7 @@
   "alertsLateNote": "Gli avvisi dell'allenamento possono arrivare in ritardo. Consenti «Sveglie e promemoria».",
   "onboardingBody": "I dati servono a stimare le calorie e restano sul tuo telefono.",
   "yourGender": "Il tuo genere",
-  "yourUnits": "Chili o libbre?",
+  "yourUnits": "Chilogrammi o libbre?",
   "yourUnitsBody": "Potrai cambiare idea in Profilo.",
   "yourHeight": "La tua altezza",
   "slideToChoose": "Trascina il punto lungo il cerchio. Quando vedi la tua scelta, premi {button}.",
@@ -83,8 +83,8 @@
   "yourBirthYearBody": "Basta l'anno.",
   "turnTheRing": "Gira il cerchio",
   "turnForDays": "Trascina il punto per vedere gli altri giorni",
-  "firstDaysTitle": "Quando la fai?",
-  "firstDaysBody": "Trascina il punto su un giorno e alza il dito. Ripeti per gli altri.",
+  "firstDaysTitle": "Scegli il primo giorno di allenamento",
+  "firstDaysBody": "Trascina il punto su un giorno e alza il dito. Ripeti se fai questa routine in più giorni.",
   "firstDaysNote": "Per gli altri giorni potrai creare altre routine nella schermata {week}.",
   "@firstDaysNote": {
     "placeholders": {
@@ -148,7 +148,6 @@
       }
     }
   },
-  "addShort": "Aggiungi",
   "addToDay": "Aggiungi una routine a {day}",
   "@addToDay": {
     "placeholders": {

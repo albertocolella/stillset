@@ -76,6 +76,22 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
     super.dispose();
   }
 
+  Future<void> _start(_Day day, DateTime date) =>
+      _startSession(context, day.sessions[day.next], day: date, units: widget.units);
+
+  /// A tap on the card of a day with a workout to do.
+  Future<void> _menu(_Day day, DateTime date) async {
+    final action = await showDayMenu(context, routines: day.sessions[day.next], weekday: date.weekday);
+    if (!mounted) return;
+    switch (action) {
+      case DayAction.start:
+        await _start(day, date);
+      case DayAction.edit:
+        await _edit(date, past: false);
+      case null:
+    }
+  }
+
   Future<void> _edit(DateTime date, {required bool past}) async {
     final state = AppScope.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -126,11 +142,13 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
     final name = fmt.weekday(weekday);
     final empty = !day.plan.routineIds.any((id) => state.routineById(id) != null);
 
+    // With nothing to start, a menu would have one entry only.
+    final ready = open && day.sessions.isNotEmpty;
     final change = state.routines.isEmpty
         ? null
         : (
-            label: empty ? l.addToDay(name) : l.changeDay(name),
-            onTap: () => _edit(date, past: past),
+            label: ready ? '${l.start}, ${l.edit}' : (empty ? l.addToDay(name) : l.changeDay(name)),
+            onTap: () => ready ? _menu(day, date) : _edit(date, past: past),
           );
     final Widget card;
     if (paused && date == today) {
@@ -143,7 +161,7 @@ class _WeekScreenState extends State<WeekScreen> with SingleTickerProviderStateM
         past: past,
         // The card under the ring already says it of a workout taken up.
         oneOff: resumed == null && state.weekPlan.hasOverride(date),
-        onStart: () => _startSession(context, day.sessions[day.next], day: today, units: widget.units),
+        onStart: () => _start(day, date),
         change: change,
       );
     }
@@ -807,31 +825,22 @@ class _BackupReminder extends StatelessWidget {
 /// The way to change what a day holds, with what a screen reader says of it.
 typedef _Change = ({String label, VoidCallback onTap});
 
-/// On a day with nothing to do: the card alone would not say that it can have
-/// something.
+/// On a day with nothing to do, in the place of the button to start: the card
+/// alone would not say that it can have something.
 class _Add extends StatelessWidget {
   const _Add(this.change);
 
   final _Change change;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        container: true,
-        label: change.label,
-        button: true,
-        onTap: change.onTap,
-        excludeSemantics: true,
-        child: OutlinedButton.icon(
-          onPressed: change.onTap,
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 48),
-            padding: const EdgeInsets.fromLTRB(14, 0, 18, 0),
-            foregroundColor: StillsetColors.textPrimary,
-            side: BorderSide(color: StillsetColors.textTertiary),
-            shape: const StadiumBorder(),
-          ),
-          icon: const Icon(Icons.add_rounded, size: 20),
-          label: Text(context.l10n.addShort, style: StillsetFonts.weight(const TextStyle(fontSize: 16), FontWeight.w600)),
+  Widget build(BuildContext context) => IconButton.outlined(
+        tooltip: change.label,
+        onPressed: change.onTap,
+        style: IconButton.styleFrom(
+          fixedSize: const Size.square(52),
+          foregroundColor: StillsetColors.textPrimary,
+          side: BorderSide(color: StillsetColors.textTertiary),
         ),
+        icon: const Icon(Icons.add_rounded, size: 26),
       );
 }
