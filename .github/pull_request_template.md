@@ -1,6 +1,6 @@
 **What was wrong, and what I changed**
 
-**How I tried it, and on which phone**
+**How I tried it, and on which phone, with a photo or a video**
 
 **AI used, and parts written by others**
 
