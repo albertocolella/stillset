@@ -37,6 +37,25 @@ in the browser, and GitHub helps you open the pull request. No code, no photo.
 After a yes, the code goes in the same pull request, and the file is deleted
 before merging.
 
+**Never opened a pull request?** If you know about training, health or design,
+your idea may be worth more than code. Paste this into the AI you use:
+
+```text
+I have an idea for Stillset, an open source workout app, and I can't program.
+Answer in my language, in plain words.
+1. Read the rules of the project:
+   https://raw.githubusercontent.com/albertocolella/stillset/main/CONTRIBUTING.md
+   If you can't open the link, ask me to paste the text.
+2. Ask me what I would change and why, one question at a time. If my idea
+   breaks a rule, tell me which one.
+3. Write the idea in a few lines, in English, using only what I told you, and
+   show it to me in my language too.
+4. Guide me step by step, in the browser, to create a free GitHub account if I
+   don't have one, and to send the idea as a draft pull request, in a file in
+   the ideas folder. No code.
+5. Show me the contribution terms before I send it. I tick the box myself.
+```
+
 ## The pull request
 
 - One thing at a time, as small as it can be.
