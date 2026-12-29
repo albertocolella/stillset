@@ -49,7 +49,7 @@
   "yourBirthYearBody": "Das Jahr reicht.",
   "turnTheRing": "Dreh den Kreis",
   "turnForDays": "Zieh den Punkt, um andere Tage zu sehen",
-  "firstDaysTitle": "Wann machst du sie?",
+  "firstDaysTitle": "Wähle deinen ersten Trainingstag",
   "firstDaysBody": "Zieh den Punkt auf einen Tag und heb den Finger. Wiederhole das für weitere Tage.",
   "firstDaysNote": "Für die anderen Tage kannst du auf dem Bildschirm „{week}“ andere Routinen erstellen.",
   "daysWord": "{count, plural, =1{Tag} other{Tage}}",

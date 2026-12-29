@@ -400,13 +400,13 @@ abstract class AppLocalizations {
   /// No description provided for @firstDaysTitle.
   ///
   /// In it, this message translates to:
-  /// **'Quando la fai?'**
+  /// **'Scegli il primo giorno di allenamento'**
   String get firstDaysTitle;
 
   /// No description provided for @firstDaysBody.
   ///
   /// In it, this message translates to:
-  /// **'Trascina il punto su un giorno e alza il dito. Ripeti per gli altri.'**
+  /// **'Trascina il punto su un giorno e alza il dito. Ripeti se fai questa routine in più giorni.'**
   String get firstDaysBody;
 
   /// No description provided for @firstDaysNote.
