@@ -661,16 +661,17 @@ ImportedData _generic(CsvTable t, bool lbByDefault) {
   final lb = t.column(['weight (lbs)', 'weight_lbs', 'lbs', 'lb']);
   final plain = t.column(['weight', 'peso', 'gewicht', 'load', 'carico']);
   final secs = t.column(['seconds', 'secondi', 'duration_s', 'duration_seconds', 'time', 'tempo', 'duration', 'durata']);
-  final muscle = t.column(['muscle', 'muscolo', 'category', 'categoria']);
+  final muscle = t.column(['muscle', 'muscolo', 'category', 'categoria', 'body_part']);
   final title = t.column(['workout', 'workout name', 'workout_name', 'allenamento']);
   final type = t.column(['set_type', 'set type']);
   final unit = t.column(['unit', 'weight unit', 'weight_unit']);
+  final incline = t.column(['incline']);
   if (date < 0 || ex < 0 || (reps < 0 && kg < 0 && lb < 0 && plain < 0 && secs < 0)) {
     throw const FormatException('Unknown CSV columns');
   }
   return ImportedData(
     source: ImportSource.generic,
-    workouts: _byDay(t, 'Import', titleColumn: title, (row) {
+    workouts: _byDay(t, 'Import', titleColumn: title, startColumn: t.column(['start_time']), endColumn: t.column(['end_time']), (row) {
       if (_isWarmUp(_cell(row, type))) return null;
       final u = _cell(row, unit).toLowerCase();
       final (weight, isLb) = kg >= 0
@@ -680,7 +681,7 @@ ImportedData _generic(CsvTable t, bool lbByDefault) {
               : (_cell(row, plain), u.isEmpty ? lbByDefault : u.startsWith('lb'));
       final seconds = _parseDuration(_cell(row, secs))?.inSeconds;
       return _set(_cell(row, ex),
-          muscle: _cell(row, muscle), reps: _cell(row, reps), seconds: '${seconds ?? ''}', weight: weight, lb: isLb);
+          muscle: _cell(row, muscle), reps: _cell(row, reps), seconds: '${seconds ?? ''}', weight: weight, lb: isLb, incline: _cell(row, incline));
     }, date),
   );
 }
@@ -690,25 +691,32 @@ ImportedData _generic(CsvTable t, bool lbByDefault) {
 /// "warmup", "WARMUP_SET", "Warm-up".
 bool _isWarmUp(String type) => type.toLowerCase().replaceAll(RegExp('[^a-z]'), '').startsWith('warmup');
 
-/// One workout per calendar day, or for each name in [titleColumn] that day.
+/// One workout per calendar day, or for each name in [titleColumn] and start
+/// in [startColumn] that day.
 List<ImportedWorkout> _byDay(
   CsvTable t,
   String title,
   ImportedSet? Function(List<String>) read,
   int dateColumn, {
   int titleColumn = -1,
+  int startColumn = -1,
+  int endColumn = -1,
 }) {
   final days = <(DateTime, String), List<ImportedSet>>{};
+  final ends = <(DateTime, String), DateTime?>{};
   for (final row in t.rows) {
     final d = _parseDate(_cell(row, dateColumn));
     if (d == null) continue;
     final s = read(row);
     if (s == null) continue;
     final name = _cell(row, titleColumn);
-    days.putIfAbsent((DateTime(d.year, d.month, d.day), name.isEmpty ? title : name), () => []).add(s);
+    final start = _parseDate(_cell(row, startColumn)) ?? DateTime(d.year, d.month, d.day);
+    final key = (start, name.isEmpty ? title : name);
+    days.putIfAbsent(key, () => []).add(s);
+    ends.putIfAbsent(key, () => _parseDate(_cell(row, endColumn)));
   }
   return [
-    for (final e in days.entries) ImportedWorkout(title: e.key.$2, start: e.key.$1, sets: e.value),
+    for (final e in days.entries) ImportedWorkout(title: e.key.$2, start: e.key.$1, end: ends[e.key], sets: e.value),
   ];
 }
 
@@ -716,19 +724,21 @@ String _cell(List<String> row, int i) => i >= 0 && i < row.length ? row[i].trim(
 
 /// A set from raw cells; null when it has neither reps nor a time, or no
 /// exercise name.
-ImportedSet? _set(String exercise, {String? muscle, String reps = '', String seconds = '', String weight = '', required bool lb}) {
+ImportedSet? _set(String exercise, {String? muscle, String reps = '', String seconds = '', String weight = '', String incline = '', required bool lb}) {
   if (exercise.isEmpty) return null;
   final r = _number(reps)?.round();
   final s = _number(seconds)?.round();
   final w = _number(weight);
   if ((r ?? 0) <= 0 && (s ?? 0) <= 0) return null;
   final kg = w == null || w <= 0 ? null : (lb ? w * _lbToKg : w);
+  final slope = _number(incline);
   return ImportedSet(
     exercise: exercise,
     muscle: muscle == null || muscle.isEmpty ? null : muscle,
     reps: (r ?? 0) > 0 ? r : null,
     seconds: (r ?? 0) > 0 ? null : s,
     weightKg: kg == null ? null : double.parse(kg.toStringAsFixed(2)),
+    incline: slope == null || slope <= 0 ? null : slope,
   );
 }
 

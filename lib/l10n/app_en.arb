@@ -284,7 +284,7 @@
   "importTitle": "Import your data",
   "importTileHint": "From Stillset or another app",
   "importIntro": "Bring your history and routines here: what you already have stays, and what is missing is added.",
-  "importFormats": "Use a Stillset file, an OpenSet file from any app, a GymMane backup, the file exported by Strong, Hevy, FitNotes, Lyfta, JEFIT, Fitbod, StrongLifts or Alpha Progression, or any CSV with date, exercise, reps and weight.\n\nIf the other app lets you share the file, choose Stillset: it opens right here.",
+  "importFormats": "Use a Stillset file, an OpenSet file from any app, a GymMane backup, the file exported by Strong, Hevy, FitNotes, Lyfta, JEFIT, Fitbod, StrongLifts or Alpha Progression, the CSV of openGym, or any CSV with date, exercise, reps and weight.\n\nIf the other app lets you share the file, choose Stillset: it opens right here.",
   "chooseFile": "Choose file",
   "importReading": "Reading the file…",
   "importFrom": "Data from {app}",

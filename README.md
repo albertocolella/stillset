@@ -35,7 +35,7 @@ No account, no ads, no tracking. It works in airplane mode.
 - **Shows how it's going.** Last time and personal best while you train, each
   week at a glance and a recap every Monday.
 - **Lets you in and out.** Import from Strong, Hevy, Lyfta, JEFIT, Fitbod,
-  FitNotes, StrongLifts, Alpha Progression, GymMane, CSV or any app that writes
+  FitNotes, StrongLifts, Alpha Progression, openGym, GymMane, CSV or any app that writes
   OpenSet. Export everything to a file, whenever you like.
 
 Stillset doesn't give you a training plan: you bring the routine, it gets you

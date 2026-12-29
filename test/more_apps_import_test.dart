@@ -142,6 +142,19 @@ void main() {
     expect(sets(data.workouts.first), [(8, null, 45.36)]);
   });
 
+  test('openGym: names, times, incline, warm-ups out', () {
+    final data = read('\u{feff}date,start_time,end_time,workout,workout_note,exercise,exercise_id,body_part,superset_id,set,'
+        'set_type,side,weight,unit,reps,rpe,rir,distance_km,seconds,incline,resistance_level,note,set_note,tempo,bands,'
+        'set_color\r\n'
+        '2026-11-05,2026-11-05 14:22,2026-11-05 15:59,Upper,,Barbell Bench Press,0025,chest,,1,warmup,,40,kg,8,,,,,,,,,,,\r\n'
+        '2026-11-05,2026-11-05 14:22,2026-11-05 15:59,Upper,,Barbell Bench Press,0025,chest,,2,failure,,62.5,kg,6,,,,,,,,,,,\r\n'
+        '2026-11-05,2026-11-05 14:22,2026-11-05 15:59,Upper,,"Run, slow",3666,cardio,,1,normal,,,kg,,,,3.2,1350,4,,,,,,\r\n');
+    final w = data.workouts.single;
+    expect((w.title, w.start, w.end), ('Upper', DateTime(2026, 11, 5, 14, 22), DateTime(2026, 11, 5, 15, 59)));
+    expect(sets(w), [(6, null, 62.5), (null, 1350, null)]);
+    expect(w.sets.last.incline, 4);
+  });
+
   testWidgets('their exercises find their place in the list', (tester) async {
     final catalog = (await tester.runAsync(() => ExerciseCatalog.load(rootBundle)))!;
     final matcher = ExerciseMatcher(catalog.all);
