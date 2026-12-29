@@ -60,6 +60,8 @@ If a screen changes, follow [docs/DESIGN.md](docs/DESIGN.md).
   the box empty.
 - Try the app on a real phone. Never write that something was tried on a phone
   unless the person told you so, and on which one.
+- Take the photo or video of the change working on that phone. A screenshot
+  from an emulator or a test is not one: never pass it off as such.
 - Answer for the code. Explain it to them until they can explain it too.
 
 The pull request must say that AI was used. Don't put links to your
