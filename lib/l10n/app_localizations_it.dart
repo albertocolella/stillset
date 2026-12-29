@@ -983,18 +983,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get sectionData => 'Dati';
 
   @override
-  String get importTitle => 'Importa da un\'altra app';
+  String get importTitle => 'Importa da un file';
 
   @override
-  String get importTileHint => 'GymMane, Strong, Hevy, FitNotes o CSV';
+  String get importTileHint => 'Da Stillset o da un\'altra app';
 
   @override
   String get importIntro =>
-      'Porta qui storico e routine. Esporta i dati dall\'altra app, poi scegli il file.';
+      'Porta qui storico e routine: scegli il file esportato da Stillset o da un\'altra app.';
 
   @override
   String get importFormats =>
-      'Va bene il backup di GymMane (.zip o .json), il CSV di GymMane, Strong, Hevy o FitNotes, oppure un CSV con data, esercizio, ripetizioni e peso.';
+      'Vanno bene il file di Stillset, il backup di GymMane (.zip o .json), il CSV di GymMane, Strong, Hevy o FitNotes, oppure un CSV con data, esercizio, ripetizioni e peso.';
 
   @override
   String get chooseFile => 'Scegli il file';
@@ -1783,15 +1783,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get exportFailed => 'Non sono riuscito a salvare il file';
-
-  @override
-  String get restoreTitle => 'Ripristina da un file';
-
-  @override
-  String get restoreHint => 'Da un file esportato da Stillset';
-
-  @override
-  String get restoreNotBackup => 'Questo file non viene da Stillset';
 
   @override
   String get restoreConfirmTitle => 'Sostituire i dati?';

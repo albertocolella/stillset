@@ -83,7 +83,7 @@ void main() {
     Future<void> show(Pro pro) async {
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(profileWith(pro));
-      await tester.scrollUntilVisible(find.byKey(const Key('profile.restore')), 300,
+      await tester.scrollUntilVisible(find.byKey(const Key('profile.import')), 300,
           scrollable: find.byType(Scrollable).first);
       await tester.pump();
     }

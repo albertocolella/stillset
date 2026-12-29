@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
+import 'package:stillset/data/backup_file.dart';
 import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/data/local_store.dart';
 import 'package:stillset/history/history_stats.dart';
@@ -373,7 +374,17 @@ void main() {
       await tester.pump();
       await look('birthDate');
       await tester.pumpWidget(const SizedBox());
-      await open('import', const ImportScreen(units: UnitSystem.metric));
+      await open('import', ImportScreen(units: UnitSystem.metric, onProfileChanged: (_) {}));
+      await open('importBackup', ImportScreen(
+          units: UnitSystem.metric,
+          onProfileChanged: (_) {},
+          pickFile: () async => BackupFile.encode(state.storedData, profile: profile, now: now)));
+      await tester.tap(find.byKey(const Key('import.choose')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('import.backup'), skipOffstage: false), findsOneWidget);
+      await look('importBackup');
+      await tester.pumpWidget(const SizedBox());
       await open('pro', const ProScreen(), scroll: true);
       await open('privacy', const PrivacyScreen(), scroll: true);
       await open('privacy_free', ProScope(pro: NoPro(), child: const PrivacyScreen()), scroll: true);

@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/app_state.dart';
+import '../data/backup_file.dart';
 import '../import/import_plan.dart';
 import '../import/other_apps.dart';
 import '../models/profile.dart';
@@ -19,11 +20,21 @@ Future<Uint8List?> _pickWithSystemDialog() async {
   return file?.readAsBytes();
 }
 
-/// "Importa da un'altra app": pick an export, see what it holds, import it.
+/// "Importa da un file": pick an export of Stillset or of another app, see what
+/// it holds, import it. A Stillset file replaces the data on the phone, the
+/// others add to it.
 class ImportScreen extends StatefulWidget {
-  const ImportScreen({super.key, required this.units, this.pickFile = _pickWithSystemDialog});
+  const ImportScreen({
+    super.key,
+    required this.units,
+    required this.onProfileChanged,
+    this.pickFile = _pickWithSystemDialog,
+  });
 
   final UnitSystem units;
+
+  /// Called with the profile of a Stillset file, once it is restored.
+  final ValueChanged<Profile> onProfileChanged;
   final FileReader pickFile;
 
   @override
@@ -34,7 +45,10 @@ enum _Stage { start, reading, preview, error }
 
 class _ImportScreenState extends State<ImportScreen> {
   _Stage _stage = _Stage.start;
+
+  /// What the file holds: one of the two, by where it comes from.
   ImportPlan? _plan;
+  BackupContents? _backup;
 
   Future<void> _choose() async {
     final state = AppScope.of(context);
@@ -42,9 +56,10 @@ class _ImportScreenState extends State<ImportScreen> {
     if (bytes == null || !mounted) return;
     setState(() => _stage = _Stage.reading);
     try {
-      final data = parseOtherAppExport(bytes, units: widget.units);
-      final plan = state.planImport(data);
+      final backup = BackupFile.isBackup(bytes) ? BackupFile.decode(bytes) : null;
+      final plan = backup == null ? state.planImport(parseOtherAppExport(bytes, units: widget.units)) : null;
       setState(() {
+        _backup = backup;
         _plan = plan;
         _stage = _Stage.preview;
       });
@@ -54,11 +69,18 @@ class _ImportScreenState extends State<ImportScreen> {
   }
 
   Future<void> _import() async {
-    final plan = _plan!;
-    await AppScope.of(context).applyImport(plan);
+    final state = AppScope.of(context);
+    final backup = _backup;
+    if (backup != null) {
+      await state.restore(backup.data, photos: backup.photos);
+      final profile = backup.profile;
+      if (profile != null) widget.onProfileChanged(profile);
+    } else {
+      await state.applyImport(_plan!);
+    }
     if (!mounted) return;
     final messenger = ScaffoldMessenger.of(context);
-    final done = context.l10n.importDone;
+    final done = backup != null ? context.l10n.restoreDone : context.l10n.importDone;
     Navigator.of(context).pop();
     messenger.showSnackBar(SnackBar(content: Text(done)));
   }
@@ -67,6 +89,7 @@ class _ImportScreenState extends State<ImportScreen> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final plan = _plan;
+    final backup = _backup;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: StillsetColors.background,
@@ -89,15 +112,20 @@ class _ImportScreenState extends State<ImportScreen> {
           if (_stage == _Stage.error)
             Text(l.importError, key: const Key('import.error'), style: TextStyle(color: StillsetColors.danger)),
           if (_stage == _Stage.preview && plan != null) _Summary(plan: plan),
+          if (_stage == _Stage.preview && backup != null) _BackupSummary(backup: backup),
         ],
       ),
       bottomNavigationBar: BottomAction(
-        child: _stage == _Stage.preview && plan != null && !plan.isEmpty
+        child: _stage == _Stage.preview && (backup != null || !plan!.isEmpty)
             ? Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  GradientButton(key: const Key('import.confirm'), label: l.importButton, onPressed: _import),
+                  GradientButton(
+                    key: const Key('import.confirm'),
+                    label: backup != null ? l.restoreConfirm : l.importButton,
+                    onPressed: _import,
+                  ),
                   TextButton(onPressed: _choose, child: Text(l.chooseAnother)),
                 ],
               )
@@ -106,6 +134,35 @@ class _ImportScreenState extends State<ImportScreen> {
                 label: _stage == _Stage.start ? l.chooseFile : l.chooseAnother,
                 onPressed: _stage == _Stage.reading ? null : _choose,
               ),
+      ),
+    );
+  }
+}
+
+/// A Stillset file: what will be replaced, said before it happens.
+class _BackupSummary extends StatelessWidget {
+  const _BackupSummary({required this.backup});
+
+  final BackupContents backup;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return SurfaceCard(
+      key: const Key('import.backup'),
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SectionLabel(l.importFrom('Stillset')),
+          const SizedBox(height: 8),
+          Text(l.restoreConfirmTitle, style: StillsetFonts.heading(18)),
+          const SizedBox(height: 6),
+          Text(
+            l.restoreConfirmBody(backup.data.routines.length, backup.data.sessions.length),
+            style: const TextStyle(fontSize: 15, height: 1.4),
+          ),
+        ],
       ),
     );
   }

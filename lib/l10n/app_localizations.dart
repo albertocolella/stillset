@@ -1792,25 +1792,25 @@ abstract class AppLocalizations {
   /// No description provided for @importTitle.
   ///
   /// In it, this message translates to:
-  /// **'Importa da un\'altra app'**
+  /// **'Importa da un file'**
   String get importTitle;
 
   /// No description provided for @importTileHint.
   ///
   /// In it, this message translates to:
-  /// **'GymMane, Strong, Hevy, FitNotes o CSV'**
+  /// **'Da Stillset o da un\'altra app'**
   String get importTileHint;
 
   /// No description provided for @importIntro.
   ///
   /// In it, this message translates to:
-  /// **'Porta qui storico e routine. Esporta i dati dall\'altra app, poi scegli il file.'**
+  /// **'Porta qui storico e routine: scegli il file esportato da Stillset o da un\'altra app.'**
   String get importIntro;
 
   /// No description provided for @importFormats.
   ///
   /// In it, this message translates to:
-  /// **'Va bene il backup di GymMane (.zip o .json), il CSV di GymMane, Strong, Hevy o FitNotes, oppure un CSV con data, esercizio, ripetizioni e peso.'**
+  /// **'Vanno bene il file di Stillset, il backup di GymMane (.zip o .json), il CSV di GymMane, Strong, Hevy o FitNotes, oppure un CSV con data, esercizio, ripetizioni e peso.'**
   String get importFormats;
 
   /// No description provided for @chooseFile.
@@ -2982,24 +2982,6 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Non sono riuscito a salvare il file'**
   String get exportFailed;
-
-  /// No description provided for @restoreTitle.
-  ///
-  /// In it, this message translates to:
-  /// **'Ripristina da un file'**
-  String get restoreTitle;
-
-  /// No description provided for @restoreHint.
-  ///
-  /// In it, this message translates to:
-  /// **'Da un file esportato da Stillset'**
-  String get restoreHint;
-
-  /// No description provided for @restoreNotBackup.
-  ///
-  /// In it, this message translates to:
-  /// **'Questo file non viene da Stillset'**
-  String get restoreNotBackup;
 
   /// No description provided for @restoreConfirmTitle.
   ///

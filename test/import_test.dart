@@ -5,6 +5,7 @@ import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
+import 'package:stillset/data/backup_file.dart';
 import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/import/import_plan.dart';
 import 'package:stillset/import/other_apps.dart';
@@ -245,14 +246,12 @@ void main() {
     });
   });
 
-  testWidgets('pick a file, see what it holds, import it', (tester) async {
+  Future<void> openImport(WidgetTester tester, AppState state, FileReader pickFile, {ValueChanged<Profile>? onProfile}) async {
     final view = tester.view;
     view.physicalSize = const Size(1080, 2400);
     view.devicePixelRatio = 3;
     addTearDown(view.reset);
 
-    final state = AppState(catalog: ExerciseCatalog(known), store: MemoryStore());
-    var file = bytes('non è un export');
     await tester.pumpWidget(AppScope(
       state: state,
       child: MaterialApp(
@@ -264,7 +263,8 @@ void main() {
           builder: (context) => Scaffold(
             body: TextButton(
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => ImportScreen(units: UnitSystem.metric, pickFile: () async => file),
+                builder: (_) => ImportScreen(
+                  units: UnitSystem.metric, pickFile: pickFile, onProfileChanged: onProfile ?? (_) {}),
               )),
               child: const Text('apri'),
             ),
@@ -274,6 +274,12 @@ void main() {
     ));
     await tester.tap(find.text('apri'));
     await tester.pumpAndSettle();
+  }
+
+  testWidgets('pick a file, see what it holds, import it', (tester) async {
+    final state = AppState(catalog: ExerciseCatalog(known), store: MemoryStore());
+    var file = bytes('non è un export');
+    await openImport(tester, state, () async => file);
 
     await tester.tap(find.byKey(const Key('import.choose')));
     await tester.pumpAndSettle();
@@ -289,5 +295,49 @@ void main() {
     await tester.pumpAndSettle();
     expect(state.sessions, hasLength(2));
     expect(find.text('Importazione fatta'), findsOneWidget);
+  });
+
+  testWidgets('a Stillset file is recognised in the same place, and replaces the data only after a yes', (tester) async {
+    Routine routine(String id) => Routine(id: id, name: id, exercises: const []);
+    final source = AppState(catalog: ExerciseCatalog(known), store: MemoryStore());
+    await source.saveRoutine(routine('dal file'));
+    const profile = Profile(name: 'Alberto', units: UnitSystem.metric, weightKg: 78);
+    var file = BackupFile.encode(source.storedData, profile: profile, now: DateTime(2026, 12, 21));
+
+    final state = AppState(catalog: ExerciseCatalog(known), store: MemoryStore());
+    await state.saveRoutine(routine('del telefono'));
+    Profile? restored;
+    await openImport(tester, state, () async => file, onProfile: (p) => restored = p);
+
+    await tester.tap(find.byKey(const Key('import.choose')));
+    await tester.pumpAndSettle();
+    expect(find.text('DATI DI STILLSET'), findsOneWidget);
+    expect(find.text('Sostituire i dati?'), findsOneWidget);
+    expect(find.textContaining('1 routine e 0 allenamenti'), findsOneWidget);
+    expect(find.text('Sostituisci'), findsOneWidget);
+    expect(state.routines.single.id, 'del telefono');
+
+    // Another file, from another app: it adds, so nothing of the first is left.
+    final stillset = file;
+    file = bytes(strongCsv);
+    await tester.tap(find.text('Scegli un altro file'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('import.backup')), findsNothing);
+    expect(find.text('Importa'), findsOneWidget);
+
+    // Made by a newer Stillset: refused, not read as something else.
+    file = bytes('{"format":"stillset-backup","version":99,"data":{}}');
+    await tester.tap(find.text('Scegli un altro file'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('import.error')), findsOneWidget);
+
+    file = stillset;
+    await tester.tap(find.byKey(const Key('import.choose')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('import.confirm')));
+    await tester.pumpAndSettle();
+    expect(state.routines.single.id, 'dal file');
+    expect(restored, profile);
+    expect(find.text('Dati ripristinati'), findsOneWidget);
   });
 }
