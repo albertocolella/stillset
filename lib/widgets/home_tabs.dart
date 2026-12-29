@@ -13,6 +13,12 @@ class HomeTabs extends StatelessWidget {
   final ValueChanged<int> onSelected;
 
   static const height = 48.0;
+
+  /// Around the capsule, at the bottom of the screen.
+  static const margin = EdgeInsets.fromLTRB(20, 8, 20, 12);
+
+  /// What the tabs take from the bottom of the screen, over the phone's bar.
+  static const space = height + 8 + 12;
   static const _size = 14.0;
 
   /// Over the head of a [RingPage], as tall as they are.
