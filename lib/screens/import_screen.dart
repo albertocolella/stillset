@@ -31,10 +31,14 @@ class ImportScreen extends StatefulWidget {
     super.key,
     required this.units,
     this.pickFile = _pickWithSystemDialog,
+    this.file,
   });
 
   final UnitSystem units;
   final FileReader pickFile;
+
+  /// A file already chosen in another app.
+  final Uint8List? file;
 
   @override
   State<ImportScreen> createState() => _ImportScreenState();
@@ -53,11 +57,21 @@ class _ImportScreenState extends State<ImportScreen> {
   /// The conflicts settled with the file's side.
   Set<ImportConflict> _fromFile = const {};
 
+  @override
+  void initState() {
+    super.initState();
+    final file = widget.file;
+    if (file != null) WidgetsBinding.instance.addPostFrameCallback((_) => _read(file));
+  }
+
   Future<void> _choose() async {
-    final state = AppScope.of(context);
     final bytes = await widget.pickFile();
-    if (bytes == null || !mounted) return;
-    setState(() => _stage = _Stage.reading);
+    if (bytes != null) _read(bytes);
+  }
+
+  void _read(Uint8List bytes) {
+    if (!mounted) return;
+    final state = AppScope.of(context);
     try {
       final backup = BackupFile.isBackup(bytes) ? BackupFile.decode(bytes) : null;
       final plan = backup == null

@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'data/app_state.dart';
 import 'data/exercise_catalog.dart';
 import 'data/health_sync.dart';
+import 'data/incoming_file.dart';
 import 'data/local_store.dart';
 import 'data/profile_store.dart';
 import 'l10n/app_localizations.dart';
@@ -19,6 +20,7 @@ import 'pro/pro.dart';
 import 'pro/pro_features.dart';
 import 'screens/alerts_intro_screen.dart';
 import 'screens/home_shell.dart';
+import 'screens/import_screen.dart';
 import 'screens/info_screens.dart';
 import 'screens/onboarding_screen.dart';
 import 'screens/tutorial_intro_screen.dart';
@@ -70,6 +72,7 @@ class StillsetApp extends StatefulWidget {
     this.pro,
     this.features,
     this.alertPermissions = const LocalAlertPermissions(),
+    this.incomingFile = takeIncomingFile,
   });
 
   final ProfileStore profileStore;
@@ -88,6 +91,9 @@ class StillsetApp extends StatefulWidget {
 
   /// The phone's permissions for the workout's alerts.
   final AlertPermissions alertPermissions;
+
+  /// The file another app has sent here, once.
+  final Future<Uint8List?> Function() incomingFile;
 
   @override
   State<StillsetApp> createState() => _StillsetAppState();
@@ -170,6 +176,26 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
     );
     if (!(leave ?? false) || !mounted) return;
     setState(() => _tutorial = false);
+  }
+
+  /// Whether the tabs are on the screen, or under another one.
+  bool _atHome = false;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_openIncoming());
+  }
+
+  /// Opens "Importa i dati" on a file sent by another app. During the first
+  /// launch the file waits for the tabs.
+  Future<void> _openIncoming() async {
+    if (!_atHome) return;
+    final file = await widget.incomingFile();
+    final profile = _profile ?? (await _loading).$1;
+    if (file == null || profile == null || !mounted) return;
+    unawaited(_navigator.currentState?.push(MaterialPageRoute<void>(
+      builder: (_) => ImportScreen(units: profile.units, file: file),
+    )));
   }
 
   AppLanguage? _language;
@@ -272,6 +298,10 @@ class _StillsetAppState extends State<StillsetApp> with WidgetsBindingObserver {
             onDone: () => setState(() => _alertsIntro = const []),
           );
         } else {
+          if (!_atHome) {
+            _atHome = true;
+            WidgetsBinding.instance.addPostFrameCallback((_) => _openIncoming());
+          }
           home = HomeShell(
             profile: profile,
             onProfileChanged: _saveProfile,
