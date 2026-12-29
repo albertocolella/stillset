@@ -180,11 +180,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get turnForDays => 'Arrastra el punto para ver los demás días';
 
   @override
-  String get firstDaysTitle => '¿Cuándo la haces?';
+  String get firstDaysTitle => 'Elige tu primer día de entrenamiento';
 
   @override
   String get firstDaysBody =>
-      'Arrastra el punto a un día y levanta el dedo. Repite con los demás.';
+      'Arrastra el punto a un día y levanta el dedo. Repite si haces esta rutina más días.';
 
   @override
   String firstDaysNote(Object week) {
@@ -290,9 +290,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String changeDay(String day) {
     return 'Cambiar las rutinas del $day';
   }
-
-  @override
-  String get addShort => 'Añadir';
 
   @override
   String addToDay(String day) {

@@ -125,7 +125,7 @@ void main() {
         expect(button.bottom, lessThan(size.height - keyboard));
         await tester.tap(inRing);
         await tester.pumpAndSettle();
-        expect(find.text('Quando la fai?'), findsOneWidget);
+        expect(find.text('Scegli il primo giorno di allenamento'), findsOneWidget);
         await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
         // Not again on the way back.
@@ -140,7 +140,7 @@ void main() {
       await tester.testTextInput.receiveAction(TextInputAction.next);
       tester.view.viewInsets = FakeViewPadding.zero;
       await tester.pumpAndSettle();
-      expect(find.text('Quando la fai?'), findsOneWidget);
+      expect(find.text('Scegli il primo giorno di allenamento'), findsOneWidget);
     });
   }
 
@@ -162,7 +162,7 @@ void main() {
 
     // The days are asked once there is a routine: before it, they looked like
     // all the days one trains on, with the same exercises.
-    expect(find.text('Quando la fai?'), findsOneWidget);
+    expect(find.text('Scegli il primo giorno di allenamento'), findsOneWidget);
     expect(find.text('Per gli altri giorni potrai creare altre routine nella schermata Settimana.'), findsOneWidget);
     expect(next, findsNothing);
     final days = find.byType(DaysRing);

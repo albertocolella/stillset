@@ -117,8 +117,8 @@ enum RingVerb {
     run: {
       'Aqua_Jogging', 'Assault_Runner', 'Butt_Kicks', 'Carioca_Quick_Step', 'High_Knees', 'Hill_Sprints', //
       'Jogging_Treadmill', 'Linear_3-Part_Start_Technique', 'Linear_Acceleration_Wall_Drill', 'Lunge_Sprint', //
-      'Mountain_Climbers', 'Running_Outdoor', 'Running_Treadmill', 'Shuttle_Runs', 'Single-Cone_Sprint_Drill', //
-      'Sprints', 'Trail_Running_Walking', //
+      'Mountain_Climbers', 'Running_Outdoor', 'Running_Treadmill', 'Running_Treadmill_Incline', 'Shuttle_Runs', //
+      'Single-Cone_Sprint_Drill', 'Sprints', 'Trail_Running_Walking', //
     },
     walk: {
       'Banded_Lateral_Walk', 'Barbell_Walking_Lunge', 'Bodyweight_Walking_Lunge', 'Conans_Wheel', 'Farmers_Walk', //
