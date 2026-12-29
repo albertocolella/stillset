@@ -14,11 +14,11 @@ class CsvTable {
     if (text.startsWith('\uFEFF')) text = text.substring(1);
     final firstLine = text.split('\n').firstWhere((l) => l.trim().isNotEmpty, orElse: () => '');
     final separator = _count(firstLine, ';') > _count(firstLine, ',') ? ';' : ',';
-    final records = _records(text, separator).where((r) => r.any((f) => f.trim().isNotEmpty)).toList();
-    if (records.isEmpty) return CsvTable._(const [], const []);
+    final rows = records(text, separator).where((r) => r.any((f) => f.trim().isNotEmpty)).toList();
+    if (rows.isEmpty) return CsvTable._(const [], const []);
     return CsvTable._(
-      [for (final h in records.first) h.trim().toLowerCase()],
-      records.skip(1).toList(),
+      [for (final h in rows.first) h.trim().toLowerCase()],
+      rows.skip(1).toList(),
     );
   }
 
@@ -35,7 +35,8 @@ class CsvTable {
 
   static int _count(String s, String ch) => ch.allMatches(s).length;
 
-  static List<List<String>> _records(String text, String separator) {
+  /// The rows of [text], also for files that are not one table.
+  static List<List<String>> records(String text, String separator) {
     final records = <List<String>>[];
     var record = <String>[];
     final field = StringBuffer();

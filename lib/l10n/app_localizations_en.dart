@@ -990,7 +990,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get importFormats =>
-      'Use a Stillset file, an OpenSet file from any app, a GymMane backup (.zip or .json), a CSV from GymMane, Strong, Hevy or FitNotes, or any CSV with date, exercise, reps and weight.';
+      'Use a Stillset file, an OpenSet file from any app, a GymMane backup, the file exported by Strong, Hevy, FitNotes, Lyfta, JEFIT, Fitbod, StrongLifts or Alpha Progression, the CSV of openGym, or any CSV with date, exercise, reps and weight.\n\nIf the other app lets you share the file, choose Stillset: it opens right here.';
 
   @override
   String get chooseFile => 'Choose file';

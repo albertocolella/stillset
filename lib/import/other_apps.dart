@@ -15,6 +15,11 @@ enum ImportSource {
   strong('Strong'),
   hevy('Hevy'),
   fitnotes('FitNotes'),
+  lyfta('Lyfta'),
+  jefit('JEFIT'),
+  fitbod('Fitbod'),
+  stronglifts('StrongLifts'),
+  alphaProgression('Alpha Progression'),
   openset('OpenSet'),
   generic('CSV');
 
@@ -108,8 +113,9 @@ class ImportedData {
 }
 
 /// Reads an export of another app: a GymMane backup (.zip or .json) or a CSV
-/// from GymMane, Strong, Hevy, FitNotes, or any file with date, exercise and
-/// reps or weight columns. Weights without a unit are read in [units].
+/// from GymMane, Strong, Hevy, FitNotes, Lyfta, JEFIT, Fitbod, StrongLifts,
+/// Alpha Progression, or any file with date, exercise and reps or weight
+/// columns. Weights without a unit are read in [units].
 /// OpenSet files are read whatever app they come from.
 /// Throws [FormatException] when the file is none of these.
 ImportedData parseOtherAppExport(Uint8List bytes, {UnitSystem units = UnitSystem.metric}) {
@@ -133,10 +139,16 @@ ImportedData parseOtherAppExport(Uint8List bytes, {UnitSystem units = UnitSystem
     throw const FormatException('Unknown JSON file');
   }
 
-  final table = CsvTable.parse(text);
   final lb = units == UnitSystem.imperial;
+  if (_jefitSection(text, 'EXERCISE LOGS') case final logs?) return _jefit(text, logs, lb);
+  if (_alphaProgression(text) case final data?) return data;
+
+  final table = CsvTable.parse(text);
   if (table.has('exercise_title') && table.has('start_time')) return _hevy(table);
   if (table.has('exercise name') && table.has('set order')) return _strong(table, lb);
+  if (table.has('iswarmup')) return _fitbod(table);
+  if (table.has('exercise') && table.has('set 1 (reps)')) return _strongLifts(table);
+  if (table.has('title') && table.has('exercise') && table.has('set type')) return _lyfta(table, lb);
   if (table.has('exercise') && table.has('muscle') && table.has('weight_kg')) return _gymManeCsv(table);
   if (table.has('exercise') && table.has('category')) return _fitNotes(table, lb);
   return _generic(table, lb);
@@ -397,6 +409,248 @@ ImportedData _fitNotes(CsvTable t, bool lbByDefault) {
   );
 }
 
+// ---------------------------------------------------------------- Lyfta
+
+ImportedData _lyfta(CsvTable t, bool lb) {
+  final title = t.column(['title']);
+  final date = t.column(['date']);
+  final duration = t.column(['duration']);
+  final ex = t.column(['exercise']);
+  final weight = t.column(['weight']);
+  final reps = t.column(['reps']);
+  final time = t.column(['time']);
+  final type = t.column(['set type']);
+
+  final groups = <String, List<List<String>>>{};
+  for (final row in t.rows) {
+    groups.putIfAbsent('${_cell(row, date)}|${_cell(row, title)}', () => []).add(row);
+  }
+  final workouts = <ImportedWorkout>[];
+  for (final rows in groups.values) {
+    final start = _parseDate(_cell(rows.first, date));
+    if (start == null) continue;
+    final sets = <ImportedSet>[
+      for (final row in rows)
+        if (!_isWarmUp(_cell(row, type)))
+          ?_set(
+            _cell(row, ex),
+            reps: _cell(row, reps),
+            seconds: '${_parseDuration(_cell(row, time))?.inSeconds ?? ''}',
+            weight: _cell(row, weight),
+            lb: lb,
+          ),
+    ];
+    if (sets.isEmpty) continue;
+    final length = _parseDuration(_cell(rows.first, duration));
+    workouts.add(ImportedWorkout(
+      title: _cell(rows.first, title).isEmpty ? 'Lyfta' : _cell(rows.first, title),
+      start: start,
+      end: length == null ? null : start.add(length),
+      sets: sets,
+    ));
+  }
+  return ImportedData(source: ImportSource.lyfta, workouts: workouts);
+}
+
+// ---------------------------------------------------------------- JEFIT
+
+/// One of the tables in a JEFIT file, each under a "### NAME ###" line.
+CsvTable? _jefitSection(String text, String name) {
+  final start = RegExp('^#{3}\\s*$name\\s*#+\\s*\$', multiLine: true).firstMatch(text);
+  if (start == null) return null;
+  final rest = text.substring(start.end);
+  final end = RegExp(r'^#{3}', multiLine: true).firstMatch(rest);
+  return CsvTable.parse(end == null ? rest : rest.substring(0, end.start));
+}
+
+ImportedData _jefit(String text, CsvTable logs, bool lbByDefault) {
+  final setting = _jefitSection(text, 'SETTING');
+  final mass = setting == null || setting.rows.isEmpty ? '' : _cell(setting.rows.first, setting.column(['mass']));
+  final lb = mass.isEmpty ? lbByDefault : mass.toLowerCase().startsWith('lb');
+
+  // When each workout started and ended, in Unix seconds.
+  final times = <String, (DateTime, DateTime?)>{};
+  if (_jefitSection(text, 'WORKOUT SESSIONS') case final t?) {
+    final id = t.column(['_id']);
+    final from = t.column(['starttime', 'starttimie']);
+    final to = t.column(['endtime']);
+    final total = t.column(['total_time']);
+    for (final row in t.rows) {
+      final start = _number(_cell(row, from))?.round() ?? 0;
+      if (start <= 0) continue;
+      var end = _number(_cell(row, to))?.round() ?? 0;
+      if (end <= start) end = start + (_number(_cell(row, total))?.round() ?? 0);
+      DateTime at(int s) => DateTime.fromMillisecondsSinceEpoch(s * 1000);
+      times[_cell(row, id)] = (at(start), end > start ? at(end) : null);
+    }
+  }
+
+  final session = logs.column(['belongsession']);
+  final ex = logs.column(['ename']);
+  final date = logs.column(['mydate']);
+  final sets = logs.column(['logs']);
+  final groups = <String, List<(String, String)>>{};
+  final starts = <String, (DateTime, DateTime?)>{};
+  for (final row in logs.rows) {
+    final log = _cell(row, sets).replaceAll(RegExp(r'[\s,]+$'), '');
+    if (log.isEmpty) continue;
+    final day = _parseDate(_cell(row, date));
+    final when = times[_cell(row, session)] ?? (day == null ? null : (DateTime(day.year, day.month, day.day), null));
+    if (when == null) continue;
+    final key = when.$1.toIso8601String();
+    starts[key] = when;
+    final done = groups.putIfAbsent(key, () => []);
+    // JEFIT may write the exercise again at every set, each time with all the
+    // sets so far: the longest one stays.
+    final name = _cell(row, ex);
+    final i = done.indexWhere((d) => d.$1 == name && '$log,'.startsWith('${d.$2},'));
+    if (i < 0) {
+      done.add((name, log));
+    } else {
+      done[i] = (name, log);
+    }
+  }
+  final workouts = <ImportedWorkout>[];
+  for (final MapEntry(:key, value: done) in groups.entries) {
+    final read = <ImportedSet>[
+      for (final (name, log) in done)
+        // "40x8,40x8": weight and reps. Cardio has reps with decimals.
+        if (!RegExp(r'x\s*\d+\.').hasMatch(log))
+          for (final s in log.split(','))
+            if (s.split('x') case [final weight, final reps])
+              ?_set(name, reps: reps.trim(), weight: weight.trim(), lb: lb),
+    ];
+    if (read.isEmpty) continue;
+    workouts.add(ImportedWorkout(title: 'JEFIT', start: starts[key]!.$1, end: starts[key]!.$2, sets: read));
+  }
+  return ImportedData(source: ImportSource.jefit, workouts: workouts);
+}
+
+// ---------------------------------------------------------------- Fitbod
+
+/// Weights are always in kg, whatever the person uses in the app.
+ImportedData _fitbod(CsvTable t) {
+  final date = t.column(['date']);
+  final ex = t.column(['exercise', 'exercise_name']);
+  final reps = t.column(['reps']);
+  final kg = t.column(['weight(kg)', 'weight_kg']);
+  final secs = t.column(['duration(s)', 'duration_seconds']);
+  final warmUp = t.column(['iswarmup']);
+  final rows = [
+    for (final row in t.rows)
+      if (_cell(row, warmUp).toLowerCase() != 'true')
+        if (_parseDate(_cell(row, date)) case final at?)
+          if (_set(_cell(row, ex), reps: _cell(row, reps), seconds: _cell(row, secs), weight: _cell(row, kg), lb: false)
+              case final s?)
+            (at, s),
+  ];
+  // There is no workout column: a long gap begins another one.
+  final groups = <List<(DateTime, ImportedSet)>>[];
+  for (final row in rows) {
+    final last = groups.lastOrNull?.last.$1;
+    if (last == null || row.$1.difference(last).abs() > const Duration(hours: 2)) groups.add([]);
+    groups.last.add(row);
+  }
+  return ImportedData(source: ImportSource.fitbod, workouts: [
+    for (final g in groups) ImportedWorkout(title: 'Fitbod', start: g.first.$1, sets: [for (final (_, s) in g) s]),
+  ]);
+}
+
+// ---------------------------------------------------------------- StrongLifts
+
+/// One row for each exercise, with its sets side by side.
+ImportedData _strongLifts(CsvTable t) {
+  final date = t.column(['date (yyyy/mm/dd)', 'date']);
+  final number = t.column(['workout']);
+  final name = t.column(['workout name']);
+  final ex = t.column(['exercise']);
+  final from = t.column(['start time (h:mm)']);
+  final to = t.column(['end time (h:mm)']);
+  final sets = [
+    for (var i = 1; t.has('set $i (reps)'); i++)
+      (reps: t.column(['set $i (reps)']), kg: t.column(['set $i (kg)']), lb: t.column(['set $i (lb)'])),
+  ];
+
+  final groups = <String, List<List<String>>>{};
+  for (final row in t.rows) {
+    groups.putIfAbsent('${_cell(row, date)}|${_cell(row, number)}|${_cell(row, name)}', () => []).add(row);
+  }
+  final workouts = <ImportedWorkout>[];
+  for (final rows in groups.values) {
+    final day = _cell(rows.first, date);
+    final start = _parseDate('$day ${_cell(rows.first, from)}') ?? _parseDate(day);
+    if (start == null) continue;
+    final read = <ImportedSet>[
+      for (final row in rows)
+        for (final s in sets)
+          ?_set(_cell(row, ex), reps: _cell(row, s.reps), weight: _cell(row, s.kg >= 0 ? s.kg : s.lb), lb: s.kg < 0),
+    ];
+    if (read.isEmpty) continue;
+    var end = _cell(rows.first, to).isEmpty ? null : _parseDate('$day ${_cell(rows.first, to)}');
+    if (end != null && end.isBefore(start)) end = DateTime(end.year, end.month, end.day + 1, end.hour, end.minute);
+    workouts.add(ImportedWorkout(
+      title: _cell(rows.first, name).isEmpty ? 'StrongLifts' : _cell(rows.first, name),
+      start: start,
+      end: end,
+      sets: read,
+    ));
+  }
+  return ImportedData(source: ImportSource.stronglifts, workouts: workouts);
+}
+
+// ---------------------------------------------------------------- Alpha Progression
+
+/// Not one table: a line for the workout (name, start, length), one for each
+/// exercise ("1. Leg Extensions · Machine · 10 reps"), then its sets under
+/// "#;KG;REPS". Null when [text] is something else.
+ImportedData? _alphaProgression(String text) {
+  final startOf = RegExp(r'^(\d{4})-(\d{2})-(\d{2}) (\d{1,2}):(\d{2})\s*([ap]m)?', caseSensitive: false);
+  if (!RegExp(r'^"?#"?[;\t]', multiLine: true).hasMatch(text)) return null;
+  final workouts = <ImportedWorkout>[];
+  String? exercise;
+  var columns = const <String>[];
+  for (final row in CsvTable.records(text.replaceFirst('\uFEFF', ''), text.contains(';') ? ';' : '\t')) {
+    final first = _cell(row, 0);
+    if (startOf.firstMatch(_cell(row, 1)) case final m?) {
+      var hour = int.parse(m[4]!);
+      if (m[6]?.toLowerCase() == 'pm' && hour < 12) hour += 12;
+      if (m[6]?.toLowerCase() == 'am' && hour == 12) hour = 0;
+      final start = DateTime(int.parse(m[1]!), int.parse(m[2]!), int.parse(m[3]!), hour, int.parse(m[5]!));
+      // "1:05 hr", "45 min" or "38 sec".
+      final length = _cell(row, 2).toLowerCase();
+      final clock = RegExp(r'^(\d+):(\d{2})').firstMatch(length);
+      final seconds = clock == null
+          ? (_parseDuration(length)?.inSeconds ?? 0)
+          : int.parse(clock[1]!) * 3600 + int.parse(clock[2]!) * 60;
+      workouts.add(ImportedWorkout(
+        title: first.isEmpty ? 'Alpha Progression' : first,
+        start: start,
+        end: seconds > 0 ? start.add(Duration(seconds: seconds)) : null,
+        sets: [],
+      ));
+      exercise = null;
+    } else if (RegExp(r'^\d+\.\s+(.+)$').firstMatch(first) case final m?) {
+      final parts = m[1]!.split('·').map((p) => p.trim()).toList();
+      exercise = parts.length > 2 ? '${parts.first} (${parts[1]})' : parts.first;
+      columns = const [];
+    } else if (first == '#') {
+      columns = [for (final c in row) c.trim().toLowerCase()];
+    } else if (exercise != null && workouts.isNotEmpty && columns.length > 2 && int.tryParse(first) != null) {
+      final lb = columns[1].startsWith('lb');
+      if (!lb && columns[1] != 'kg') continue; // cardio, by distance
+      final timed = columns[2].startsWith('se');
+      final s = _set(exercise,
+          reps: timed ? '' : _cell(row, 2), seconds: timed ? _cell(row, 2) : '', weight: _cell(row, 1), lb: lb);
+      if (s != null) workouts.last.sets.add(s);
+    }
+  }
+  if (workouts.isEmpty) return null;
+  return ImportedData(
+    source: ImportSource.alphaProgression,
+    workouts: [for (final w in workouts) if (w.sets.isNotEmpty) w],
+  );
+}
+
 // ---------------------------------------------------------------- Generic CSV
 
 ImportedData _generic(CsvTable t, bool lbByDefault) {
@@ -407,39 +661,62 @@ ImportedData _generic(CsvTable t, bool lbByDefault) {
   final lb = t.column(['weight (lbs)', 'weight_lbs', 'lbs', 'lb']);
   final plain = t.column(['weight', 'peso', 'gewicht', 'load', 'carico']);
   final secs = t.column(['seconds', 'secondi', 'duration_s', 'duration_seconds', 'time', 'tempo', 'duration', 'durata']);
-  final muscle = t.column(['muscle', 'muscolo', 'category', 'categoria']);
+  final muscle = t.column(['muscle', 'muscolo', 'category', 'categoria', 'body_part']);
+  final title = t.column(['workout', 'workout name', 'workout_name', 'allenamento']);
+  final type = t.column(['set_type', 'set type']);
+  final unit = t.column(['unit', 'weight unit', 'weight_unit']);
+  final incline = t.column(['incline']);
   if (date < 0 || ex < 0 || (reps < 0 && kg < 0 && lb < 0 && plain < 0 && secs < 0)) {
     throw const FormatException('Unknown CSV columns');
   }
   return ImportedData(
     source: ImportSource.generic,
-    workouts: _byDay(t, 'Import', (row) {
+    workouts: _byDay(t, 'Import', titleColumn: title, startColumn: t.column(['start_time']), endColumn: t.column(['end_time']), (row) {
+      if (_isWarmUp(_cell(row, type))) return null;
+      final u = _cell(row, unit).toLowerCase();
       final (weight, isLb) = kg >= 0
           ? (_cell(row, kg), false)
           : lb >= 0
               ? (_cell(row, lb), true)
-              : (_cell(row, plain), lbByDefault);
+              : (_cell(row, plain), u.isEmpty ? lbByDefault : u.startsWith('lb'));
       final seconds = _parseDuration(_cell(row, secs))?.inSeconds;
       return _set(_cell(row, ex),
-          muscle: _cell(row, muscle), reps: _cell(row, reps), seconds: '${seconds ?? ''}', weight: weight, lb: isLb);
+          muscle: _cell(row, muscle), reps: _cell(row, reps), seconds: '${seconds ?? ''}', weight: weight, lb: isLb, incline: _cell(row, incline));
     }, date),
   );
 }
 
 // ---------------------------------------------------------------- helpers
 
-/// One workout per calendar day, for files that have no workout column.
-List<ImportedWorkout> _byDay(CsvTable t, String title, ImportedSet? Function(List<String>) read, int dateColumn) {
-  final days = <DateTime, List<ImportedSet>>{};
+/// "warmup", "WARMUP_SET", "Warm-up".
+bool _isWarmUp(String type) => type.toLowerCase().replaceAll(RegExp('[^a-z]'), '').startsWith('warmup');
+
+/// One workout per calendar day, or for each name in [titleColumn] and start
+/// in [startColumn] that day.
+List<ImportedWorkout> _byDay(
+  CsvTable t,
+  String title,
+  ImportedSet? Function(List<String>) read,
+  int dateColumn, {
+  int titleColumn = -1,
+  int startColumn = -1,
+  int endColumn = -1,
+}) {
+  final days = <(DateTime, String), List<ImportedSet>>{};
+  final ends = <(DateTime, String), DateTime?>{};
   for (final row in t.rows) {
     final d = _parseDate(_cell(row, dateColumn));
     if (d == null) continue;
     final s = read(row);
     if (s == null) continue;
-    days.putIfAbsent(DateTime(d.year, d.month, d.day), () => []).add(s);
+    final name = _cell(row, titleColumn);
+    final start = _parseDate(_cell(row, startColumn)) ?? DateTime(d.year, d.month, d.day);
+    final key = (start, name.isEmpty ? title : name);
+    days.putIfAbsent(key, () => []).add(s);
+    ends.putIfAbsent(key, () => _parseDate(_cell(row, endColumn)));
   }
   return [
-    for (final e in days.entries) ImportedWorkout(title: title, start: e.key, sets: e.value),
+    for (final e in days.entries) ImportedWorkout(title: e.key.$2, start: e.key.$1, end: ends[e.key], sets: e.value),
   ];
 }
 
@@ -447,19 +724,21 @@ String _cell(List<String> row, int i) => i >= 0 && i < row.length ? row[i].trim(
 
 /// A set from raw cells; null when it has neither reps nor a time, or no
 /// exercise name.
-ImportedSet? _set(String exercise, {String? muscle, String reps = '', String seconds = '', String weight = '', required bool lb}) {
+ImportedSet? _set(String exercise, {String? muscle, String reps = '', String seconds = '', String weight = '', String incline = '', required bool lb}) {
   if (exercise.isEmpty) return null;
   final r = _number(reps)?.round();
   final s = _number(seconds)?.round();
   final w = _number(weight);
   if ((r ?? 0) <= 0 && (s ?? 0) <= 0) return null;
   final kg = w == null || w <= 0 ? null : (lb ? w * _lbToKg : w);
+  final slope = _number(incline);
   return ImportedSet(
     exercise: exercise,
     muscle: muscle == null || muscle.isEmpty ? null : muscle,
     reps: (r ?? 0) > 0 ? r : null,
     seconds: (r ?? 0) > 0 ? null : s,
     weightKg: kg == null ? null : double.parse(kg.toStringAsFixed(2)),
+    incline: slope == null || slope <= 0 ? null : slope,
   );
 }
 

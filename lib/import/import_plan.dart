@@ -10,6 +10,7 @@ import '../models/profile.dart';
 import '../models/routine.dart';
 import '../models/week_plan.dart';
 import '../workout/session_log.dart';
+import 'common_names.dart';
 import 'other_apps.dart';
 
 /// What a file can say differently from the phone.
@@ -439,7 +440,7 @@ class ImportPlan {
 
     Exercise exerciseFor(String name, String? muscle, {required bool timed}) {
       final key = ExerciseMatcher.key(name);
-      final found = byKey[key] ?? matcher.find(name);
+      final found = byKey[key] ?? matcher.find(name) ?? matcher.find(commonName(name) ?? '');
       if (found != null) return found;
       final created = Exercise(
         id: newId('custom'),

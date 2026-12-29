@@ -284,7 +284,7 @@
   "importTitle": "Daten importieren",
   "importTileHint": "Aus Stillset oder einer anderen App",
   "importIntro": "Hol dir deinen Verlauf und deine Routinen: Was du schon hast, bleibt, und was fehlt, kommt dazu.",
-  "importFormats": "Möglich sind eine Stillset-Datei, eine OpenSet-Datei aus jeder App, ein GymMane-Backup (.zip oder .json), eine CSV-Datei aus GymMane, Strong, Hevy oder FitNotes oder jede CSV-Datei mit Datum, Übung, Wiederholungen und Gewicht.",
+  "importFormats": "Möglich sind eine Stillset-Datei, eine OpenSet-Datei aus jeder App, ein GymMane-Backup, die exportierte Datei von Strong, Hevy, FitNotes, Lyfta, JEFIT, Fitbod, StrongLifts oder Alpha Progression, die CSV-Datei von openGym oder jede CSV-Datei mit Datum, Übung, Wiederholungen und Gewicht.\n\nWenn du die Datei in der anderen App teilen kannst, wähle Stillset: Sie öffnet sich direkt hier.",
   "chooseFile": "Datei auswählen",
   "importReading": "Datei wird gelesen…",
   "importFrom": "Daten aus {app}",

@@ -1,0 +1,62 @@
+import '../data/exercise_matcher.dart';
+
+/// How other apps call exercises that the catalog has under another name, to
+/// the catalog's. Only names that can't mean anything else.
+const commonNames = {
+  'Bench Press': 'Barbell Bench Press - Medium Grip',
+  'Bench Press (Barbell)': 'Barbell Bench Press - Medium Grip',
+  'Flat Barbell Bench Press': 'Barbell Bench Press - Medium Grip',
+  'Incline Bench Press (Barbell)': 'Barbell Incline Bench Press - Medium Grip',
+  'Incline Bench Press (Dumbbell)': 'Incline Dumbbell Press',
+  'Squat': 'Barbell Squat',
+  'Back Squat': 'Barbell Squat',
+  'Barbell Back Squat': 'Barbell Squat',
+  'Hack Squat (Machine)': 'Hack Squat',
+  'Goblet Squat (Dumbbell)': 'Goblet Squat',
+  'Goblet Squat (Kettlebell)': 'Goblet Squat',
+  'Deadlift': 'Barbell Deadlift',
+  'Romanian Deadlift (Barbell)': 'Romanian Deadlift',
+  'Sumo Deadlift (Barbell)': 'Sumo Deadlift',
+  'Barbell Row': 'Bent Over Barbell Row',
+  'Bent Over Row (Dumbbell)': 'Bent Over Two-Dumbbell Row',
+  'Seated Row (Cable)': 'Seated Cable Rows',
+  'Seated Cable Row': 'Seated Cable Rows',
+  'Overhead Press': 'Standing Military Press',
+  'Overhead Press (Barbell)': 'Standing Military Press',
+  'Standing Military Press (Barbell)': 'Standing Military Press',
+  'Shoulder Press (Smith Machine)': 'Smith Machine Overhead Shoulder Press',
+  'Lat Pulldown': 'Wide-Grip Lat Pulldown',
+  'Lat Pulldown (Cable)': 'Wide-Grip Lat Pulldown',
+  'Pull Up': 'Pullups',
+  'Pull Up (Weighted)': 'Weighted Pull Ups',
+  'Lateral Raise (Dumbbell)': 'Side Lateral Raise',
+  'Bicep Curl (Barbell)': 'Barbell Curl',
+  'Hammer Curl (Dumbbell)': 'Hammer Curls',
+  'Hammer Curl': 'Hammer Curls',
+  'Skullcrusher (Barbell)': 'EZ-Bar Skullcrusher',
+  'Triceps Pushdown (Cable)': 'Triceps Pushdown',
+  'Tricep Pushdown': 'Triceps Pushdown',
+  'Triceps Rope Pushdown': 'Triceps Pushdown - Rope Attachment',
+  'Leg Extension (Machine)': 'Leg Extensions',
+  'Lying Leg Curl': 'Lying Leg Curls',
+  'Lying Leg Curl (Machine)': 'Lying Leg Curls',
+  'Seated Leg Curl (Machine)': 'Seated Leg Curl',
+  'Leg Press (Machine)': 'Leg Press',
+  'Hip Thrust': 'Barbell Hip Thrust',
+  'Standing Calf Raise (Machine)': 'Standing Calf Raises',
+  'Seated Calf Raise (Machine)': 'Seated Calf Raise',
+  'Lunge (Dumbbell)': 'Dumbbell Lunges',
+  'Bulgarian Split Squat (Dumbbell)': 'Bulgarian Split Squat with Dumbbells',
+  'Bulgarian Split Squat': 'Bulgarian Split Squat with Dumbbells',
+  'Chest Fly (Dumbbell)': 'Dumbbell Flyes',
+  'Dumbbell Fly': 'Dumbbell Flyes',
+  'Face Pull (Cable)': 'Face Pull',
+  'Jump Rope': 'Rope Jumping',
+  'Ab Wheel': 'Ab Roller',
+  'Rowing Machine': 'Rowing, Stationary',
+};
+
+final _byKey = {for (final MapEntry(:key, :value) in commonNames.entries) ExerciseMatcher.key(key): value};
+
+/// The catalog's name for [name], when it is one of [commonNames].
+String? commonName(String name) => _byKey[ExerciseMatcher.key(name)];
