@@ -142,7 +142,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get yourGender => 'Il tuo genere';
 
   @override
-  String get yourUnits => 'Chili o libbre?';
+  String get yourUnits => 'Chilogrammi o libbre?';
 
   @override
   String get yourUnitsBody => 'Potrai cambiare idea in Profilo.';

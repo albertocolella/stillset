@@ -334,7 +334,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourUnits.
   ///
   /// In it, this message translates to:
-  /// **'Chili o libbre?'**
+  /// **'Chilogrammi o libbre?'**
   String get yourUnits;
 
   /// No description provided for @yourUnitsBody.
