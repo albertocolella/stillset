@@ -73,8 +73,8 @@ void main() {
       await tester.pumpAndSettle();
     }
     await tap(tester, find.byKey(const Key('ring.value')));
-    await tester.enterText(find.byKey(const Key('ring.typed')), value);
-    await tap(tester, find.byKey(const Key('ring.typedOk')));
+    await tester.enterText(find.byKey(const Key('number.typed')), value);
+    await tap(tester, find.byKey(const Key('number.typedOk')));
     await tester.pump(const Duration(seconds: 1));
   }
 

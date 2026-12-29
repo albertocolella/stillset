@@ -374,6 +374,34 @@ void main() {
     expect((tester.getRect(minus), tester.getRect(plus)), buttons);
   });
 
+  testWidgets('reps and weight are typed with a tap on the number, or run with + held down', (tester) async {
+    await open(tester);
+    await wait(tester, 5);
+    Future<void> type(String key, String typed) async {
+      await tester.tap(find.byKey(Key(key)));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.enterText(find.byKey(const Key('number.typed')), typed);
+      await tester.tap(find.byKey(const Key('number.typedOk')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    String weight() => tester.widget<Text>(find.byKey(const Key('player.weight'))).textSpan!.toPlainText();
+    await type('player.reps', '200');
+    await type('player.weight', '150');
+    expect(tester.widget<Text>(find.byKey(const Key('player.reps'))).data, '200');
+    expect(weight(), '150 kg');
+
+    final finger = await tester.startGesture(tester.getCenter(find.byTooltip('Più peso')));
+    await tester.pump(const Duration(milliseconds: 510));
+    await tester.pump(const Duration(milliseconds: 90));
+    await finger.up();
+    await tester.pump();
+    expect(weight(), '155 kg');
+    final saved = (state.store as MemoryStore).activeWorkout!;
+    expect('$saved', contains('155'), reason: 'saved when the finger is up');
+  });
+
   testWidgets('pause holds the timer; stop can discard the session', (tester) async {
     await open(tester);
     final store = state.store as MemoryStore;

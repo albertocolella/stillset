@@ -148,6 +148,7 @@ void main() {
     // Its own rest between sets: 30 s more than the routine's 1:30.
     expect(find.text('Come la routine'), findsOneWidget);
     await tester.ensureVisible(find.byKey(const Key('config.rest')));
+    await tester.pump();
     await tester.tap(find.descendant(of: find.byKey(const Key('config.rest')), matching: find.byTooltip('Più')));
     await tester.pump();
     expect(find.text('Usa quello della routine (1:30)'), findsOneWidget);
@@ -162,7 +163,7 @@ void main() {
     expect(saved.name, 'Gambe e core');
     expect(saved.exercises.map((e) => e.exerciseId), ['Goblet_Squat', 'Plank']);
     expect(saved.exercises.first.sets, hasLength(4));
-    expect(saved.exercises.first.sets.first.weightKg, 2.5);
+    expect(saved.exercises.first.sets.map((s) => s.weightKg), [2.5, 2.5, 2.5, 2.5], reason: 'equal sets change together');
     expect(saved.exercises.last.kind, ExerciseKind.time);
     expect(find.text('Gambe e core'), findsOneWidget, reason: 'for today, in the card');
     expect(state.weekPlan.forWeekday(DateTime.now().weekday).routineIds, [saved.id], reason: 'the first one is for today');

@@ -346,6 +346,12 @@ void main() {
       await open('newRoutine', const RoutineEditorScreen(units: UnitSystem.metric));
       await open('config', ExerciseConfigScreen(
           exercise: legs.exercises.first, units: UnitSystem.metric, routineRest: legs.restBetweenSets, hasNext: true), scroll: true);
+      final treadmill = ex('Running_Treadmill_Incline', const [
+        PlannedSet.timed(Duration(minutes: 10), incline: 1),
+        PlannedSet.timed(Duration(minutes: 2), incline: 12.5),
+      ]);
+      await open('configIncline', ExerciseConfigScreen(
+          exercise: treadmill, units: UnitSystem.metric, routineRest: legs.restBetweenSets, hasNext: false), scroll: true);
       await open('picker', const ExercisePickerScreen(), scroll: true);
       await open('pickerSingle', const ExercisePickerScreen(single: true));
       for (final filter in ['type', 'muscle', 'equipment']) {
@@ -392,6 +398,12 @@ void main() {
         await look(name);
       }
 
+      place = 'playerIncline';
+      await pump(PlayerScreen(routines: [Routine(id: 'run', name: 'Run', exercises: [treadmill])],
+          units: UnitSystem.metric, alerts: const SilentRestAlerts(), clock: () => t));
+      await wait(6, 'incline');
+      await tester.pumpWidget(const SizedBox());
+
       place = 'player';
       await pump(PlayerScreen(routines: [legs], units: UnitSystem.metric, alerts: const SilentRestAlerts(), clock: () => t));
       await look('ready');
@@ -403,7 +415,13 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await wait(6, 'reps');
       await tester.tap(find.byTooltip(l.moreReps));
-      await tester.tap(find.byKey(const Key('player.weight')).first, warnIfMissed: false);
+      await tester.tap(find.byKey(const Key('player.weight')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await look('typeWeight');
+      await tester.tap(find.text(l.cancel));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.byTooltip(l.moreWeight));
       await tester.pump();
       await look('repsChanged');

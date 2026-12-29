@@ -88,9 +88,9 @@ class DataFiles {
   String get _broken => '$directory/stillset-broken.db';
   String get _json => '$directory/stillset.json';
 
-  /// Goes up with every change to [_schema], with a step in [_open] that
+  /// Goes up with every change to [_schema], with a step in [_upgrade] that
   /// brings the older files up to date.
-  static const schemaVersion = 1;
+  static const schemaVersion = 2;
 
   // The columns have the names of the JSON fields: see [_insert] and [_fields].
   static const _schema = '''
@@ -117,6 +117,7 @@ CREATE TABLE sets (
   reps INTEGER,
   duration_s INTEGER,
   weight_kg REAL,
+  incline REAL,
   type TEXT,
   instead_of TEXT,
   side TEXT,
@@ -283,12 +284,27 @@ CREATE TABLE body_weights (
       if (version > schemaVersion) throw NewerDatabase();
       // An empty file opens as an empty database.
       if (version < 1) throw BrokenDatabase('no data in it');
+      if (version < schemaVersion) _upgrade(db);
       return action(db);
     } on SqliteException catch (e) {
       if (e.resultCode == SqlError.SQLITE_CORRUPT || e.resultCode == SqlError.SQLITE_NOTADB) throw BrokenDatabase(e);
       rethrow;
     } finally {
       db?.close();
+    }
+  }
+
+  /// Brings an older file up to date, all of it or nothing.
+  void _upgrade(Database db) {
+    db.execute('BEGIN IMMEDIATE');
+    try {
+      // Read again: the app open twice may have done it meanwhile.
+      if (db.userVersion < 2) db.execute('ALTER TABLE sets ADD COLUMN incline REAL');
+      db.userVersion = schemaVersion;
+      db.execute('COMMIT');
+    } catch (_) {
+      if (!db.autocommit) db.execute('ROLLBACK');
+      rethrow;
     }
   }
 

@@ -28,7 +28,9 @@ import '../widgets/exercise_photo.dart';
 import '../widgets/exercise_placeholder.dart';
 import '../widgets/format.dart';
 import '../widgets/routine_changes_card.dart';
+import '../widgets/step_button.dart';
 import '../widgets/turn_ring.dart';
+import '../widgets/type_number.dart';
 import '../widgets/workout_visuals.dart';
 import '../workout/beeper.dart';
 import '../workout/calories.dart';
@@ -781,7 +783,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     final alternating = _engine.currentExercise.exercise.isAlternating && _engine.step?.side == null;
     return [
       if (set.reps case final reps?) alternating ? fmt.eachSide(reps) : l.repCount(reps) else Fmt.duration(set.duration!),
-      if (set.weightKg case final kg?) fmt.weight(kg, widget.units),
+      ?fmt.load(set.weightKg, set.incline, widget.units),
     ].join(' · ');
   }
 
@@ -1108,7 +1110,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                     builder: (context, box) => Column(
                       children: [
                         SizedBox.square(
-                          dimension: math.max(0, math.min(300, math.min(box.maxWidth, box.maxHeight - 58 - 46))),
+                          dimension: math.max(0, math.min(300, math.min(box.maxWidth, box.maxHeight - _loadHeight - 46))),
                           // The side panel follows the ring's centre.
                           child: CompositedTransformTarget(
                             link: _ringSide,
@@ -1118,8 +1120,14 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                         // Always the same height, so the ring is as large in
                         // every step.
                         fade(SizedBox(
-                          height: 58,
-                          child: Center(child: step.kind == StepKind.work ? _weightControl(step) : null),
+                          height: _loadHeight,
+                          child: Center(
+                            // Large text shrinks to fit.
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: step.kind == StepKind.work ? _loadControl(step) : null,
+                            ),
+                          ),
                         )),
                         // Until a first workout is saved, a set with reps says what to do:
                         // the time doesn't start, the person sets the pace.
@@ -1252,8 +1260,8 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     final count = wholeSets(last).length;
     final first = last.first;
     final amount = first.reps != null ? '${first.reps}' : Fmt.duration(first.duration ?? Duration.zero);
-    if (first.weightKg == null) return l.lastTime('$count', amount);
-    return l.lastTimeWeight('$count', amount, fmt.weight(first.weightKg!, widget.units));
+    final load = fmt.load(first.weightKg, first.incline, widget.units);
+    return load == null ? l.lastTime('$count', amount) : l.lastTimeWeight('$count', amount, load);
   }
 
   /// "Record: 25 kg × 8" from every workout so far.
@@ -1319,31 +1327,41 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _SmallRound(
+                  StepButton(
+                    size: 44,
                     icon: Icons.remove_rounded,
                     tooltip: l.fewerReps,
-                    onTap: () => _act((_) => _engine.changeReps(-1)),
+                    onStep: () => _act((_) => _engine.changeReps(-1)),
+                    onHeld: (large) => setState(() => _engine.setReps(Fmt.nextReps(_engine.currentSet.reps!, -1, large: large))),
+                    onHoldEnd: _saveHeld,
                   ),
                   // Three digits shrink to stay on one line; the box keeps its
                   // size, so − and + never move.
-                  Container(
-                    width: 110,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    height: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTextScale).scale(72) * 1.1,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '$reps',
-                        key: const Key('player.reps'),
-                        maxLines: 1,
-                        style: StillsetFonts.heading(72, weight: FontWeight.w600),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _typeReps,
+                    child: Container(
+                      width: 110,
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      height: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _maxTextScale).scale(72) * 1.1,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '$reps',
+                          key: const Key('player.reps'),
+                          maxLines: 1,
+                          style: StillsetFonts.heading(72, weight: FontWeight.w600),
+                        ),
                       ),
                     ),
                   ),
-                  _SmallRound(
+                  StepButton(
+                    size: 44,
                     icon: Icons.add_rounded,
                     tooltip: l.moreReps,
-                    onTap: () => _act((_) => _engine.changeReps(1)),
+                    onStep: () => _act((_) => _engine.changeReps(1)),
+                    onHeld: (large) => setState(() => _engine.setReps(Fmt.nextReps(_engine.currentSet.reps!, 1, large: large))),
+                    onHoldEnd: _saveHeld,
                   ),
                 ],
               ),
@@ -1411,22 +1429,88 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     );
   }
 
-  /// Under the ring: the weight, always there in a set with reps.
-  Widget? _weightControl(WorkoutStep step) {
-    final kg = _engine.currentSet.weightKg;
-    if (step.isTimed && kg == null) return null;
-    final unit = widget.units == UnitSystem.metric ? 2.5 : Units.lbToKg(5);
-    void change(int delta) {
-      final next = ((kg ?? 0) / unit).round() + delta;
-      _act((_) => _engine.setWeight(next <= 0 ? null : next * unit));
-    }
+  /// The room under the ring for [_loadControl].
+  static const _loadHeight = 88.0;
+
+  /// Written to the phone once the finger is up, not at every step.
+  void _saveHeld() => _act((_) {});
+
+  Future<void> _typeReps() async {
+    final at = _engine.stepIndex;
+    final typed = await typeNumber(context, label: l.reps, text: '${_engine.currentSet.reps}');
+    // The workout may have gone on, from the notification for example.
+    if (typed == null || !mounted || _engine.stepIndex != at) return;
+    _act((_) => _engine.setReps(typed.round()));
+  }
+
+  /// A treadmill has its incline in the place of the weight.
+  bool get _hasIncline =>
+      AppScope.of(context).exerciseById(_engine.currentExercise.exercise.exerciseId)?.hasIncline ?? false;
+
+  void _setLoad(double? value) =>
+      _act((_) => _hasIncline ? _engine.setIncline(value) : _engine.setWeight(value));
+
+  Future<void> _typeLoad() async {
+    final at = _engine.stepIndex;
+    final incline = _hasIncline;
+    final now = incline ? _engine.currentSet.incline : _engine.currentSet.weightKg;
+    final typed = await typeNumber(
+      context,
+      label: incline ? l.incline : l.weight,
+      text: now == null ? '' : fmt.number(incline ? now : Fmt.weightValue(now, widget.units)),
+      unit: incline ? '%' : Fmt.weightUnit(widget.units),
+      decimal: true,
+    );
+    if (typed == null || !mounted || _engine.stepIndex != at) return;
+    _setLoad(incline ? Fmt.typedIncline(typed) : Fmt.typedWeight(typed, widget.units));
+  }
+
+  /// The weight or incline on the way while − or + is held down, and the step
+  /// it is for. The engine gets only the last one: it changes the next equal
+  /// sets too, and going through the value of a different set would take it
+  /// along.
+  ({int step, double? value})? _heldLoad;
+
+  /// Under the ring: the weight or, on a treadmill, the incline. Always there
+  /// in a set with reps.
+  Widget? _loadControl(WorkoutStep step) {
+    final incline = _hasIncline;
+    final held = _heldLoad?.step == _engine.stepIndex ? _heldLoad : null;
+    final now = held != null
+        ? held.value
+        : incline
+        ? _engine.currentSet.incline
+        : _engine.currentSet.weightKg;
+    if (step.isTimed && held == null && now == null) return null;
+    double? next(int direction, {bool large = false}) => incline
+        ? Fmt.nextIncline(now, direction, large: large)
+        : Fmt.nextWeight(now, direction, widget.units, large: large);
+    StepButton button(IconData icon, String tooltip, int direction) => StepButton(
+      size: 44,
+      icon: icon,
+      tooltip: tooltip,
+      onStep: direction < 0 && now == null ? null : () => _setLoad(next(direction)),
+      onHeld: (large) =>
+          setState(() => _heldLoad = (step: _engine.stepIndex, value: next(direction, large: large))),
+      onHoldEnd: () {
+        final last = _heldLoad;
+        _heldLoad = null;
+        if (last != null && last.step == _engine.stepIndex) _setLoad(last.value);
+      },
+    );
 
     return _Pill(
-      valueKey: const Key('player.weight'),
-      minus: _SmallRound(icon: Icons.remove_rounded, tooltip: l.lessWeight, onTap: kg == null ? null : () => change(-1)),
-      plus: _SmallRound(icon: Icons.add_rounded, tooltip: l.moreWeight, onTap: () => change(1)),
-      value: kg == null ? '—' : fmt.number(Fmt.weightValue(kg, widget.units)),
-      unit: Fmt.weightUnit(widget.units),
+      label: incline ? l.incline : l.weight,
+      valueKey: Key(incline ? 'player.incline' : 'player.weight'),
+      minus: button(Icons.remove_rounded, incline ? l.lessIncline : l.lessWeight, -1),
+      plus: button(Icons.add_rounded, incline ? l.moreIncline : l.moreWeight, 1),
+      onType: _typeLoad,
+      value: switch (now) {
+        null => '—',
+        final v when incline => fmt.incline(v),
+        final v => fmt.number(Fmt.weightValue(v, widget.units)),
+      },
+      unit: incline || now == null ? null : Fmt.weightUnit(widget.units),
     );
   }
 
@@ -1864,51 +1948,60 @@ class _Pill extends StatelessWidget {
     required this.minus,
     required this.plus,
     required this.value,
-    required this.unit,
+    required this.label,
+    required this.onType,
+    this.unit,
     this.valueKey,
   });
 
   final Widget minus;
   final Widget plus;
   final String value;
-  final String unit;
+  final String? unit;
+  final String label;
+  final VoidCallback onType;
 
   final Key? valueKey;
 
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(6),
-        decoration: BoxDecoration(
-          color: StillsetColors.surface,
-          border: Border.all(color: StillsetColors.border),
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            minus,
-            SizedBox(
-              width: 110,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: value, style: StillsetFonts.heading(26)),
-                      TextSpan(
-                        text: ' $unit',
-                        style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                  key: valueKey,
-                  textAlign: TextAlign.center,
-                ),
-              ),
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SectionLabel(label),
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: StillsetColors.surface,
+              border: Border.all(color: StillsetColors.border),
+              borderRadius: BorderRadius.circular(18),
             ),
-            plus,
-          ],
-        ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                minus,
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: onType,
+                  child: SizedBox(
+                    width: 110,
+                    height: 44,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text.rich(
+                        ValueUnit.span(value, unit),
+                        style: StillsetFonts.heading(26),
+                        key: valueKey,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+                ),
+                plus,
+              ],
+            ),
+          ),
+        ],
       );
 }
 
@@ -1938,22 +2031,6 @@ class _HintRow extends StatelessWidget {
           ),
         ),
       );
-}
-
-class _SmallRound extends StatelessWidget {
-  const _SmallRound({required this.icon, required this.tooltip, required this.onTap});
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: tooltip,
-    onPressed: onTap,
-    style: IconButton.styleFrom(backgroundColor: StillsetColors.surfaceRaised, fixedSize: const Size(44, 44)),
-    icon: Icon(icon, size: 20),
-  );
 }
 
 /// Previous, the main button (pause / resume / "Fatto") and next. The main

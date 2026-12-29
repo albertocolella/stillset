@@ -517,14 +517,7 @@
   "reps": "Ripetizioni",
   "timed": "A tempo",
   "duration": "Durata",
-  "weightUnit": "Peso {unit}",
-  "@weightUnit": {
-    "placeholders": {
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
+  "incline": "Pendenza",
   "repsOfSet": "Ripetizioni serie {n}",
   "@repsOfSet": {
     "placeholders": {
@@ -543,6 +536,14 @@
   },
   "weightOfSet": "Peso serie {n}",
   "@weightOfSet": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "inclineOfSet": "Pendenza serie {n}",
+  "@inclineOfSet": {
     "placeholders": {
       "n": {
         "type": "int"
@@ -790,6 +791,8 @@
   },
   "lessWeight": "Meno peso",
   "moreWeight": "Più peso",
+  "lessIncline": "Meno pendenza",
+  "moreIncline": "Più pendenza",
   "tapToResume": "Tocca ▶ per riprendere",
   "startsByItself": "Parte in automatico",
   "notifyWhenRestEnds": "Ti avviso con una notifica quando finisce",
@@ -1371,6 +1374,7 @@
   "setTypeFailureShort": "C",
   "setTypeDropShort": "D",
   "tapSetNumberHint": "Tocca il numero per cambiare tipo di serie",
+  "tapNumbersHint": "Tocca un numero per scriverlo, quello della serie per cambiarne il tipo",
   "setN": "Serie {n}",
   "@setN": {
     "placeholders": {

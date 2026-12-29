@@ -285,6 +285,26 @@ void main() {
     expect(file('stillset.db').readAsBytesSync(), bytes);
   });
 
+  test('the data of the first databases stays, and takes the incline of the sets', () async {
+    final before = everything();
+    await saved(before);
+    // As version 1 left them, the copy too.
+    for (final name in ['stillset.db', 'stillset-copy.db']) {
+      final db = sqlite3.open('${dir.path}/$name');
+      db.execute('ALTER TABLE sets DROP COLUMN incline');
+      db.userVersion = 1;
+      db.close();
+    }
+    expect((await reopen()).toJson(), before.toJson());
+
+    const set = PerformedSet(
+        exerciseId: 'Running_Treadmill', name: 'Corsa', setIndex: 0, duration: Duration(minutes: 5), incline: 4);
+    final store = LocalStore(dir);
+    await appState(store, await store.load())
+        .saveSession(SessionLog.fromJson({...workout(9).toJson(), 'sets': [set.toJson()]}));
+    expect((await reopen()).sessions.last.sets.single.incline, 4);
+  });
+
   test('a save cut short is undone, on this phone and on the one it is moved to', () async {
     await saved(everything(workouts: 60));
     final db = sqlite3.open('${dir.path}/stillset.db');
@@ -307,7 +327,7 @@ void main() {
   test('every field of a set has its column', () async {
     // All fields filled in: one without a column makes the save fail.
     final set = PerformedSet(
-      exerciseId: 'a', name: 'b', setIndex: 1, reps: 2, duration: const Duration(seconds: 3), weightKg: 4.5,
+      exerciseId: 'a', name: 'b', setIndex: 1, reps: 2, duration: const Duration(seconds: 3), weightKg: 4.5, incline: 6,
       type: SetType.values.last, insteadOf: 'c', side: BodySide.right);
     final json = {...workout(1).toJson(), 'sets': [set.toJson()]};
     await saved(StoredData(sessions: [SessionLog.fromJson(json)]));

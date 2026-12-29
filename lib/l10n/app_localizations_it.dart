@@ -934,9 +934,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get duration => 'Durata';
 
   @override
-  String weightUnit(String unit) {
-    return 'Peso $unit';
-  }
+  String get incline => 'Pendenza';
 
   @override
   String repsOfSet(int n) {
@@ -951,6 +949,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String weightOfSet(int n) {
     return 'Peso serie $n';
+  }
+
+  @override
+  String inclineOfSet(int n) {
+    return 'Pendenza serie $n';
   }
 
   @override
@@ -1223,6 +1226,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get moreWeight => 'Più peso';
+
+  @override
+  String get lessIncline => 'Meno pendenza';
+
+  @override
+  String get moreIncline => 'Più pendenza';
 
   @override
   String get tapToResume => 'Tocca ▶ per riprendere';
@@ -2276,6 +2285,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get tapSetNumberHint => 'Tocca il numero per cambiare tipo di serie';
+
+  @override
+  String get tapNumbersHint =>
+      'Tocca un numero per scriverlo, quello della serie per cambiarne il tipo';
 
   @override
   String setN(int n) {

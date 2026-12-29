@@ -100,7 +100,7 @@ class SessionDetailScreen extends StatelessWidget {
   /// weight goes with each side when it was not the same.
   String _set(List<PerformedSet> sides, Fmt fmt) {
     final first = sides.first;
-    String? weight(PerformedSet s) => s.weightKg == null ? null : fmt.weight(s.weightKg!, units);
+    String? weight(PerformedSet s) => fmt.load(s.weightKg, s.incline, units);
     if (first.side == null) {
       return [
         if (first.reps != null) '× ${first.reps}',
@@ -109,7 +109,7 @@ class SessionDetailScreen extends StatelessWidget {
       ].join(' · ');
     }
     final limb = sidesById[first.exerciseId]?.limb ?? Limb.trunk;
-    final same = sides.every((s) => s.weightKg == first.weightKg);
+    final same = sides.every((s) => s.weightKg == first.weightKg && s.incline == first.incline);
     return [
       for (final s in sides)
         [

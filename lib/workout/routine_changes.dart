@@ -1,6 +1,6 @@
 import '../models/routine.dart';
 
-/// A set added during the workout, or whose reps, time or weight were changed
+/// A set added during the workout, or whose reps, time, weight or incline were changed
 /// with − and +, and that was then done that way.
 class ChangedSet {
   const ChangedSet({
@@ -197,16 +197,18 @@ List<RoutineChange> routineChanges(
 }
 
 /// Fewer reps or less time are a tired day, not a new plan, unless the weight
-/// went up: then they belong together.
+/// or the incline went up: then they belong together.
 PlannedSet mergeSet(PlannedSet saved, PlannedSet done) {
   if (saved.kind != done.kind) return saved;
   final weight = _compareWeight(done.weightKg, saved.weightKg);
+  final incline = _compareWeight(done.incline, saved.incline);
   final more = saved.reps != null ? done.reps! > saved.reps! : done.duration! > saved.duration!;
-  final amount = more || weight > 0 ? done : saved;
+  final amount = more || weight > 0 || incline > 0 ? done : saved;
   return PlannedSet(
     reps: amount.reps,
     duration: amount.duration,
     weightKg: weight == 0 ? saved.weightKg : done.weightKg,
+    incline: incline == 0 ? saved.incline : done.incline,
     type: saved.type,
   );
 }

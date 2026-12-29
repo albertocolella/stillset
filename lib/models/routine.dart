@@ -2,7 +2,6 @@ import 'exercise.dart';
 import 'exercise_sides.dart';
 import 'sides.dart';
 
-/// One planned set: a number of reps or a duration, with an optional weight.
 /// What a set is for. Warm-up sets count neither in records nor in the
 /// number of sets done; a drop set follows the one before with no rest.
 enum SetType {
@@ -23,36 +22,55 @@ enum SetType {
       SetType.values.firstWhere((t) => t.code == code, orElse: () => SetType.normal);
 }
 
+/// One planned set: a number of reps or a duration, with an optional weight
+/// or, on a treadmill, its incline.
 class PlannedSet {
-  const PlannedSet({this.reps, this.duration, this.weightKg, this.type = SetType.normal})
+  const PlannedSet({this.reps, this.duration, this.weightKg, this.incline, this.type = SetType.normal})
       : assert((reps == null) != (duration == null),
             'A set has either reps or a duration');
 
-  const PlannedSet.reps(int this.reps, {this.weightKg, this.type = SetType.normal}) : duration = null;
-  const PlannedSet.timed(Duration this.duration, {this.weightKg, this.type = SetType.normal}) : reps = null;
+  const PlannedSet.reps(int this.reps, {this.weightKg, this.incline, this.type = SetType.normal}) : duration = null;
+  const PlannedSet.timed(Duration this.duration, {this.weightKg, this.incline, this.type = SetType.normal}) : reps = null;
 
   final int? reps;
   final Duration? duration;
   final double? weightKg;
+
+  /// How steep the treadmill is, in percent.
+  final double? incline;
   final SetType type;
 
   ExerciseKind get kind => reps != null ? ExerciseKind.reps : ExerciseKind.time;
 
   PlannedSet withWeight(double? kg) => PlannedSet(reps: reps, duration: duration, weightKg: kg, type: type);
 
+  PlannedSet withIncline(double? percent) =>
+      PlannedSet(reps: reps, duration: duration, incline: percent, type: type);
+
+  /// The same reps or time with the weight and the incline of [other].
+  PlannedSet withLoadOf(PlannedSet? other) =>
+      PlannedSet(reps: reps, duration: duration, weightKg: other?.weightKg, incline: other?.incline, type: type);
+
+  bool hasLoadOf(PlannedSet other) => other.weightKg == weightKg && other.incline == incline;
+
+  PlannedSet withReps(int n) => PlannedSet.reps(n, weightKg: weightKg, incline: incline, type: type);
+
+  PlannedSet withDuration(Duration d) => PlannedSet.timed(d, weightKg: weightKg, incline: incline, type: type);
+
   /// The same set counted in repetitions or in time: 10 repetitions or 30
   /// seconds when it changes, since one does not say the other.
   PlannedSet withKind(ExerciseKind k) => k == kind
       ? this
       : k == ExerciseKind.reps
-          ? PlannedSet.reps(10, weightKg: weightKg, type: type)
-          : PlannedSet.timed(const Duration(seconds: 30), weightKg: weightKg, type: type);
+          ? withReps(10)
+          : withDuration(const Duration(seconds: 30));
 
   /// Half of it, rounded up.
   PlannedSet get half => PlannedSet(
         reps: reps == null ? null : (reps! + 1) ~/ 2,
         duration: duration == null ? null : Duration(seconds: (duration!.inSeconds + 1) ~/ 2),
         weightKg: weightKg,
+        incline: incline,
         type: type,
       );
 
@@ -61,15 +79,17 @@ class PlannedSet {
         reps: reps == null ? null : reps! * 2,
         duration: duration == null ? null : duration! * 2,
         weightKg: weightKg,
+        incline: incline,
         type: type,
       );
 
-  PlannedSet withType(SetType t) => PlannedSet(reps: reps, duration: duration, weightKg: weightKg, type: t);
+  PlannedSet withType(SetType t) => PlannedSet(reps: reps, duration: duration, weightKg: weightKg, incline: incline, type: t);
 
   Map<String, Object?> toJson() => {
         if (reps != null) 'reps': reps,
         if (duration != null) 'duration_s': duration!.inSeconds,
         if (weightKg != null) 'weight_kg': weightKg,
+        'incline': ?incline,
         'type': ?type.code,
       };
 
@@ -77,6 +97,7 @@ class PlannedSet {
         reps: json['reps'] as int?,
         duration: json['duration_s'] == null ? null : Duration(seconds: json['duration_s'] as int),
         weightKg: (json['weight_kg'] as num?)?.toDouble(),
+        incline: (json['incline'] as num?)?.toDouble(),
         type: SetType.fromCode(json['type']),
       );
 
@@ -85,11 +106,11 @@ class PlannedSet {
       other is PlannedSet &&
       other.reps == reps &&
       other.duration == duration &&
-      other.weightKg == weightKg &&
+      hasLoadOf(other) &&
       other.type == type;
 
   @override
-  int get hashCode => Object.hash(reps, duration, weightKg, type);
+  int get hashCode => Object.hash(reps, duration, weightKg, incline, type);
 }
 
 /// An exercise as configured inside a routine.
@@ -185,7 +206,7 @@ class RoutineExercise {
   }
 
   /// [other] in the place of this one: the same sets and rest, without the
-  /// weight and the note, which belong to the exercise. The sets change
+  /// weight, the incline and the note, which belong to the exercise. The sets change
   /// between reps and time only when the two exercises differ in that;
   /// [entry] is this one in the catalog.
   RoutineExercise swappedFor(Exercise other, {Exercise? entry, String languageCode = 'en'}) {
@@ -194,7 +215,7 @@ class RoutineExercise {
       exerciseId: other.id,
       name: other.nameFor(languageCode),
       kind: to,
-      sets: [for (final s in sets) s.withKind(to).withWeight(null)],
+      sets: [for (final s in sets) s.withKind(to).withLoadOf(null)],
       restBetweenSets: restBetweenSets,
       linkedToNext: linkedToNext,
       sideMode: sidesById[other.id]?.mode,

@@ -11,6 +11,7 @@ class PerformedSet {
     this.reps,
     this.duration,
     this.weightKg,
+    this.incline,
     this.type = SetType.normal,
     this.insteadOf,
     this.side,
@@ -22,6 +23,9 @@ class PerformedSet {
   final int? reps;
   final Duration? duration;
   final double? weightKg;
+
+  /// How steep the treadmill was, in percent.
+  final double? incline;
   final SetType type;
 
   /// The id of the exercise of the routine this one took the place of, for
@@ -56,6 +60,7 @@ class PerformedSet {
         if (reps != null) 'reps': reps,
         if (duration != null) 'duration_s': duration!.inSeconds,
         if (weightKg != null) 'weight_kg': weightKg,
+        'incline': ?incline,
         'type': ?type.code,
         'instead_of': ?insteadOf,
         'side': ?side?.name,
@@ -68,6 +73,7 @@ class PerformedSet {
         reps: json['reps'] as int?,
         duration: json['duration_s'] == null ? null : Duration(seconds: json['duration_s'] as int),
         weightKg: (json['weight_kg'] as num?)?.toDouble(),
+        incline: (json['incline'] as num?)?.toDouble(),
         type: SetType.fromCode(json['type']),
         insteadOf: json['instead_of'] as String?,
         side: BodySide.fromName(json['side']),

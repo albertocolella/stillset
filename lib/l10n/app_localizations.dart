@@ -1717,11 +1717,11 @@ abstract class AppLocalizations {
   /// **'Durata'**
   String get duration;
 
-  /// No description provided for @weightUnit.
+  /// No description provided for @incline.
   ///
   /// In it, this message translates to:
-  /// **'Peso {unit}'**
-  String weightUnit(String unit);
+  /// **'Pendenza'**
+  String get incline;
 
   /// No description provided for @repsOfSet.
   ///
@@ -1740,6 +1740,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Peso serie {n}'**
   String weightOfSet(int n);
+
+  /// No description provided for @inclineOfSet.
+  ///
+  /// In it, this message translates to:
+  /// **'Pendenza serie {n}'**
+  String inclineOfSet(int n);
 
   /// No description provided for @swipeToRemoveSet.
   ///
@@ -2106,6 +2112,18 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Più peso'**
   String get moreWeight;
+
+  /// No description provided for @lessIncline.
+  ///
+  /// In it, this message translates to:
+  /// **'Meno pendenza'**
+  String get lessIncline;
+
+  /// No description provided for @moreIncline.
+  ///
+  /// In it, this message translates to:
+  /// **'Più pendenza'**
+  String get moreIncline;
 
   /// No description provided for @tapToResume.
   ///
@@ -3816,6 +3834,12 @@ abstract class AppLocalizations {
   /// In it, this message translates to:
   /// **'Tocca il numero per cambiare tipo di serie'**
   String get tapSetNumberHint;
+
+  /// No description provided for @tapNumbersHint.
+  ///
+  /// In it, this message translates to:
+  /// **'Tocca un numero per scriverlo, quello della serie per cambiarne il tipo'**
+  String get tapNumbersHint;
 
   /// No description provided for @setN.
   ///
