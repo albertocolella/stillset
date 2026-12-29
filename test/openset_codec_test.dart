@@ -102,6 +102,19 @@ void main() {
     expect(decoded.exercises.last.sets.map((s) => s.type), everyElement(SetType.normal));
   });
 
+  test('the incline travels on each set and comes back', () {
+    final run = Routine(id: 'run', name: 'Corsa', exercises: [
+      RoutineExercise(exerciseId: 'Running_Treadmill', name: 'Corsa', kind: ExerciseKind.time, sets: const [
+        PlannedSet.timed(Duration(minutes: 5), incline: 1),
+        PlannedSet.timed(Duration(minutes: 2), incline: 8.5),
+        PlannedSet.timed(Duration(minutes: 5)),
+      ]),
+    ]);
+    final doc = jsonDecode(jsonEncode(OpenSetCodec.encodeRoutine(run))) as Map<String, Object?>;
+    expect(schema.validate(doc).errors, isEmpty);
+    expect(OpenSetCodec.decodeRoutine(doc).exercises.single.sets, run.exercises.single.sets);
+  });
+
   test('a superset becomes a SUPERSET series, rounds stay in the extension, and both come back', () {
     final base = _legsAndCore();
     final routine = base.copyWith(

@@ -164,7 +164,7 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, find.byKey(const Key('ring.value')));
     await back(tester);
-    expect(find.byKey(const Key('ring.typed')), findsNothing);
+    expect(find.byKey(const Key('number.typed')), findsNothing);
     expect(leave, findsNothing);
     expect(find.byKey(const Key('ring.value')), findsOneWidget);
     await tester.pump(const Duration(seconds: 1));

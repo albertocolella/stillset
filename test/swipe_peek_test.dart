@@ -110,7 +110,7 @@ void main() {
     ));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
-    expect(find.text('11'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('config.amount.0')), matching: find.text('11')), findsOneWidget);
     expect(tester.getTopLeft(set0).dx, tester.getTopLeft(set1).dx);
   });
 
