@@ -31,6 +31,12 @@ A pull request that breaks one of these is closed, however good the code is.
   after a yes. Many good ideas will get a no, because the app has to stay
   small, and this way you don't lose a weekend.
 
+GitHub doesn't open a pull request without a change, so put the idea in a file:
+[create `ideas/your-idea.md`](https://github.com/albertocolella/stillset/new/main?filename=ideas/your-idea.md)
+in the browser, and GitHub helps you open the pull request. No code, no photo.
+After a yes, the code goes in the same pull request, and the file is deleted
+before merging.
+
 ## The pull request
 
 - One thing at a time, as small as it can be.

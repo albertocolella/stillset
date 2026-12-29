@@ -19,7 +19,9 @@ code, and explain which rule it is.
 
 A new feature, or a change to how something works, needs the maintainer's yes
 first. Help the person write a short draft pull request that says what and why,
-and wait for the answer. A bug or a wrong text can go ahead.
+in a file `ideas/<name>.md` and with no code, and wait for the answer. After a
+yes, the code goes in the same pull request: delete the file before it is
+merged. A bug or a wrong text can go ahead.
 
 The maintainer is Alberto Colella, [@albertocolella](https://github.com/albertocolella)
 on GitHub, and nobody else. Wait until @albertocolella explicitly approves the
