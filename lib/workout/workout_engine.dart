@@ -218,7 +218,7 @@ class WorkoutEngine {
       for (final (k, se) in exercises.indexed) {
         final sets = _actualSets[k];
         if (_isExercise(se, c) && c.setIndex < sets.length) {
-          sets[c.setIndex] = sets[c.setIndex].withWeight(c.value.weightKg);
+          sets[c.setIndex] = sets[c.setIndex].withLoadOf(c.value);
         }
       }
     }
@@ -229,7 +229,7 @@ class WorkoutEngine {
         final e = s.exercise;
         _setExercise(k, e.copyWith(sets: [
           for (final (j, p) in se.plannedSets.indexed)
-            p.withKind(e.kind).withWeight(e.sets.elementAtOrNull(j)?.weightKg),
+            p.withKind(e.kind).withLoadOf(e.sets.elementAtOrNull(j)),
         ]));
       }
     }
@@ -300,7 +300,7 @@ class WorkoutEngine {
 
   PlannedSet _valueOf(int k, int j, int part) => part == 0
       ? _actualSets[k][j]
-      : _otherSide[(k, j)] ?? targetOf(k, j).withWeight(_actualSets[k][j].weightKg);
+      : _otherSide[(k, j)] ?? targetOf(k, j).withLoadOf(_actualSets[k][j]);
 
   void _setValue(int k, int j, int part, PlannedSet value) =>
       part == 0 ? _actualSets[k][j] = value : _otherSide[(k, j)] = value;
@@ -529,9 +529,9 @@ class WorkoutEngine {
         var value = _valueForPlan(k, j, plan, performed);
         if (performed.isNotEmpty) {
           lastDone = value;
-        } else if (lastDone != null && value.weightKg == lastDone.weightKg) {
+        } else if (lastDone != null && value.hasLoadOf(lastDone)) {
           // Not done, but the weight chosen before it was for this set too.
-          value = plan.withWeight(value.weightKg);
+          value = plan.withLoadOf(value);
         } else {
           continue;
         }
@@ -573,11 +573,11 @@ class WorkoutEngine {
     PlannedSet read(PlannedSet value, PerformedSet? done) {
       // A timed set ended early keeps its planned time.
       if (value.duration case final wanted? when done != null && done.duration! < wanted) {
-        return plan.withWeight(value.weightKg);
+        return plan.withLoadOf(value);
       }
       if (!e.isAlternating || (done == null ? !e.halvesSets(sidePrefs) : done.side == null)) return value;
       final same = value.reps == plan.half.reps && value.duration == plan.half.duration;
-      return same ? plan.withWeight(value.weightKg) : value.twice;
+      return same ? plan.withLoadOf(value) : value.twice;
     }
 
     final first = read(_valueOf(k, j, 0), performed.firstOrNull);
@@ -591,6 +591,7 @@ class WorkoutEngine {
     final second = read(_valueOf(k, j, 1), performed.last);
     num middle(num a, num b, num c) => ([a, b, c]..sort())[1];
     final weight = middle(plan.weightKg ?? 0, first.weightKg ?? 0, second.weightKg ?? 0).toDouble();
+    final incline = middle(plan.incline ?? 0, first.incline ?? 0, second.incline ?? 0).toDouble();
     return PlannedSet(
       reps: plan.reps == null ? null : middle(plan.reps!, first.reps!, second.reps!).toInt(),
       duration: plan.duration == null
@@ -599,6 +600,7 @@ class WorkoutEngine {
               seconds:
                   middle(plan.duration!.inSeconds, first.duration!.inSeconds, second.duration!.inSeconds).toInt()),
       weightKg: weight == 0 ? null : weight,
+      incline: incline == 0 ? null : incline,
       type: plan.type,
     );
   }
@@ -619,7 +621,7 @@ class WorkoutEngine {
         result.remove(key);
         continue;
       }
-      final weight = _actualSets[k][done.first].weightKg;
+      final first = _actualSets[k][done.first];
       result[key] = SwappedExercise(
         routineId: se.routine.id,
         index: se.number - 1,
@@ -629,7 +631,10 @@ class WorkoutEngine {
             if (done.contains(j))
               mergeSet(plan, _valueForPlan(k, j, plan, _doneWith(e, k, j)))
             else if (j < se.plannedSets.length)
-              plan.withWeight(_actualSets[k][j].weightKg ?? weight),
+              plan.withLoadOf(switch (_actualSets[k][j]) {
+                PlannedSet(weightKg: null, incline: null) => first,
+                final own => own,
+              }),
         ]),
       );
     }
@@ -724,7 +729,7 @@ class WorkoutEngine {
     if (next < floor) next = floor;
     _extra += next - length;
     final set = currentSet;
-    _setValue(s.exerciseIndex, s.setIndex, s.part, PlannedSet.timed(next, weightKg: set.weightKg, type: set.type));
+    _setValue(s.exerciseIndex, s.setIndex, s.part, set.withDuration(next));
   }
 
   /// Makes [left] the time to go in the running set (see [changeTime]) or
@@ -750,38 +755,42 @@ class WorkoutEngine {
     final j = currentSetIndex;
     final set = currentSet;
     if (set.reps == null) return;
-    _setValue(k, j, s.part,
-        PlannedSet.reps((set.reps! + delta).clamp(1, 999), weightKg: set.weightKg, type: set.type));
+    _setValue(k, j, s.part, set.withReps((set.reps! + delta).clamp(1, 999)));
   }
 
   /// +/− on the weight: changes this set and the remaining sets of the same
   /// exercise that had the same weight planned, also in the next rounds. On
   /// the second side it changes that side only: one can be weaker.
-  void setWeight(double? kg) {
+  void setWeight(double? kg) => _setLoad(const PlannedSet.reps(1).withWeight(kg));
+
+  /// +/− on the incline of the treadmill, with the same rules.
+  void setIncline(double? percent) => _setLoad(const PlannedSet.reps(1).withIncline(percent));
+
+  void _setLoad(PlannedSet load) {
     final s = step;
     if (s == null) return;
     final k = s.exerciseIndex;
     final from = currentSetIndex;
     if (s.part > 0) {
-      final old = currentSet.weightKg;
+      final old = currentSet;
       for (var i = k; i < exercises.length; i++) {
         if (!_sameExercise(i, k)) continue;
         for (var j = i == k ? from : 0; j < _actualSets[i].length; j++) {
           final value = _valueOf(i, j, 1);
-          if (i == k && j == from || value.weightKg == old) _otherSide[(i, j)] = value.withWeight(kg);
+          if (i == k && j == from || value.hasLoadOf(old)) _otherSide[(i, j)] = value.withLoadOf(load);
         }
       }
       return;
     }
-    final old = _actualSets[k][from].weightKg;
+    final old = _actualSets[k][from];
     for (var j = from; j < _actualSets[k].length; j++) {
-      if (j == from || _actualSets[k][j].weightKg == old) {
-        _actualSets[k][j] = _actualSets[k][j].withWeight(kg);
+      if (j == from || _actualSets[k][j].hasLoadOf(old)) {
+        _actualSets[k][j] = _actualSets[k][j].withLoadOf(load);
         for (var later = k + 1; later < exercises.length; later++) {
           if (_sameExercise(later, k) &&
               j < _actualSets[later].length &&
-              _actualSets[later][j].weightKg == old) {
-            _actualSets[later][j] = _actualSets[later][j].withWeight(kg);
+              _actualSets[later][j].hasLoadOf(old)) {
+            _actualSets[later][j] = _actualSets[later][j].withLoadOf(load);
           }
         }
       }
@@ -818,7 +827,7 @@ class WorkoutEngine {
       if (!_sameExercise(k, at)) continue;
       exercises[k] = exercises[k].copyWith(exercise: exercises[k].exercise.copyWith(sides: () => choice));
       for (var j = k == at ? from : 0; j < _actualSets[k].length; j++) {
-        _actualSets[k][j] = others[(k, j)] ?? targetOf(k, j).withWeight(_actualSets[k][j].weightKg);
+        _actualSets[k][j] = others[(k, j)] ?? targetOf(k, j).withLoadOf(_actualSets[k][j]);
         _otherSide.remove((k, j));
       }
     }
@@ -873,7 +882,7 @@ class WorkoutEngine {
       _setExercise(k, other.copyWith(sets: [
         ...other.sets,
         for (final added in se.exercise.sets.skip(se.plannedSets.length))
-          added.withKind(other.kind).withWeight(other.sets.last.weightKg),
+          added.withKind(other.kind).withLoadOf(other.sets.last),
       ]));
     }
     _rebuildAround();
@@ -1144,6 +1153,7 @@ class WorkoutEngine {
       reps: e.kind == ExerciseKind.reps ? set.reps : null,
       duration: e.kind == ExerciseKind.time ? timed : null,
       weightKg: set.weightKg,
+      incline: set.incline,
       type: set.type,
       insteadOf: se.isSwapped ? se.planned.exerciseId : null,
       side: s.side,
@@ -1181,7 +1191,7 @@ class WorkoutEngine {
     if (step case WorkoutStep(kind: StepKind.work, :final duration?, exerciseIndex: final k, setIndex: final j, :final part)) {
       final set = _valueOf(k, j, part);
       if (part == 0 || _otherSide.containsKey((k, j))) {
-        _setValue(k, j, part, PlannedSet.timed(duration, weightKg: set.weightKg, type: set.type));
+        _setValue(k, j, part, set.withDuration(duration));
       }
     }
     _extra = Duration.zero;

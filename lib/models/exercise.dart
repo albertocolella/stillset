@@ -135,6 +135,13 @@ class Exercise {
     'Rope_Jumping', 'Shadow_Boxing', 'Shuttle_Runs', 'Sprints',
   };
 
+  /// Whether its sets have an incline in the place of the weight.
+  bool get hasIncline => _onTreadmill.contains(id);
+
+  static const _onTreadmill = {
+    'Jogging_Treadmill', 'Running_Treadmill', 'Running_Treadmill_Incline', 'Walking_Treadmill', //
+  };
+
   Exercise withPhoto(String? photo) => Exercise(
         id: id,
         name: name,

@@ -346,6 +346,12 @@ void main() {
       await open('newRoutine', const RoutineEditorScreen(units: UnitSystem.metric));
       await open('config', ExerciseConfigScreen(
           exercise: legs.exercises.first, units: UnitSystem.metric, routineRest: legs.restBetweenSets, hasNext: true), scroll: true);
+      final treadmill = ex('Running_Treadmill_Incline', const [
+        PlannedSet.timed(Duration(minutes: 10), incline: 1),
+        PlannedSet.timed(Duration(minutes: 2), incline: 12.5),
+      ]);
+      await open('configIncline', ExerciseConfigScreen(
+          exercise: treadmill, units: UnitSystem.metric, routineRest: legs.restBetweenSets, hasNext: false), scroll: true);
       await open('picker', const ExercisePickerScreen(), scroll: true);
       await open('pickerSingle', const ExercisePickerScreen(single: true));
       for (final filter in ['type', 'muscle', 'equipment']) {
@@ -391,6 +397,12 @@ void main() {
         t = t.add(Duration(seconds: seconds));
         await look(name);
       }
+
+      place = 'playerIncline';
+      await pump(PlayerScreen(routines: [Routine(id: 'run', name: 'Run', exercises: [treadmill])],
+          units: UnitSystem.metric, alerts: const SilentRestAlerts(), clock: () => t));
+      await wait(6, 'incline');
+      await tester.pumpWidget(const SizedBox());
 
       place = 'player';
       await pump(PlayerScreen(routines: [legs], units: UnitSystem.metric, alerts: const SilentRestAlerts(), clock: () => t));

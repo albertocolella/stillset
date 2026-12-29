@@ -24,6 +24,9 @@ abstract final class OpenSetCodec {
   /// On a set: warmup, failure or drop; left out for a normal set.
   static const setTypeKey = 'app_stillset_type';
 
+  /// On a set: how steep the treadmill is, in percent.
+  static const inclineKey = 'app_stillset_incline';
+
   static Map<String, Object?> encodeRoutine(Routine routine) => {
         'openset_version': version,
         'type': 'workout',
@@ -89,6 +92,7 @@ abstract final class OpenSetCodec {
               if (i < exercise.sets.length - 1)
                 'rest_after': _seconds(rest),
               setTypeKey: ?set.type.code,
+              inclineKey: ?set.incline,
             },
         ],
       };
@@ -169,6 +173,7 @@ abstract final class OpenSetCodec {
           reps: _readFixedInt(s['reps']),
           duration: s['duration'] == null ? null : _readSeconds(s['duration']),
           weightKg: _readLoadKg(s['load']),
+          incline: (s[inclineKey] as num?)?.toDouble(),
           type: SetType.fromCode(s[setTypeKey]),
         ),
     ];

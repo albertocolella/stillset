@@ -54,6 +54,11 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
   late final _note = TextEditingController(text: widget.exercise.note ?? '');
 
   /// Weight step: 2.5 kg or 5 lb, stored in kg.
+  /// A treadmill has its incline in the place of the weight.
+  late final bool _hasIncline = AppScope.maybeOf(context)?.exerciseById(_e.exerciseId)?.hasIncline ?? false;
+
+  bool _isLoaded(int i) => (_hasIncline ? _e.sets[i].incline : _e.sets[i].weightKg) != null;
+
   double get _weightStepKg => widget.units == UnitSystem.metric ? 2.5 : Units.lbToKg(5);
 
   @override
@@ -110,6 +115,10 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
       _setAt(i, PlannedSet.timed(Duration(seconds: secs), weightKg: s.weightKg, type: s.type));
     }
   }
+
+  void _load(int i, int delta) => _hasIncline ? _incline(i, delta) : _weight(i, delta);
+
+  void _incline(int i, int delta) => _setAt(i, _e.sets[i].withIncline(nextIncline(_e.sets[i].incline, delta)));
 
   void _weight(int i, int delta) {
     final s = _e.sets[i];
@@ -220,13 +229,13 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
           Row(
             children: [
               const SizedBox(width: 48, child: SectionLabel('#')),
-              Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SectionLabel(switch ((reps, _e.isOneAtATime)) {
+              Expanded(flex: 5, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SectionLabel(switch ((reps, _e.isOneAtATime)) {
                 (true, false) => l.reps,
                 (true, true) => l.repsPerSide,
                 (false, false) => l.duration,
                 (false, true) => l.durationPerSide,
               })))),
-              Expanded(child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SectionLabel(l.weightUnit(Fmt.weightUnit(widget.units)))))),
+              Expanded(flex: 6, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: SectionLabel(_hasIncline ? l.incline : l.weight)))),
             ],
           ),
           const SizedBox(height: 6),
@@ -257,6 +266,7 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                         ),
                       ),
                       Expanded(
+                        flex: 5,
                         child: Center(
                           child: FittedBox(
                             child: ValueStepper(
@@ -271,17 +281,22 @@ class _ExerciseConfigScreenState extends State<ExerciseConfigScreen> {
                         ),
                       ),
                       Expanded(
+                        flex: 6,
                         child: Center(
                           child: FittedBox(
                             child: ValueStepper(
                               key: Key('config.weight.$i'),
-                              value: _e.sets[i].weightKg == null
-                                  ? '—'
-                                  : fmt.number(Fmt.weightValue(_e.sets[i].weightKg!, widget.units)),
-                              semanticLabel: l.weightOfSet(i + 1),
-                              width: 56,
-                              onMinus: _e.sets[i].weightKg == null ? null : () => _weight(i, -1),
-                              onPlus: () => _weight(i, 1),
+                              value: switch (_e.sets[i]) {
+                                PlannedSet(:final incline?) when _hasIncline => fmt.incline(incline),
+                                PlannedSet(:final weightKg?) when !_hasIncline =>
+                                  fmt.number(Fmt.weightValue(weightKg, widget.units)),
+                                _ => '—',
+                              },
+                              unit: _hasIncline || !_isLoaded(i) ? null : Fmt.weightUnit(widget.units),
+                              semanticLabel: _hasIncline ? l.inclineOfSet(i + 1) : l.weightOfSet(i + 1),
+                              width: 84,
+                              onMinus: _isLoaded(i) ? () => _load(i, -1) : null,
+                              onPlus: () => _load(i, 1),
                             ),
                           ),
                         ),

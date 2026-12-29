@@ -81,6 +81,14 @@ class Fmt {
 
   static String weightUnit(UnitSystem units) => units == UnitSystem.metric ? 'kg' : 'lb';
 
+  /// "4%", or "4 %" where the language wants a space.
+  String incline(double percent) =>
+      (NumberFormat.percentPattern(locale)..maximumFractionDigits = 1).format(percent / 100);
+
+  /// The weight of a set or, on a treadmill, its incline.
+  String? load(double? kg, double? percent, UnitSystem units) =>
+      percent != null ? incline(percent) : (kg == null ? null : weight(kg, units));
+
   String weight(double kg, UnitSystem units) => '${number(weightValue(kg, units))} ${weightUnit(units)}';
 
   /// "4 × 10 · 20 kg", "3 × 45 s", "3 × 10 per lato". With mixed values the
@@ -88,7 +96,7 @@ class Fmt {
   String sets(RoutineExercise e, UnitSystem units) {
     final first = e.setToDo(e.sets.first, sides);
     final amount = first.reps != null ? '${first.reps}' : duration(first.duration!);
-    final w = first.weightKg == null ? '' : ' · ${weight(first.weightKg!, units)}';
+    final w = switch (load(first.weightKg, first.incline, units)) { null => '', final v => ' · $v' };
     final summary = l10n.setsSummary('${e.sets.length}', amount);
     final only = e.onlySide(sides);
     if (only != null) return '$summary · ${onlySide(only, e.limb)}$w';
@@ -124,14 +132,14 @@ class Fmt {
   /// A set before and after a change, only what differs: "20 kg" and
   /// "22,5 kg", "10" and "12 ripetizioni", "20 kg × 10" and "22,5 kg × 8".
   (String, String) change(PlannedSet from, PlannedSet to, UnitSystem units) {
-    String kg(PlannedSet s) => s.weightKg == null ? '—' : weight(s.weightKg!, units);
-    if (from.reps == to.reps && from.duration == to.duration) return (kg(from), kg(to));
-    if (from.weightKg == to.weightKg) {
+    String carried(PlannedSet s) => load(s.weightKg, s.incline, units) ?? '—';
+    if (from.reps == to.reps && from.duration == to.duration) return (carried(from), carried(to));
+    if (from.hasLoadOf(to)) {
       return from.reps != null
           ? ('${from.reps}', l10n.repCount(to.reps!))
           : (duration(from.duration!), duration(to.duration!));
     }
-    String both(PlannedSet s) => '${kg(s)} × ${s.reps ?? duration(s.duration!)}';
+    String both(PlannedSet s) => '${carried(s)} × ${s.reps ?? duration(s.duration!)}';
     return (both(from), both(to));
   }
 

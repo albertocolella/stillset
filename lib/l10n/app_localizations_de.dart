@@ -935,9 +935,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get duration => 'Dauer';
 
   @override
-  String weightUnit(String unit) {
-    return 'Gewicht $unit';
-  }
+  String get incline => 'Steigung';
 
   @override
   String repsOfSet(int n) {
@@ -952,6 +950,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String weightOfSet(int n) {
     return 'Gewicht, Satz $n';
+  }
+
+  @override
+  String inclineOfSet(int n) {
+    return 'Steigung, Satz $n';
   }
 
   @override
@@ -1225,6 +1228,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moreWeight => 'Mehr Gewicht';
+
+  @override
+  String get lessIncline => 'Weniger Steigung';
+
+  @override
+  String get moreIncline => 'Mehr Steigung';
 
   @override
   String get tapToResume => 'Tippe auf ▶, um weiterzumachen';

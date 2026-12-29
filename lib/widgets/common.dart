@@ -165,9 +165,13 @@ class ValueStepper extends StatelessWidget {
     required this.onPlus,
     this.width = 64,
     this.semanticLabel,
+    this.unit,
   });
 
   final String value;
+
+  /// Small, after the value: "kg".
+  final String? unit;
   final VoidCallback? onMinus;
   final VoidCallback? onPlus;
   final double width;
@@ -184,10 +188,10 @@ class ValueStepper extends StatelessWidget {
           // A long value, like 102.5, shrinks instead of breaking onto two lines.
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(
-              value,
+            child: Text.rich(
+              ValueUnit.span(value, unit),
               maxLines: 1,
-              semanticsLabel: semanticLabel == null ? null : '$semanticLabel $value',
+              semanticsLabel: semanticLabel == null ? null : [semanticLabel, value, ?unit].join(' '),
               style: StillsetFonts.heading(20),
             ),
           ),
@@ -196,6 +200,14 @@ class ValueStepper extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A value with its unit, smaller, beside it.
+abstract final class ValueUnit {
+  static TextSpan span(String value, String? unit) => TextSpan(text: value, children: [
+        if (unit != null)
+          TextSpan(text: ' $unit', style: TextStyle(fontSize: 13, color: StillsetColors.textSecondary)),
+      ]);
 }
 
 class _RoundIconButton extends StatelessWidget {
