@@ -148,7 +148,6 @@
       }
     }
   },
-  "addShort": "Aggiungi",
   "addToDay": "Aggiungi una routine a {day}",
   "@addToDay": {
     "placeholders": {

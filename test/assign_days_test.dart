@@ -78,10 +78,7 @@ void main() {
   group('in Settimana', () {
     testWidgets('every Monday, in one workout or two', (tester) async {
       await open(tester, WeekPlan());
-      final semantics = tester.ensureSemantics();
-      expect(find.bySemanticsLabel('Aggiungi una routine a lunedì'), findsOneWidget);
-      semantics.dispose();
-      expect(find.text('Aggiungi'), findsOneWidget);
+      expect(find.byTooltip('Aggiungi una routine a lunedì'), findsOneWidget);
       await tap(tester, 'week.edit');
       expect(find.text('Cosa fai di lunedì?'), findsOneWidget);
       await tap(tester, 'week.toggle.legs');

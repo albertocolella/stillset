@@ -583,12 +583,6 @@ abstract class AppLocalizations {
   /// **'Cambia le routine di {day}'**
   String changeDay(String day);
 
-  /// No description provided for @addShort.
-  ///
-  /// In it, this message translates to:
-  /// **'Aggiungi'**
-  String get addShort;
-
   /// No description provided for @addToDay.
   ///
   /// In it, this message translates to:

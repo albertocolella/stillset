@@ -807,31 +807,22 @@ class _BackupReminder extends StatelessWidget {
 /// The way to change what a day holds, with what a screen reader says of it.
 typedef _Change = ({String label, VoidCallback onTap});
 
-/// On a day with nothing to do: the card alone would not say that it can have
-/// something.
+/// On a day with nothing to do, in the place of the button to start: the card
+/// alone would not say that it can have something.
 class _Add extends StatelessWidget {
   const _Add(this.change);
 
   final _Change change;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        container: true,
-        label: change.label,
-        button: true,
-        onTap: change.onTap,
-        excludeSemantics: true,
-        child: OutlinedButton.icon(
-          onPressed: change.onTap,
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, 48),
-            padding: const EdgeInsets.fromLTRB(14, 0, 18, 0),
-            foregroundColor: StillsetColors.textPrimary,
-            side: BorderSide(color: StillsetColors.textTertiary),
-            shape: const StadiumBorder(),
-          ),
-          icon: const Icon(Icons.add_rounded, size: 20),
-          label: Text(context.l10n.addShort, style: StillsetFonts.weight(const TextStyle(fontSize: 16), FontWeight.w600)),
+  Widget build(BuildContext context) => IconButton.outlined(
+        tooltip: change.label,
+        onPressed: change.onTap,
+        style: IconButton.styleFrom(
+          fixedSize: const Size.square(52),
+          foregroundColor: StillsetColors.textPrimary,
+          side: BorderSide(color: StillsetColors.textTertiary),
         ),
+        icon: const Icon(Icons.add_rounded, size: 26),
       );
 }

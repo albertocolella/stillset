@@ -80,7 +80,6 @@
   "thisWeek": "Diese Woche",
   "today": "Heute",
   "changeDay": "Routinen für {day} ändern",
-  "addShort": "Hinzufügen",
   "addToDay": "Routine für {day} hinzufügen",
   "whatOnDay": "Was machst du am {day}?",
   "editDayHint": "Tippe auf + zum Hinzufügen, auf − zum Entfernen.",
