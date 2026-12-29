@@ -266,13 +266,24 @@ class _HomeShellState extends State<HomeShell> {
       body: SafeArea(bottom: false, child: pages[_tab]),
       bottomNavigationBar: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-          child: HomeTabs(
-            labels: [l.tabWeek, l.tabRoutines, l.tabHistory, l.tabProfile],
-            selected: _tab,
-            onSelected: (i) => setState(() => _tab = i),
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // A minimized workout is over the tabs: the page ends above it.
+            ValueListenableBuilder(
+              valueListenable: PlayerScreen.minimized,
+              builder: (context, minimized, _) =>
+                  SizedBox(height: minimized ? PlayerScreen.miniHeight(context) + 8 : 0),
+            ),
+            Padding(
+              padding: HomeTabs.margin,
+              child: HomeTabs(
+                labels: [l.tabWeek, l.tabRoutines, l.tabHistory, l.tabProfile],
+                selected: _tab,
+                onSelected: (i) => setState(() => _tab = i),
+              ),
+            ),
+          ],
         ),
       ),
     );

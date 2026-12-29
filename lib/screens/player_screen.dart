@@ -27,6 +27,7 @@ import '../widgets/exercise_menu.dart';
 import '../widgets/exercise_photo.dart';
 import '../widgets/exercise_placeholder.dart';
 import '../widgets/format.dart';
+import '../widgets/home_tabs.dart';
 import '../widgets/routine_changes_card.dart';
 import '../widgets/step_button.dart';
 import '../widgets/turn_ring.dart';
@@ -175,6 +176,14 @@ class PlayerScreen extends StatefulWidget {
   /// other screens have theirs in the same place.
   static double ringTop(double textScale) => 74 + _headHeight * textScale;
 
+  /// Whether the workout is shrunk to its bar: the tabs leave it room.
+  static ValueListenable<bool> get minimized => _minimizedNow;
+  static final _minimizedNow = ValueNotifier(false);
+
+  /// How tall that bar is.
+  static double miniHeight(BuildContext context) =>
+      26 + MediaQuery.textScalerOf(context).clamp(maxScaleFactor: _PlayerScreenState._maxTextScale).scale(54);
+
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
 }
@@ -294,9 +303,14 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
   /// The workout running now, if any.
   static _PlayerScreenState? _current;
 
-  void _expand() {
-    if (mounted) setState(() => _minimized = false);
+  void _expand() => _setMinimized(false);
+
+  void _setMinimized(bool on) {
+    if (!mounted) return;
+    setState(() => _minimized = on);
+    PlayerScreen._minimizedNow.value = on;
   }
+
   bool _wakelock = false;
   DateTime? _lastSaved;
 
@@ -359,7 +373,13 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
 
   @override
   void dispose() {
-    if (identical(_current, this)) _current = null;
+    if (identical(_current, this)) {
+      _current = null;
+      // The tabs can't be built again while this screen is being taken down.
+      if (_minimized) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => PlayerScreen._minimizedNow.value = _current?._minimized ?? false);
+      }
+    }
     if (_withIntro) _intro.dispose();
     _fill.dispose();
     _tickShown.dispose();
@@ -395,7 +415,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         clock: Fmt.clock(_engine.activeTime(now)),
         title: _engine.currentRoutine.name,
         onStop: _askStop,
-        onMinimize: () => setState(() => _minimized = true),
+        onMinimize: () => _setMinimized(true),
         locked: locked,
         onLock: () => setState(() => _locked = true),
         onUnlock: () {
@@ -2472,19 +2492,6 @@ class _MiniBar extends StatelessWidget {
   final Future<void> Function() onStop;
   final VoidCallback onAction;
 
-  /// Behind the bar the screen fades into the ground, or its cards would look
-  /// like more of the same.
-  static LinearGradient get _fade => LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    stops: const [0, 0.45, 1],
-    colors: [
-      StillsetColors.background.withValues(alpha: 0),
-      StillsetColors.background.withValues(alpha: 0.94),
-      StillsetColors.background,
-    ],
-  );
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -2502,107 +2509,106 @@ class _MiniBar extends StatelessWidget {
     return Align(
       alignment: Alignment.bottomCenter,
       child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: _fade))),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 36, bottom: 8),
-              child: Dismissible(
-                key: const Key('player.miniSwipe'),
-                // The bar waits aside for the answer, and comes back if the workout
-                // goes on. Otherwise the whole screen closes.
-                confirmDismiss: (_) async {
-                  await onStop();
-                  return false;
-                },
-                // The margins move too, or a strip of the bar would stay in view.
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Material(
-                    key: const Key('player.mini'),
-                    color: Color.alphaBlend(color.withValues(alpha: 0.2), StillsetColors.surfaceRaised),
-                    clipBehavior: Clip.antiAlias,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(20),
-                      side: BorderSide(color: color.withValues(alpha: 0.55), width: 1.5),
-                    ),
-                    child: InkWell(
-                      onTap: onOpen,
-                      child: Stack(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(18, 10, 12, 12),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(label.toUpperCase(), style: StillsetFonts.label(color: color).copyWith(fontSize: 11)),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        title,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-                                      ),
-                                      Text(
-                                        detail,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        // The usual grey is too weak on the tint.
-                                        style: TextStyle(fontSize: 12, color: StillsetColors.textPrimary.withValues(alpha: 0.75)),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 8),
-                                Text(value, key: const Key('player.miniValue'), style: StillsetFonts.heading(24, weight: FontWeight.w600)),
-                                const SizedBox(width: 10),
-                                IconButton(
-                                  key: const Key('player.miniAction'),
-                                  tooltip: tooltip,
-                                  onPressed: onAction,
-                                  style: IconButton.styleFrom(
-                                    backgroundColor: buttonColor,
-                                    foregroundColor: StillsetColors.background,
-                                    fixedSize: const Size(44, 44),
-                                  ),
-                                  icon: Icon(icon, size: 26),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            // The outline covers part of it.
-                            height: 5.5,
-                            child: LayoutBuilder(
-                              builder: (context, c) => Stack(
+        padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + HomeTabs.space),
+        child: Dismissible(
+          key: const Key('player.miniSwipe'),
+          // The bar waits aside for the answer, and comes back if the workout
+          // goes on. Otherwise the whole screen closes.
+          confirmDismiss: (_) async {
+            await onStop();
+            return false;
+          },
+          // The margins move too, or a strip of the bar would stay in view.
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: SizedBox(
+              height: PlayerScreen.miniHeight(context),
+              child: Material(
+                key: const Key('player.mini'),
+                color: Color.alphaBlend(color.withValues(alpha: 0.2), StillsetColors.surfaceRaised),
+                clipBehavior: Clip.antiAlias,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: BorderSide(color: color.withValues(alpha: 0.55), width: 1.5),
+                ),
+                child: InkWell(
+                  onTap: onOpen,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 10, 12, 12),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Positioned.fill(child: ColoredBox(color: StillsetColors.background.withValues(alpha: 0.45))),
-                                  Container(
-                                    width: c.maxWidth * progress.clamp(0.0, 1.0),
-                                    decoration: BoxDecoration(gradient: line),
+                                  Text(
+                                    label.toUpperCase(),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: StillsetFonts.label(color: color).copyWith(fontSize: 11),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                                  ),
+                                  Text(
+                                    detail,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    // The usual grey is too weak on the tint.
+                                    style: TextStyle(fontSize: 12, color: StillsetColors.textPrimary.withValues(alpha: 0.75)),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 8),
+                            Text(value, key: const Key('player.miniValue'), style: StillsetFonts.heading(24, weight: FontWeight.w600)),
+                            const SizedBox(width: 10),
+                            IconButton(
+                              key: const Key('player.miniAction'),
+                              tooltip: tooltip,
+                              onPressed: onAction,
+                              style: IconButton.styleFrom(
+                                backgroundColor: buttonColor,
+                                foregroundColor: StillsetColors.background,
+                                fixedSize: const Size(44, 44),
+                              ),
+                              icon: Icon(icon, size: 26),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        // The outline covers part of it.
+                        height: 5.5,
+                        child: LayoutBuilder(
+                          builder: (context, c) => Stack(
+                            children: [
+                              Positioned.fill(child: ColoredBox(color: StillsetColors.background.withValues(alpha: 0.45))),
+                              Container(
+                                width: c.maxWidth * progress.clamp(0.0, 1.0),
+                                decoration: BoxDecoration(gradient: line),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

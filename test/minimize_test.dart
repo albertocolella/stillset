@@ -3,11 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:stillset/data/app_state.dart';
 import 'package:stillset/data/exercise_catalog.dart';
 import 'package:stillset/l10n/app_localizations.dart';
+import 'package:stillset/models/app_language.dart';
 import 'package:stillset/models/exercise.dart';
 import 'package:stillset/models/profile.dart';
 import 'package:stillset/models/routine.dart';
+import 'package:stillset/screens/home_shell.dart';
 import 'package:stillset/screens/player_screen.dart';
 import 'package:stillset/theme/stillset_theme.dart';
+import 'package:stillset/widgets/home_tabs.dart';
 import 'package:stillset/workout/rest_alerts.dart';
 
 import 'routine_flow_test.dart' show MemoryStore;
@@ -161,4 +164,65 @@ void main() {
     expect(find.byKey(const Key('player.mini')), findsNothing);
     expect(state.sessions, hasLength(1));
   });
+
+  for (final textScale in [1.0, 2.0]) {
+    testWidgets('minimized, the bar is over the tabs and covers nothing, text at $textScale', (tester) async {
+      tester.view.padding = const FakeViewPadding(top: 90, bottom: 72);
+      tester.platformDispatcher.textScaleFactorTestValue = textScale;
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final state = AppState(catalog: ExerciseCatalog(const []), store: MemoryStore());
+      await state.saveRoutine(routine);
+      await tester.pumpWidget(AppScope(
+        state: state,
+        child: MaterialApp(
+          locale: testLocale,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: buildStillsetTheme(),
+          home: HomeShell(
+            profile: const Profile(units: UnitSystem.metric),
+            onProfileChanged: (_) {},
+            language: AppLanguage.italian,
+            onLanguageChanged: (_) {},
+            clock: () => now,
+            alerts: const SilentRestAlerts(),
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Routine'));
+      await tester.pumpAndSettle();
+      final button = find.byKey(const Key('routines.new'));
+      final before = tester.getRect(button);
+
+      Navigator.of(tester.element(button)).push(playerRoute((_) => PlayerScreen(
+            routines: [routine],
+            units: UnitSystem.metric,
+            alerts: const SilentRestAlerts(),
+            clock: () => now,
+          )));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      await tester.tap(find.byKey(const Key('player.minimize')));
+      await wait(tester, 1);
+
+      final bar = tester.getRect(find.byKey(const Key('player.mini')));
+      expect(bar.bottom, lessThanOrEqualTo(tester.getRect(find.byType(HomeTabs)).top));
+      expect(tester.getRect(button).bottom, lessThanOrEqualTo(bar.top));
+
+      // The tabs take taps.
+      await tester.tap(find.text('Storico'));
+      await wait(tester, 0);
+      expect(find.byKey(const Key('routines.new')), findsNothing);
+      await tester.tap(find.text('Routine'));
+      await wait(tester, 0);
+
+      // Once the workout is over, the page has its room back.
+      await swipe(tester, 300);
+      await tester.tap(find.byKey(const Key('player.discard')));
+      await tester.pumpAndSettle(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('player.mini')), findsNothing);
+      expect(tester.getRect(button), before);
+    });
+  }
 }
