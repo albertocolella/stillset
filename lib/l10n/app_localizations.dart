@@ -667,6 +667,12 @@ abstract class AppLocalizations {
   /// **'minuti'**
   String get minutesWord;
 
+  /// No description provided for @minutesDoneWord.
+  ///
+  /// In it, this message translates to:
+  /// **'{count, plural, =1{minuto fatto} other{minuti fatti}}'**
+  String minutesDoneWord(int count);
+
   /// No description provided for @nothingPlanned.
   ///
   /// In it, this message translates to:

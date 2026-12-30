@@ -7,6 +7,7 @@ that section into the GitHub release notes.
 
 ## Unreleased
 
+- In Settimana, the ring of a day already trained says "minuti fatti" under the number: it is the time the workout took, not the estimate shown before it. A routine skipped one set at a time is no longer named in the saved workout.
 - The warm-up can be skipped during the workout: the three dots in the exercise's card have "Salta il riscaldamento", which goes straight to the day's workout. What was done of it is kept, and going back from the first set returns to it. Holding the button for the next set for a second asks whether to leave the whole routine, warm-up or not, for the one after it.
 - A minimized workout stands over the tabs, no longer on top of them, and the page ends above it: nothing is covered.
 - High reps and weights are quick to set, in a routine and during the workout: a tap on the number writes it with the keyboard, also weights like 151 kg, and − and + held down go on by themselves, faster and faster. In a routine, changing a set changes the next ones that were equal to it too, warm-up and other types apart. From a weight in between, − and + go to the nearest step.

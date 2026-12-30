@@ -197,6 +197,14 @@
   "oneWorkout": "Un solo allenamento",
   "separateWorkouts": "Allenamenti separati",
   "minutesWord": "minuti",
+  "minutesDoneWord": "{count, plural, =1{minuto fatto} other{minuti fatti}}",
+  "@minutesDoneWord": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nothingPlanned": "Niente in programma.",
   "sessionOf": "{index} di {total}",
   "@sessionOf": {
