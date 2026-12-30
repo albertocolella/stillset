@@ -14,7 +14,11 @@ enum ExerciseTempo {
 
   /// As slow as [steady], for the drawings with two movements each way: one
   /// side and then the other, or a lift in two parts.
-  twofold(Duration(milliseconds: 8000));
+  twofold(Duration(milliseconds: 8000)),
+
+  /// The drawings with a push held at each end: long enough for it to last
+  /// about three seconds, with an unhurried movement in between.
+  held(Duration(milliseconds: 12000));
 
   const ExerciseTempo(this.cycle);
 
@@ -27,6 +31,7 @@ enum ExerciseTempo {
   static ExerciseTempo of(Exercise? exercise) {
     if (exercise == null) return steady;
     final id = exercise.id;
+    if (_held.contains(id)) return held;
     if (_twofold.contains(id)) return twofold;
     if (_steady.contains(id)) return steady;
     final quickly = exercise.category == 'cardio' ||
@@ -51,7 +56,12 @@ enum ExerciseTempo {
   static const _steady = {'Alternating_Hang_Clean', 'Double_Kettlebell_Alternating_Hang_Clean'};
 
   @visibleForTesting
-  static const listed = {..._quick, ..._steady, ..._twofold};
+  static const listed = {..._quick, ..._steady, ..._twofold, ..._held};
+
+  /// The hands stay on the head, which pushes against them.
+  static const _held = {
+    'Isometric_Neck_Exercise_-_Front_And_Back', 'Isometric_Neck_Exercise_-_Sides', //
+  };
 
   /// Get-ups are among the Olympic lifts, but they are slow.
   static const _twofold = {
