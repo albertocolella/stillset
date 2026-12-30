@@ -74,7 +74,21 @@ jobs:
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/stillset-upload.jks"
           echo "STILLSET_UPLOAD_KEYSTORE_PATH=$RUNNER_TEMP/stillset-upload.jks" >> "$GITHUB_ENV"
       - run: echo "BUILD_NUMBER=$((BUILD_OFFSET + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
-      - run: flutter build appbundle --release --build-number="$BUILD_NUMBER" --dart-define=STILLSET_CONTACT="$STILLSET_CONTACT"
+      # The version goes up by itself: one patch after the last bundle, or the
+      # one in pubspec.yaml when that is higher (0.10.0, 1.0.0).
+      - name: Choose the version
+        env:
+          GH_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
+        run: |
+          tags=$(gh api --paginate "repos/albertocolella/stillset-pro/releases?per_page=100" --jq '.[].tag_name')
+          version=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
+          last=$(echo "$tags" | sed -nE 's/^v([0-9]+\.[0-9]+\.[0-9]+)-play\.[0-9]+$/\1/p' | sort -V | tail -n 1)
+          if [ -n "$last" ] && [ "$(printf '%s\n' "$version" "$last" | sort -V | tail -n 1)" = "$last" ]; then
+            version="${last%.*}.$((${last##*.} + 1))"
+          fi
+          echo "Version $version ($BUILD_NUMBER)"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: flutter build appbundle --release --build-name="$VERSION" --build-number="$BUILD_NUMBER" --dart-define=STILLSET_CONTACT="$STILLSET_CONTACT"
         env:
           STILLSET_UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.STILLSET_UPLOAD_KEYSTORE_PASSWORD }}
           STILLSET_CONTACT: ${{ vars.STILLSET_CONTACT }}
@@ -84,11 +98,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.STILLSET_PRO_TOKEN }}
         run: |
-          version=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
-          name="stillset-$version-play.${BUILD_NUMBER}.aab"
+          name="stillset-$VERSION-play.${BUILD_NUMBER}.aab"
           cp build/app/outputs/bundle/release/app-release.aab "$name"
-          gh release create "v$version-play.${BUILD_NUMBER}" "$name" \
+          gh release create "v$VERSION-play.${BUILD_NUMBER}" "$name" \
             --repo albertocolella/stillset-pro \
             --prerelease \
-            --title "Stillset $version, Play Store ${BUILD_NUMBER}" \
+            --title "Stillset $VERSION, Play Store ${BUILD_NUMBER}" \
             --notes "Bundle for Play Console from ${{ github.repository }}@${{ github.sha }}."
