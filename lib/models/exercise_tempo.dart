@@ -14,7 +14,14 @@ enum ExerciseTempo {
 
   /// As slow as [steady], for the drawings with two movements each way: one
   /// side and then the other, or a lift in two parts.
-  twofold(Duration(milliseconds: 8000));
+  twofold(Duration(milliseconds: 8000)),
+
+  /// The drawings with a push held at each end: long enough for it to last
+  /// about three seconds, with an unhurried movement in between.
+  held(Duration(milliseconds: 12000)),
+
+  /// Several repetitions each way, with a walk of the hands in between.
+  long(Duration(milliseconds: 16000));
 
   const ExerciseTempo(this.cycle);
 
@@ -27,6 +34,8 @@ enum ExerciseTempo {
   static ExerciseTempo of(Exercise? exercise) {
     if (exercise == null) return steady;
     final id = exercise.id;
+    if (_held.contains(id)) return held;
+    if (_long.contains(id)) return long;
     if (_twofold.contains(id)) return twofold;
     if (_steady.contains(id)) return steady;
     final quickly = exercise.category == 'cardio' ||
@@ -51,7 +60,15 @@ enum ExerciseTempo {
   static const _steady = {'Alternating_Hang_Clean', 'Double_Kettlebell_Alternating_Hang_Clean'};
 
   @visibleForTesting
-  static const listed = {..._quick, ..._steady, ..._twofold};
+  static const listed = {..._quick, ..._steady, ..._twofold, ..._held, ..._long};
+
+  /// The hands stay on the head, which pushes against them.
+  static const _held = {
+    'Isometric_Neck_Exercise_-_Front_And_Back', 'Isometric_Neck_Exercise_-_Sides', //
+  };
+
+  /// A push-up on one side, one in the middle, one on the other side.
+  static const _long = {'Clock_Push-Up'};
 
   /// Get-ups are among the Olympic lifts, but they are slow.
   static const _twofold = {
@@ -60,7 +77,7 @@ enum ExerciseTempo {
     'Alternating_Deltoid_Raise', 'Alternating_Floor_Press', 'Alternating_Kettlebell_Press', //
     'Alternating_Kettlebell_Row', 'Alternating_Renegade_Row', //
     'Archer_Pull-Up', 'Archer_Push-Up', 'Barbell_Side_Bend', 'Barbell_Walking_Lunge', //
-    'Bodyweight_Walking_Lunge', 'Bradford_Rocky_Presses', 'Clock_Push-Up', 'Cross-Body_Crunch', //
+    'Bodyweight_Walking_Lunge', 'Bradford_Rocky_Presses', 'Cross-Body_Crunch', //
     'Cross_Body_Hammer_Curl', 'Dead_Bug', //
     'Dumbbell_Alternate_Bicep_Curl', 'Dumbbell_Side_Bend', 'Iron_Crosses_stretch', 'Kettlebell_Seesaw_Press', //
     'Kettlebell_Turkish_Get-Up_Lunge_style', 'Kettlebell_Turkish_Get-Up_Squat_style', //

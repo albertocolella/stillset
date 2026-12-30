@@ -20,6 +20,10 @@ void main() {
     for (final id in ['Dead_Bug', 'Alternate_Hammer_Curl', 'Kettlebell_Turkish_Get-Up_Lunge_style']) {
       expect(tempo(id), ExerciseTempo.twofold, reason: id);
     }
+    for (final id in ['Isometric_Neck_Exercise_-_Front_And_Back', 'Isometric_Neck_Exercise_-_Sides']) {
+      expect(tempo(id), ExerciseTempo.held, reason: id);
+    }
+    expect(tempo('Clock_Push-Up'), ExerciseTempo.long);
     expect(catalog.values.where((e) => ExerciseTempo.of(e) == ExerciseTempo.steady).length, greaterThan(700));
   });
 
