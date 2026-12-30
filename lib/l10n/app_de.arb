@@ -94,6 +94,14 @@
   "oneWorkout": "Ein einziges Training",
   "separateWorkouts": "Getrennte Trainings",
   "minutesWord": "Minuten",
+  "minutesDoneWord": "{count, plural, =1{Minute trainiert} other{Minuten trainiert}}",
+  "@minutesDoneWord": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "nothingPlanned": "Nichts geplant.",
   "sessionOf": "{index} von {total}",
   "thenSession": "Danach: {names} · {exercises}",

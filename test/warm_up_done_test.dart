@@ -147,6 +147,19 @@ void main() {
       expect(log.plannedExercises, 4);
     });
 
+    test('skipped one set at a time, the title leaves it out but the day is not asked for again', () {
+      final e = WorkoutEngine(routines: [warmUp, legs], now: t0);
+      while (e.currentRoutine.id == 'warm') {
+        e.isWarmUpDone ? e.startAfterWarmUp(at(3)) : e.next(at(2));
+      }
+      e
+        ..tick(at(9))
+        ..done(at(20));
+      final log = e.finish(at(30), id: 's');
+      expect(log.title, 'Gambe');
+      expect(log.routineIds, ['warm', 'legs']);
+    });
+
     test('back from the first set returns to where it was, also after the app was closed', () {
       final before = WorkoutEngine(routines: [warmUp, legs], now: t0)..skipRoutine(at(4));
       final e = WorkoutEngine.fromJson(before.toJson(at(5)), running: true);

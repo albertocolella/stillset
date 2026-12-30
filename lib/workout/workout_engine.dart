@@ -955,10 +955,16 @@ class WorkoutEngine {
         for (final (n, r) in reached.indexed)
           if (!_leftAt.containsKey(n) || _doneOf(n) > 0) r,
       ];
+      // The title names only what was done, also when a routine was skipped
+      // one set at a time. Its id stays, or the day would ask for it again.
+      final named = [
+        for (final (n, r) in reached.indexed)
+          if (_doneOf(n) > 0) r,
+      ];
       return SessionLog(
         id: id,
         routineIds: [for (final r in part) r.id],
-        title: part.map((r) => r.name).join(' + '),
+        title: (named.isEmpty ? part : named).map((r) => r.name).join(' + '),
         startedAt: startedAt,
         endedAt: now,
         activeTime: activeTime(now),

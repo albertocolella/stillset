@@ -401,15 +401,17 @@ class _Middle extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final small = TextStyle(fontSize: 14, color: StillsetColors.textSecondary);
-    Widget minutes(int count, {Color? color}) => Column(
+    Widget minutes(int count, String word, {Color? color}) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('$count', style: StillsetFonts.heading(60, color: color)),
-            Text(l.minutesWord, style: small),
+            Text(word, style: small),
           ],
         );
-    // The minutes done are in colour, those to do are white.
-    if (day.done) return minutes(day.minutesDone, color: StillsetColors.work);
+    // The minutes done are in colour and say so, those to do are white.
+    if (day.done) {
+      return minutes(day.minutesDone, l.minutesDoneWord(day.minutesDone), color: StillsetColors.work);
+    }
     if (paused || day.sessions.isEmpty) {
       return Text(
         paused ? l.pausedNow : l.restDay,
@@ -419,7 +421,7 @@ class _Middle extends StatelessWidget {
     final sides = AppScope.of(context).workoutPrefs.sides;
     final left = isToday ? day.sessions.skip(day.next) : day.sessions;
     final seconds = left.expand((s) => s).fold(0, (s, r) => s + r.estimatedDuration(sides).inSeconds);
-    return minutes((seconds / 60).ceil());
+    return minutes((seconds / 60).ceil(), l.minutesWord);
   }
 }
 

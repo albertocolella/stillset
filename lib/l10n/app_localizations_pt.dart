@@ -345,6 +345,17 @@ class AppLocalizationsPt extends AppLocalizations {
   String get minutesWord => 'minutos';
 
   @override
+  String minutesDoneWord(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'minutos feitos',
+      one: 'minuto feito',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get nothingPlanned => 'Nada planejado.';
 
   @override
