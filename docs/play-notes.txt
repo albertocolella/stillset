@@ -1,0 +1,36 @@
+<en-US>
+• You can skip the warm-up during the workout, from the three dots in the exercise's card.
+• Hold the button for the next set to leave the whole routine.
+• The minimized workout no longer covers the page.
+• Exercises can also be sorted from Z to A.
+</en-US>
+<it-IT>
+• Puoi saltare il riscaldamento durante l'allenamento, dai tre puntini nel riquadro dell'esercizio.
+• Tieni premuto il pulsante della serie successiva per lasciare tutta la routine.
+• L'allenamento ridotto non copre più la pagina.
+• Gli esercizi si ordinano anche dalla Z alla A.
+</it-IT>
+<es-ES>
+• Puedes saltarte el calentamiento durante el entrenamiento, desde los tres puntos de la tarjeta del ejercicio.
+• Mantén pulsado el botón de la serie siguiente para dejar toda la rutina.
+• El entrenamiento minimizado ya no tapa la página.
+• Los ejercicios también se ordenan de la Z a la A.
+</es-ES>
+<pt-BR>
+• Você pode pular o aquecimento durante o treino, nos três pontos do cartão do exercício.
+• Segure o botão da próxima série para sair da rotina inteira.
+• O treino minimizado não cobre mais a página.
+• Os exercícios também podem ser ordenados de Z a A.
+</pt-BR>
+<de-DE>
+• Du kannst das Aufwärmen im Training überspringen, über die drei Punkte auf der Karte der Übung.
+• Halte die Taste für den nächsten Satz gedrückt, um die ganze Routine zu verlassen.
+• Das minimierte Training verdeckt die Seite nicht mehr.
+• Übungen lassen sich auch von Z bis A sortieren.
+</de-DE>
+<fr-FR>
+• Tu peux passer l'échauffement pendant l'entraînement, depuis les trois points de la carte de l'exercice.
+• Garde le bouton de la série suivante appuyé pour quitter toute la routine.
+• L'entraînement réduit ne cache plus la page.
+• Les exercices se trient aussi de Z à A.
+</fr-FR>

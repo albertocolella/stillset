@@ -80,6 +80,8 @@ has its own. Profile → Info shows both.
   the public app with the drawings, and publishes it in a private repository,
   to upload to Play Console. The version goes up by itself, one PATCH after the
   last bundle: change `pubspec.yaml` only for a higher one, such as 0.10.0 or
-  1.0.0. It needs the secrets `STILLSET_UPLOAD_KEYSTORE`
+  1.0.0. Before starting it, write in [play-notes.txt](play-notes.txt) what
+  changed for people since the last bundle, in few words and six languages: the
+  release has it ready to paste in Play Console. It needs the secrets `STILLSET_UPLOAD_KEYSTORE`
   (the upload key's keystore in base64, alias `stillset-upload`) and
   `STILLSET_UPLOAD_KEYSTORE_PASSWORD`. Test APKs keep the test key.
