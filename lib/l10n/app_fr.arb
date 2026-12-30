@@ -135,6 +135,7 @@
   "continueAfterWarmUp": "Enchaîner directement avec l'entraînement",
   "continueAfterWarmUpHint": "À la fin de l'échauffement, sans te demander",
   "lastWarmUpSet": "Dernière série de l'échauffement",
+  "skipWarmUp": "Passer l'échauffement",
   "warmUpDoneTitle": "Échauffement terminé",
   "warmUpDoneQuestion": "Tu veux commencer l'entraînement du jour ?",
   "startWorkout": "Commencer l'entraînement",

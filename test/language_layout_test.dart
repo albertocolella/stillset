@@ -422,7 +422,19 @@ void main() {
       await tester.pumpWidget(const SizedBox());
 
       place = 'player';
-      await pump(PlayerScreen(routines: [legs], units: UnitSystem.metric, alerts: const SilentRestAlerts(), clock: () => t));
+      final warmUp = Routine.fromJson({...legs.toJson(), 'id': 'skip'}).copyWith(isWarmUp: true, prependToEveryWorkout: true);
+      await pump(PlayerScreen(
+          key: UniqueKey(), routines: [warmUp, legs], units: UnitSystem.metric, alerts: const SilentRestAlerts(), clock: () => t));
+      await tester.tap(find.byKey(const Key('player.menu')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await look('exerciseMenuWarmUp');
+      await tester.tap(find.byKey(const Key('exerciseMenu.skipWarmUp')));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      await pump(PlayerScreen(
+          key: UniqueKey(), routines: [legs], units: UnitSystem.metric, alerts: const SilentRestAlerts(), clock: () => t));
       await look('ready');
       await tester.tap(find.byKey(const Key('player.stats')));
       await tester.pump();

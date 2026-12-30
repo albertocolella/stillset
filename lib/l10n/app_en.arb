@@ -135,6 +135,7 @@
   "continueAfterWarmUp": "Go straight on to the workout",
   "continueAfterWarmUpHint": "At the end of the warm-up, without asking you",
   "lastWarmUpSet": "Last set of the warm-up",
+  "skipWarmUp": "Skip the warm-up",
   "warmUpDoneTitle": "Warm-up done",
   "warmUpDoneQuestion": "Do you want to start today's workout?",
   "startWorkout": "Start the workout",

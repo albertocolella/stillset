@@ -885,6 +885,13 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
             title: l.swapExercise,
             detail: original == null ? l.onlyToday : l.onlyTodayInsteadOf(_name(original)),
           ),
+        if (_engine.canSkipWarmUp)
+          ExerciseMenuItem(
+            action: ExerciseAction.skipWarmUp,
+            icon: Icons.skip_next_rounded,
+            title: l.skipWarmUp,
+            detail: l.nextUp(_engine.routinesLeft.map((r) => r.name).join(' + ')),
+          ),
       ],
     );
     if (!mounted) return;
@@ -912,6 +919,8 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         final other = await showAlternatives(context, exercise: current, original: original);
         if (!mounted) return;
         if (other != null) _swap(other);
+      case ExerciseAction.skipWarmUp:
+        _act(_engine.skipWarmUp);
       case null:
         break;
     }

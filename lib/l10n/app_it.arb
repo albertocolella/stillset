@@ -303,6 +303,7 @@
   "continueAfterWarmUp": "Parti subito con l'allenamento",
   "continueAfterWarmUpHint": "Alla fine del riscaldamento, senza chiederti conferma",
   "lastWarmUpSet": "Ultima serie del riscaldamento",
+  "skipWarmUp": "Salta il riscaldamento",
   "warmUpDoneTitle": "Riscaldamento terminato",
   "warmUpDoneQuestion": "Vuoi iniziare l'allenamento di oggi?",
   "startWorkout": "Inizia l'allenamento",

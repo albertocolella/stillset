@@ -494,6 +494,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lastWarmUpSet => 'Last set of the warm-up';
 
   @override
+  String get skipWarmUp => 'Skip the warm-up';
+
+  @override
   String get warmUpDoneTitle => 'Warm-up done';
 
   @override

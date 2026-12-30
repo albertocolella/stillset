@@ -501,6 +501,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lastWarmUpSet => 'Dernière série de l\'échauffement';
 
   @override
+  String get skipWarmUp => 'Passer l\'échauffement';
+
+  @override
   String get warmUpDoneTitle => 'Échauffement terminé';
 
   @override

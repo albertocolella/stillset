@@ -496,6 +496,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get lastWarmUpSet => 'Última série do aquecimento';
 
   @override
+  String get skipWarmUp => 'Pular o aquecimento';
+
+  @override
   String get warmUpDoneTitle => 'Aquecimento concluído';
 
   @override

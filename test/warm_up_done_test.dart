@@ -121,6 +121,64 @@ void main() {
     });
   });
 
+  group('skipping the warm-up', () {
+    test('goes to the workout, with its countdown, and the warm-up is not part of it', () {
+      final e = WorkoutEngine(routines: [warmUp, legs], now: t0);
+      expect(e.canSkipWarmUp, isTrue);
+      e.skipWarmUp(at(4));
+      expect(e.step!.kind, StepKind.ready);
+      expect(e.currentRoutine.id, 'legs');
+      expect(e.canSkipWarmUp, isFalse);
+      expect(e.exerciseCount, 3);
+      e
+        ..tick(at(9))
+        ..done(at(20));
+      final log = e.finish(at(30), id: 's');
+      expect(log.routineIds, ['legs']);
+      expect((log.title, log.plannedExercises), ('Gambe', 3));
+    });
+
+    test('what was done of it stays', () {
+      final e = WorkoutEngine(routines: [warmUp, legs], now: t0)..tick(at(45));
+      e.skipWarmUp(at(45));
+      final log = e.finish(at(60), id: 's');
+      expect(log.routineIds, ['warm', 'legs']);
+      expect(log.sets.map((s) => s.exerciseId), ['Cat']);
+      expect(log.plannedExercises, 4);
+    });
+
+    test('back from the first set returns to where it was, also after the app was closed', () {
+      final before = WorkoutEngine(routines: [warmUp, legs], now: t0)..skipWarmUp(at(4));
+      final e = WorkoutEngine.fromJson(before.toJson(at(5)), running: true);
+      expect(e.exerciseCount, 3);
+      e
+        ..tick(at(9))
+        ..previous(at(10));
+      expect(e.currentExercise.exercise.exerciseId, 'Cat');
+      expect(e.exerciseCount, 5);
+      expect(e.canSkipWarmUp, isTrue);
+    });
+
+    test('a pause stays one, and does not count', () {
+      final e = WorkoutEngine(routines: [warmUp, legs], now: t0)..pause(at(10));
+      e.skipWarmUp(at(60));
+      expect(e.isPaused, isTrue);
+      e.resume(at(100));
+      expect(e.activeTime(at(102)), const Duration(seconds: 12));
+      expect(e.remaining(at(102)), const Duration(seconds: 3));
+    });
+
+    test('only in the warm-up that opens a workout', () {
+      expect(WorkoutEngine(routines: [warmUp], now: t0).canSkipWarmUp, isFalse);
+      final linked = warmUp.copyWith(prependToEveryWorkout: false);
+      expect(WorkoutEngine(routines: [linked, legs], now: t0).canSkipWarmUp, isFalse);
+      expect((WorkoutEngine(routines: [warmUp, legs], now: t0)..tick(at(70))).canSkipWarmUp, isFalse);
+      final straight = warmUp.copyWith(continueAfterWarmUp: true);
+      final e = WorkoutEngine(routines: [straight, legs], now: t0)..skipWarmUp(at(1));
+      expect(e.step!.kind, StepKind.ready);
+    });
+  });
+
   test('the choice is saved, in the app and in exported files', () {
     final r = warmUp.copyWith(continueAfterWarmUp: true);
     expect(Routine.fromJson(r.toJson()).continueAfterWarmUp, isTrue);
@@ -185,6 +243,27 @@ void main() {
       expect(find.text('PRONTO'), findsOneWidget);
       expect(find.text('ESERCIZIO 1 DI 3'), findsOneWidget);
       expect(bars(tester), 3);
+    });
+
+    testWidgets('the menu skips it, and only in the warm-up', (tester) async {
+      await open(tester);
+      Future<void> menu() async {
+        await tester.tap(find.byKey(const Key('player.menu')));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+      }
+
+      await menu();
+      expect(find.text('Poi: Gambe'), findsOneWidget);
+      await tester.tap(find.text('Salta il riscaldamento'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('PRONTO'), findsOneWidget);
+      expect(find.text('ESERCIZIO 1 DI 3'), findsOneWidget);
+      await wait(tester, 6);
+      await menu();
+      expect(find.byKey(const Key('exerciseMenu.addSet')), findsOneWidget);
+      expect(find.byKey(const Key('exerciseMenu.skipWarmUp')), findsNothing);
     });
 
     testWidgets('"not now" saves the warm-up alone', (tester) async {
