@@ -136,6 +136,7 @@
   "continueAfterWarmUpHint": "Nach dem Aufwärmen, ohne nachzufragen",
   "lastWarmUpSet": "Letzter Satz des Aufwärmens",
   "skipWarmUp": "Aufwärmen überspringen",
+  "skipRoutineTitle": "„{name}“ überspringen?",
   "warmUpDoneTitle": "Aufwärmen geschafft",
   "warmUpDoneQuestion": "Möchtest du das heutige Training starten?",
   "startWorkout": "Training starten",

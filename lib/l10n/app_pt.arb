@@ -136,6 +136,7 @@
   "continueAfterWarmUpHint": "No fim do aquecimento, sem perguntar",
   "lastWarmUpSet": "Última série do aquecimento",
   "skipWarmUp": "Pular o aquecimento",
+  "skipRoutineTitle": "Pular “{name}”?",
   "warmUpDoneTitle": "Aquecimento concluído",
   "warmUpDoneQuestion": "Quer começar o treino de hoje?",
   "startWorkout": "Começar o treino",

@@ -499,6 +499,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get skipWarmUp => 'Pular o aquecimento';
 
   @override
+  String skipRoutineTitle(String name) {
+    return 'Pular “$name”?';
+  }
+
+  @override
   String get warmUpDoneTitle => 'Aquecimento concluído';
 
   @override

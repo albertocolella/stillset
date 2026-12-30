@@ -504,6 +504,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get skipWarmUp => 'Passer l\'échauffement';
 
   @override
+  String skipRoutineTitle(String name) {
+    return 'Passer « $name » ?';
+  }
+
+  @override
   String get warmUpDoneTitle => 'Échauffement terminé';
 
   @override

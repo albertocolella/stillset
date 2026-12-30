@@ -429,7 +429,16 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await look('exerciseMenuWarmUp');
-      await tester.tap(find.byKey(const Key('exerciseMenu.skipWarmUp')));
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      final finger = await tester.startGesture(tester.getCenter(find.byKey(const Key('player.next'))));
+      await tester.pump(const Duration(milliseconds: 1100));
+      await finger.up();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await look('skipRoutine');
+      await tester.tap(find.byKey(const Key('player.skipRoutine')));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 

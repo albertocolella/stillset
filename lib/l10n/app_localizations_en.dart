@@ -497,6 +497,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get skipWarmUp => 'Skip the warm-up';
 
   @override
+  String skipRoutineTitle(String name) {
+    return 'Skip “$name”?';
+  }
+
+  @override
   String get warmUpDoneTitle => 'Warm-up done';
 
   @override

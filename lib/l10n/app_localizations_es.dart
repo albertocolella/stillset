@@ -499,6 +499,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get skipWarmUp => 'Saltar el calentamiento';
 
   @override
+  String skipRoutineTitle(String name) {
+    return '¿Saltar «$name»?';
+  }
+
+  @override
   String get warmUpDoneTitle => 'Calentamiento terminado';
 
   @override

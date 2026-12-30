@@ -919,6 +919,12 @@ abstract class AppLocalizations {
   /// **'Salta il riscaldamento'**
   String get skipWarmUp;
 
+  /// No description provided for @skipRoutineTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Saltare «{name}»?'**
+  String skipRoutineTitle(String name);
+
   /// No description provided for @warmUpDoneTitle.
   ///
   /// In it, this message translates to:
