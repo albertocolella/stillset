@@ -913,6 +913,18 @@ abstract class AppLocalizations {
   /// **'Ultima serie del riscaldamento'**
   String get lastWarmUpSet;
 
+  /// No description provided for @skipWarmUp.
+  ///
+  /// In it, this message translates to:
+  /// **'Salta il riscaldamento'**
+  String get skipWarmUp;
+
+  /// No description provided for @skipRoutineTitle.
+  ///
+  /// In it, this message translates to:
+  /// **'Saltare «{name}»?'**
+  String skipRoutineTitle(String name);
+
   /// No description provided for @warmUpDoneTitle.
   ///
   /// In it, this message translates to:

@@ -209,7 +209,6 @@ class WorkoutEngine {
         }
       }
     }
-    exerciseCount = routines.fold(0, (n, r) => n + r.exercises.length);
     _actualSets = [
       for (final e in exercises) _toDo(e.exercise),
     ];
@@ -266,8 +265,24 @@ class WorkoutEngine {
   /// out, as when the workout screen opens with its own lead-in.
   final Duration? firstReady;
 
-  /// How many different exercises the session has, rounds not counted.
-  late final int exerciseCount;
+  /// How many different exercises the session has, rounds not counted. Of a
+  /// routine skipped on purpose only the ones done count, so nothing is
+  /// missing from the workout.
+  int get exerciseCount => _countOf(routines);
+
+  int _countOf(List<Routine> among) {
+    var count = 0;
+    for (final (n, r) in among.indexed) {
+      count += _leftAt.containsKey(n) ? _doneOf(n) : r.exercises.length;
+    }
+    return count;
+  }
+
+  /// How many exercises of the routine at [n] were done, also in part.
+  int _doneOf(int n) => {
+        for (final (k, _, _) in _done.keys)
+          if (exercises[k].routineIndex == n) exercises[k].number,
+      }.length;
 
   /// The round [k] belongs to, counted from 1 across extra rounds, and how
   /// many rounds are planned (null for an extra round).
@@ -315,6 +330,10 @@ class WorkoutEngine {
   Duration _extra = Duration.zero;
   Duration _pausedTotal = Duration.zero;
   DateTime? _endedAt;
+
+  /// For each routine left with [skipRoutine], by its place, the step it was
+  /// left at, until it is taken up again.
+  final Map<int, int> _leftAt = {};
 
   String get title => routines.map((r) => r.name).join(' + ');
 
@@ -675,6 +694,26 @@ class WorkoutEngine {
     _advance(now);
   }
 
+  /// Whether there is another routine to go to, leaving this one.
+  bool get canSkipRoutine => !isFinished && !isWarmUpDone && routinesLeft.isNotEmpty;
+
+  /// The same, in the warm-up that opens the workout.
+  bool get canSkipWarmUp => canSkipRoutine && currentRoutine.isWarmUp && currentRoutine.prependToEveryWorkout;
+
+  /// Leaves the rest of the current routine and goes to the next one. What was
+  /// done of it stays, and [previous] from the first set goes back to where it
+  /// was.
+  void skipRoutine(DateTime now) {
+    if (!canSkipRoutine) return;
+    final from = _index;
+    final n = currentRoutineIndex;
+    final paused = isPaused;
+    resume(now);
+    _jump(steps.indexWhere((s) => s.kind != StepKind.warmUpDone && !s.isRest && exercises[s.exerciseIndex].routineIndex > n), now);
+    _leftAt[n] = from;
+    if (paused) pause(now);
+  }
+
   /// Skip to the next step. A skipped set is not logged.
   void next(DateTime now) {
     if (!isFinished) _advance(now);
@@ -693,6 +732,7 @@ class WorkoutEngine {
         target--;
       }
       if (target < 0) target = 0;
+      target = _leftAt.remove(exercises[steps[target].exerciseIndex].routineIndex) ?? target;
     }
     final t = steps[target];
     if (t.kind == StepKind.work) _done.remove((t.exerciseIndex, t.setIndex, t.side));
@@ -910,15 +950,20 @@ class WorkoutEngine {
       // Stopped after the warm-up: the workout has not begun, so it stays to
       // do today.
       final reached = isWarmUpDone ? routines.sublist(0, currentRoutineIndex + 1) : routines;
+      // Skipped from the start, a routine is not part of the workout.
+      final part = [
+        for (final (n, r) in reached.indexed)
+          if (!_leftAt.containsKey(n) || _doneOf(n) > 0) r,
+      ];
       return SessionLog(
         id: id,
-        routineIds: [for (final r in reached) r.id],
-        title: reached.map((r) => r.name).join(' + '),
+        routineIds: [for (final r in part) r.id],
+        title: part.map((r) => r.name).join(' + '),
         startedAt: startedAt,
         endedAt: now,
         activeTime: activeTime(now),
         sets: performedSets,
-        plannedExercises: reached.fold(0, (n, r) => n + r.exercises.length),
+        plannedExercises: _countOf(reached),
       );
     }
     // An extra round: its sets follow the ones already saved.
@@ -1038,6 +1083,7 @@ class WorkoutEngine {
         if (sidePrefs != const SidePrefs()) 'sides': sidePrefs.toJson(),
         if (firstReady != null) 'first_ready_ms': firstReady!.inMilliseconds,
         'index': _index,
+        if (_leftAt.isNotEmpty) 'left_at': [..._leftAt.values],
         'step_started_at': _stepStartedAt.toUtc().toIso8601String(),
         if (_pausedAt != null) 'paused_at': _pausedAt!.toUtc().toIso8601String(),
         'extra_ms': _extra.inMilliseconds,
@@ -1130,6 +1176,9 @@ class WorkoutEngine {
       engine._done[(m['exercise'] as int, m['place'] as int? ?? done.setIndex, done.side)] = done;
     }
     engine._index = (json['index'] as int).clamp(0, engine.steps.length);
+    for (final at in (json['left_at'] as List? ?? const []).cast<int>()) {
+      engine._leftAt[engine.exercises[engine.steps[at].exerciseIndex].routineIndex] = at;
+    }
     engine._stepStartedAt = time('step_started_at');
     engine._extra = Duration(milliseconds: json['extra_ms'] as int? ?? 0);
     engine._pausedTotal = Duration(milliseconds: json['paused_total_ms'] as int? ?? 0);

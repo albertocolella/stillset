@@ -496,6 +496,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lastWarmUpSet => 'Ultima serie del riscaldamento';
 
   @override
+  String get skipWarmUp => 'Salta il riscaldamento';
+
+  @override
+  String skipRoutineTitle(String name) {
+    return 'Saltare «$name»?';
+  }
+
+  @override
   String get warmUpDoneTitle => 'Riscaldamento terminato';
 
   @override

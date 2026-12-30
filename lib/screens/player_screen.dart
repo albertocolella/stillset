@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -463,6 +464,31 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
     _act(action);
   }
 
+  /// After a long press on "next": leaves the routine for the one after it.
+  Future<void> _askSkipRoutine() async {
+    final resume = _hold();
+    final from = _engine.currentRoutineIndex;
+    final skip = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.skipRoutineTitle(_engine.currentRoutine.name)),
+        content: Text(l.nextUp(_engine.routinesLeft.first.name)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.cancel)),
+          FilledButton(
+            key: const Key('player.skipRoutine'),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l.skip),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || _closing) return;
+    // A button of a notification may have gone on meanwhile.
+    if (skip == true && _engine.currentRoutineIndex == from) _act(_engine.skipRoutine);
+    resume();
+  }
+
   void _startAfterWarmUp() {
     if (_prefs.vibration) unawaited(widget.beeper.buzzShort());
     _act(_engine.startAfterWarmUp);
@@ -885,6 +911,13 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
             title: l.swapExercise,
             detail: original == null ? l.onlyToday : l.onlyTodayInsteadOf(_name(original)),
           ),
+        if (_engine.canSkipWarmUp)
+          ExerciseMenuItem(
+            action: ExerciseAction.skipWarmUp,
+            icon: Icons.skip_next_rounded,
+            title: l.skipWarmUp,
+            detail: l.nextUp(_engine.routinesLeft.map((r) => r.name).join(' + ')),
+          ),
       ],
     );
     if (!mounted) return;
@@ -912,6 +945,8 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
         final other = await showAlternatives(context, exercise: current, original: original);
         if (!mounted) return;
         if (other != null) _swap(other);
+      case ExerciseAction.skipWarmUp:
+        _act(_engine.skipRoutine);
       case null:
         break;
     }
@@ -1164,6 +1199,7 @@ class _PlayerScreenState extends State<PlayerScreen> with TickerProviderStateMix
                   doneShown: _tickShown,
                   onPrevious: () => _move(_engine.previous),
                   onNext: () => _move(_engine.next),
+                  onNextHeld: _engine.canSkipRoutine ? _askSkipRoutine : null,
                   onMain: () => _onMain(paused, isRepWork),
                 )),
                 ],
@@ -2151,6 +2187,7 @@ class _Controls extends StatelessWidget {
     required this.onPrevious,
     required this.onNext,
     required this.onMain,
+    this.onNextHeld,
     this.mainOnly = false,
   });
 
@@ -2163,6 +2200,9 @@ class _Controls extends StatelessWidget {
   final Animation<double> doneShown;
   final VoidCallback onPrevious;
   final VoidCallback onNext;
+
+  /// Holding "next" for a second; null when there is no routine to go to.
+  final VoidCallback? onNextHeld;
   final VoidCallback onMain;
 
   @override
@@ -2226,12 +2266,28 @@ class _Controls extends StatelessWidget {
           if (!mainOnly)
           Align(
             alignment: Alignment.centerRight,
-            child: IconButton(
-              key: const Key('player.next'),
-              tooltip: l.skip,
-              onPressed: onNext,
-              style: side,
-              icon: const Icon(Icons.skip_next_rounded),
+            child: Tooltip(
+              message: l.skip,
+              // The tooltip would take the long press for itself.
+              triggerMode: onNextHeld == null ? null : TooltipTriggerMode.manual,
+              child: RawGestureDetector(
+                gestures: {
+                  if (onNextHeld case final held?)
+                    LongPressGestureRecognizer: GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+                      () => LongPressGestureRecognizer(duration: const Duration(seconds: 1)),
+                      (r) => r.onLongPress = () {
+                        unawaited(HapticFeedback.mediumImpact());
+                        held();
+                      },
+                    ),
+                },
+                child: IconButton(
+                  key: const Key('player.next'),
+                  onPressed: onNext,
+                  style: side,
+                  icon: const Icon(Icons.skip_next_rounded),
+                ),
+              ),
             ),
           ),
         ],

@@ -496,6 +496,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lastWarmUpSet => 'Letzter Satz des Aufwärmens';
 
   @override
+  String get skipWarmUp => 'Aufwärmen überspringen';
+
+  @override
+  String skipRoutineTitle(String name) {
+    return '„$name“ überspringen?';
+  }
+
+  @override
   String get warmUpDoneTitle => 'Aufwärmen geschafft';
 
   @override
