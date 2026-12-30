@@ -31,12 +31,14 @@ class ExerciseCatalog {
   /// of [query] (case and accents ignored), optionally limited to a muscle
   /// [group]. Names in [languageCode] that start with the query come first,
   /// then the others found in that language or in English, then the rest;
-  /// each by [place], the lowest first, and then in alphabetical order.
+  /// each by [place], the lowest first, and then in alphabetical order,
+  /// from the last when [reversed].
   List<Exercise> search(
     String query, {
     MuscleGroup? group,
     String languageCode = 'en',
     int Function(Exercise)? place,
+    bool reversed = false,
   }) {
     final words = _normalize(query).split(' ').where((w) => w.isNotEmpty).toList();
     final q = words.join(' ');
@@ -63,7 +65,9 @@ class ExerciseCatalog {
         ? a.rank - b.rank
         : a.place != b.place
             ? a.place - b.place
-            : a.shown.compareTo(b.shown));
+            : reversed
+                ? b.shown.compareTo(a.shown)
+                : a.shown.compareTo(b.shown));
     return [for (final hit in hits) hit.exercise];
   }
 

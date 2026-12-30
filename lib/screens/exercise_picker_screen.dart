@@ -104,6 +104,7 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
         _query.text,
         languageCode: Localizations.localeOf(context).languageCode,
         place: state.exerciseOrder == ExerciseOrder.common ? (e) => commonPlace(e, yours) : null,
+        reversed: state.exerciseOrder == ExerciseOrder.nameReversed,
       ))
         if ((types.isEmpty || e.types.any(types.contains) || e.custom && types.contains(null)) &&
             (_muscles.isEmpty || matchesMuscles(e, _muscles)) &&
@@ -342,7 +343,11 @@ class _ExercisePickerScreenState extends State<ExercisePickerScreen> {
   /// The order of the list, and the menu to change it.
   Widget _order(AppState state) {
     final l = context.l10n;
-    final names = {ExerciseOrder.common: l.orderCommon, ExerciseOrder.name: l.orderName};
+    final names = {
+      ExerciseOrder.common: l.orderCommon,
+      ExerciseOrder.name: l.orderName,
+      ExerciseOrder.nameReversed: l.orderNameReversed,
+    };
     return PopupMenuButton<ExerciseOrder>(
       key: const Key('picker.order'),
       tooltip: l.orderTooltip,
