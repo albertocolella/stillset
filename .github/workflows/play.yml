@@ -46,6 +46,21 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+      # Play Console refuses notes over 500 characters in a language.
+      - name: Check the release notes
+        run: |
+          python3 - <<'EOF'
+          import re, sys
+          notes = open('docs/play-notes.txt', encoding='utf-8').read()
+          found = re.findall(r'<([a-z]{2}-[A-Z]{2})>\n(.*?)\n</\1>', notes, re.S)
+          wanted = ['en-US', 'it-IT', 'es-ES', 'pt-BR', 'de-DE', 'fr-FR']
+          if [code for code, _ in found] != wanted:
+              sys.exit(f'docs/play-notes.txt must have, in this order: {wanted}')
+          for code, text in found:
+              print(code, len(text))
+              if not text.strip() or len(text) > 500:
+                  sys.exit(f'{code}: {len(text)} characters, it must be 1 to 500')
+          EOF
       - name: Check out the exercise drawings
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -100,8 +115,18 @@ jobs:
         run: |
           name="stillset-$VERSION-play.${BUILD_NUMBER}.aab"
           cp build/app/outputs/bundle/release/app-release.aab "$name"
+          # In a code block, which GitHub shows with a button to copy it.
+          {
+            echo "Release notes for Play Console:"
+            echo
+            echo '```'
+            cat docs/play-notes.txt
+            echo '```'
+            echo
+            echo "Bundle from ${{ github.repository }}@${{ github.sha }}."
+          } > "$RUNNER_TEMP/notes.md"
           gh release create "v$VERSION-play.${BUILD_NUMBER}" "$name" \
             --repo albertocolella/stillset-pro \
             --prerelease \
             --title "Stillset $VERSION, Play Store ${BUILD_NUMBER}" \
-            --notes "Bundle for Play Console from ${{ github.repository }}@${{ github.sha }}."
+            --notes-file "$RUNNER_TEMP/notes.md"
