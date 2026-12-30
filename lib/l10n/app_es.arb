@@ -171,6 +171,7 @@
   "typePlyometrics": "Pliometría",
   "orderCommon": "Más comunes",
   "orderName": "A-Z",
+  "orderNameReversed": "Z-A",
   "orderTooltip": "Ordenar",
   "exerciseCountOf": "{count} de {total} ejercicios",
   "showNExercises": "{count, plural, =0{Ningún ejercicio} =1{Ver 1 ejercicio} other{Ver {count} ejercicios}}",

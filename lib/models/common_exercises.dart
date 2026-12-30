@@ -1,8 +1,8 @@
 import 'exercise.dart';
 
 /// How the exercise list is ordered: the person's own and the common ones
-/// first, or by name.
-enum ExerciseOrder { common, name }
+/// first, or by name, from A or from Z.
+enum ExerciseOrder { common, name, nameReversed }
 
 /// The exercises most routines are made of, by muscle and from the most
 /// common. Chosen by hand from several public lists: the app does not measure

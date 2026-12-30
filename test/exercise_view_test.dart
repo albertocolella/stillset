@@ -193,6 +193,13 @@ void main() {
     expect(shown(), ['Arm swing', 'Push-ups', 'Zigzag']);
     expect(find.text('Most common'), findsNothing);
     expect(StoredData.fromJson(state.storedData.toJson()).exerciseOrder, ExerciseOrder.name);
+
+    await tester.tap(find.text('A-Z'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Z-A'));
+    await tester.pumpAndSettle();
+    expect(shown(), ['Zigzag', 'Push-ups', 'Arm swing']);
+    expect(StoredData.fromJson(state.storedData.toJson()).exerciseOrder, ExerciseOrder.nameReversed);
   });
 
   testWidgets('the list can be filtered by type, with the own exercises beside', (tester) async {
