@@ -187,6 +187,7 @@ class ExerciseDrawing extends StatefulWidget {
     double ease(double x) => (1 - math.cos(x * math.pi)) / 2;
     final done = switch (tempo) {
       ExerciseTempo.twofold || ExerciseTempo.held => way < .5 ? ease(way * 2) / 2 : .5 + ease(way * 2 - 1) / 2,
+      ExerciseTempo.long => way, // each repetition slows down by itself, in its poses
       _ => ease(way),
     };
     return done * (poses - 1);

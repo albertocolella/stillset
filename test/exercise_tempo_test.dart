@@ -23,6 +23,7 @@ void main() {
     for (final id in ['Isometric_Neck_Exercise_-_Front_And_Back', 'Isometric_Neck_Exercise_-_Sides']) {
       expect(tempo(id), ExerciseTempo.held, reason: id);
     }
+    expect(tempo('Clock_Push-Up'), ExerciseTempo.long);
     expect(catalog.values.where((e) => ExerciseTempo.of(e) == ExerciseTempo.steady).length, greaterThan(700));
   });
 
